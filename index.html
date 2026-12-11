@@ -69,7 +69,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--red)}
 .mast .dl b{font-weight:700;color:var(--ink2)}
 /* landing */
 .land{min-height:100vh;display:flex;flex-direction:column}
-.lgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,6vw,120px);padding:clamp(32px,7vh,96px) max(3vw,16px) 40px;max-width:1400px;width:100%;margin:0 auto;align-items:start}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,6vw,120px);padding:clamp(32px,7vh,96px) max(3vw,16px) 40px;max-width:1720px;width:100%;margin:0 auto;align-items:start}
 .land h1{font-size:clamp(42px,5vw,88px);font-weight:900;line-height:.95;letter-spacing:-.03em;max-width:12ch}
 .land .lede{font-family:var(--disp);font-style:italic;font-weight:500;font-size:clamp(19px,1.7vw,27px);line-height:1.3;color:var(--ink2);margin:28px 0 0;max-width:30ch}
 .lrobin{width:clamp(120px,11vw,190px);margin-top:48px}
@@ -128,7 +128,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--red)}
 .stand .sti .sn{overflow:hidden;text-overflow:ellipsis;max-width:9em}
 .stand .sti i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600}
 /* ===== setup ===== */
-.setup{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:26px;max-width:1260px;margin:0 auto;padding-top:10px}
+.setup{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(26px,3vw,56px);max-width:1720px;margin:0 auto;padding-top:10px}
 @media(max-width:860px){.setup{grid-template-columns:minmax(0,1fr)}}
 .setup h2{font-size:32px;margin-bottom:6px}
 .setup .lcol{display:flex;flex-direction:column;gap:26px}
@@ -214,7 +214,7 @@ body.tv.idle,body.tv.idle *{cursor:none!important}
 .qrbox .qr{aspect-ratio:1}
 .qrbox .qr svg{width:100%;height:100%;display:block}
 .qrbox .qr svg path,.rqr svg path{fill:var(--ink)}.qrbox .qr svg rect,.rqr svg rect{fill:var(--card)}
-@media(max-height:800px){.lobby h1{font-size:clamp(36px,3.8vw,64px)}.bigcode{font-size:clamp(50px,5.2vw,88px)}.joinby{margin-top:3vh}.lhype{margin-top:2.6vh}.cast{margin-top:1.6vh}.chip{font-size:clamp(15px,1.2vw,20px);padding:.3vh 0}.qrbox{max-width:340px}}
+@media(max-height:800px){.lobby h1{font-size:clamp(36px,3.8vw,64px)}.bigcode{font-size:clamp(50px,5.2vw,88px)}.joinby{margin-top:3vh}.lhype{margin-top:2.6vh}.cast{margin-top:1.6vh}.chip{font-size:clamp(15px,1.2vw,20px);padding:.3vh 0}}
 /* ===== round title card: a section opener (the round number is this page's one red) ===== */
 .roundc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5vw;align-items:center;min-height:calc(var(--tvh) - 230px);max-width:1500px;padding:0 2vw}
 .rnum{display:grid;place-items:center;align-content:center;width:clamp(150px,14vw,260px);aspect-ratio:1;border-radius:50%;background:var(--red);color:var(--paper)}
@@ -396,7 +396,6 @@ body.tv.idle,body.tv.idle *{cursor:none!important}
 .tiles.who .tile .pk{display:none}
 .tiles.who .tile .ok{font-size:.55em}
 .qwrap.photo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:2.4vw}
-.qwrap.photo .qhead{grid-column:1/-1}
 .qwrap.photo .tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center}
 .qwrap.photo .media{position:relative}
 .media img.photo{max-height:calc(var(--tvh) - 340px);max-width:100%;transform:rotate(-1deg);border:10px solid var(--card);outline:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
@@ -510,7 +509,7 @@ body.tv.idle,body.tv.idle *{cursor:none!important}
 /* while the host remote's QR is open, the players' QR is hidden */
 body.rpair-on .qrbox{visibility:hidden}
 /* help: one screen, steps beside the common slips */
-.howto{width:min(1180px,100%)!important}
+.howto{width:min(1500px,100%)!important}
 .howto .hcols{display:grid;gap:6px}
 .howto h3{margin:14px 0 4px}
 .howto .steps{font-size:16px;gap:6px;line-height:1.35}
@@ -571,7 +570,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .bar .bmore{margin-left:auto}
 @media(max-height:800px){.qwrap:has(.tiles.many){gap:1.4vh}.qwrap:has(.tiles.many) .media{gap:1vh}.qwrap:has(.tiles.many) .badges{margin-bottom:1vh}.qwrap:has(.tiles.many) .media .emo:not(.typ){font-size:min(6vw,7vh)}}
 /* the family list runs the full width under the code and QR, so 16 or more names fit at a readable size */
-.lobby{row-gap:2.6vh}.lobby>.cast{grid-column:1/-1;order:3;margin-top:0}.lobby>.qrbox{order:2}
+
 .chip.wait:not(.away) .hlp{display:none}
 /* a big family: drop the jokey line, then shrink the heading, code and QR so every name stays on screen */
 .lobby:has(.chips>:nth-child(7)) .lhype{display:none}
@@ -584,6 +583,191 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* answers never break mid-word (a long word shrinks to fit instead); a picture with six answers gives the answers more room */
 .tile .tx{overflow-wrap:normal;word-break:normal;min-width:0}
 .qwrap.photo:has(.tiles.many){grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+
+/* ===== WIDESCREEN: every TV screen is composed across the full 16:9 width (5% safe area each side), no caps that leave an empty right third ===== */
+/* masthead: "Round 2 · Hometowns   Question 3 of 5" (always counted inside the round); the whole quiz is the green rule filling under the masthead */
+.mast .dl .dot,.roundc .k .dot{display:inline-block;width:.28em;height:.28em;margin:0 .55em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
+.mast .dl .qn{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.mast .prog{position:absolute;left:0;bottom:-9px;height:5px;width:calc(var(--p) * 100%);background:var(--green);transition:width .6s cubic-bezier(.2,.8,.3,1)}
+
+/* round card: roundel, title and twist on the left; the cast for this round's scoreboard fills a ruled box on the right */
+.roundc{grid-template-columns:minmax(0,1fr);gap:4vw;align-items:stretch;max-width:none;padding:0}
+.roundc.withp{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.rleft{align-self:center;display:flex;flex-direction:column;gap:3.4vh;min-width:0}
+.rtop{display:flex;align-items:center;gap:2.2vw}
+.rnum{--rs:max(120px,min(12vw,22vh));width:var(--rs)}
+.rnum small{font-size:calc(var(--rs) * .12)}
+.rnum b{font-size:calc(var(--rs) * .62)}
+.rcin{border-left:0;padding:0}
+.roundc .rk{font-size:max(24px,min(2.6vw,5vh));margin:0}
+.roundc h1{font-size:min(6.6vw,12vh);max-width:none}
+.roundc:not(.withp) h1{font-size:min(8vw,14vh)}
+.roundc .rline{font-size:max(var(--ess),min(2.1vw,3.8vh));max-width:30ch;margin:3vh 0 0}
+.roundc .k{font-size:var(--ess);font-weight:600;color:var(--ink2);margin-top:2.6vh}
+.modst .stampx{font-size:min(4.6vw,8.4vh)}
+.modst p{font-size:max(var(--ess),min(2vw,3.6vh));max-width:24ch}
+
+/* question: question on the left, the clock and answered count in a ruled column on the right, answers right across the bottom.
+   On the reveal the column holds the fun fact (or who it was); with nothing for it, the question runs the full width. */
+.qwrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-areas:"head side" "media side" "tiles tiles";grid-template-rows:auto minmax(0,1fr) auto;column-gap:3.4vw;row-gap:2.4vh}
+.qwrap>.qhead{grid-area:head;display:block}
+.qwrap>.qside{grid-area:side;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;min-width:0;padding-left:3vw;border-left:1px solid var(--ink)}
+.qwrap>.media{grid-area:media;min-width:0}
+.qwrap>.tiles{grid-area:tiles}
+.qwrap.noside{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "media" "tiles"}
+.qwrap.notiles{grid-template-rows:auto minmax(0,1fr)}
+.qtext{max-width:none;font-size:min(4.4vw,7.6vh)}
+.qtext.long{max-width:none;font-size:min(3.6vw,6.2vh)}
+.qwrap.noside .qtext{max-width:28ch}
+.ring{width:max(110px,min(12vw,21vh))}
+.ring .num{font-size:max(40px,min(4.8vw,8.4vh))}
+.qside .got{justify-self:auto;text-align:center;font-size:var(--ess);color:var(--ink2)}
+.qside .got.hw{color:var(--green)}
+.media .emo{font-size:min(8vw,15vh)}
+.media .emo.typ{font-size:max(var(--ess),min(3vw,5.4vh))}
+.tile{min-height:max(64px,min(13.5vh,170px));font-size:max(20px,min(2.4vw,4.3vh))}
+.tile{--kw:max(60px,min(5.4vw,9.6vh))}
+/* the reveal's column: the fact reads as a short sidebar at sofa size */
+.qwrap.rv>.qside{justify-content:flex-start;align-items:stretch;padding-top:.4vh}
+.qside .fact{max-width:none;font-size:max(18px,3.1vh);line-height:1.35;color:var(--ink);border-top:0;padding:0}
+.qside .fact .fl{font-size:max(20px,3.4vh);padding-bottom:.4em;margin-bottom:.5em;border-bottom:1px solid var(--ink)}
+.qside .its{font-size:max(32px,min(3.8vw,6.6vh));flex-wrap:wrap;gap:.3em}
+.qside .its .sav{font-size:1em}
+.qside .gbau{position:relative;right:auto;top:auto;align-self:center;margin-top:-1vh}
+.qside .gbau svg{width:max(90px,min(9vw,16vh))}
+.qwrap.rv>.qside:has(.gbau){justify-content:flex-start}
+/* closest number: the answer and the nearest guesses share the left column */
+.numrev{max-width:none;width:100%;grid-template-columns:auto minmax(0,1fr);gap:2vh 4vw}
+.numans{font-size:min(11vw,20vh)}
+.near>div{font-size:var(--ess)}
+/* word question: the clue and the blobs run under the question */
+.blobs{max-width:none}
+.cloud{max-width:none;font-size:max(24px,min(2.8vw,5vh))}
+/* a picture: picture on the left, answers on the right, the clock top right */
+.qwrap.photo{grid-template-areas:"head side" "media tiles";grid-template-rows:auto minmax(0,1fr)}
+.qwrap.photo.noside{grid-template-areas:"head head" "media tiles"}
+.qwrap.photo>.qside{flex-direction:row;justify-content:flex-end;align-items:center;gap:2vw;padding-left:0;border-left:0}
+.qwrap.photo>.qside .ring{width:max(96px,min(9vw,16vh))}
+.qwrap.photo>.qside .ring .num{font-size:max(36px,min(3.6vw,6.4vh))}
+.qwrap.photo>.qside .got{text-align:right}
+.qwrap.photo>.qside .gbau{margin:0}
+/* sudden death question and reveal: the two players under the question, the clock or the answer on the right */
+.qwrap.notiles>.media{align-content:center}
+.qwrap.sdq .fo .av,.qwrap.tbrev .fo .av{font-size:max(48px,min(6vw,11vh))}
+.qwrap.tbrev>.qside{justify-content:center;align-items:center;text-align:center}
+.qwrap.tbrev>.qside .numans{font-size:min(9vw,17vh)}
+.qwrap.tbrev>.qside .fact{font-size:var(--ess);font-weight:700}
+.qwrap.sdq .faceoff,.qwrap.tbrev .faceoff{justify-content:flex-start}
+
+/* lobby: headline, code and the family on the left; the QR fills the right-hand side, as big as the height allows */
+.lobby{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"main qr" "cast qr";grid-template-rows:auto minmax(0,1fr);column-gap:4vw;row-gap:3vh;align-items:start}
+.lobby>.lmain{grid-area:main}
+.lobby>.cast{grid-area:cast;margin-top:0}
+.lobby>.qrbox{grid-area:qr;align-self:center;justify-self:end;max-width:none;width:max(260px,min(40vw,calc(var(--tvh) - 300px)))}
+.lobby h1{font-size:min(4.8vw,8.6vh)}
+.bigcode{font-size:min(7.4vw,13vh)}
+/* a big family (11 or more names): the list runs under both, and the QR gives up some height */
+.lobby:has(.chips>:nth-child(11)){grid-template-areas:"main qr" "cast cast"}
+.lobby:has(.chips>:nth-child(11)) .qrbox{width:min(34vw,calc(var(--tvh) - 560px));max-width:none}
+
+/* wager: the rules on the left, everyone's bet status on the right */
+.wagin{max-width:none;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4vw;align-items:center;text-align:left}
+.wag h1{font-size:min(5.6vw,10vh)}
+.wag .lead{margin:2.4vh 0 0;max-width:30ch;font-size:max(18px,3.1vh)}
+.wag .wn{font-size:var(--ess)}
+.wchips{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));border-top:2px solid var(--ink)}
+.wc{font-size:var(--ess)}
+.wc .tk{font-size:.66em}
+/* the bets: one row of cards across the screen (two rows past six players) */
+.wgrid{grid-template-columns:repeat(var(--cols),minmax(0,1fr));max-width:none;gap:1.2vw}
+.wcard{font-size:max(15px,2.4vh);padding:2vh 10px}
+.wcard .av{font-size:max(34px,min(4vw,7vh))}
+.wcard .nm{font-size:var(--ess)}
+.wcard .dl{font-size:max(34px,min(4vw,7vh))}
+.bets h1{font-size:min(5.4vw,9.6vh)}
+
+/* cracker: a wider cracker and bigger names, the joke across the width */
+.cracker{width:max(320px,min(48vw,80vh));height:max(70px,min(8vw,14vh))}
+.cend{min-width:18vw}
+.cend .av{font-size:max(40px,min(5.4vw,9.4vh))}
+.cend .nm{font-size:max(24px,min(3vw,5.4vh))}
+.crkw h1{font-size:min(6vw,10.6vh)}
+.crkw .lead{font-size:max(18px,3.1vh);max-width:46ch;margin-left:auto;margin-right:auto}
+.joke{max-width:min(1500px,100%)}
+.joke .jq{font-size:max(22px,min(2.7vw,4.8vh))}
+.joke .ja{font-size:max(28px,min(3.6vw,6.4vh))}
+
+/* sudden death intro: the stamp, then the two players big */
+.sd .lead{font-size:max(20px,3.4vh)}
+.sd .fo .av{font-size:max(48px,min(7vw,12.5vh))}
+.sd .fo .nm{font-size:max(28px,min(3.2vw,5.8vh))}
+.sd .cw{font-size:max(24px,min(2.8vw,5vh))}
+
+/* leaderboard list (13 or more players): the full width, set larger */
+.board{max-width:none}
+.board .lb{font-size:min(2.4vw,4.4vh)}
+.qtext.short{font-size:min(5.4vw,9.4vh)}
+/* a picture: the question runs the full width, the clock sits in the top right corner beside it */
+.qwrap.photo{position:relative;grid-template-areas:"head head" "media tiles"}
+.qwrap.photo>.qhead{padding-right:calc(max(96px,min(9vw,16vh)) + 3vw)}
+.qwrap.photo>.qside{position:absolute;right:0;top:0;flex-direction:column;align-items:flex-end;gap:1vh}
+.qwrap.photo>.qside .got{font-size:max(16px,2.6vh);white-space:nowrap}
+.qwrap.photo.rv>.qside{padding:0}
+/* family vote result: who the family picked, set as a headline in the column */
+.qside .fact:not(:has(.fl)){font-family:var(--disp);font-weight:700;font-size:max(28px,min(3vw,5.4vh));line-height:1.15}
+/* wager: one column of names up to ten players, two past that */
+.wchips{grid-template-columns:minmax(0,1fr)}
+.wchips:has(.wc:nth-child(11)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.wchips:has(.wc:nth-child(11)) .wc{font-size:max(15px,2.6vh)}
+.wc{padding:.28em 2px}
+/* the bets past six players: two rows of smaller cards */
+.bets:has(.wcard:nth-child(7)) h1{margin-bottom:2vh}
+.bets:has(.wcard:nth-child(7)) .wcard{padding:1.2vh 8px;gap:.2vh}
+.bets:has(.wcard:nth-child(7)) .wcard .av{font-size:max(28px,min(3vw,5.2vh));margin-top:.8vh}
+.bets:has(.wcard:nth-child(7)) .wcard .dl{font-size:max(28px,min(3.2vw,5.6vh))}
+/* sudden death intro: room for the leader's crown above the faces */
+.sd .faceoff{margin-top:5vh}
+/* a picture: the clock and the answered count sit side by side in the top right, the question beside them */
+.qwrap.photo>.qhead{min-height:max(96px,min(9vw,16vh));padding-right:calc(max(96px,min(9vw,16vh)) + 16vw)}
+.qwrap.photo>.qside{flex-direction:row-reverse;align-items:center;gap:1.4vw}
+.qwrap.photo.rv>.qhead{padding-right:0;min-height:0}
+.qwrap.photo.rv>.qside .gbau{position:absolute;right:0;top:0}
+/* the reveal of a number: the question steps down a size so the answer and the five nearest guesses fit */
+.qwrap.rv.qt-num .qtext{font-size:min(3.6vw,6.2vh)}
+/* the bets past six players: a listing of cards, three across: face, name and bet, then the gain or loss */
+.bets:has(.wcard:nth-child(7)) .wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bets:has(.wcard:nth-child(13)) .wgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bets:has(.wcard:nth-child(7)) .wcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av nm dl" "av bt dl" "av ns dl";align-items:center;column-gap:1vw;row-gap:0;text-align:left;padding:1.4vh 1.2vw}
+.bets:has(.wcard:nth-child(7)) .wcard .av{grid-area:av;margin:0;font-size:max(26px,min(2.6vw,4.6vh))}
+.bets:has(.wcard:nth-child(7)) .wcard .nm{grid-area:nm;font-size:var(--ess);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bets:has(.wcard:nth-child(7)) .wcard .bt{grid-area:bt}
+.bets:has(.wcard:nth-child(7)) .wcard .ns{grid-area:ns;font-weight:600}
+.bets:has(.wcard:nth-child(7)) .wcard .dl{grid-area:dl;font-size:max(30px,min(3.4vw,6vh))}
+@media(max-height:800px){
+ .qwrap{row-gap:1.8vh}
+ .media .emo{font-size:min(7vw,10vh)}
+ .tile{min-height:max(56px,12vh)}
+ .crkw .crkrow{margin:1.6vh 0}
+ .cracker{height:max(60px,min(7vw,11vh))}
+ .cend .av{font-size:max(36px,min(4.6vw,8vh))}
+ .crkw h1{font-size:min(5.4vw,9vh)}
+ .crkw .lead{margin-bottom:1vh}
+ .joke{padding:1.4vh 34px}
+ .sd .faceoff{margin-top:3vh}
+ .sd .fo .av{font-size:max(44px,min(6vw,10vh))}
+ .sd .lead{margin:2vh 0 1vh}
+ .near>div{padding:.25em 2px}
+}
+/* "Who's this?" with a photo and seven or more names: a narrower photo and three columns of names, so every name sits above the bar */
+.qwrap.photo:not(.pmc):has(.tiles .tile:nth-child(7)){grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+.qwrap.photo:not(.pmc):has(.tiles .tile:nth-child(7)) .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.parade .pm{font-size:min(calc(38vw / var(--cols) * .25),calc((var(--tvh) - 340px) / var(--rows) * .4))}
+.crkw .lead{max-width:62ch}
+@media(max-height:800px){
+ .cend .av{font-size:max(34px,6.4vh)}
+ .crkw .kicker{font-size:max(18px,2.8vh)}
+ .crkw h1{margin:.2vh 0}
+}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -686,7 +870,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .roll svg{display:block;width:100%;height:100%}
 
 /* ===== round ident: the round number spins in, the cast parades past, and any twist is stamped on ===== */
-.roundc.ident{grid-template-rows:auto auto;row-gap:5vh;min-height:calc(var(--tvh) - 230px);align-content:center}
+.roundc.ident{min-height:calc(var(--tvh) - 230px)}
 .ident .rnum{animation:spinin .9s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes spinin{0%{transform:scale(0) rotate(-200deg)}100%{transform:none}}
 .ident h1 .w{display:inline-block;animation:wordup .6s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(.35s + var(--w) * .09s)}
@@ -696,15 +880,18 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .modst{margin-top:3vh;display:flex;align-items:center;gap:1.4vw;flex-wrap:wrap}
 .modst .stampx{font-size:clamp(40px,4.4vw,84px);animation-delay:1.4s}
 .modst p{margin:0;font-family:var(--disp);font-weight:500;font-size:clamp(20px,1.8vw,34px);line-height:1.25;color:var(--ink2);max-width:22ch;animation:fade .5s 1.8s both}
-.parade{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.2vw;padding:0 0 1vh;border-bottom:3px solid var(--ink);overflow:hidden;min-height:clamp(70px,8vw,140px)}
-.parade .pk{font-family:var(--disp);font-style:italic;font-weight:500;font-size:clamp(17px,1.4vw,26px);color:var(--ink2);flex-basis:100%;margin:0 0 .5em;animation:fade .5s 1.6s both;white-space:nowrap}
-/* the cast marches in as one line (same timing for everyone, so names never run into each other); each mascot hops on its own beat */
-.parade .pm{display:flex;flex-direction:column;align-items:center;font-size:clamp(28px,3vw,58px);animation:march 1.5s cubic-bezier(.25,.7,.3,1) .5s both}
-.parade .pm .hdm{width:1.6em;height:1.6em;animation:hop .22s ease-in-out both;animation-delay:calc(.5s + var(--k) * .05s);animation-iteration-count:6;animation-direction:alternate}
+/* the cast stands in a ruled box on the right of the card, in a grid sized to fill it (3 by 3 for nine players) */
+.parade{position:relative;align-self:stretch;display:flex;flex-direction:column;min-height:0;padding:2.4vh 2vw 2vh;border:1px solid var(--ink);background:var(--card);overflow:hidden}
+.parade .pk{flex:none;font-family:var(--disp);font-style:italic;font-weight:500;font-size:max(17px,2.8vh);line-height:1.2;color:var(--ink2);padding-bottom:1.2vh;margin-bottom:1.6vh;border-bottom:1px solid var(--ink);animation:fade .5s 1.6s both}
+.parade .pk b{font-style:normal;font-weight:800;color:var(--ink)}
+.pgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));align-items:center;justify-items:center;gap:1vh 1vw}
+/* the cast marches in as one block (same timing for everyone, so names never run into each other); each mascot hops on its own beat */
+.parade .pm{display:flex;flex-direction:column;align-items:center;max-width:100%;font-size:min(calc(38vw / var(--cols) * .25),calc((var(--tvh) - 400px) / var(--rows) * .36));animation:march 1.5s cubic-bezier(.25,.7,.3,1) .5s both}
+.parade .pm .hdm{width:1.9em;height:1.9em;animation:hop .22s ease-in-out both;animation-delay:calc(.5s + var(--k) * .05s);animation-iteration-count:6;animation-direction:alternate}
 @keyframes hop{to{transform:translateY(-.1em)}}
-.parade .pm small{font:700 .34em/1.2 var(--body);margin-top:.2em;max-width:4.8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes march{0%{transform:translateX(70vw)}100%{transform:none}}
-@media(max-height:800px){.roundc.ident{row-gap:3vh}.modst{margin-top:2vh}}
+.parade .pm small{font:700 var(--ess)/1.2 var(--body);margin-top:.25em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes march{0%{transform:translateX(50vw)}100%{transform:none}}
+@media(max-height:800px){.modst{margin-top:2vh}}
 
 /* question screen: round twist badge */
 .golden.mod{background:var(--ink);color:var(--paper)}
@@ -1066,6 +1253,10 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .pbtns button.c4 .k,.pbtns button.c5 .k,.pbtns button.c6 .k,.pbtns button.c7 .k{box-shadow:inset -2px 0 0 var(--ink)}
 .pbtns.two button.c4 .k,.pbtns.two button.c5 .k,.pbtns.two button.c6 .k,.pbtns.two button.c7 .k{box-shadow:inset 0 -2px 0 var(--ink)}
 .wbtns button.c5{box-shadow:inset 6px 0 0 var(--red),inset 0 0 0 2px var(--ink)}
+/* where we are: "Round 2 · Question 3 of 5" (the same count as the TV) */
+.ph .qno{align-self:flex-start;font-size:14px;font-weight:600;color:var(--mut);line-height:1.2}
+.center .qno{font-size:17px;font-weight:600;color:var(--mut);margin:10px 0 0}
+.ph.tight .qno{font-size:13px}
 
 </style>
 </head>
@@ -4054,6 +4245,8 @@ const Host={
  playable(x){return !!x&&!(x.ph&&!x.img)},
  isQ(x){return this.playable(x)&&x.type!=='crk'},
  qnum(i){let n=0,N=0;this.quiz.forEach((x,k)=>{if(this.isQ(x)){N++;if(k<=i)n++}});return{n,N}},
+ // where question i sits: round r of R, question n of N inside that round (crackers and empty photo slots don't count)
+ rpos(i){const rs=[];let lr=null;this.quiz.forEach((x,k)=>{if(this.isQ(x)){if(x.r!==lr){rs.push([]);lr=x.r}rs[rs.length-1].push(k)}});let r=0;rs.forEach((g,j)=>{if(g[0]<=i)r=j});const g=rs[r]||[];return{r:r+1,R:rs.length,n:g.filter(k=>k<=i).length,N:g.length}},
  moreQ(){return this.quiz.slice(this.S.qi+1).some(x=>this.isQ(x))},
  // ----- setup / editor -----
  renderSetup(){
@@ -4458,7 +4651,7 @@ const Host={
   const asks=(S.asks||[]).filter(a=>now-a.at<120000);if(asks.length)st.ask=asks.map(a=>({id:a.id,n:a.n}));
   const den=Object.entries(S.den||{}).filter(([,d])=>now-d.at<60000).map(([id])=>id);if(den.length)st.den=den;
   const q=S.qi>=0?this.curQ():null;
-  if(q&&['round','question','reveal','bets'].includes(S.phase)){st.q={type:q.type,q:q.q,w:q.w?1:0,...(this.mod(q)?{m:this.mod(q)}:{}),...(Array.isArray(S.cu)&&this.mod(q)==='catch'&&S.phase!=='round'?{cu:S.cu}:{}),...(q.cue?{cue:q.cue}:{}),qn:this.qnum(S.qi).n,qN:this.qnum(S.qi).N,o:q.type==='who'?(S.phase==='round'?[]:(S.who||[]).map(w=>w.n)):q.type==='word'?undefined:q.o,t:q.t,g:q.g?1:0,r:q.r,e:q.e||''};
+  if(q&&['round','question','reveal','bets'].includes(S.phase)){st.q={type:q.type,q:q.q,w:q.w?1:0,...(this.mod(q)?{m:this.mod(q)}:{}),...(Array.isArray(S.cu)&&this.mod(q)==='catch'&&S.phase!=='round'?{cu:S.cu}:{}),...(q.cue?{cue:q.cue}:{}),qn:this.qnum(S.qi).n,qN:this.qnum(S.qi).N,...(({r,n,N})=>({rn:r,rq:n,rQ:N}))(this.rpos(S.qi)),o:q.type==='who'?(S.phase==='round'?[]:(S.who||[]).map(w=>w.n)):q.type==='word'?undefined:q.o,t:q.t,g:q.g?1:0,r:q.r,e:q.e||''};
    if(q.type==='who'&&S.phase!=='round'){st.q.av=(S.who||[]).map(w=>w.av);st.q.mm=(S.who||[]).map(w=>okM(w.m)?w.m:-1);if(S.whoAns>=0)st.q.k=1}if(q.img)st.q.pic=1}
   if(S.phase==='question'&&S.hold){st.hold=1;st.rem=q.t*1000;st.got=[]}
   else if(S.phase==='question'){st.rem=Math.max(0,S.qEnd-Date.now());st.got=Object.keys(S.ans);if(S.lc)st.lc=1}
@@ -4718,9 +4911,9 @@ const Host={
   const S=this.S,q=S.qi>=0?this.curQ():null,N=this.quiz.length;
   if(light&&S.phase==='lobby'&&$('#chips')){$('#chips').innerHTML=this.chips()||'<span class="muted">Waiting for players...</span>';$('#pc').textContent=Object.keys(S.players).length;$('#wait').innerHTML=this.waiting();return}
   if(light&&S.phase!=='lobby')return;
-  const inQ=q&&!['final','lobby','tiebreak','crk'].includes(S.phase),qn=this.qnum(S.qi);
+  const inQ=q&&!['final','lobby','tiebreak','crk'].includes(S.phase),qn=this.qnum(S.qi),rp=this.rpos(S.qi),rlab=q?`Round ${rp.r}<span class="dot"></span>${esc(q.r)}`:'';
   const ring=(left,total)=>`<div class="ring" style="--dz:${Math.round(left-5000)}ms"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#1d1a161f" stroke-width="5"/><circle id="rarc" cx="50" cy="50" r="45" fill="none" stroke="#1d1a16" stroke-width="5" stroke-dasharray="283" stroke-dashoffset="0"/></svg><div class="num" id="rnum">${total}</div></div>`;
-  const top=`<header class="mast"><span class="brand">${ROBIN}<span>Family Christmas Quiz</span></span><span class="dl">${inQ?`<span class="rn">${esc(q.r)}</span><span class="qn">${qn.n} of ${qn.N}</span><span class="sep"></span>`:''}${S.phase==='lobby'?'':`<span class="code">Room ${esc(S.room)}</span>`}${S.phase==='lobby'?'':'<span class="sep"></span>'}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span></header>`;
+  const top=`<header class="mast"><span class="brand">${ROBIN}<span>Family Christmas Quiz</span></span><span class="dl">${inQ?`<span class="rn">${rlab}</span>${['round','board'].includes(S.phase)?'':`<span class="qn">Question ${rp.n} of ${rp.N}</span>`}<span class="sep"></span>`:''}${S.phase==='lobby'?'':`<span class="code">Room ${esc(S.room)}</span>`}${S.phase==='lobby'?'':'<span class="sep"></span>'}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${S.qi>=0&&S.phase!=='lobby'&&qn.N?`<span class="prog" role="img" aria-label="Question ${qn.n} of ${qn.N} in the whole quiz" style="--p:${(S.phase==='final'||S.phase==='tiebreak'?1:qn.n/qn.N).toFixed(3)}"></span>`:''}</header>`;
   let body='',nextL='Next';
   if(S.phase==='lobby'){
    FX.seen={};
@@ -4734,10 +4927,11 @@ const Host={
   }else if(S.phase==='round'){
    const ci=q.r.indexOf(':'),rk=ci>0?q.r.slice(0,ci).trim():'',rt=ci>0?q.r.slice(ci+1).trim():q.r;
    const rno=this.roundNo(S.qi),md=this.mod(q),cast=this.rankList(),sc=Scenes.pick(rno,cast.length);
-   body=`<div class="roundc ident"><div class="rnum"><small>Round</small><b>${rno}</b></div><div class="rcin">${rk?`<div class="rk">${esc(rk)}</div>`:''}<h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:S.rline?`<p class="rline">${esc(S.rline)}</p>`:''}<div class="k">Question ${qn.n} of ${qn.N}${q.g?' · Double points':''}</div></div>
-    ${cast.length&&cast.length<=16?`<div class="parade" aria-hidden="true"><span class="pk">This round's scoreboard: ${esc(sc.t)}</span>${cast.map(([id,p],k)=>`<span class="pm" style="--k:${cast.length-1-k}">${Scenes.mc({n:p.name,m:p.m,hat:p.hat})}<small>${esc(p.name)}</small></span>`).join('')}</div>`:''}</div>`;nextL='First question';
+   const pc=cast.length,pcols=pc<=1?1:pc<=4?2:pc<=9?3:4,prows=Math.max(1,Math.ceil(pc/pcols)),par=pc&&pc<=16;
+   body=`<div class="roundc ident ${par?'withp':''}"><div class="rleft"><div class="rtop"><div class="rnum"><small>Round</small><b>${rno}</b></div>${rk?`<div class="rk">${esc(rk)}</div>`:''}</div><div class="rcin"><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:S.rline?`<p class="rline">${esc(S.rline)}</p>`:''}<div class="k">${rp.N} question${rp.N===1?'':'s'}<span class="dot"></span>round ${rno} of ${rp.R}</div></div></div>
+    ${par?`<div class="parade" aria-hidden="true" style="--cols:${pcols};--rows:${prows}"><span class="pk">This round's scoreboard: <b>${esc(sc.t)}</b></span><div class="pgrid">${cast.map(([id,p],k)=>`<span class="pm" style="--k:${pc-1-k}">${Scenes.mc({n:p.name,m:p.m,hat:p.hat})}<small>${esc(p.name)}</small></span>`).join('')}</div></div>`:''}</div>`;nextL='First question';
   }else if(S.phase==='question'||S.phase==='reveal'){
-   const rv=S.phase==='reveal',long=q.q.length>90;
+   const rv=S.phase==='reveal',long=q.q.length>90,short=q.q.length<=48;
    const opts=q.type==='who'?S.who.map(w=>w.n):q.type==='num'?null:q.o;
    const cnt=opts?opts.map(()=>0):null,pk=opts?opts.map(()=>[]):null;if(cnt)for(const[id,x]of Object.entries(S.ans)){cnt[x.a]=(cnt[x.a]||0)+1;if(pk[x.a]&&S.players[id])pk[x.a].push(S.players[id])}
    const tot=Object.keys(S.ans).length||1;
@@ -4757,15 +4951,21 @@ const Host={
    }
    const wa=S.who&&S.whoAns>=0?S.who[S.whoAns]:null;
    const whoTxt=rv&&q.type==='who'?(wa?`<div class="its"><span class="sav">${face(wa.n,wa.m)}</span><span>It's ${esc(wa.n)}!</span></div>`:`<div class="fact">${S.whoWin&&S.whoWin.length?'The family has spoken: '+esc(andList(S.whoWin.map(i=>S.who[i].n))):'Nobody voted'}</div>`):'';
-   body=`<div class="qwrap ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''}"><div class="qhead"><div><div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">All or nothing</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${rv&&S.goldHit&&S.gold===S.qi?`<span class="golden">Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}${rv&&S.hy?`<span class="hy">${esc(S.hy)}</span>`:''}${!rv&&!this.moreQ()&&!q.w&&this.qnum(S.qi).N>3?`<span class="hy">${esc(S.lastLine||(S.lastLine=this.hype('finalCountdown')))}</span>`:''}</div><h1 class="qtext ${long?'long':''}">${esc(q.q)}</h1></div>${rv?'':ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}</div>
-    ${rv&&S.goldHit&&S.gold===S.qi?`<div class="gbau" aria-hidden="true">${BAUBLE}<b>Golden bauble!</b><small>Secretly worth triple points</small></div>`:''}<div class="media">${mid}${rv&&q.f?`<div class="fact"><span class="fl">Did you know?</span>${esc(q.f)}</div>`:''}${whoTxt}${!rv&&S.hold?`<div class="hold"><b>Waiting for the music...</b><span>The clock starts when the host presses Start the clock</span></div>`:!rv?`<div class="got" id="got"></div>`:''}</div>${tiles}</div>`;
+   // widescreen: the question on the left; the clock and answered count (or, on the reveal, the fun fact) in a ruled column on the right; answers across the full width
+   const gb=rv&&S.goldHit&&S.gold===S.qi?`<div class="gbau" aria-hidden="true">${BAUBLE}<b>Golden bauble!</b><small>Secretly worth triple points</small></div>`:'';
+   const factH=rv&&q.f?`<div class="fact"><span class="fl">Did you know?</span>${esc(q.f)}</div>`:'';
+   const side=rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}`;
+   const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
+   const hold=!rv&&S.hold?`<div class="hold"><b>Waiting for the music...</b><span>The clock starts when the host presses Start the clock</span></div>`:'';
+   body=`<div class="qwrap ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} qt-${q.type}"><div class="qhead"><div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">All or nothing</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${rv&&S.goldHit&&S.gold===S.qi?`<span class="golden">Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}${rv&&S.hy?`<span class="hy">${esc(S.hy)}</span>`:''}${!rv&&!this.moreQ()&&!q.w&&this.qnum(S.qi).N>3?`<span class="hy">${esc(S.lastLine||(S.lastLine=this.hype('finalCountdown')))}</span>`:''}</div><h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
+    <div class="media">${wide}${hold}</div>${tiles}</div>`;
    if(S.hold)nextL='Start the clock';else nextL=rv?(q.w?'Show the bets':!this.moreQ()?'Final results':this.boardDue()?'Leaderboard':'Next question'):'Reveal now';
   }else if(S.phase==='board'){
    const rows=this.sceneRows();
    if(rows.length&&rows.length<=12){const sc=Scenes.pick(this.roundNo(S.qi),rows.length);
-    body=Scenes.html(sc,rows,{sub:`After question ${qn.n} of ${qn.N}`,line:S.mvline||S.bline,teams:S.teams?`<div class="steams">${this.teamScores().map(t=>`<span><i class="tsw" style="background:${TCOL[t.i]}"></i>${esc(t.n)}<b>${fmt(t.s)}</b></span>`).join('')}</div>`:''})}
+    body=Scenes.html(sc,rows,{sub:rp.n>=rp.N?`End of round ${rp.r}`:`Round ${rp.r}, after question ${rp.n} of ${rp.N}`,line:S.mvline||S.bline,teams:S.teams?`<div class="steams">${this.teamScores().map(t=>`<span><i class="tsw" style="background:${TCOL[t.i]}"></i>${esc(t.n)}<b>${fmt(t.s)}</b></span>`).join('')}</div>`:''})}
    else{const rl=this.rankList();
-   body=`<div class="board ${Math.min(rl.length,10)>6?'dense':''} ${S.bline?'hasl':''}" style="--n:${Math.min(rl.length,10)}"><div class="bhead"><h1>Leaderboard</h1><span>After question ${qn.n} of ${qn.N}</span></div>${S.bline?`<p class="bline">${esc(S.bline)}</p>`:''}<div class="sched">${rl.slice(0,10).map(([id,p],i)=>{const pr=S.prev[id];const mv=pr==null?0:pr-i;const gain=p.score-(S.ps&&typeof S.ps[id]==='number'?S.ps[id]:0);return`<div class="lb ${i<3?'m'+i:''}" style="--m:${Math.max(-9,Math.min(9,mv))};--d:${i*60}ms"><span class="r">${i+1}</span><span class="av">${this.avh(p)}</span><span class="nm">${esc(p.name)}</span><span class="ldr"></span><span class="d">${gain?`<span class="pts">+${fmt(gain)}</span>`:''}${mv>0?`<span class="up">up ${mv}</span>`:mv<0?`<span class="dn">down ${-mv}</span>`:''}</span><span class="s" data-from="${p.score-gain}" data-to="${p.score}">${fmt(p.score-gain)}</span></div>`}).join('')}</div>${rl.length>10?`<p class="more">and ${rl.length-10} more: check your phones</p>`:''}
+   body=`<div class="board ${Math.min(rl.length,10)>6?'dense':''} ${S.bline?'hasl':''}" style="--n:${Math.min(rl.length,10)}"><div class="bhead"><h1>Leaderboard</h1><span>${rp.n>=rp.N?`End of round ${rp.r}`:`Round ${rp.r}, after question ${rp.n} of ${rp.N}`}</span></div>${S.bline?`<p class="bline">${esc(S.bline)}</p>`:''}<div class="sched">${rl.slice(0,10).map(([id,p],i)=>{const pr=S.prev[id];const mv=pr==null?0:pr-i;const gain=p.score-(S.ps&&typeof S.ps[id]==='number'?S.ps[id]:0);return`<div class="lb ${i<3?'m'+i:''}" style="--m:${Math.max(-9,Math.min(9,mv))};--d:${i*60}ms"><span class="r">${i+1}</span><span class="av">${this.avh(p)}</span><span class="nm">${esc(p.name)}</span><span class="ldr"></span><span class="d">${gain?`<span class="pts">+${fmt(gain)}</span>`:''}${mv>0?`<span class="up">up ${mv}</span>`:mv<0?`<span class="dn">down ${-mv}</span>`:''}</span><span class="s" data-from="${p.score-gain}" data-to="${p.score}">${fmt(p.score-gain)}</span></div>`}).join('')}</div>${rl.length>10?`<p class="more">and ${rl.length-10} more: check your phones</p>`:''}
     ${S.teams?`<div class="teams">${this.teamScores().map(t=>`<div><span class="tsw" style="background:${TCOL[t.i]}"></span><span class="tn">${esc(t.n)}</span><span class="ts">${fmt(t.s)}</span><span class="tc">average of ${t.c}</span></div>`).join('')}</div>`:''}</div>`}
    nextL='Next question';
   }else if(S.phase==='final'){
@@ -4787,14 +4987,14 @@ const Host={
    nextL=this.fnextLabel()}
   }else if(S.phase==='wager'){
    const rl=this.rankList(),nb=Object.keys(S.bets||{}).length;
-   body=`<div class="wag"><div class="wagin"><p class="kicker">${esc(q.r)}</p><h1>Place your bets</h1>
+   body=`<div class="wag"><div class="wagin"><div class="wagl"><p class="kicker">${esc(q.r)}</p><h1>Place your bets</h1>
     <p class="lead">On your phone, bet nothing, or 10, 20 or 25% of the leader's score (up to ${fmt(Math.round(this.topScore()*.25))} points). Get it right and you win your bet. Get it wrong and you lose it.</p>
-    <div class="wchips">${rl.map(([id,p],i)=>`<div class="wc ${S.bets[id]?'in':''}" style="--i:${i}"><span class="av">${this.avh(p)}</span><span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span><span class="tk">${S.bets[id]?'Bet placed':'Thinking'}</span></div>`).join('')}</div>
-    <p class="wn">${nb} of ${rl.length} bets placed</p></div></div>`;
+    <p class="wn">${nb} of ${rl.length} bets placed</p></div>
+    <div class="wchips">${rl.map(([id,p],i)=>`<div class="wc ${S.bets[id]?'in':''}" style="--i:${i}"><span class="av">${this.avh(p)}</span><span class="nm">${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span><span class="tk">${S.bets[id]?'Bet placed':'Thinking'}</span></div>`).join('')}</div></div></div>`;
    nextL='Show the question';
   }else if(S.phase==='bets'){
    const rl=Object.entries(S.players).sort((a,b)=>(a[1].last?.bet||0)-(b[1].last?.bet||0)||a[1].name.localeCompare(b[1].name));
-   body=`<div class="bets"><h1>The bets are in</h1><div class="wgrid" style="--n:${rl.length}">${rl.map(([id,p],i)=>{const l=p.last||{},d=l.pts||0,bet=l.bet||0;
+   body=`<div class="bets"><h1>The bets are in</h1><div class="wgrid" style="--n:${rl.length};--cols:${rl.length<=6?rl.length:rl.length<=12?Math.ceil(rl.length/2):Math.ceil(rl.length/3)}">${rl.map(([id,p],i)=>{const l=p.last||{},d=l.pts||0,bet=l.bet||0;
     return`<div class="wcard ${d>0?'win':d<0?'lose':'zero'}" style="--i:${i}"><div class="av">${this.avh(p)}</div><div class="nm">${esc(p.name)}</div><div class="bt">${bet?(l.bp===25?'Max bet ':'Bet ')+fmt(bet):'Played safe'}</div><div class="dl">${d>0?'+'+fmt(d):d<0?'−'+fmt(-d):'±0'}</div><div class="ns">${fmt(p.score)}</div></div>`}).join('')}</div></div>`;
    nextL=this.moreQ()?'Leaderboard':'Final results';
   }else if(S.phase==='crk'){
@@ -4813,8 +5013,8 @@ const Host={
    const face=`<div class="faceoff">${tb.ids.map((id,i)=>`${i?'<span class="vs">v</span>':''}<div class="fo ${tb.step===2&&tb.win===id?'win':''} ${tb.step===1&&tb.ans[id]?'in':''}" style="--i:${i}"><div class="av">${this.avh(P(id))}</div><div class="nm">${esc(P(id).name)}</div>${tb.step===1?`<div class="st">${tb.ans[id]?'Locked in':'Thinking...'}</div>`:''}${tb.step===2?`<div class="gs">${tb.ans[id]?esc(fmtA(tb.ans[id].a,tb.q.q)):'No guess'}</div>`:''}</div>`).join('')}</div>`;
    if(tb.step===0){body=`<div class="sd"><div class="sdin"><div class="stampx">Sudden death</div><p class="lead">${esc(names)} are tied on ${fmt(P(tb.ids[0]).score)} points.</p>${face}<p class="cw">One question. Closest number wins.</p></div></div>`;nextL='Start the showdown'}
    else if(tb.step===1){
-    body=`<div class="qwrap"><div class="qhead"><div><div class="badges"><span class="golden">Sudden death</span></div><h1 class="qtext">${esc(tb.q.q)}</h1></div>${ring(tb.end-Date.now(),Math.ceil(Math.max(0,tb.end-Date.now())/1000))}</div><div class="media">${face}<div class="got">Only ${esc(names)} answer this one</div></div><div></div></div>`;nextL='Reveal now'}
-   else{body=`<div class="qwrap tbrev"><div class="qhead"><div><div class="badges"><span class="golden">Sudden death</span></div><h1 class="qtext long">${esc(tb.q.q)}</h1></div></div><div class="media"><div class="numans" id="numans">${esc(fmtA(tb.q.a,tb.q.q))}</div>${face}<div class="fact">${esc(P(tb.win).name)} wins the showdown</div></div><div></div></div>`;nextL='Back to the results'}
+    body=`<div class="qwrap sdq notiles"><div class="qhead"><div class="badges"><span class="golden">Sudden death</span></div><h1 class="qtext">${esc(tb.q.q)}</h1></div><div class="qside">${ring(tb.end-Date.now(),Math.ceil(Math.max(0,tb.end-Date.now())/1000))}<div class="got">Only ${esc(names)} answer this one</div></div><div class="media">${face}</div></div>`;nextL='Reveal now'}
+   else{body=`<div class="qwrap tbrev notiles rv"><div class="qhead"><div class="badges"><span class="golden">Sudden death</span></div><h1 class="qtext">${esc(tb.q.q)}</h1></div><div class="qside"><div class="numans" id="numans">${esc(fmtA(tb.q.a,tb.q.q))}</div><div class="fact">${esc(P(tb.win).name)} wins the showdown</div></div><div class="media">${face}</div></div>`;nextL='Back to the results'}
   }
   const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:'<button class="btn" data-a="again">Play again, same players</button>'}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&q&&!q.w&&this.moreQ()&&!this.boardDue()?this.strip():'<span class="hint">Space bar: next</span>'}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
@@ -4966,7 +5166,7 @@ const Player={
    <ol class="shl">${pl.map(p=>`<li class="${p.id===this.id?'me':''}"><span class="sp">${jt(p)?'=':''}${place(p)}</span><span class="sav">${face(p.n,p.m)}</span><span class="sn">${esc(p.n)}${p.id===this.id?' <small>(you)</small>':''}</span><span class="ss">${fmt(+p.s||0)}</span></li>`).join('')}</ol>
    <button class="btn big" data-a="sheetx">Back to the quiz</button></div></div>`},
  // twist badges above the question (short, one line each)
- badges(st,q){return`${st.lc?'<span class="golden lcall">Last call!</span>':''}${q.g?`<span class="golden">Double points</span>`:''}${MODS[q.m]?`<span class="golden mod">${esc(MODS[q.m].t)}${q.m==='catch'&&Array.isArray(q.cu)&&q.cu.includes(this.id)?': you score 1.5x!':''}</span>`:''}`},
+ badges(st,q){return`${q.rn?`<span class="qno">Round ${+q.rn} · Question ${+q.rq} of ${+q.rQ}</span>`:''}${st.lc?'<span class="golden lcall">Last call!</span>':''}${q.g?`<span class="golden">Double points</span>`:''}${MODS[q.m]?`<span class="golden mod">${esc(MODS[q.m].t)}${q.m==='catch'&&Array.isArray(q.cu)&&q.cu.includes(this.id)?': you score 1.5x!':''}</span>`:''}`},
  // answer buttons. Answers taken away by the 50:50 are hidden, not struck through, so the two that are left move up.
  // Five or six answers use compact rows (two columns when every answer is short) so they all fit on a small phone with large text.
  optsHtml(q,cut,can5050){const o=q.o||[],vis=o.map((_,i)=>i).filter(i=>!cut.includes(i)),n=vis.length,short=vis.every(i=>{const t=String(o[i]);return[...t].length<=20&&t.split(/\s+/).every(w=>[...w].length<=12)});
@@ -5024,7 +5224,7 @@ const Player={
     b=`<div class="center inn"><div><div class="bav">${face(mp.n||me.n,mp.m)}</div><h1>You're in, ${esc(mp.n||me.n)}</h1><p class="muted">Eyes on the TV. The quiz starts soon. ${+st.pl.length} playing.</p>${mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}
     ${st.teams?`<label>Your team</label><div class="pbtns tms">${st.teams.map((t,i)=>`<button data-a="settm" data-v="${i}" class="${mp.tm===i?'on':''}" style="--tc:${TCOL[i]}"><span class="tsw"></span>${esc(t)}</button>`).join('')}</div>`:''}
     <p style="margin-top:14px" class="row" ><button class="btn ghost sm" data-a="mcx">Change my mascot</button><button class="btn ghost sm" data-a="change">Not ${esc(mp.n||me.n)}? Pick again</button></p>${sheetBtn}</div></div>`}
-   else if(st.ph==='round'){b=`<div class="center"><div><div class="kicker">Get ready</div><h1 style="margin-top:10px">${esc(q?.r||'')}</h1>${mp&&mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}</div></div>`}
+   else if(st.ph==='round'){b=`<div class="center"><div><div class="kicker">Get ready</div><h1 style="margin-top:10px">${esc(q?.r||'')}</h1>${q&&q.rn?`<p class="qno">Round ${+q.rn} · ${+q.rQ} question${+q.rQ===1?'':'s'}</p>`:''}${mp&&mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}</div></div>`}
    else if(st.ph==='question'&&q){
     const mine=this.picked[st.qi]??null,got=(st.got||[]).includes(this.id);
     if(mine!=null||got){
@@ -5152,7 +5352,7 @@ const Remote={
   else{
    const q=st.q,pl=st.pl||[];let info='',waitL='',extra='';
    if(ph==='question'){const got=new Set(st.got||[]),left=pl.filter(p=>!got.has(p.id));
-    info=`<div class="rq"><div class="rmeta">Question ${+q.qn} of ${+q.qN}<span class="sep"></span>${st.hold?'<b>Clock stopped</b>':`<b id="rt">${Math.max(0,Math.ceil((this.deadline-Date.now())/1000))}</b>s`}</div><div class="rqt">${esc(q.q)}</div>${q.cue?`<div class="cue">${esc(q.cue)}</div>`:''}</div>`;
+    info=`<div class="rq"><div class="rmeta">${q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:`Question ${+q.qn} of ${+q.qN}`}<span class="sep"></span>${st.hold?'<b>Clock stopped</b>':`<b id="rt">${Math.max(0,Math.ceil((this.deadline-Date.now())/1000))}</b>s`}</div><div class="rqt">${esc(q.q)}</div>${q.cue?`<div class="cue">${esc(q.cue)}</div>`:''}</div>`;
     waitL=left.length?`<h3>Still to answer (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}${p.h?' <i>extra help</i>':''}</span>`).join('')}</div>`:'<h3>Everyone has answered</h3>';
     extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="more">+10 seconds</button><button class="btn ghost" data-a="cmd" data-c="skip">Skip question</button></div>`}
    else if(ph==='lobby'){const w=(st.ros||[]).filter(r=>!r.c).map(r=>r.n);info=`<div class="rq"><div class="rqt">${+pl.length} in the room</div></div>`;waitL=w.length?`<h3>Waiting for</h3><div class="rchips">${w.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:'<h3>Everyone is here</h3>'}
@@ -5160,7 +5360,7 @@ const Remote={
    else if(ph==='crk'&&st.crk){info=`<div class="rq"><div class="rqt">${esc(this.names(st.crk.ids).map(p=>p.n).join(' vs '))}</div></div>`}
    else if(ph==='tiebreak'&&st.tb){info=`<div class="rq"><div class="rqt">${esc(this.names(st.tb.ids).map(p=>p.n).join(' vs '))}</div></div>`}
    if(ph==='reveal'&&st.undo)extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="undo">Oops, go back</button></div>`;
-   if(q&&(ph==='round'||ph==='reveal'||ph==='bets')){info=`<div class="rq"><div class="rmeta">${ph==='round'?esc(q.r):'Question '+(+q.qn)+' of '+(+q.qN)}</div>${ph!=='round'?`<div class="rqt">${esc(q.q)}</div>`:''}</div>`}
+   if(q&&(ph==='round'||ph==='reveal'||ph==='bets')){info=`<div class="rq"><div class="rmeta">${ph==='round'?(q.rn?`Round ${+q.rn}: `:'')+esc(q.r)+(q.rQ?` <span class="sep"></span>${+q.rQ} question${+q.rQ===1?'':'s'}`:''):q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:'Question '+(+q.qn)+' of '+(+q.qN)}</div>${ph!=='round'?`<div class="rqt">${esc(q.q)}</div>`:''}</div>`}
    const tuneCue=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue),cur=tuneCue?+tuneCue[1]:0;
    if(cur&&!this.tunes&&['round','question','reveal'].includes(ph))this.tunes=true;
    const asks=(st.ask||[]).filter(x=>x&&typeof x.id==='string').map(x=>`<div class="card rask"><p>A new phone wants to be <b>${esc(x.n)}</b>. Allow?</p><div class="rrow"><button class="btn" data-a="cmd" data-c="allow" data-v="${esc(x.id)}">Allow</button><button class="btn ghost" data-a="cmd" data-c="deny" data-v="${esc(x.id)}">No</button></div></div>`).join('');
