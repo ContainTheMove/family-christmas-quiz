@@ -1534,6 +1534,174 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .mcg button .mc{width:56px;height:56px}
 @media(max-height:680px){.mcg button{min-height:76px}.mcg button .mc{width:48px;height:48px}}
 @media(min-width:560px){.mcg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* ===== game shows (TV) ===== */
+.gs{row-gap:2.2vh}
+.gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
+.gs .gst b{font-family:var(--disp);font-weight:900;color:var(--red)}
+.gsub{font-size:var(--ess);font-weight:500;color:var(--ink2);margin:1.2vh 0 0;line-height:1.25}
+.gs h1{font-size:min(4.6vw,8.2vh)}
+.sp h1{font-size:min(3.8vw,6.6vh)}
+.gsart{width:max(150px,min(18vw,30vh));height:auto;display:block}
+.gsi .lead{max-width:40ch}
+.gsi h1{font-size:min(4.6vw,8vh)}
+/* a row of everyone playing */
+.gstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(4.6em,100%),1fr));gap:1vh 1vw;border-top:1px solid var(--ink);padding-top:1.6vh;font-size:var(--ess)}
+.gsw{display:grid;justify-items:center;text-align:center;line-height:1.1;min-width:0}
+.gsw .av{display:inline-flex;position:relative;font-size:1.2em}
+.gsw .nm{font-weight:700;margin-top:.2em;max-width:100%;overflow-wrap:anywhere}
+.gsw .gs{font-size:max(16px,2.4vh);font-weight:800;color:var(--green);line-height:1.2;white-space:nowrap}
+.gsw .gs:empty{display:none}
+.gsw.on .av::after{content:"✓";position:absolute;right:-.15em;bottom:-.1em;width:1.05em;height:1.05em;display:grid;place-items:center;border-radius:50%;background:var(--green);color:var(--paper);font-size:.42em;font-weight:900;box-shadow:0 0 0 2px var(--paper)}
+.gsw.on .gs:not(:empty)::before{content:"✓ "}
+.gsw.off .gs{color:var(--mut)}
+.gstrip.many .av{font-size:1.1em}
+/* The Lonely Sprout: the answers to tap, then the draining columns */
+.sp{grid-template-rows:auto auto auto auto}
+.sptiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2vh 1vw}
+.sptile{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,8.6vh);padding:.25em .5em;background:var(--card);box-shadow:inset 0 0 0 1px #1d1a1666;font-size:var(--ess);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.sptile:nth-child(4n+1){background:var(--tr)}.sptile:nth-child(4n+2){background:var(--tm)}.sptile:nth-child(4n+3){background:var(--tg)}
+.spr{grid-template-rows:auto minmax(0,1fr) auto}
+/* the reveal: one row per answer picked, worst first; each bar drains from 100 to its elves as the number counts down */
+.sprows{display:grid;align-content:start;gap:max(3px,.5vh);font-size:var(--ess)}
+.sprow{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) 3.4ch minmax(0,auto);align-items:center;column-gap:1.2vw;min-height:1.3em}
+.sprow .w{font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.sprow .spbar{position:relative;height:1em;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);overflow:hidden}
+.sprow .spbar i{position:absolute;inset:2px;background:var(--green);transform-origin:left;transform:scaleX(var(--v));animation:spd 1.4s cubic-bezier(.3,.1,.3,1) var(--d) both}
+@keyframes spd{from{transform:scaleX(1)}}
+.sprows.still .spbar i,.sprows.still .spbar em{animation:none}
+.sprow .spbar em{position:absolute;left:.5em;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:max(16px,.7em);white-space:nowrap;animation:fade .3s calc(var(--d) + 1.3s) both}
+.sprow.bad .spbar i{background:var(--redt);animation:none;transform:none}
+.sprow.bad .spbar em{color:var(--red)}
+.sprow.lone .spbar em{left:auto;right:.5em;color:var(--green)}
+.sprow .cn{font-family:var(--disp);font-weight:900;font-size:1.2em;line-height:1;text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.sprow.bad .cn{color:var(--red)}.sprow.lone .cn{color:var(--green)}
+.sprow .who{display:flex;align-items:center;font-size:.6em;min-width:5em}
+.sprow .who .rd,.sprow .who>span{margin-right:-.25em}
+.sprow .who i{font-style:normal;font-weight:700;margin-left:.5em;font-size:.8em}
+.spno{font-size:max(16px,2.6vh);color:var(--ink2);margin:0;line-height:1.3}
+.spno b{color:var(--ink)}
+/* Behind the Advent Doors */
+.pic h1{font-size:min(3.6vw,6.6vh)}
+.gsi>.gstrip{grid-area:cast}
+.pic{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"l art" "strip strip";grid-template-rows:minmax(0,1fr) auto;align-items:center}
+.pic>.gml{grid-area:l}.pic>.gart{grid-area:art;display:grid;place-items:center}.pic>.gstrip{grid-area:strip}
+.ptiles{margin-top:2.4vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ptiles .tile{min-height:max(56px,9.5vh);font-size:var(--ess)}
+.pframe{position:relative;aspect-ratio:1;overflow:hidden;background:var(--paper)}
+.tv .pframe{width:min(100%,48vh);box-shadow:0 0 0 4px var(--ink),8px 8px 0 4px var(--ink)}
+.pframe .pimg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.doors{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);perspective:900px}
+.door{display:grid;place-items:center;font-style:normal;background:var(--card);box-shadow:inset 0 0 0 1px #1d1a1680;transform-origin:left center;transition:transform .55s cubic-bezier(.4,.1,.5,1),opacity .55s .15s}
+.door.d1{background:var(--tr)}.door.d2{background:var(--tm)}.door.d3{background:var(--tg)}
+.door:nth-child(n+5):nth-child(-n+8).d0{background:var(--tm)}.door:nth-child(n+5):nth-child(-n+8).d2{background:var(--card)}
+.door:nth-child(n+13).d1{background:var(--tg)}.door:nth-child(n+13).d3{background:var(--tr)}
+.door b{font-family:var(--disp);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:min(3.4vw,5.6vh);color:var(--ink);line-height:1}
+.door.op{transform:rotateY(-100deg);opacity:0;pointer-events:none}
+.pic.rv .door{transition-duration:.8s}
+/* The Fireside Chair */
+.seat{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l lad";align-items:start;column-gap:3vw}
+.seat>.ladder{grid-area:lad}
+.seatwho{display:flex;align-items:center;gap:.5em;font-size:var(--ess);font-weight:700;margin-top:1vh}
+.seatwho .av{display:inline-flex;font-size:1.4em;position:relative}
+.seat h1.sq{font-size:min(3.6vw,6.4vh);line-height:1.08;margin-top:1.6vh;max-width:28ch}
+.seat .sq2{font-size:var(--ess);color:var(--ink2);margin:1vh 0 0}
+.stiles{margin-top:2.6vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.stiles .tile{min-height:max(60px,10vh);font-size:max(var(--ess),min(2vw,4vh))}
+.stiles .tile.sel{background:var(--mus);box-shadow:inset 0 0 0 3px var(--ink),5px 5px 0 var(--ink)}
+.stiles .tile.cut{opacity:.22}
+.stiles .vb{margin-left:auto;display:flex;align-items:center;gap:.4em;font-family:var(--disp);font-size:.8em;flex:none}
+.stiles .vb i{display:block;width:calc(var(--w) * 4.4em);height:.5em;background:var(--ink);min-width:2px}
+.stiles .tile .ok.fa{color:var(--ink);border-color:var(--ink)}
+.stiles .tile .ok.no2{color:var(--ink2);border-color:var(--ink2)}
+.ladder{min-width:min(21vw,300px);border-left:1px solid var(--ink);padding-left:2vw;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2.4vh}
+.ladder ol{list-style:none;margin:0;padding:0;display:grid;gap:.8vh;font-size:var(--ess)}
+.ladder li{position:relative;display:grid;grid-template-columns:1.6em 1fr;align-items:center;padding:.3em .6em;font-family:var(--disp);line-height:1}
+.ladder li .n{font-weight:600;color:var(--ink2)}
+.ladder li b{font-weight:900;text-align:right;font-size:1.25em}
+.ladder li small{grid-column:1/-1;font-family:var(--body);font-size:max(15px,2vh);font-weight:700;color:var(--ink2);text-align:right;margin-top:.2em}
+.ladder li.net{border-bottom:2px solid var(--ink)}
+.ladder li.done b{color:var(--green)}
+.ladder li.done b::before{content:"✓ ";font-size:.8em}
+.ladder li.cur{background:var(--ink);color:var(--paper)}
+.ladder li.cur .n,.ladder li.cur small{color:var(--paper)}
+.lifes{display:grid;gap:1vh;font-size:max(16px,2.6vh);font-weight:800}
+.lifes span{padding:.35em .6em;box-shadow:inset 0 0 0 2px var(--ink);text-align:center;background:var(--card)}
+.lifes span.used{text-decoration:line-through;color:var(--mut);box-shadow:inset 0 0 0 1px #1d1a1666;background:none}
+.seatpick{display:grid;justify-items:center;gap:1.2vh;text-align:center}
+.seatpick .sn{font-family:var(--disp);font-weight:800;font-size:max(var(--ess),min(2.4vw,4.4vh));margin:0;line-height:1.1}
+.chairw{position:relative;width:max(170px,min(20vw,34vh))}
+.chair{display:block;width:100%;height:auto}
+.chairw .cav{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:min(4.2vw,7.4vh);display:inline-flex}
+/* Presents under the Tree */
+.gbox{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l board";column-gap:3vw;align-items:start}
+.gbox>.vboard{grid-area:board}
+.gbox h1 .val{color:var(--red)}
+.presents{display:grid;grid-template-columns:repeat(min(6,var(--n)),minmax(0,1fr));gap:1.6vh 1.2vw;margin-top:3vh;max-width:min(100%,108vh)}
+.presents:has(.pres:nth-child(13)){grid-template-columns:repeat(8,minmax(0,1fr))}
+.pres{position:relative;aspect-ratio:1/.86;background:var(--c);box-shadow:inset 0 0 0 3px var(--ink);display:grid;place-items:center;font-size:var(--ess)}
+.pres::before,.pres::after{content:"";position:absolute;background:var(--paper);opacity:.9}
+.pres::before{left:calc(50% - .35em);width:.7em;top:3px;bottom:3px}
+.pres::after{top:calc(50% - .35em);height:.7em;left:3px;right:3px}
+.pres.c1{--c:var(--green)}.pres.c2{--c:var(--mus)}.pres.c0{--c:var(--red)}
+.pres .no{position:absolute;left:.25em;top:.25em;z-index:1;min-width:1.6em;padding:.12em .3em;background:var(--card);box-shadow:inset 0 0 0 2px var(--ink);font-family:var(--disp);font-weight:900;text-align:center;line-height:1}
+.pres .ow{position:absolute;right:.15em;bottom:.15em;z-index:1;display:inline-flex;font-size:1.2em}
+.pres.op{background:var(--card)}
+.pres.op::before,.pres.op::after{display:none}
+.pres .v{position:relative;z-index:1;font-family:var(--disp);font-weight:900;font-size:1.5em;line-height:1}
+.pres.op{place-items:end center;padding-bottom:.18em}
+.pres.op .ow{font-size:.95em;top:.2em;bottom:auto;right:.2em}
+.pres.cur{box-shadow:inset 0 0 0 3px var(--ink),6px 6px 0 var(--ink);background:var(--must);animation:thunk .4s both;--st:translate(0,0)}
+.pres.last:not(.op){outline:3px dashed var(--ink);outline-offset:4px}
+.vboard{border-left:1px solid var(--ink);padding-left:2vw;min-width:min(17vw,250px)}
+.vboard .kicker{margin:0 0 1vh}
+.vboard ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto);gap:.6vh 1vw}
+.vboard ol:has(li:nth-child(13)){grid-template-rows:repeat(var(--r,9),auto)}
+.vboard li{font-family:var(--disp);font-weight:800;font-size:var(--ess);text-align:right;padding:.15em .4em;line-height:1.05;background:var(--tg)}
+.vboard li.hi{background:var(--tr)}
+.vboard li.gone{background:none;color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
+.gsd h1{font-size:min(4.4vw,7.8vh)}
+@media(max-height:800px){.gs h1{font-size:min(4.2vw,7.4vh)}.sp h1,.pic h1{font-size:min(3.6vw,6.4vh)}.sptile{min-height:max(44px,7.4vh)}.chairw{width:max(150px,min(18vw,28vh))}.gstrip{padding-top:1.1vh}.gs{row-gap:1.6vh}.presents{margin-top:2vh}}
+
+/* ===== game shows (phones) ===== */
+.ph .gtip{font-family:var(--disp);font-style:italic;font-size:17px;color:var(--ink2);margin:0;text-align:center}
+.spq,.picq,.seatq,.seatc,.boxq,.offer{display:flex;flex-direction:column;gap:12px}
+.spb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.spb button{min-height:58px;padding:6px 8px;background:var(--card);box-shadow:inset 0 0 0 2px var(--ink);font-size:17px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.spb button:nth-child(4n+1){background:var(--tr)}.spb button:nth-child(4n+2){background:var(--tm)}.spb button:nth-child(4n+3){background:var(--tg)}
+.spb button:active{transform:scale(.98)}
+.ph .pframe{width:min(100%,38vh,330px);margin:0 auto;box-shadow:0 0 0 3px var(--ink)}
+.ph .pframe.sm{width:min(60%,160px);margin:8px auto}
+.ph .door b{font-size:22px}
+.pworth{text-align:center;margin:0;font-size:18px;font-weight:600}
+.pworth b{font-family:var(--disp);font-weight:900;font-size:26px;color:var(--red)}
+.pdgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pdgrid button{min-height:64px;font-size:18px;gap:10px;width:100%}
+.pdgrid button .k{width:44px}
+.pdgrid button .k b{font-size:24px}
+.seatq .pbtns button{min-height:62px}
+.seatq .vp{margin-left:auto;align-self:center;font-family:var(--disp);font-weight:900;font-size:22px}
+.life{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.life .btn{min-height:56px;border:2px solid var(--ink);font-size:17px;padding:6px 8px}
+.life .btn[disabled]{text-decoration:line-through;border-color:#1d1a1650;background:none}
+.walk{min-height:52px;width:100%}
+.gsbtns{display:grid;gap:12px;margin-top:6px}
+.seatc .lt,.center .lt{margin:0 auto}
+.seatc h1{text-align:center;font-size:44px}
+.bxg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bxg button{position:relative;aspect-ratio:1/.9;min-height:64px;display:grid;place-items:center;align-content:center;background:var(--c);color:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);padding:4px}
+.bxg button.c0{--c:var(--red)}.bxg button.c1{--c:var(--green)}.bxg button.c2{--c:var(--mus);color:var(--ink)}
+.bxg button b{font-family:var(--disp);font-weight:900;font-size:30px;line-height:1}
+.bxg button small{font-size:12px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.bxg button.tk{background:var(--paper2);color:var(--ink2);box-shadow:inset 0 0 0 1px #1d1a1666}
+.pres1{display:inline-grid;place-items:center;width:96px;aspect-ratio:1/.9;margin:0 auto 12px;background:var(--c);box-shadow:inset 0 0 0 3px var(--ink);color:var(--paper)}
+.pres1.c0{--c:var(--red)}.pres1.c1{--c:var(--green)}.pres1.c2{--c:var(--mus);color:var(--ink)}
+.pres1 b{font-family:var(--disp);font-weight:900;font-size:40px}
+.offer h1{font-size:54px;text-align:center;color:var(--red)}
+.offer .grule{text-align:center}
+.res .kicker{margin-bottom:6px}
+.res.ok .kicker{color:var(--paper)}
+@media(max-width:370px){.spb button{font-size:16px;min-height:56px}.bxg button b{font-size:26px}}
+.ph .kicker .sep{display:inline-block;width:.28em;height:.28em;margin:0 .5em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
 
 </style>
 </head>
@@ -4101,6 +4269,9 @@ const SAMPLE=[
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'🏠 👦 😱 ✈️',o:['Home Alone','The Santa Clause','Elf','Nativity!'],a:0,t:20,f:'The family fly to Paris without Kevin. Mum gets home in a van with a polka band led by John Candy.'},
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the song from the emojis',e:'🎁 ❤️ ➡️ 🗑️',o:['Last Christmas','Mistletoe and Wine','Step into Christmas','Stay Another Day'],a:0,t:20,f:'Band Aid kept it off No.1 in 1984. It finally became Christmas No.1 in 2023, 39 years later.'},
 
+ // Game show: Behind the Advent Doors (name the picture as 16 advent doors open; the sooner you're right, the more you score)
+ {type:'game',g:'pic',q:'Behind the Advent Doors',s:2},
+
  // Hometowns: one question per household. Each fact checked against a published source in December 2026.
  {r:'Hometowns',type:'mc',q:'Hemel\'s Magic Roundabout circles a central island with how many mini roundabouts?',cue:'Host: Kerry and Graham, no conferring!',e:'🔄 🚗',o:['4','5','6','8'],a:2,t:20,f:'Six, one for each of the old junctions. It opened in 1973 and was officially named after the Plough pub.'},
  {r:'Hometowns',type:'mc',q:'Oundle School was founded in 1556 and is still linked to which London livery company?',cue:'Host: Carol and Keith, no conferring!',e:'🎓',o:['The Grocers','The Fishmongers','The Goldsmiths','The Butchers'],a:0,t:20,f:'Founder Sir William Laxton was Lord Mayor of London and Master of the Grocers\' Company, which still supports the school.'},
@@ -4135,8 +4306,8 @@ const SAMPLE=[
  {r:'Family says',type:'word',q:'Sum up Christmas Day in one word',e:'🎄',o:['Cosy','Chaotic','Magical','Delicious','Noisy','Sleepy','Merry','Busy'],t:25},
  {r:'Family says',type:'word',q:'What\'s the best thing on the Christmas dinner plate?',e:'🍽️',o:['Sprouts','Roast potatoes','Pigs in blankets','Turkey','Stuffing','Gravy','Yorkshire pudding','Cranberry sauce'],t:25},
 
- // Party game: the blind minute (press when you think 60 seconds have passed; no clocks)
- {type:'game',g:'blind',q:'The blind minute',s:60},
+ // Game show: The Lonely Sprout (tap a right answer that hardly any of our 100 elves said; lowest total wins)
+ {type:'game',g:'pts',q:'The Lonely Sprout',s:2},
 
  // Christmas dinner (double points round)
  {r:'Christmas dinner',m:'double',type:'mc',q:'Turkeys originally come from which part of the world?',e:'🦃',o:['North America','Turkey','India','Scandinavia'],a:0,t:20,f:'Europeans muddled them up with guinea fowl. In Turkey the bird is called "hindi", meaning from India!'},
@@ -4145,6 +4316,9 @@ const SAMPLE=[
  // Closest wins (catch-up round: the bottom half score one and a half times the points). Phones tap one of five numbers made from the answer.
  {r:'Closest wins',m:'catch',type:'num',q:'Across all twelve days of the song, how many gifts does my true love give in total?',e:'🎁 × 12',a:364,t:20,f:'1, then 3, then 6, then 10... it adds up to 364. One for nearly every day of the year.'},
  {r:'Closest wins',m:'catch',type:'num',q:'In what year was the first commercial Christmas card sent?',e:'💌',a:1843,t:20,f:'Henry Cole had 1,000 printed at a shilling each. Same year as A Christmas Carol. It was judged a flop!'},
+
+ // Game show: Presents under the Tree (everyone opens a present; Scrooge makes whoever is last an offer). A catch-up near the end.
+ {type:'game',g:'box',q:'Presents under the Tree',s:400},
 
  // Family round (players vote for each other)
  {r:'The family round',type:'who',q:'Who would make the best elf in Santa\'s workshop?',e:'🧝',t:20},
@@ -4354,15 +4528,28 @@ const WORDS_ANY=['Family','Food','Presents','Telly','Games','Snow','Sleep','Crac
 // Reflex games (tap as fast as you can, react to a flash) were left out on purpose: young thumbs win those every time.
 // These three reward a good sense of time or a lucky hunch, which grandparents do at least as well as anyone.
 const GAMES={
- blind:{t:'The blind minute',k:'Party game',s:60,min:20,max:90,
+ blind:{t:'The blind minute',k:'Party game',s:60,min:20,max:90,lab:'Target in seconds',u:s=>s+' seconds',
   d:s=>`Everyone presses the big red button on their phone when they think ${s} seconds have passed. No clocks, no counting out loud. Closest wins.`,
   ph:s=>`Press the button when you think ${s} seconds have passed. No peeking at a clock!`},
- hold:{t:'Hold your nerve',k:'Party game',s:7,min:3,max:15,
+ hold:{t:'Hold your nerve',k:'Party game',s:7,min:3,max:15,lab:'Target in seconds',u:s=>s+' seconds',
   d:s=>`Press and hold the button on your phone, then let go when you think exactly ${s} seconds have passed. Closest wins.`,
   ph:s=>`Hold the button down, then let go at exactly ${s} seconds.`},
- hilo:{t:'Higher or lower',k:'Party game',s:5,min:3,max:7,
+ hilo:{t:'Higher or lower',k:'Party game',s:5,min:3,max:7,lab:'Cards to call',u:s=>s+' cards',
   d:s=>`A row of cards on the TV. Before each card turns over, say whether it will be higher or lower on your phone. Get one wrong and you're out. Most in a row wins (${s} cards to call).`,
-  ph:()=>`Will the next card be higher or lower?`}
+  ph:()=>`Will the next card be higher or lower?`},
+ // game shows: our own mini-games in the style of famous telly formats (the format only: our names, look and questions)
+ pts:{t:'The Lonely Sprout',k:'In the style of a certain teatime quiz',s:2,min:1,max:3,lab:'Categories to play',u:s=>s+(s>1?' categories':' category'),
+  d:s=>`We asked 100 elves to name as many as they could. Tap a right answer that hardly any of them said: the fewer elves, the better. A wrong answer counts as 100. Lowest total after ${s>1?s+' categories':'one category'} wins.`,
+  pz:()=>'Prizes: <b>300</b>, <b>200</b> and <b>100</b> points'},
+ pic:{t:'Behind the Advent Doors',k:'In the style of a certain picture puzzle show',s:2,min:1,max:3,lab:'Pictures',u:s=>s+(s>1?' pictures':' picture'),
+  d:s=>`A Christmas picture hides behind 16 advent doors, and they open one by one on your phone and the TV. Tap what you think it is: one guess ${s>1?'per picture':'only'}. The sooner you are right, the more you score.`,
+  pz:()=>'Right with every door shut: <b>200</b>. Each open door: <b>10</b> fewer'},
+ seat:{t:'The Fireside Chair',k:'In the style of a certain big-money quiz',s:1,min:1,max:2,lab:'Turns in the chair',u:s=>s+(s>1?' turns':' turn'),
+  d:()=>`One player takes the Fireside Chair and climbs five questions, each harder than the last. Two lifelines: Ask the family and 50:50. Stop any time and keep your points. Everyone else is the audience and scores for every right vote.`,
+  pz:()=>'The ladder: <b>50</b>, <b>100</b>, <b>200</b>, <b>350</b>, <b>500</b>. Right votes: <b>50</b> each'},
+ box:{t:'Presents under the Tree',k:'In the style of a certain box-opening show',s:400,min:200,max:500,lab:'Top prize in points',u:s=>'top prize '+s,
+  d:()=>`Everyone picks a present on their phone. Each one hides some points, and they are opened one by one on the TV. Last of all, Scrooge makes whoever is last on the scoreboard an offer: keep their present, or take the money?`,
+  pz:s=>`Prizes from <b>0</b> to <b>${s}</b> points`}
 };
 const GM_PRIZE=[300,200,100],GM_CD=4000,TB_S=10;
 // playing cards for Higher or lower (2 to 10, then Jack, Queen, King, Ace high)
@@ -4645,7 +4832,7 @@ const Host={
    document.body.classList.remove('tv');
   // only playable questions are numbered, so the numbers match "N questions are ready" (crackers and empty photo slots are not)
   const q=this.quiz;let last=null,qn=0;
-  const rows=q.map((x,i)=>{if(x.type==='game'){const G=GAMES[x.g];return`<button class="qrow crkq gmq" data-a="edit" data-i="${i}"><span class="n" aria-hidden="true"></span><span class="t">Party game: ${esc(G.t)}${x.g==='hilo'?` (${x.s} cards)`:` (${x.s} seconds)`}</span><span class="tag g">Game</span></button>`}
+  const rows=q.map((x,i)=>{if(x.type==='game'){const G=GAMES[x.g];return`<button class="qrow crkq gmq" data-a="edit" data-i="${i}"><span class="n" aria-hidden="true"></span><span class="t">${isGS(x.g)?'Game show':'Party game'}: ${esc(G.t)} (${esc(G.u(x.s))})</span><span class="tag g">Game</span></button>`}
    if(x.type==='crk')return`<button class="qrow crkq" data-a="edit" data-i="${i}"><span class="n" aria-hidden="true"></span><span class="t">Christmas cracker break${x.j?': '+esc(x.j):''}</span><span class="tag">Cracker</span></button>`;let h='';if(x.r!==last){h=`<div class="rhead">${esc(x.r||'Untitled round')}${MODS[x.m]?` <span class="tag g">${esc(MODS[x.m].t)}</span>`:''}</div>`;last=x.r}
    const tl={mc:'Choice',tf:'True/false',num:'Closest',word:'Family says',who:Number.isInteger(x.ans)?"Who's this?":'Family vote'}[x.type]||x.type;
    return h+`<button class="qrow" data-a="edit" data-i="${i}"><span class="n">${this.isQ(x)?++qn:''}</span><span class="t">${esc(x.q)}${x.e?' '+esc(x.e):''}</span><span class="row" style="gap:4px">${x.ph&&!x.img?'<span class="tag nopic">Add a photo or it is skipped</span>':''}${x.img?'<span class="tag">Photo</span>':''}${x.w?'<span class="tag g">Wager</span>':''}${x.g?'<span class="tag g">Double</span>':''}<span class="tag">${tl}</span></span></button>`}).join('');
@@ -4745,11 +4932,11 @@ const Host={
    $('.modal .card').classList.toggle('ecrk',t==='crk'||t==='game');
    $('#eCrk').innerHTML=t==='crk'?`<p class="note" style="margin-top:10px">Two random players get a 3, 2, 1 countdown and a big PULL button on their phones. The cracker picks the winner at random from everyone who pulls in time (so speed doesn't matter): a paper hat and 50 points, then the TV tells the joke. Leave the joke blank to pick one at random.</p>
     <label for="eJ">Joke (optional)</label><input id="eJ" value="${esc(d.j||'')}" maxlength="120" placeholder="e.g. What do you call a cat on the beach at Christmas?"><label for="eP">Punchline</label><input id="eP" value="${esc(d.p||'')}" maxlength="120" placeholder="e.g. Sandy Claws.">`
-    :t==='game'?`<p class="note" style="margin-top:10px">A short break between rounds where everyone plays at once, about a minute. Nobody types and speed of fingers doesn't matter. The top three win 300, 200 and 100 points.</p>
-    <label for="eG2">Game</label><select id="eG2">${Object.entries(GAMES).map(([k,G])=>`<option value="${k}" ${d.g===k?'selected':''}>${esc(G.t)}</option>`).join('')}</select><p class="note" id="eGd"></p>
+    :t==='game'?`<p class="note" style="margin-top:10px">A break between rounds where everyone plays at once: a party game takes about a minute, a game show two or three. Nobody types and speed of fingers doesn't matter.</p>
+    <label for="eG2">Game</label><select id="eG2">${[['Party games',k=>!isGS(k)],['Game shows',isGS]].map(([l,f])=>`<optgroup label="${l}">${Object.entries(GAMES).filter(([k])=>f(k)).map(([k,G])=>`<option value="${k}" ${d.g===k?'selected':''}>${esc(G.t)}</option>`).join('')}</optgroup>`).join('')}</select><p class="note" id="eGd"></p>
     <label for="eGs" id="eGl">Seconds</label><input id="eGs" type="number" min="3" max="90" value="">`:'';
-   if(t==='game'){const gs=()=>{const G=GAMES[$('#eG2').value],el=$('#eGs');el.min=G.min;el.max=G.max;$('#eGl').textContent=($('#eG2').value==='hilo'?'Cards to call':'Target in seconds')+` (${G.min} to ${G.max})`;
-     const v=parseInt(el.value,10);if(!(v>=G.min&&v<=G.max))el.value=$('#eG2').value===d.g&&d.s?d.s:G.s;$('#eGd').textContent=G.d(+el.value||G.s)};$('#eG2').onchange=gs;$('#eGs').oninput=()=>{const G=GAMES[$('#eG2').value];$('#eGd').textContent=G.d(+$('#eGs').value||G.s)};gs()}
+   if(t==='game'){const gs=()=>{const G=GAMES[$('#eG2').value],el=$('#eGs');el.min=G.min;el.max=G.max;$('#eGl').textContent=G.lab+` (${G.min} to ${G.max})`;
+     const v=parseInt(el.value,10);if(!(v>=G.min&&v<=G.max))el.value=$('#eG2').value===d.g&&d.s?d.s:G.s;gd()};const gd=()=>{const G=GAMES[$('#eG2').value],v=+$('#eGs').value||G.s;$('#eGd').textContent=G.d(v)+' '+(G.pz?G.pz(v):'Prizes: 300, 200 and 100 points').replace(/<[^>]+>/g,'')+'.'};$('#eG2').onchange=gs;$('#eGs').oninput=gd;gs()}
    if(t==='tf'){$('#eOpts').innerHTML=`<label>Correct answer</label><div class="row"><label class="o"><input type="radio" name="eA" value="0" ${d.a!==1?'checked':''} style="width:auto"> True</label><label class="o"><input type="radio" name="eA" value="1" ${d.a===1?'checked':''} style="width:auto"> False</label></div>`}
    else if(t==='num'){const no=Array.isArray(d.o)&&d.o.every(v=>v!==''&&isFinite(Number(v)))?d.o.join(', '):'';
     $('#eOpts').innerHTML=`<p class="note" style="margin-top:10px">Nobody types: phones show a few numbers to tap, smallest first. The right number scores 1,000 and the numbers either side of it score 300 (close!).</p>
@@ -4899,7 +5086,8 @@ const Host={
   }
   // party games and the sudden death: a phone sends only its result, timed on the phone from its own Go! (never the TV's clock)
   else if(m.t==='gm'){const G=S.phase==='game'?S.gm:S.phase==='tiebreak'?S.tb:null;if(!p||!G||G.step!==1||m.r!==G.id||!G.ids.includes(m.id))return;p.seen=Date.now();
-   if(G.g==='hilo'){if(G.sub!=='v'||m.c!==G.k||G.out[m.id]||G.v[m.id]||(m.v!=='h'&&m.v!=='l'))return;G.v[m.id]=m.v}
+   if(isGS(G.g)){if(!this.gsMsg(G,m))return}
+   else if(G.g==='hilo'){if(G.sub!=='v'||m.c!==G.k||G.out[m.id]||G.v[m.id]||(m.v!=='h'&&m.v!=='l'))return;G.v[m.id]=m.v}
    else{if(G.res[m.id])return;const ms=m.ms===-1?null:m.ms;if(ms!==null&&!(typeof ms==='number'&&Number.isFinite(ms)&&ms>=0&&ms<=G.cap+1000))return;G.res[m.id]={ms:ms===null?null:Math.round(ms)};Snd.tone(1046,.1,'triangle',.08)}
    this.saveS();this.render();this.pub()}
   else if(m.t==='ans'){
@@ -5037,9 +5225,9 @@ const Host={
   return`<div class="gm gml2" style="--lanes:${Math.max(1,lanes.length)}"><div class="ghead"><p class="kicker">${esc(kick)}</p>${title||(lanes.length<3&&r.length<=4)?`<h1>${title||'Who has the best clock in their head?'}</h1>`:''}</div><div class="gline ${crowd?'crowd':''}"><div class="gax">${ticks}</div>${marks}</div>${this.gmPod(G)}</div>`},
  // the results, best first: place, mascot, name, how far off (or how many in a row), and the prize
  gmPod(G){const S=this.S,r=(G.rank||[]).filter(x=>S.players[x.id]),tb=G!==S.gm,mx=Math.max(...r.map(x=>x.n||0));
-  const res=x=>G.g==='hilo'?(x.n?`${x.n} in a row`:'Out on the first card'):x.ms==null?'No press':`<b>${(x.ms/1000).toFixed(1)} s</b> <span class="dd">${x.d<50?'spot on!':(x.d/1000).toFixed(1)+' s '+(x.ms<G.s*1000?'early':'late')}</span>`;
+  const res=x=>x.tx!=null?esc(x.tx):G.g==='hilo'?(x.n?`${x.n} in a row`:'Out on the first card'):x.ms==null?'No press':`<b>${(x.ms/1000).toFixed(1)} s</b> <span class="dd">${x.d<50?'spot on!':(x.d/1000).toFixed(1)+' s '+(x.ms<G.s*1000?'early':'late')}</span>`;
   if(r.length>4){const top=r.filter(x=>x.pl<=3&&x.ok),rest=r.filter(x=>!(x.pl<=3&&x.ok));
-   return`<div class="gpw">${top.length?`<ol class="gpod">${top.map((x,i)=>{const p=S.players[x.id];return`<li class="gq${x.pl}" style="--i:${i}"><span class="r">${ord(x.pl)}</span><span class="av">${this.avh(p)}</span><span class="nr"><span class="nm">${esc(p.name)}</span><span class="rs">${res(x)}</span></span>${tb?'':`<span class="pz">${x.pts?'+'+x.pts:''}</span>`}</li>`}).join('')}</ol>`:''}<ol class="gpod2">${rest.map((x,i)=>{const p=S.players[x.id];return`<li style="--i:${i+top.length}"><span class="r">${ord(x.pl)}</span><span class="av">${this.avh(p)}</span><b>${esc(p.name)}</b><span class="rs">${G.g==='hilo'?(x.n?x.n+' in a row':'Out'):x.ms==null?'No press':(x.ms/1000).toFixed(1)+' s'}</span></li>`}).join('')}</ol></div>`}
+   return`<div class="gpw">${top.length?`<ol class="gpod">${top.map((x,i)=>{const p=S.players[x.id];return`<li class="gq${x.pl}" style="--i:${i}"><span class="r">${ord(x.pl)}</span><span class="av">${this.avh(p)}</span><span class="nr"><span class="nm">${esc(p.name)}</span><span class="rs">${res(x)}</span></span>${tb?'':`<span class="pz">${x.pts?'+'+x.pts:''}</span>`}</li>`}).join('')}</ol>`:''}<ol class="gpod2">${rest.map((x,i)=>{const p=S.players[x.id];return`<li style="--i:${i+top.length}"><span class="r">${ord(x.pl)}</span><span class="av">${this.avh(p)}</span><b>${esc(p.name)}</b><span class="rs">${x.tx!=null?esc(x.tx):G.g==='hilo'?(x.n?x.n+' in a row':'Out'):x.ms==null?'No press':(x.ms/1000).toFixed(1)+' s'}</span></li>`}).join('')}</ol></div>`}
   return`<ol class="gpod ${r.length>3?'many':''}" style="--n:${r.length}">${r.map((x,i)=>{const p=S.players[x.id];return`<li class="${x.pl<=3&&x.ok?'gq'+x.pl:''}" style="--i:${i}"><span class="r">${ord(x.pl)}</span><span class="av">${this.avh(p)}</span><span class="nr"><span class="nm">${esc(p.name)}</span><span class="rs">${res(x)}</span></span>${tb?'':`<span class="pz">${x.pts?'+'+x.pts:''}</span>`}</li>`}).join('')}</ol>`},
  // "Family says": lower-case, strip punctuation, drop a trailing s, so "Sprouts!" and "sprout" match
  norm(w){let k=String(w).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();if(!k)return String(w).trim().slice(0,20);if(k.length>3&&k.endsWith('s')&&!k.endsWith('ss'))k=k.slice(0,-1);return k},
@@ -5175,7 +5363,7 @@ const Host={
   if(S.phase==='crk'){const c=S.crk;if(c.step===0){const pu=Object.keys(c.pulls||{}).filter(id=>c.ids.includes(id));if(pu.length)this.crkWin(pick(pu));else if(c.ids.length)this.crkWin(pick(c.ids));else this.go()}else if(c.step===1){c.step=2;Snd.reveal();this.render();this.pub()}else this.go();return}
   if(S.phase==='tiebreak'){const tb=S.tb;if(tb.step===0)return this.tbStart();if(tb.step===1)return this.tbReveal();return this.tbDone()}
   if(S.phase==='game'){const G=S.gm;if(G.step===0){const a=this.active().map(([id])=>id);return this.gmGo(G,a.length?a:Object.keys(S.players))}
-   if(G.step===1){if(Date.now()<G.go)return;if(G.g==='hilo'){if(G.sub==='v')return this.hiloFlip(G);G.at=0;return this.gmTick(G)}return this.gmEnd(G)}return this.go()}
+   if(G.step===1){if(isGS(G.g))return this.gsNext(G);if(Date.now()<G.go)return;if(G.g==='hilo'){if(G.sub==='v')return this.hiloFlip(G);G.at=0;return this.gmTick(G)}return this.gmEnd(G)}return this.go()}
  },
  // ----- Christmas cracker break -----
  crkStart(){const S=this.S,x=this.curQ(),act=this.active().map(([id])=>id),all=act.length?act:Object.keys(S.players);
@@ -5216,14 +5404,14 @@ const Host={
  tbReveal(){const tb=this.S.tb;if(tb.step===1&&Date.now()>=tb.go)this.gmEnd(tb)},
  // ----- party games (and the sudden death): everyone plays at once; each phone times itself and sends only its result -----
  gmStart(){const S=this.S,x=this.curQ(),g=Object.prototype.hasOwnProperty.call(GAMES,x.g)?x.g:'blind',G=GAMES[g];
-  S.gm={g,s:Math.max(G.min,Math.min(G.max,parseInt(x.s,10)||G.s)),step:0,ids:[],res:{}};S.phase='game';Snd.start();this.render();this.pub()},
+  S.gm={g,s:Math.max(G.min,Math.min(G.max,parseInt(x.s,10)||G.s)),step:0,ids:[],res:{}};if(g==='seat')this.seatPick(S.gm);S.phase='game';Snd.start();this.render();this.pub()},
  // Go: the phones count 3, 2, 1 themselves and time from their own Go!, so when the message reaches each phone makes no difference
- gmGo(G,ids){const now=Date.now();Object.assign(G,{step:1,id:rid(6),ids:ids.slice(),res:{},go:now+GM_CD,calm:0});
+ gmGo(G,ids){if(isGS(G.g))return this.gsGo(G,ids);const now=Date.now();Object.assign(G,{step:1,id:rid(6),ids:ids.slice(),res:{},go:now+GM_CD,calm:0});
   if(G.g==='hilo'){const c=[];while(c.length<G.s+1){const v=2+Math.floor(Math.random()*13);if(!c.length||v!==c[c.length-1])c.push(v)}Object.assign(G,{cards:c,k:0,sub:'v',at:G.go,v:{},sc:{},out:{},last:null})}
   else G.cap=G.g==='blind'?G.s*1000+30000:30000+G.s*3000;
   Snd.start();this.saveS();this.render();this.pub()},
  gcdT(G){const l=G.go-Date.now();return l>3000?'Get ready':l>0?String(Math.ceil(l/1000)):'Go!'},
- gmTick(G){const S=this.S,now=Date.now(),el=$('#gcd');
+ gmTick(G){if(isGS(G.g))return this.gsTick(G);const S=this.S,now=Date.now(),el=$('#gcd');
   if(el){const l=G.go-now,t=l>3000?'Get ready':l>0?String(Math.ceil(l/1000)):'Go!';if(el.textContent!==t){el.textContent=t;el.classList.toggle('go',l<=0);if(l>0&&l<=3000)Snd.tick();else if(l<=0)Snd.tone(1318,.18,'triangle',.12)}}
   // a moment after Go! the countdown gives way to the calm waiting screen (nothing on it moves with time)
   if(!G.calm&&now>=G.go+1500){G.calm=1;this.render()}
@@ -5247,7 +5435,9 @@ const Host={
   Snd.reveal();if(G===S.gm)setTimeout(()=>Snd.fanfare(),G.g==='hilo'?300:5200);this.saveS();this.render();this.pub()},
  // what the phones may see: who is playing and who has finished, never anyone's time until the reveal
  gmPub(G){const o={g:G.g,s:G.s,st:G.step,ids:G.ids};
-  if(G.step===1){o.r=G.id;o.gi=Math.max(0,G.go-Date.now());if(G.g==='hilo')Object.assign(o,{c:G.cards.slice(0,G.k+1),k:G.k,n:G.cards.length,sub:G.sub,out:G.out,vt:Object.keys(G.v),sc:G.sc,...(G.sub==='s'?{last:G.last}:{})});else Object.assign(o,{cap:G.cap,got:Object.keys(G.res)})}
+  if(G.seat)o.seat=G.seat;
+  if(G.step===1&&isGS(G.g)){o.r=G.id;Object.assign(o,this.gsPub(G))}
+  else if(G.step===1){o.r=G.id;o.gi=Math.max(0,G.go-Date.now());if(G.g==='hilo')Object.assign(o,{c:G.cards.slice(0,G.k+1),k:G.k,n:G.cards.length,sub:G.sub,out:G.out,vt:Object.keys(G.v),sc:G.sc,...(G.sub==='s'?{last:G.last}:{})});else Object.assign(o,{cap:G.cap,got:Object.keys(G.res)})}
   if(G.step===2){o.rank=G.rank;if(G.g==='hilo')o.c=G.cards;if(G.win)o.w=G.win}
   return o},
  tbDone(){const S=this.S,tb=S.tb;S.fr=tb.order.concat(S.fr.slice(tb.ids.length));S.tbDone=true;S.tbN=tb.ids.length;S.phase='final';this.fnext()},
@@ -5372,6 +5562,7 @@ const Host={
   const S=this.S;
   if(a==='home'){landing();return}
   if(a==='edit')return this.editor(+b.dataset.i);
+  if(a==='gsre'){const G=S.gm;if(S.phase==='game'&&G&&G.g==='seat'&&G.step===0){this.seatPick(G,1);this.render();this.pub()}return}
   if(a==='new')return this.editor(-1);
   if(a==='mclose')return this.closeModal();
   if(a==='mdiscard'){$('#modal').innerHTML='';return}
@@ -5556,11 +5747,13 @@ const Host={
    else{body=this.gmLine(tb,`${esc(P(tb.win).name)} wins the showdown!`,'Sudden death: closest to '+tb.s+' seconds');nextL='Back to the results'}
   }else if(S.phase==='game'){
    const G=S.gm,D=GAMES[G.g];
-   if(G.step===0){body=`<div class="gm gmi"><div class="gml"><p class="kicker">${esc(D.k)}</p><h1>${esc(D.t)}</h1><p class="lead">${esc(D.d(G.s))}</p><p class="gprz">Prizes: <b>300</b>, <b>200</b> and <b>100</b> points</p></div><div class="gart" aria-hidden="true">${this.gmArt(G)}</div>${this.gmCast(this.rankList().map(([id])=>id),()=>'')}</div>`;nextL='Start the game'}
+   if(G.step===0&&isGS(G.g)){body=this.gsIntro(G);nextL='Start the game'}
+   else if(G.step===0){body=`<div class="gm gmi"><div class="gml"><p class="kicker">${esc(D.k)}</p><h1>${esc(D.t)}</h1><p class="lead">${esc(D.d(G.s))}</p><p class="gprz">Prizes: <b>300</b>, <b>200</b> and <b>100</b> points</p></div><div class="gart" aria-hidden="true">${this.gmArt(G)}</div>${this.gmCast(this.rankList().map(([id])=>id),()=>'')}</div>`;nextL='Start the game'}
+   else if(G.step===1&&isGS(G.g)){body=this.gsTv(G);nextL=this.gsLab(G)}
    else if(G.step===1&&G.g==='hilo'){body=this.gmHilo(G);nextL=Date.now()<G.go?'Get ready...':G.sub==='v'?'Turn the card now':'Next card'}
    else if(G.step===1){const pre=!G.calm,got=G.res||{},n=G.ids.filter(id=>S.players[id]).length,k=G.ids.filter(id=>got[id]).length;
     body=`<div class="gm gmp"><div class="gml"><p class="kicker">${esc(D.t)}</p><h1>${pre?`<span class="gcd" id="gcd">${this.gcdT(G)}</span>`:G.g==='blind'?'Shh... everyone is counting':'Hold it... hold it...'}</h1><p class="lead">${esc(D.ph(G.s))}</p><p class="gst">${k} of ${n} ${G.g==='blind'?'pressed':'let go'}</p></div><div class="gart" aria-hidden="true">${this.gmArt(G)}</div>${this.gmCast(G.ids,id=>got[id]?(G.g==='blind'?'Pressed':'Let go'):'')}</div>`;nextL='Reveal now'}
-   else{body=G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
+   else{body=isGS(G.g)?this.gsDone(G):G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
   }
   const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:'<button class="btn" data-a="again">Play again, same players</button>'}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
@@ -5571,7 +5764,7 @@ const Host={
   $('#app').innerHTML=top+`<div class="stage ${turned?'turn':''} ph-${S.phase}">${body}</div>`+bar+`<div id="asks" class="asks" aria-live="assertive">${this.asksHtml()}</div><div id="modal">${keepModal}</div>`;
     this.music();
   if(S.phase==='question'&&!S.hold)this.updGot();
-  this.fitPhoto();this.fitNames();
+  this.fitPhoto();this.fitNames();this.gsAfter();
   // motion: scores tick up on the leaderboard, and one short burst of paper streamers for the winner
   const k=S.room+S.phase+S.qi;
   if((S.phase==='board'&&S.tbeat)||(S.phase==='final'&&S.ftm===1)){if(FX.once(k+'tb'+S.ftm))this.tplay()}
@@ -5713,6 +5906,7 @@ const Player={
   if((a==='pick'||a==='word'||a==='num'||a==='5050')&&this.late()){this.render();return}
   if(a==='pick'){const qi=this.st.qi;if(this.picked[qi]!=null||b.classList.contains('cut'))return;this.picked[qi]=+b.dataset.v;this.send({t:'ans',q:qi,a:+b.dataset.v});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};this.render();return}
   // the blind stopwatch: the time is taken from this phone's own Go! to the moment of the tap, on this phone's clock
+  if(/^gx/.test(a))return this.gsAct(a,b,e);
   if(a==='gstop'){const g=this.gr,t=evT(e);if(!g||g.done||t<g.go)return;g.done=1;g.ms=Math.round(t-g.go);this.send({t:'gm',r:g.r,ms:g.ms});if(navigator.vibrate)try{navigator.vibrate(40)}catch(x){};this.render();return}
   if(a==='hl'){const G=this.st.gm;if(!G||G.st!==1||G.sub!=='v'||(G.out||{})[this.id])return;const v=b.dataset.v==='h'?'h':'l';this.hv=G.r+'|'+G.k;this.hvv=v;this.send({t:'gm',r:G.r,c:G.k,v});if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){};this.render();return}
  },
@@ -5730,7 +5924,7 @@ const Player={
  holdEnd(e){const g=this.gr;this.holding=false;const d=evT(e)-this.h0;if(!g||g.done){this.render();return}
   if(d<300){toast('Keep holding, then let go');this.render();return}g.done=1;g.ms=Math.round(d);this.send({t:'gm',r:g.r,ms:g.ms});if(navigator.vibrate)try{navigator.vibrate(40)}catch(x){};this.render()},
  // party games and the sudden death on the phone
- gmHtml(G,tb){const st=this.st,D=GAMES[G.g]||GAMES.blind,me=this.id,ids=Array.isArray(G.ids)?G.ids:[],mine=ids.includes(me),nm=id=>((st.pl||[]).find(p=>p.id===id)||{}).n||'?',title=tb?'Sudden death':D.t,s=+G.s||0;
+ gmHtml(G,tb){if(!tb&&isGS(G.g)&&G.st!==2)return this.gsHtml(G);const st=this.st,D=GAMES[G.g]||GAMES.blind,me=this.id,ids=Array.isArray(G.ids)?G.ids:[],mine=ids.includes(me),nm=id=>((st.pl||[]).find(p=>p.id===id)||{}).n||'?',title=tb?'Sudden death':D.t,s=+G.s||0;
   const what=tb||G.g==='blind'?`Press when you think ${s} seconds have passed`:G.g==='hold'?`Press and hold, then let go at exactly ${s} seconds`:'Will the next card be higher or lower?';
   if(G.st===0){if(tb)return mine?`<div class="center gmw"><div><div class="stampx sm">Sudden death</div><h1>You're tied for first!</h1><p class="grule">The blind stopwatch: press your button when you think ${s} seconds have passed. No clocks. Closest wins.</p><p class="muted">Get ready. The host starts it on the TV.</p></div></div>`
     :`<div class="center"><div><div class="stampx sm">Sudden death</div><h1 style="margin-top:22px">${esc(ids.map(nm).join(' vs '))}</h1><p class="muted">Watch the showdown on the TV.</p></div></div>`;
@@ -5753,7 +5947,7 @@ const Player={
   // the results: my place and how far off I was
   const r=(G.rank||[]).find(x=>x.id===me);
   if(!r)return`<div class="center"><div><h1>${tb&&G.w?esc(nm(G.w))+' wins the showdown':'Results on the TV'}</h1></div></div>`;
-  const res=G.g==='hilo'?(r.n?`You called ${+r.n} in a row`:'Out on the first card'):r.ms==null?'No press this time':`You stopped at ${(r.ms/1000).toFixed(1)} s: ${r.d<50?'spot on!':(r.d/1000).toFixed(1)+' s '+(r.ms<s*1000?'early':'late')}`;
+  const res=r.tx!=null?String(r.tx):G.g==='hilo'?(r.n?`You called ${+r.n} in a row`:'Out on the first card'):r.ms==null?'No press this time':`You stopped at ${(r.ms/1000).toFixed(1)} s: ${r.d<50?'spot on!':(r.d/1000).toFixed(1)+' s '+(r.ms<s*1000?'early':'late')}`;
   const win=tb?G.w===me:r.pl===1&&r.ok,h=tb?(win?'You win the showdown!':'So close!'):r.ok&&r.pl<=3?(r.pl===1?'You win!':ord(r.pl)+' place!'):r.ok?'Good effort':'Never mind';
   return`<div class="res ${win||r.pts?'ok':'neu'}"><h1>${h}</h1><p>${esc(res)}</p>${tb?'':`<div class="big">+${fmt(r.pts||0)}</div><p>${ord(r.pl)} of ${(G.rank||[]).length}</p>`}</div>`},
  // higher or lower on the phone: the card and two big buttons; then wait for the TV to turn the next one
@@ -5935,6 +6129,367 @@ document.addEventListener('keydown',e=>{if(mode==='land'&&e.key==='Enter'&&e.tar
  for(const t of['touchstart','mousedown'])document.addEventListener(t,down,{passive:false});
  for(const t of['touchend','touchcancel','mouseup'])document.addEventListener(t,up,{passive:false});
  document.addEventListener('contextmenu',e=>{if(mode==='player'&&e.target&&e.target.closest&&e.target.closest('[data-hold]'))e.preventDefault()})}
+// ---------- Game shows: four mini-games in the style of famous telly formats ----------
+// Only the format is borrowed: the names, look, pictures and questions are our own.
+//  pts  The Lonely Sprout: find a right answer that hardly any of our 100 elves said (lowest total wins)
+//  pic  Behind the Advent Doors: a picture behind 16 numbered doors that open one by one; one guess, sooner scores more
+//  seat The Fireside Chair: one player climbs a five-question ladder with two lifelines; everyone else votes as the audience
+//  box  Presents under the Tree: everyone opens one present; Scrooge makes whoever is last an offer
+// Everything is a tap. Where timing scores (the doors), each phone times itself from its own Go!, so a slow connection changes nothing.
+const GSK=['pts','pic','seat','box'],isGS=g=>GSK.includes(g);
+const shuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
+// n indices from 0..N-1 not used earlier in this session (starts again when they run out)
+const freshI=(used,N,n)=>{let k=[...Array(N).keys()].filter(i=>!used.includes(i));if(k.length<n){used.length=0;k=[...Array(N).keys()]}const o=shuf(k).slice(0,n);used.push(...o);return o};
+
+// The Lonely Sprout: right answers with how many of our (made-up) 100 elves said them, and a few wrong ones that count as 100
+const SP_T=30000;
+const SPROUT=[
+ {c:"Santa's reindeer (from the poem and the song)",a:[['Rudolph',92],['Dasher',58],['Comet',41],['Cupid',37],['Blitzen',34],['Prancer',29],['Dancer',23],['Vixen',19],['Donner',14]],x:['Twinkle','Snowy','Jingles']},
+ {c:'Characters in A Christmas Carol',a:[['Ebenezer Scrooge',96],['Tiny Tim',71],['Bob Cratchit',55],['Jacob Marley',43],['Ghost of Christmas Past',38],['Ghost of Christmas Yet to Come',24],['Mr Fezziwig',13],["Fred, Scrooge's nephew",9],['Belle',3]],x:['Oliver Twist','Mr Bumble','Jack Frost']},
+ {c:"People in the Bible's Christmas story",a:[['Mary',94],['Joseph',88],['The wise men',64],['The shepherds',51],['The angel Gabriel',39],['King Herod',27],['Elizabeth',8],['Caesar Augustus',6],['Simeon',4]],x:['Moses','Noah','Goliath']},
+ {c:'Traditional British pantomimes',a:[['Cinderella',83],['Aladdin',66],['Jack and the Beanstalk',52],['Snow White',37],['Dick Whittington',31],['Sleeping Beauty',22],['Puss in Boots',18],['Mother Goose',11],['Babes in the Wood',6]],x:['Hamlet','Les Misérables','Mamma Mia!']}
+];
+
+// Behind the Advent Doors: door k opens k x 1.5 s after Go!; right scores 200 less 10 for each open door (40 at least)
+const PD=1500,PN=16,PEND=PN*PD+4000,PLAG=1500,PSLACK=6000,P_MAX=200,P_STEP=10,P_MIN=40;
+const doorsAt=ms=>Math.max(0,Math.min(PN,Math.floor(ms/PD)));
+const picPts=ms=>Math.max(P_MIN,P_MAX-P_STEP*doorsAt(ms));
+const SW='stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"';
+const PICS=[
+ {it:"It's a snowman!",o:['Snowman','Scarecrow','Penguin','Polar bear'],svg:`<svg viewBox="0 0 200 200" class="pimg" aria-hidden="true"><rect width="200" height="200" fill="#d3dfd0"/><g fill="#f8f2e4"><circle cx="30" cy="30" r="3"/><circle cx="170" cy="44" r="3"/><circle cx="150" cy="18" r="2.5"/><circle cx="46" cy="64" r="2.5"/><circle cx="180" cy="96" r="3"/><circle cx="18" cy="118" r="2.5"/></g><path d="M0 168Q100 146 200 168V200H0z" fill="#f8f2e4" ${SW}/><path d="M60 128L24 104M34 111l-8-12M140 128l36-24M166 111l8-12" stroke="#4a433a" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="100" cy="140" r="44" fill="#f8f2e4" ${SW}/><circle cx="100" cy="78" r="30" fill="#f8f2e4" ${SW}/><path d="M72 100q28 14 56 0v12q-28 14-56 0z" fill="#c62b1f" ${SW}/><path d="M110 108l10 32-13 3-7-31z" fill="#c62b1f" ${SW}/><rect x="76" y="20" width="48" height="32" fill="#1d1a16"/><rect x="66" y="50" width="68" height="8" fill="#1d1a16"/><rect x="76" y="42" width="48" height="7" fill="#c62b1f"/><circle cx="89" cy="72" r="4" fill="#1d1a16"/><circle cx="111" cy="72" r="4" fill="#1d1a16"/><path d="M100 80l28 7-28 6z" fill="#d9a12b" stroke="#1d1a16" stroke-width="2.5" stroke-linejoin="round"/><g fill="#1d1a16"><circle cx="88" cy="91" r="2.2"/><circle cx="95" cy="94" r="2.2"/><circle cx="103" cy="94" r="2.2"/><circle cx="110" cy="91" r="2.2"/><circle cx="100" cy="128" r="4.5"/><circle cx="100" cy="146" r="4.5"/><circle cx="100" cy="164" r="4.5"/></g></svg>`},
+ {it:"It's a Christmas pudding!",o:['Christmas pudding','Bauble','Mince pie','Chocolate orange'],svg:`<svg viewBox="0 0 200 200" class="pimg" aria-hidden="true"><rect width="200" height="200" fill="#efd395"/><ellipse cx="100" cy="166" rx="84" ry="18" fill="#f8f2e4" ${SW}/><path d="M34 158Q30 66 100 62Q170 66 166 158Q100 176 34 158z" fill="#6b4430" ${SW}/><g fill="#1d1a16"><circle cx="60" cy="130" r="4"/><circle cx="80" cy="148" r="3.5"/><circle cx="120" cy="140" r="4"/><circle cx="146" cy="128" r="3.5"/><circle cx="100" cy="124" r="3.5"/><circle cx="66" cy="112" r="3"/><circle cx="134" cy="112" r="3"/></g><g fill="#c62b1f"><circle cx="92" cy="146" r="3"/><circle cx="136" cy="150" r="3"/><circle cx="52" cy="146" r="3"/></g><path d="M44 104Q52 66 100 64Q148 66 156 104q-7 12-14 1q-6 15-15 2q-7 16-17 1q-8 14-17 0q-7 15-16-1q-7 12-14-1q-7 10-15-6z" fill="#f8f2e4" stroke="#1d1a16" stroke-width="3.5" stroke-linejoin="round"/><path d="M100 66q-24-22-46-10q16 2 18 14q10-6 28-4z" fill="#1f5a3a" stroke="#1d1a16" stroke-width="3"/><path d="M100 66q24-22 46-10q-16 2-18 14q-10-6-28-4z" fill="#1f5a3a" stroke="#1d1a16" stroke-width="3"/><g fill="#c62b1f" stroke="#1d1a16" stroke-width="2.5"><circle cx="92" cy="58" r="7"/><circle cx="108" cy="58" r="7"/><circle cx="100" cy="47" r="7"/></g></svg>`},
+ {it:"It's a reindeer!",o:['Reindeer','Moose','Donkey','Rocking horse'],svg:`<svg viewBox="0 0 200 200" class="pimg" aria-hidden="true"><rect width="200" height="200" fill="#d3dfd0"/><path d="M82 66C70 50 64 36 66 18M70 46L50 38M67 32L54 18M118 66C130 50 136 36 134 18M130 46L150 38M133 32L146 18" stroke="#4a433a" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M70 150Q64 200 56 200H144Q136 200 130 150z" fill="#a0703f" ${SW}/><ellipse cx="62" cy="88" rx="18" ry="9" transform="rotate(-25 62 88)" fill="#a0703f" stroke="#1d1a16" stroke-width="3.5"/><ellipse cx="138" cy="88" rx="18" ry="9" transform="rotate(25 138 88)" fill="#a0703f" stroke="#1d1a16" stroke-width="3.5"/><ellipse cx="100" cy="108" rx="36" ry="46" fill="#a0703f" ${SW}/><ellipse cx="100" cy="138" rx="24" ry="18" fill="#e8dbbd" stroke="#1d1a16" stroke-width="3.5"/><ellipse cx="100" cy="128" rx="10" ry="7" fill="#1d1a16"/><circle cx="86" cy="100" r="5" fill="#1d1a16"/><circle cx="114" cy="100" r="5" fill="#1d1a16"/><path d="M92 146q8 6 16 0" stroke="#1d1a16" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 168q30 12 60 0v10q-30 12-60 0z" fill="#c62b1f" stroke="#1d1a16" stroke-width="3"/><circle cx="100" cy="186" r="8" fill="#d9a12b" stroke="#1d1a16" stroke-width="3"/></svg>`},
+ {it:"It's a Christmas cracker!",o:['Christmas cracker','Wrapped sweet','Candle','Present'],svg:`<svg viewBox="0 0 200 200" class="pimg" aria-hidden="true"><rect width="200" height="200" fill="#f1d6cd"/><g ${SW}><path d="M58 80L30 58L36 72L16 80L30 90L14 100L30 110L16 120L36 128L30 142L58 120z" fill="#c62b1f"/><path d="M142 80L170 58L164 72L184 80L170 90L186 100L170 110L184 120L164 128L170 142L142 120z" fill="#c62b1f"/><rect x="56" y="84" width="12" height="32" fill="#d9a12b"/><rect x="132" y="84" width="12" height="32" fill="#d9a12b"/><rect x="68" y="76" width="64" height="48" fill="#c62b1f"/></g><path d="M68 100l8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8" fill="none" stroke="#f8f2e4" stroke-width="3.5"/><g fill="#efd395"><circle cx="80" cy="86" r="3"/><circle cx="120" cy="86" r="3"/><circle cx="100" cy="114" r="3"/><circle cx="84" cy="114" r="2.5"/><circle cx="116" cy="114" r="2.5"/></g><g fill="#c62b1f"><circle cx="40" cy="40" r="3"/><circle cx="160" cy="160" r="3"/><circle cx="150" cy="34" r="2.5"/><circle cx="46" cy="164" r="2.5"/></g></svg>`},
+ {it:"It's a Christmas stocking!",o:['Christmas stocking','Wellington boot','Mitten','Ice skate'],svg:`<svg viewBox="0 0 200 200" class="pimg" aria-hidden="true"><rect width="200" height="200" fill="#f2e3b8"/><path d="M84 28V12h20v16" fill="none" stroke="#1d1a16" stroke-width="4"/><path d="M66 54H130V122Q130 150 106 160L70 178Q40 188 34 162Q30 140 56 132L66 128z" fill="#c62b1f" ${SW}/><path d="M68 82H128M68 106H128" stroke="#f8f2e4" stroke-width="6"/><path d="M106 160L70 178Q40 188 34 162Q32 150 40 144Q60 150 76 166z" fill="#1f5a3a" ${SW}/><path d="M117 147q12-10 13-25v-4q-18 4-22 22z" fill="#1f5a3a" stroke="#1d1a16" stroke-width="3.5" stroke-linejoin="round"/><rect x="58" y="26" width="80" height="30" fill="#f8f2e4" ${SW}/><circle cx="96" cy="128" r="6" fill="#d9a12b" stroke="#1d1a16" stroke-width="2.5"/><g fill="#c62b1f"><circle cx="30" cy="40" r="3"/><circle cx="170" cy="60" r="3"/><circle cx="168" cy="170" r="2.5"/></g></svg>`},
+ {it:"It's a Christmas tree!",o:['Christmas tree','Pine cone','Party hat','Rocket'],svg:`<svg viewBox="0 0 200 200" class="pimg" aria-hidden="true"><rect width="200" height="200" fill="#d3dfd0"/><rect x="88" y="160" width="24" height="22" fill="#6b4430" ${SW}/><rect x="70" y="178" width="60" height="18" fill="#c62b1f" ${SW}/><path d="M100 24L54 92H76L40 138H68L30 166H170L132 138H160L124 92H146z" fill="#1f5a3a" ${SW}/><path d="M74 96q26 10 52-4M58 140q40 14 86-4" fill="none" stroke="#efd395" stroke-width="3"/><g stroke="#1d1a16" stroke-width="2.5"><circle cx="88" cy="80" r="6" fill="#c62b1f"/><circle cx="116" cy="108" r="6" fill="#d9a12b"/><circle cx="76" cy="124" r="6" fill="#d9a12b"/><circle cx="132" cy="152" r="6" fill="#c62b1f"/><circle cx="98" cy="148" r="6" fill="#f8f2e4"/><circle cx="62" cy="156" r="6" fill="#c62b1f"/></g><path d="M100 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#d9a12b" stroke="#1d1a16" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+];
+
+// The Fireside Chair: five levels, three questions each (well-known, checkable facts that don't change)
+const LAD=[50,100,200,350,500],NET=100,AUD=50,SEAT_T=60000;
+const SEATQ=[
+ [['How many days are there in a leap year?',['366','365','364','367']],['What colour are the berries on mistletoe?',['White','Red','Purple','Orange']],['In the nursery rhyme, who sat in a corner eating a Christmas pie?',['Little Jack Horner','Little Boy Blue','Old King Cole','Georgie Porgie']]],
+ [['Which planet is known as the Red Planet?',['Mars','Venus','Jupiter','Mercury']],['How many points does a snowflake usually have?',['Six','Four','Five','Eight']],['Who wrote A Christmas Carol?',['Charles Dickens','Jane Austen','Thomas Hardy','Lewis Carroll']]],
+ [['What is the capital city of Australia?',['Canberra','Sydney','Melbourne','Perth']],['Which is the largest ocean on Earth?',['Pacific','Atlantic','Indian','Arctic']],['Which gas do plants take in from the air to make their food?',['Carbon dioxide','Oxygen','Nitrogen','Helium']]],
+ [['How many sides does a 50p coin have?',['Seven','Six','Eight','Five']],['Who composed the music for the ballet The Nutcracker?',['Tchaikovsky','Mozart','Beethoven','Handel']],['What is the chemical symbol for gold?',['Au','Ag','Go','Gd']]],
+ [['Which is the longest river in the UK?',['River Severn','River Thames','River Trent','River Wye']],['How many bones are there in an adult human body?',['206','186','226','246']],["In which city was Handel's Messiah first performed?",['Dublin','London','Vienna','Leipzig']]]
+];
+
+// Presents under the Tree: the prize values (12 presents, more for a big family), Scrooge offers 90% of the average left, to the nearest 10
+const BOX_T=25000,BOX_OPEN=2400,BOX_OFFER_T=30000;
+const boxVals=(n,top)=>{const f=[0,.025,.05,.1,.15,.25,.3,.4,.5,.6,.75,1];const r=n<=12?f:[...Array(n).keys()].map(i=>Math.pow(i/(n-1),1.6));
+ const out=[];for(const x of r){let v=Math.round(top*x/5)*5;while(out.includes(v))v+=5;out.push(v)}return out};
+
+// art for the rules screens
+const GSART={
+ pts:`<svg viewBox="0 0 140 120" class="gsart"><ellipse cx="70" cy="102" rx="60" ry="12" fill="#f8f2e4" stroke="#1d1a16" stroke-width="3"/><g stroke="#1d1a16" stroke-width="3" stroke-linejoin="round"><circle cx="70" cy="64" r="34" fill="#1f5a3a"/><path d="M70 30C50 40 44 70 56 96C40 88 34 62 46 44Q56 32 70 30z" fill="#4c7d4f"/><path d="M70 30C90 40 96 70 84 96C100 88 106 62 94 44Q84 32 70 30z" fill="#4c7d4f"/><path d="M70 36C62 50 62 76 70 92C78 76 78 50 70 36z" fill="#b4c9b5"/></g><path d="M70 92v9" stroke="#1d1a16" stroke-width="4" stroke-linecap="round"/><path d="M116 22l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#d9a12b" stroke="#1d1a16" stroke-width="2"/></svg>`,
+ pic:`<svg viewBox="0 0 120 120" class="gsart"><rect x="4" y="4" width="112" height="112" fill="#d3dfd0" stroke="#1d1a16" stroke-width="4"/><circle cx="60" cy="72" r="22" fill="#f8f2e4" stroke="#1d1a16" stroke-width="3"/><circle cx="60" cy="42" r="14" fill="#f8f2e4" stroke="#1d1a16" stroke-width="3"/>${[...Array(16).keys()].filter(i=>![5,6,9,10].includes(i)).map(i=>`<rect x="${6+(i%4)*27}" y="${6+(i/4|0)*27}" width="27" height="27" fill="${['#f1d6cd','#f2e3b8','#d3dfd0','#f8f2e4'][i%4]}" stroke="#1d1a16" stroke-width="1.5"/><text x="${19.5+(i%4)*27}" y="${25+(i/4|0)*27}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="13" fill="#1d1a16">${[7,14,2,11,5,0,0,9,1,0,0,4,10,15,3,8][i]}</text>`).join('')}</svg>`,
+ box:`<svg viewBox="0 0 140 120" class="gsart"><g stroke="#1d1a16" stroke-width="3.5" stroke-linejoin="round"><rect x="10" y="56" width="58" height="56" fill="#c62b1f"/><rect x="72" y="70" width="56" height="42" fill="#1f5a3a"/><rect x="34" y="16" width="52" height="40" fill="#d9a12b"/></g><path d="M39 56v56M10 84h58M100 70v42M72 91h56M60 16v40M34 36h52" stroke="#f8f2e4" stroke-width="6"/><path d="M60 16q-14-14-20-4q4 6 20 4q14-14 20-4q-4 6-20 4" fill="#f8f2e4" stroke="#1d1a16" stroke-width="2.5"/></svg>`
+};
+// the Fireside Chair, with whoever is sitting in it
+const chairSvg=`<svg viewBox="0 0 160 150" class="chair" aria-hidden="true"><g stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"><path d="M30 92V34Q30 10 80 10Q130 10 130 34V92z" fill="#c62b1f"/><rect x="8" y="64" width="34" height="58" rx="15" fill="#c62b1f"/><rect x="118" y="64" width="34" height="58" rx="15" fill="#c62b1f"/><rect x="36" y="86" width="88" height="28" fill="#b0261b"/><rect x="26" y="110" width="108" height="18" fill="#c62b1f"/></g><path d="M36 128v16M124 128v16" stroke="#1d1a16" stroke-width="7"/><g fill="#1d1a16"><circle cx="56" cy="40" r="3"/><circle cx="80" cy="34" r="3"/><circle cx="104" cy="40" r="3"/></g></svg>`;
+
+Object.assign(Host,{
+ // ---------- shared ----------
+ gsLive(G){return G.ids.filter(id=>this.S.players[id])},
+ secs(end){const s=Math.max(0,Math.ceil((end-Date.now())/1000));return s+(s===1?' second':' seconds')},
+ gsSec(end){const el=$('#gsec');if(!el)return;const t=this.secs(end);if(el.textContent!==t)el.textContent=t},
+ // a row of everyone playing: mascot, name and a short word (never a score that gives an answer away)
+ gsStrip(ids,f){const S=this.S,ps=ids.filter(id=>S.players[id]);return`<div class="gstrip ${ps.length>6?'many':''}" style="--n:${ps.length}">${ps.map(id=>{const p=S.players[id],x=f(id)||{};return`<div class="gsw ${x.c||''}"><span class="av">${this.avh(p)}</span><span class="nm">${esc(p.name)}</span><span class="gs">${x.t?esc(x.t):''}</span></div>`}).join('')}</div>`},
+ gsIntro(G){const S=this.S,D=GAMES[G.g],ids=this.rankList().map(([id])=>id),seat=G.g==='seat'&&G.seat&&S.players[G.seat]?S.players[G.seat]:null;
+  const tm=this.teamsOn()?'<p class="gst">Playing in teams: every point you win counts towards your team.</p>':'';
+  const art=G.g==='seat'?`<div class="seatpick">${this.chairH(seat)}${seat?`<p class="sn">${esc(seat.name)} takes the chair</p><button class="btn ghost sm" data-a="gsre">Pick someone else</button>`:''}</div>`:`<div aria-hidden="true">${GSART[G.g]}</div>`;
+  return`<div class="gm gmi gsi g-${G.g}"><div class="gml"><p class="kicker">${esc(D.k)}</p><h1>${esc(D.t)}</h1><p class="lead">${esc(D.d(G.s))}</p><p class="gprz">${D.pz(G.s)}</p>${tm}</div><div class="gart">${art}</div>${this.gsStrip(ids,()=>null)}</div>`},
+ chairH(p){return`<div class="chairw">${chairSvg}${p?`<span class="cav">${this.avh(p)}</span>`:''}</div>`},
+ gsGo(G,ids){const S=this.S,now=Date.now();S.gsu=S.gsu||{};const used=k=>S.gsu[k]||(S.gsu[k]=[]);
+  Object.assign(G,{step:1,id:rid(6),ids:ids.slice(),res:{},go:now,calm:1,tot:{}});
+  if(G.g==='pts'){G.cats=freshI(used('pts'),SPROUT.length,G.s);this.spCat(G,0)}
+  else if(G.g==='pic'){G.pics=freshI(used('pic'),PICS.length,G.s);G.nr={};this.picStart(G,0)}
+  else if(G.g==='seat'){if(!G.seat||!S.players[G.seat])this.seatPick(G);G.turn=0;G.wins={};G.aud={};this.seatTurn(G,used)}
+  else if(G.g==='box'){const live=this.gsLive(G),n=Math.min(24,Math.max(12,live.length+2)),lo=Math.min(...live.map(id=>S.players[id].score));
+   // Scrooge's offer goes to whoever is last on the scoreboard (if it's a draw, one of them at random)
+   Object.assign(G,{n,val:shuf(boxVals(n,G.s)),pk:{},sub:'p',at:now,end:now+BOX_T,allAt:0,op:[],ord:[],last:pick(live.filter(id=>S.players[id].score===lo))||null,offer:null,dec:null})}
+  Snd.start();this.saveS();this.render();this.pub()},
+ gsMsg(G,m){const id=m.id,now=Date.now();
+  if(G.g==='pts'){if(G.sub!=='a'||m.k!==G.ci||G.pk[id]!=null)return false;const a=parseInt(m.a,10);if(!(a>=0&&a<G.op.length))return false;G.pk[id]=a;Snd.tone(1046,.1,'triangle',.08);return true}
+  if(G.g==='pic'){if(G.sub!=='c'||m.k!==G.pi||G.res[id]||now<G.go)return false;const a=parseInt(m.a,10),ms=m.ms;
+   if(!(a>=0&&a<G.opts.length)||typeof ms!=='number'||!Number.isFinite(ms)||ms<0||ms>PEND+1000)return false;
+   // the phone's own time, but never more than PSLACK behind the TV's (a refreshed or tampered phone can't buy extra doors)
+   const eff=Math.round(Math.max(ms,now-G.go-PSLACK)),ok=a===G.ans;G.res[id]={a,ms:eff,ok:ok?1:0,pts:ok?picPts(eff):0,k:doorsAt(eff)};Snd.tone(1046,.1,'triangle',.08);return true}
+  if(G.g==='seat'){if(m.k!==G.k||(m.u|0)!==(G.turn|0))return false;const q=G.qs[G.k];
+   // an audience vote sent before the chair locked in may still be on its way: it counts for 1.5 s after the lock
+   if(id!==G.seat&&G.sub==='l'&&now-G.at<1500&&G.av[id]==null){const v=parseInt(m.v,10);if(!(v>=0&&v<4))return false;G.av[id]=v;return true}
+   if(G.sub!=='q')return false;
+   if(id===G.seat){
+    if(m.w===1){if(!G.k)return false;this.seatOver(G,'walk');return false}
+    if(m.l==='ask'){if(G.life.ask)return false;G.life.ask=1;G.ask=1;Snd.tone(784,.2,'triangle',.12);return true}
+    if(m.l==='5050'){if(G.life.f50)return false;G.life.f50=1;G.cut=shuf([0,1,2,3].filter(i=>i!==q.a)).slice(0,2).sort();Snd.tone(523,.2,'triangle',.12);return true}
+    const a=parseInt(m.a,10);if(!(a>=0&&a<4)||(G.cut||[]).includes(a))return false;G.sel=a;G.sub='l';G.at=now;Snd.drum&&Snd.drum();return true}
+   if(G.av[id]!=null)return false;const v=parseInt(m.v,10);if(!(v>=0&&v<4))return false;G.av[id]=v;Snd.tone(1046,.08,'triangle',.06);return true}
+  if(G.g==='box'){
+   if(m.b!=null){if(G.sub!=='p'||G.pk[id]!=null)return false;const b=parseInt(m.b,10);if(!(b>=0&&b<G.n)||Object.values(G.pk).includes(b))return false;G.pk[id]=b;Snd.tone(1046,.1,'triangle',.08);return true}
+   if(m.d==='keep'||m.d==='deal'){if(G.sub!=='b'||id!==G.last||G.dec)return false;G.dec=m.d;G.sub='e';G.at=now;Snd.reveal();return true}}
+  return false},
+ gsTick(G){const S=this.S,now=Date.now(),live=this.gsLive(G);
+  if(G.g==='pts'){if(G.sub!=='a')return;const all=live.length&&live.every(id=>G.pk[id]!=null);if(all&&!G.allAt)G.allAt=now;if(!all)G.allAt=0;
+   if((all&&now-G.allAt>1200)||now>G.end+2000)return this.spReveal(G);this.gsSec(G.end);return}
+  if(G.g==='pic'){if(G.sub!=='c')return;const el=$('#gcd');
+   if(el){const l=G.go-now,t=l>3000?'Get ready':l>0?String(Math.ceil(l/1000)):'Go!';if(el.textContent!==t){el.textContent=t;el.classList.toggle('go',l<=0);if(l>0&&l<=3000)Snd.tick();else if(l<=0)Snd.tone(1318,.18,'triangle',.12)}}
+   if(!G.calm&&now>=G.go+1500){G.calm=1;this.render();return}
+   const open=this.picOpen(G);document.querySelectorAll('.tv .pframe .door:not(.op)').forEach(d=>{if(+d.dataset.j<open)d.classList.add('op')});
+   const w=$('#pworth');if(w){const t=String(P_MAX-P_STEP*open);if(w.textContent!==t)w.textContent=t}
+   if(now<G.go)return;const all=live.length&&live.every(id=>G.res[id]);if(all&&!G.allAt)G.allAt=now;if(!all)G.allAt=0;
+   if((all&&now-G.allAt>1000)||now>G.go+PEND+PSLACK/2)this.picReveal(G);return}
+  if(G.g==='seat'){
+   if(G.sub!=='n'&&!S.players[G.seat])return this.seatOver(G,'gone');
+   if(G.sub==='q'){if(now>G.lim+1500)return this.seatOver(G,'time');this.gsSec(G.lim);return}
+   if(G.sub==='l'&&now-G.at>2600)return this.seatJudge(G);return}
+  if(G.g==='box'){
+   if(G.sub==='p'){const all=live.length&&live.every(id=>G.pk[id]!=null);if(all&&!G.allAt)G.allAt=now;if(!all)G.allAt=0;if((all&&now-G.allAt>1200)||now>G.end+2000)return this.boxClose(G);this.gsSec(G.end);return}
+   if(G.sub==='o'&&now-G.at>=BOX_OPEN)return this.boxNext(G);
+   if(G.sub==='b'){if(!S.players[G.last]){G.sub='e';G.at=now;this.saveS();this.render();this.pub();return}if(now-G.at>=10000&&!G.l10){G.l10=1;this.render()}if(now>G.lim+1500){G.dec='keep';G.sub='e';G.at=now;Snd.reveal();this.saveS();this.render();this.pub();return}this.gsSec(G.lim)}}},
+ // the host's Next button while a game show is on
+ gsNext(G){const S=this.S,now=Date.now();
+  if(G.g==='pts'){if(G.sub==='a')return this.spReveal(G);if(G.ci+1<G.cats.length){this.spCat(G,G.ci+1);Snd.start();this.saveS();this.render();this.pub();return}return this.gsEnd(G)}
+  if(G.g==='pic'){if(G.sub==='c'){if(now<G.go)return;return this.picReveal(G)}if(G.pi+1<G.pics.length){this.picStart(G,G.pi+1);Snd.start();this.saveS();this.render();this.pub();return}return this.gsEnd(G)}
+  if(G.g==='seat'){if(G.sub==='q')return;if(G.sub==='l')return this.seatJudge(G);if(G.sub==='n'){if(!S.players[G.seat])this.seatPick(G);this.seatQ(G);Snd.start();this.saveS();this.render();this.pub();return}
+   if(G.end){G.wins[G.seat]=(G.wins[G.seat]||0)+G.won;if(G.turn+1<G.s&&this.gsLive(G).length>1){G.turn++;this.seatPick(G);if(G.seat&&!G.ids.includes(G.seat))G.ids.push(G.seat);this.seatTurn(G,k=>S.gsu[k]||(S.gsu[k]=[]));G.sub='n';this.saveS();this.render();this.pub();return}return this.gsEnd(G)}
+   G.k++;this.seatQ(G);Snd.start();this.saveS();this.render();this.pub();return}
+  if(G.g==='box'){if(G.sub==='p')return this.boxClose(G);if(G.sub==='o')return this.boxNext(G);
+   // a phone that has gone quiet: after 10 seconds the host can keep the present for them
+   if(G.sub==='b'){if(now-G.at<10000)return;G.dec='keep';G.sub='e';G.at=now;Snd.reveal();this.saveS();this.render();this.pub();return}return this.gsEnd(G)}},
+ gsLab(G){const S=this.S,nm=id=>S.players[id]?S.players[id].name:'them',more=(i,n)=>i+1<n;
+  if(G.g==='pts')return G.sub==='a'?'Reveal now':more(G.ci,G.cats.length)?'Next category':'See the results';
+  if(G.g==='pic')return G.sub==='c'?(Date.now()<G.go?'Get ready...':'Open all the doors'):more(G.pi,G.pics.length)?'Next picture':'See the results';
+  if(G.g==='seat')return G.sub==='q'?`Waiting for ${nm(G.seat)}`:G.sub==='l'?'Reveal the answer':G.sub==='n'?'First question':G.end?(G.turn+1<G.s&&this.gsLive(G).length>1?'Next in the chair':'See the results'):'Next question';
+  return G.sub==='p'?'Close the picking':G.sub==='o'?'Open the next present':G.sub==='b'?(Date.now()-G.at<10000?`Waiting for ${nm(G.last)}`:`Keep the present for ${nm(G.last)}`):'See the results'},
+ gsPub(G){const now=Date.now();
+  if(G.g==='pts'){const o={k:G.ci,n:G.cats.length,sub:G.sub,c:SPROUT[G.cats[G.ci]].c,o:G.op.map(x=>x.w),rem:Math.max(0,G.end-now),got:Object.keys(G.pk)};
+   if(G.sub==='r')Object.assign(o,{v:G.op.map(x=>x.v),pk:G.pk,sc:G.sc,tot:G.tot});return o}
+  if(G.g==='pic'){const o={k:G.pi,n:G.pics.length,sub:G.sub,p:G.pics[G.pi],gi:G.go-now,o:G.opts,d:G.ord,got:Object.keys(G.res)};
+   if(G.sub==='r'){o.ans=G.ans;o.res={};for(const[id,r]of Object.entries(G.res))o.res[id]={a:r.a,ok:r.ok,pts:r.pts,k:r.k};o.tot=G.tot}return o}
+  if(G.g==='seat'){const o={k:G.k,u:G.turn,sub:G.sub,seat:G.seat,won:G.won,life:G.life};if(G.sub==='n')return o;const q=G.qs[G.k];
+   Object.assign(o,{q:q.q,o:q.o,cut:G.cut,rem:Math.max(0,G.lim-now),got:Object.keys(G.av)});
+   if(G.ask){const c=[0,0,0,0];for(const v of Object.values(G.av))c[v]++;o.bars=c}
+   if(G.sub!=='q')o.sel=G.sel;if(G.sub==='s')Object.assign(o,{a:q.a,ok:G.ok,end:G.end,avOk:G.avOk||[],aud:G.aud});return o}
+  const o={sub:G.sub,n:G.n,pk:G.pk,last:G.last,rem:Math.max(0,G.end-now),got:Object.keys(G.pk),op:G.op.map(id=>[id,G.pk[id],G.val[G.pk[id]]])};
+  if(G.sub==='b'||G.sub==='e')Object.assign(o,{offer:G.offer,brem:Math.max(0,(G.lim||0)-now)});
+  if(G.sub==='e'){o.dec=G.dec;o.all=G.val}return o},
+ gsTv(G){return G.g==='pts'?this.spTv(G):G.g==='pic'?this.picTv(G):G.g==='seat'?this.seatTv(G):this.boxTv(G)},
+ // the end: places and points (the Lonely Sprout's lowest total wins 300, 200, 100; the others score what they won)
+ gsEnd(G){const S=this.S;if(G.step!==1)return;const live=this.gsLive(G);let r;
+  if(G.g==='pts'){const worst=100*G.cats.length;r=live.map(id=>{const t=G.tot[id]!=null?G.tot[id]:worst;return{id,v:t,tx:`${t} elves`,ok:t<worst}});
+   r.sort((a,b)=>a.v-b.v);r.forEach((x,i)=>{x.pl=i&&x.v===r[i-1].v?r[i-1].pl:i+1;x.pts=x.ok?GM_PRIZE[x.pl-1]||0:0})}
+  else{if(G.g==='pic')r=live.map(id=>{const n=G.nr[id]||0;return{id,pts:G.tot[id]||0,tx:n?`${n} right`:'No right guesses'}});
+   else if(G.g==='seat')r=live.map(id=>{const w=G.wins[id],a=G.aud[id]||0,n=a/AUD;return{id,pts:(w||0)+a,tx:w!=null?(`In the chair: ${w?'won '+w:'no points'}`+(n?`, ${n} right vote${n===1?'':'s'}`:'')):n?`${n} right vote${n===1?'':'s'}`:'No right votes'}});
+   else r=live.map(id=>{const b=G.pk[id];if(b==null)return{id,pts:0,tx:'No present'};const deal=id===G.last&&G.dec==='deal';return{id,pts:deal?G.offer:G.val[b],tx:deal?"Took Scrooge's offer":`Present ${b+1}`}});
+   r.sort((a,b)=>b.pts-a.pts);r.forEach((x,i)=>{x.pl=i&&x.pts===r[i-1].pts?r[i-1].pl:i+1;x.ok=x.pts>0})}
+  for(const x of r){const p=S.players[x.id];if(p&&x.pts)p.score+=x.pts}
+  G.rank=r.map(x=>({id:x.id,pl:x.pl,pts:x.pts||0,ok:x.ok?1:0,tx:x.tx}));G.step=2;
+  Snd.reveal();setTimeout(()=>Snd.fanfare(),400);this.saveS();this.render();this.pub()},
+ gsDone(G){const S=this.S,D=GAMES[G.g],r=(G.rank||[]).filter(x=>S.players[x.id]),top=r.filter(x=>x.pl===1&&x.ok),names=andList(top.map(x=>S.players[x.id].name)),many=top.length>1;
+  let h;if(!top.length)h='Nobody scored this time';
+  else if(G.g==='pts')h=`${esc(names)} ${many?'find':'finds'} the loneliest sprouts!`;
+  else if(G.g==='pic')h=`${esc(names)} ${many?'have':'has'} the sharpest eyes!`;
+  else if(G.g==='seat'){const ws=Object.entries(G.wins||{}).filter(([id])=>S.players[id]);h=ws.length===1?`${esc(S.players[ws[0][0]].name)} leaves the chair with ${fmt(ws[0][1])}`:`${esc(names)} ${many?'top':'tops'} the Fireside Chair`}
+  else h=`${esc(names)} ${many?'find':'finds'} the best present: ${fmt(top[0].pts)}`;
+  return`<div class="gm gmh done gsd"><div class="ghead"><p class="kicker">${esc(D.t)}: the results</p><h1>${h}</h1></div>${this.gmPod(G)}</div>`},
+ gsAfter(){const G=this.S&&this.S.gm;if(!G||this.S.phase!=='game'||G.step!==1)return;
+  // the Lonely Sprout reveal: each column's number counts down from 100 as its bar drains
+  if(G.g==='pts'&&G.sub==='r'){const still=!!$('.sprows.still');document.querySelectorAll('.sprow .cn[data-to]').forEach(el=>{const to=+el.dataset.to;if(still||FX.rm){el.textContent=to;return}setTimeout(()=>countUp(el,100,to,1400),+el.dataset.d||0)})}},
+
+ // ---------- The Lonely Sprout ----------
+ spCat(G,i){const c=SPROUT[G.cats[i]];Object.assign(G,{ci:i,sub:'a',pk:{},sc:{},at:Date.now(),end:Date.now()+SP_T,allAt:0,op:shuf([...c.a.map(([w,v])=>({w,v})),...c.x.map(w=>({w,v:-1}))])})},
+ spReveal(G){const S=this.S;if(G.sub!=='a')return;G.sub='r';G.sc={};for(const id of this.gsLive(G)){const a=G.pk[id],o=a!=null?G.op[a]:null,v=o&&o.v>=0?o.v:100;G.sc[id]=v;G.tot[id]=(G.tot[id]||0)+v}
+  Snd.reveal();this.saveS();this.render();this.pub()},
+ spTv(G){const S=this.S,c=SPROUT[G.cats[G.ci]],n=G.cats.length,live=this.gsLive(G),kick=`The Lonely Sprout${n>1?`<span class="dot"></span>category ${G.ci+1} of ${n}`:''}`;
+  if(G.sub==='a'){const k=live.filter(id=>G.pk[id]!=null).length;
+   return`<div class="gm gs sp"><div class="ghead"><p class="kicker">${kick}<span class="dot"></span>fewest elves wins</p><h1>${esc(c.c)}</h1></div>
+   <div class="sptiles">${G.op.map(o=>`<div class="sptile">${esc(o.w)}</div>`).join('')}</div>
+   <p class="gst"><span id="gsec">${this.secs(G.end)}</span><span class="dot"></span>${k} of ${live.length} picked</p>${this.gsStrip(live,id=>G.pk[id]!=null?{c:'on'}:null)}</div>`}
+  // the reveal: a column for each answer someone picked, worst first, each draining from 100 down to its elves
+  const by={};for(const id of live){const a=G.pk[id];if(a!=null)(by[a]=by[a]||[]).push(id)}
+  const sv=o=>o.v<0?101:o.v,cols=Object.keys(by).map(Number).map(a=>({o:G.op[a],ids:by[a]})).sort((x,y)=>sv(y.o)-sv(x.o)),first=FX.once(S.room+'sp'+G.id+G.ci);
+  const step=Math.min(1.6,9/Math.max(1,cols.length)),none=live.filter(id=>G.pk[id]==null),left=G.op.filter((o,i)=>o.v>=0&&!by[i]).sort((a,b)=>a.v-b.v).slice(0,4);
+  const row=(x,i)=>{const v=x.o.v<0?100:x.o.v,d=.8+i*step;return`<div class="sprow ${x.o.v<0?'bad':''} ${x.o.v>=0&&x.o.v<=10?'lone':''}" style="--d:${d.toFixed(2)}s;--v:${(v/100).toFixed(2)}"><span class="w">${esc(x.o.w)}</span><span class="spbar"><i></i><em>${x.o.v<0?'✗ Not on the list':x.o.v<=10?'Lonely sprout!':''}</em></span><b class="cn" data-to="${v}" data-d="${Math.round(d*1000)}">${first&&!FX.rm?100:v}</b><span class="who">${x.ids.slice(0,4).map(id=>this.pf(S.players[id])).join('')}${x.ids.length>4?`<i>+${x.ids.length-4}</i>`:''}</span></div>`};
+  const foot=[left.length?`Nobody picked ${left.map(o=>`<b>${esc(o.w)}</b> (${o.v})`).join(', ')}`:'',none.length?`No pick, so 100: ${esc(andList(none.map(id=>S.players[id].name)))}`:''].filter(Boolean).join('<span class="dot"></span>');
+  return`<div class="gm gs sp spr"><div class="ghead"><p class="kicker">${kick}<span class="dot"></span>how many of our 100 elves said it?</p><h1>${esc(c.c)}</h1></div>
+  <div class="sprows ${first?'':'still'}" style="--n:${Math.max(1,cols.length)}">${cols.length?cols.map(row).join(''):'<p class="lead">Nobody picked anything this time.</p>'}</div>
+  ${foot?`<p class="spno">${foot}</p>`:''}</div>`},
+
+ // ---------- Behind the Advent Doors ----------
+ picStart(G,i){const P=PICS[G.pics[i]],o=shuf(P.o);Object.assign(G,{pi:i,sub:'c',id:rid(6),go:Date.now()+GM_CD,ord:shuf([...Array(PN).keys()]),opts:o,ans:o.indexOf(P.o[0]),res:{},allAt:0,calm:0})},
+ // the TV opens its doors a touch after the phones (PLAG), so looking up at the TV never shows more than your own phone does
+ picOpen(G){return Math.max(0,Math.min(PN,Math.floor((Date.now()-G.go-PLAG)/PD)))},
+ picReveal(G){if(G.sub!=='c')return;G.sub='r';for(const[id,r]of Object.entries(G.res))if(r.ok&&this.S.players[id]){G.tot[id]=(G.tot[id]||0)+r.pts;G.nr[id]=(G.nr[id]||0)+1}
+  Snd.reveal();this.saveS();this.render();this.pub()},
+ doorsH(ord,open){return`<div class="doors">${[...Array(PN).keys()].map(pos=>{const j=ord.indexOf(pos);return`<i class="door d${pos%4} ${j<open?'op':''}" data-j="${j}"><b>${j+1}</b></i>`}).join('')}</div>`},
+ picTv(G){const S=this.S,P=PICS[G.pics[G.pi]],n=G.pics.length,live=this.gsLive(G),rv=G.sub==='r',pre=!rv&&!G.calm,open=rv?PN:this.picOpen(G);
+  const kick=`Behind the Advent Doors${n>1?`<span class="dot"></span>picture ${G.pi+1} of ${n}`:''}`;
+  const by=G.opts.map(()=>[]);if(rv)for(const id of live){const r=G.res[id];if(r)by[r.a].push(id)}
+  const tiles=`<div class="tiles ptiles ${rv?'reveal':''}">${G.opts.map((o,i)=>`<div class="tile c${i} ${rv?(i===G.ans?'yes':'no'):''}"><span class="k"><b>${KEYS[i]}</b>${ico(i)}</span><span class="tx">${esc(o)}</span>${rv&&by[i].length?`<span class="cnt">${by[i].length}</span>`:''}${rv&&i===G.ans?'<span class="ok">Correct</span>':''}</div>`).join('')}</div>`;
+  const k=live.filter(id=>G.res[id]).length,best=rv?live.filter(id=>G.res[id]&&G.res[id].ok).sort((a,b)=>G.res[b].pts-G.res[a].pts)[0]:null;
+  const line=rv?(best?`Quickest right: <b>${esc(S.players[best].name)}</b>, with ${G.res[best].k} door${G.res[best].k===1?'':'s'} open`:'Nobody got it this time'):`Worth <b id="pworth">${P_MAX-P_STEP*open}</b> now<span class="dot"></span>${k} of ${live.length} guessed`;
+  return`<div class="gm gs pic ${rv?'rv':''}"><div class="gml"><p class="kicker">${kick}</p><h1>${pre?`<span class="gcd" id="gcd">${this.gcdT(G)}</span>`:rv?esc(P.it):"What's behind the doors?"}</h1>${tiles}<p class="gst">${line}</p></div>
+  <div class="gart"><div class="pframe">${P.svg}${this.doorsH(G.ord,open)}</div></div>
+  ${this.gsStrip(live,id=>{const r=G.res[id];return rv?(r&&r.ok?{t:'+'+r.pts,c:'on'}:{t:r?'Not this time':'No guess',c:'off'}):r?{c:'on'}:null})}</div>`},
+
+ // ---------- The Fireside Chair ----------
+ seatPick(G,again){const S=this.S,act=this.active().map(([id])=>id),all=act.length?act:Object.keys(S.players);S.seated=S.seated||[];
+  let pool=all.filter(id=>!S.seated.includes(id)&&id!==G.seat);if(!pool.length)pool=all.filter(id=>id!==G.seat);if(!pool.length)pool=all;G.seat=pool.length?pick(pool):null},
+ seatTurn(G,used){const S=this.S;G.qs=SEATQ.map((lv,l)=>{const x=lv[freshI(used('seat'+l),lv.length,1)[0]],o=shuf(x[1]);return{q:x[0],o,a:o.indexOf(x[1][0])}});
+  if(G.seat)S.seated.push(G.seat);Object.assign(G,{k:0,won:0,life:{},end:null});this.seatQ(G)},
+ seatQ(G){const now=Date.now();Object.assign(G,{sub:'q',av:{},cut:null,ask:0,sel:null,ok:null,avOk:null,at:now,lim:now+SEAT_T})},
+ seatJudge(G){if(G.sub!=='l')return;const q=G.qs[G.k];G.ok=G.sel===q.a?1:0;G.avOk=[];
+  for(const[id,v]of Object.entries(G.av))if(v===q.a&&this.S.players[id]){G.aud[id]=(G.aud[id]||0)+AUD;G.avOk.push(id)}
+  if(G.ok){G.won=LAD[G.k];if(G.k===LAD.length-1)G.end='top';Snd.reveal()}else{G.won=G.k>=2?NET:0;G.end='wrong';Snd.tone(196,.4,'sawtooth',.07)}
+  G.sub='s';G.at=Date.now();this.saveS();this.render();this.pub()},
+ // the chair ends early: stopped (keeps the points), out of time (the same), or the player was taken out of the game
+ seatOver(G,why){if(G.sub==='s'&&G.end)return;G.end=why;G.sub='s';G.ok=null;G.avOk=[];G.at=Date.now();if(why==='gone')G.won=0;Snd.reveal();this.saveS();this.render();this.pub()},
+ seatTv(G){const S=this.S,p=S.players[G.seat],nm=p?esc(p.name):'Someone';
+  if(G.sub==='n')return`<div class="gm gmi gsi g-seat"><div class="gml"><p class="kicker">The Fireside Chair<span class="dot"></span>turn ${G.turn+1} of ${G.s}</p><h1>Next in the chair: ${nm}</h1><p class="lead">Same rules: five questions, two lifelines, and you can stop any time.</p></div><div class="gart"><div class="seatpick">${this.chairH(p)}</div></div></div>`;
+  const q=G.qs[G.k],rv=G.sub==='s',aud=this.gsLive(G).filter(id=>id!==G.seat),nv=aud.filter(id=>G.av[id]!=null).length,cnt=[0,0,0,0];for(const id of aud){const v=G.av[id];if(v!=null)cnt[v]++}const tot=nv||1;
+  const tiles=`<div class="tiles stiles ${rv?'reveal':''}">${q.o.map((o,i)=>{const cut=(G.cut||[]).includes(i),cls=rv?(i===q.a?'yes':'no'):G.sel===i?'sel':'';
+   return`<div class="tile c${i} ${cls} ${cut?'cut':''}"><span class="k"><b>${KEYS[i]}</b>${ico(i)}</span><span class="tx">${cut?'':esc(o)}</span>${G.ask&&!cut?`<span class="vb" style="--w:${(cnt[i]/tot).toFixed(3)}"><i></i><b>${Math.round(100*cnt[i]/tot)}%</b></span>`:''}${G.sel===i&&!rv?'<span class="ok fa">Final answer</span>':''}${rv&&i===q.a?'<span class="ok">Correct</span>':''}${rv&&G.sel===i&&i!==q.a?'<span class="ok no2">Their answer</span>':''}</div>`}).join('')}</div>`;
+  const head=!rv?esc(q.q):G.end==='walk'?`${nm} stops and keeps ${fmt(G.won)}`:G.end==='time'?`Out of time: ${nm} keeps ${fmt(G.won)}`:G.end==='gone'?`${nm} has left the chair`:G.ok?(G.end==='top'?`${nm} reaches the top: ${fmt(G.won)}!`:`Correct! ${nm} banks ${fmt(G.won)}`):`Oh no! ${nm} leaves with ${fmt(G.won)}`;
+  const sub=rv?`<p class="sq2">${esc(q.q)}</p>`:'';
+  const ladder=`<aside class="ladder"><ol>${LAD.map((v,i)=>({v,i})).reverse().map(({v,i})=>`<li class="${i===G.k&&!rv?'cur':''} ${i<G.k||(rv&&G.ok&&i===G.k)?'done':''} ${i===1?'net':''}"><span class="n">${i+1}</span><b>${v}</b>${i===1?'<small>Safety net</small>':''}</li>`).join('')}</ol>
+   <div class="lifes"><span class="${G.life.ask?'used':''}">Ask the family</span><span class="${G.life.f50?'used':''}">50:50</span></div></aside>`;
+  const okN=(G.avOk||[]).filter(id=>S.players[id]).map(id=>S.players[id].name);
+  const foot=rv?(okN.length?(okN.length>3?`${okN.length} right votes from the family, +${AUD} each`:`Right votes, +${AUD} each: ${esc(andList(okN))}`):G.end==='walk'||G.end==='time'||G.end==='gone'?`The answer was ${KEYS[q.a]}: ${esc(q.o[q.a])}`:'No right votes from the family this time'):G.sub==='l'?`Final answer from ${nm}...`:`<span id="gsec">${this.secs(G.lim)}</span><span class="dot"></span>${nv} of ${aud.length} family votes in`;
+  return`<div class="gm gs seat ${rv?'rv':''}"><div class="gml"><p class="kicker">The Fireside Chair<span class="dot"></span>question ${G.k+1} of ${LAD.length} for <b>${LAD[G.k]}</b></p><div class="seatwho"><span class="av">${p?this.avh(p):''}</span><span>${nm} is in the chair</span></div><h1 class="sq">${head}</h1>${sub}${tiles}<p class="gst">${foot}</p></div>${ladder}</div>`},
+
+ // ---------- Presents under the Tree ----------
+ boxClose(G){const S=this.S;if(G.sub!=='p')return;const live=this.gsLive(G),free=shuf([...Array(G.n).keys()].filter(b=>!Object.values(G.pk).includes(b)));
+  for(const id of live)if(G.pk[id]==null&&free.length)G.pk[id]=free.pop();
+  // opened leader first, so the drama builds down the scoreboard; whoever gets the offer goes last
+  G.ord=live.filter(id=>id!==G.last&&G.pk[id]!=null).sort((a,b)=>S.players[b].score-S.players[a].score);G.op=[];G.sub='o';G.at=Date.now()-BOX_OPEN+1200;this.saveS();this.render();this.pub()},
+ boxNext(G){const S=this.S,now=Date.now();if(G.sub!=='o')return;
+  const ord=G.ord.filter(id=>S.players[id]);G.ord=ord;
+  if(G.op.length<ord.length){G.op.push(ord[G.op.length]);G.at=now;const v=G.val[G.pk[G.op[G.op.length-1]]];if(v>=G.s/2)Snd.fanfare();else if(v===0)Snd.tone(196,.35,'sawtooth',.06);else Snd.reveal();this.saveS();this.render();this.pub();return}
+  if(G.last&&S.players[G.last]&&G.pk[G.last]!=null){const opened=new Set(G.op.map(id=>G.pk[id])),left=G.val.filter((v,b)=>!opened.has(b));
+   G.offer=Math.round(left.reduce((a,v)=>a+v,0)/Math.max(1,left.length)*.9/10)*10;G.sub='b';G.lim=now+BOX_OFFER_T;Snd.drum&&Snd.drum()}
+  else G.sub='e';G.at=now;this.saveS();this.render();this.pub()},
+ boxTv(G){const S=this.S,live=this.gsLive(G),own={};for(const[id,b]of Object.entries(G.pk))if(S.players[id])own[b]=id;
+  const opened=new Set(G.op.map(id=>G.pk[id])),all=G.sub==='e',cur=G.sub==='o'&&G.op.length?G.op[G.op.length-1]:null,L=S.players[G.last],lb=G.pk[G.last];
+  const pres=[...Array(G.n).keys()].map(b=>{const id=own[b],p=id&&S.players[id],op=opened.has(b)||all;return`<div class="pres c${b%3} ${op?'op':''} ${id&&id===cur?'cur':''} ${id&&id===G.last&&G.sub!=='p'?'last':''} ${p?'own':''}"><span class="no">${b+1}</span>${p?`<span class="ow">${this.pf(p)}</span>`:''}${op?`<b class="v">${G.val[b]}</b>`:''}</div>`}).join('');
+  const gone=new Set([...opened].map(b=>G.val[b]));const board=`<aside class="vboard"><p class="kicker">Under the tree</p><ol>${G.val.slice().sort((a,b)=>a-b).map(v=>`<li class="${all||gone.has(v)?'gone':''} ${v>=G.s/2?'hi':''}">${v}</li>`).join('')}</ol></aside>`;
+  const nm=id=>S.players[id]?esc(S.players[id].name):'?',k=live.filter(id=>G.pk[id]!=null).length;let h,sub;
+  if(G.sub==='p'){h='Pick a present on your phone';sub=`<span id="gsec">${this.secs(G.end)}</span><span class="dot"></span>${k} of ${live.length} picked`}
+  else if(G.sub==='o'){h=cur?`${nm(cur)}'s present: <span class="val">${G.val[G.pk[cur]]}</span>`:'Time to open the presents';sub=L?`${nm(G.last)} is last on the scoreboard, so Scrooge is waiting to make an offer`:'Every present opens in turn'}
+  else if(G.sub==='b'){h=`Scrooge's offer to ${nm(G.last)}: <span class="val">${G.offer}</span>`;sub=`Keep present ${lb+1}, or take the offer? ${nm(G.last)} decides on their phone.<span class="dot"></span><span id="gsec">${this.secs(G.lim)}</span>`}
+  else if(G.dec==='deal'){h=`${nm(G.last)} took the offer: ${G.offer}`;sub=`Present ${lb+1} had <b>${G.val[lb]}</b> in it. ${G.val[lb]>G.offer?'Scrooge wins that one!':'A good deal!'}`}
+  else if(G.dec==='keep'){h=`${nm(G.last)} kept present ${lb+1}: <span class="val">${G.val[lb]}</span>`;sub=`Scrooge offered ${G.offer}. ${G.val[lb]>=G.offer?'Good call!':'Ah, Scrooge was being generous.'}`}
+  else{h='All the presents are open';sub='Here is what was under the tree'}
+  return`<div class="gm gs gbox sub-${G.sub}"><div class="gml"><p class="kicker">Presents under the Tree</p><h1>${h}</h1><p class="gst">${sub}</p><div class="presents" style="--n:${G.n}">${pres}</div></div>${board}</div>`}
+});
+
+// ================= phones =================
+Object.assign(Player,{
+ gsMem(k,v){const all=ls.get('fq-gs',{})||{};if(v===undefined)return all[k];all[k]=v;const ks=Object.keys(all);if(ks.length>60)delete all[ks[0]];ls.set('fq-gs',all)},
+ // a deadline from the TV's time left, set once per screen (later updates only move it if it is more than 1.5 s out)
+ gsDead(key,rem){this.gsDl=this.gsDl||{};const d=Date.now()+rem,o=this.gsDl[key];if(o==null||Math.abs(o-d)>1500)this.gsDl[key]=d;return this.gsDl[key]},
+ gsBarH(dl,T){const left=Math.max(0,dl-Date.now()),sec=Math.ceil(left/1000);return`<div class="tline"><div class="tbar" aria-hidden="true"><i id="tb" style="transform:scaleX(${Math.min(1,left/T).toFixed(3)})"></i></div><span class="tsec ${sec<=5?'low':''}" id="tsec" role="timer" aria-label="${this.secLabel(sec)}">${sec}</span></div>`},
+ gsTimer(dl,T,f){this.busy=true;this.timer=setInterval(()=>{const left=dl-Date.now();if(left<=0){this.render();return}const el=$('#tb');if(el)el.style.transform=`scaleX(${Math.min(1,Math.max(0,left/T))})`;
+  const n=$('#tsec'),sec=Math.ceil(left/1000);if(n&&n.textContent!==String(sec)){n.textContent=sec;n.classList.toggle('low',sec<=5);n.setAttribute('aria-label',this.secLabel(sec))}f&&f()},200)},
+ // sent but the TV hasn't shown it yet: send again every 2.5 s until it does
+ gsPend(ok,msg){clearTimeout(this.gsRs);if(ok)return;const now=Date.now();if(now-(this.gsAt||0)>2400){this.gsAt=now;this.send(msg)}this.gsRs=setTimeout(()=>this.render(),2500)},
+ gsSend(msg){this.gsAt=Date.now();this.send(msg);if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}},
+ gsLock(kick,big,h,p,ok){return`<div class="center locked gsl"><div><div class="kicker">${kick}</div>${big?`<div class="lt wd">${big}</div>`:''}<h1>${h}</h1><p class="muted">${p}</p><p class="seal ${ok?'in':''}">${ok?'The TV has it':'Sending...'}</p></div></div>`},
+ gsHtml(G){const st=this.st,me=this.id,D=GAMES[G.g],ids=Array.isArray(G.ids)?G.ids:[],nm=id=>((st.pl||[]).find(p=>p.id===id)||{}).n||'?';
+  if(G.st===0){if(G.g==='seat'&&G.seat===me)return`<div class="center gmw"><div><div class="stampx sm">You're in the chair!</div><h1>${esc(D.t)}</h1><p class="grule">Five questions, each harder than the last. Tap an answer, then say Final answer. Two lifelines: Ask the family and 50:50. Stop any time and keep your points.</p><p class="muted">Get comfy. The host starts it on the TV.</p></div></div>`;
+   return`<div class="center gmw"><div><div class="kicker">${esc(D.k)}</div><h1>${esc(D.t)}</h1><p class="grule">${esc(D.d(+G.s||0))}</p>${G.g==='seat'&&G.seat?`<p class="grule"><b>${esc(nm(G.seat))}</b> is in the chair. You're the audience: vote on every question for ${AUD} points a time.</p>`:''}<p class="muted">No rush and no typing. The host starts it on the TV.</p></div></div>`}
+  if(!ids.includes(me))return`<div class="center"><div><div class="kicker">${esc(D.t)}</div><h1>Watch the TV</h1><p class="muted">This game started before you joined. You can play the next one.</p></div></div>`;
+  return G.g==='pts'?this.spH(G):G.g==='pic'?this.picH(G):G.g==='seat'?this.seatH(G):this.boxH(G)},
+ gsAct(a,b,e){const st=this.st,G=st&&st.ph==='game'&&st.gm;if(!G||G.st!==1)return;const v=+b.dataset.v;
+  if(a==='gxp'&&G.g==='pts'&&G.sub==='a'){const k=+G.k,key=G.r+'|sp|'+k,o=G.o||[];if(this.gsMem(key)!=null||!(v>=0&&v<o.length))return;this.gsMem(key,v);this.gsSend({t:'gm',r:G.r,k,a:v});this.render();return}
+  if(a==='gxg'&&G.g==='pic'&&G.sub==='c'){const g=this.pg,key=G.r+'|pic',mem=this.gsMem(key)||{};if(!g||g.r!==G.r||mem.a!=null||!(v>=0&&v<4))return;const ms=Math.round(evT(e)-g.go);if(ms<0||ms>PEND)return;
+   mem.a=v;mem.ms=ms;this.gsMem(key,mem);this.gsSend({t:'gm',r:G.r,k:+G.k,a:v,ms});this.render();return}
+  if(G.g==='seat'){const k=+G.k,u=+G.u||0,key=G.r+'|seat|'+u+'|'+k,seat=G.seat===this.id;
+   if(a==='gxx'){this.seSel=null;this.seWalk=null;this.render();return}
+   if(G.sub!=='q')return;
+   if(a==='gxa'&&seat){if((G.cut||[]).includes(v)||!(v>=0&&v<4))return;this.seSel={k:key,a:v};this.render();return}
+   if(a==='gxf'&&seat&&this.seSel&&this.seSel.k===key&&!this.gsMem(key)){const x=this.seSel.a;this.gsMem(key,{a:x});this.seSel=null;this.gsSend({t:'gm',r:G.r,k,u,a:x});this.render();return}
+   if(a==='gxl'&&seat){const l=b.dataset.v==='ask'?'ask':'5050';if((G.life||{})[l==='ask'?'ask':'f50'])return;this.gsSend({t:'gm',r:G.r,k,u,l});b.disabled=true;return}
+   if(a==='gxw'&&seat&&k){this.seWalk=key;this.render();return}
+   if(a==='gxw2'&&seat&&this.seWalk===key){this.gsMem(key,{w:1});this.seWalk=null;this.gsSend({t:'gm',r:G.r,k,u,w:1});this.render();return}
+   if(a==='gxv'&&!seat&&this.gsMem(key)==null&&v>=0&&v<4){this.gsMem(key,v);this.gsSend({t:'gm',r:G.r,k,u,v});this.render();return}
+   return}
+  if(a==='gxb'&&G.g==='box'&&G.sub==='p'){const pk=G.pk||{};if(pk[this.id]!=null||!(v>=0&&v<(+G.n||12))||Object.values(pk).includes(v))return;this.gsMem(G.r+'|box',v);this.gsSend({t:'gm',r:G.r,b:v});this.render();return}
+  if(a==='gxd'&&G.g==='box'&&G.sub==='b'&&G.last===this.id){const d=b.dataset.v==='deal'?'deal':'keep';if(this.gsMem(G.r+'|boxd'))return;this.gsMem(G.r+'|boxd',d);this.gsSend({t:'gm',r:G.r,d});this.render();return}
+ },
+ // ----- The Lonely Sprout -----
+ spH(G){const me=this.id,k=+G.k||0,n=+G.n||1,key=G.r+'|sp|'+k,o=Array.isArray(G.o)?G.o:[],kick=`The Lonely Sprout${n>1?`<span class="sep"></span>${k+1} of ${n}`:''}`;
+  if(G.sub==='a'){const dl=this.gsDead(key,+G.rem||0),mine=this.gsMem(key),got=(G.got||[]).includes(me);
+   if(mine!=null||got){if(mine!=null)this.gsPend(got,{t:'gm',r:G.r,k,a:mine});return this.gsLock(kick,mine!=null&&o[mine]!=null?esc(o[mine]):'','Locked in','How many elves said it? Watch the TV.',got)}
+   if(Date.now()>=dl)return this.timesUp();this.gsTimer(dl,SP_T);
+   return`<div class="spq"><div class="kicker">${kick}</div><h2 class="qh">${esc(G.c||'')}</h2>${this.gsBarH(dl,SP_T)}<p class="gtip">Tap a right answer that few elves said</p><div class="spb">${o.map((w,i)=>`<button data-a="gxp" data-v="${i}">${esc(w)}</button>`).join('')}</div></div>`}
+  // the reveal: give the TV a few seconds of drama first
+  this.gsSeen=this.gsSeen||{};const sk=key+'r';if(!this.gsSeen[sk])this.gsSeen[sk]=Date.now();const wait=6000-(Date.now()-this.gsSeen[sk]);
+  const a=(G.pk||{})[me],vs=Array.isArray(G.v)?G.v:[],w=a!=null?o[a]:null,vv=a!=null?+vs[a]:null,tot=+((G.tot||{})[me])||0;
+  if(wait>0){clearTimeout(this.gsRs);this.gsRs=setTimeout(()=>this.render(),wait);return`<div class="center"><div><div class="kicker">${kick}</div><h1>The elves are counting...</h1>${w!=null?`<p class="muted">You picked <b>${esc(w)}</b>. Watch the TV.</p>`:'<p class="muted">Watch the TV.</p>'}</div></div>`}
+  const h=a==null?'No pick this time':vv<0?'Not on the list':vv<=10?'A lonely sprout!':`${vv} elves said it`;
+  return`<div class="res ${a!=null&&vv>=0&&vv<=30?'ok':'neu'}"><div class="kicker">${kick}</div><h1>${esc(h)}</h1><p>${w!=null?`You picked <b>${esc(w)}</b>: ${vv<0?'that counts as 100':vv+' of our 100 elves said it'}.`:'That counts as 100.'}</p>${n>1?`<p>Your total so far: <b>${tot}</b>. Lowest total wins.</p>`:''}</div>`},
+ // ----- Behind the Advent Doors -----
+ picH(G){const me=this.id,k=+G.k||0,n=+G.n||1,key=G.r+'|pic',P=PICS[+G.p]||PICS[0],o=Array.isArray(G.o)?G.o:[],kick=`Advent Doors${n>1?`<span class="sep"></span>picture ${k+1} of ${n}`:''}`;
+  if(G.sub==='r'){const r=(G.res||{})[me]||null,ans=+G.ans,tot=+((G.tot||{})[me])||0;
+   return`<div class="res pres2 ${r&&r.ok?'ok':'neu'}"><div class="kicker">${kick}</div><h1>${r&&r.ok?'Right!':r?'Not this time':"Time's up"}</h1><div class="pframe sm">${P.svg}</div><p>It's ${esc(o[ans]||P.o[0])}.${r&&r.ok?` You got it with ${+r.k} door${+r.k===1?'':'s'} open.`:''}</p>${r&&r.ok?`<div class="big">+${fmt(+r.pts||0)}</div>`:''}${n>1?`<p>Your total: <b>${fmt(tot)}</b></p>`:''}</div>`}
+  // this phone's own Go!: set once per picture (and kept through a refresh), and the doors open on this phone's clock
+  let g=this.pg;const now=performance.now();if(!g||g.r!==G.r){const sv=this.gsMem(key)||{},gi=+G.gi||0;g=this.pg={r:G.r,go:sv.go?now+(sv.go-Date.now()):now+(gi>=0?Math.max(Math.min(gi,GM_CD),3000):gi)};if(!sv.go){sv.go=Date.now()+(g.go-now);this.gsMem(key,sv)}}
+  const mem=this.gsMem(key)||{},el=now-g.go;
+  if(el<0){this.busy=true;this.timer=setInterval(()=>{const l=g.go-performance.now(),e2=$('#pcd');if(l<=0){this.render();return}const t=l>3000?'Ready?':String(Math.ceil(l/1000));if(e2&&e2.textContent!==t){e2.textContent=t;if(navigator.vibrate&&l<=3000)try{navigator.vibrate(20)}catch(x){}}},50);
+   return`<div class="pullcd gcdp" role="status"><span class="pk">${kick}</span><span class="pw" id="pcd">${-el>3000?'Ready?':Math.ceil(-el/1000)}</span><span class="ps">Watch the doors open, then tap what's behind them. One guess!</span></div>`}
+  const got=(G.got||[]).includes(me),open=doorsAt(el);
+  if(mem.a!=null){this.gsPend(got,{t:'gm',r:G.r,k,a:mem.a,ms:mem.ms});return this.gsLock(kick,esc(o[mem.a]||''),`${+mem.ms<PD?'No doors open!':doorsAt(mem.ms)+' door'+(doorsAt(mem.ms)===1?'':'s')+' open'}`,`Worth ${picPts(mem.ms)} if you're right. Watch the TV.`,got)}
+  if(el>PEND)return this.timesUp();
+  this.busy=true;this.timer=setInterval(()=>{const e2=performance.now()-g.go;if(e2>PEND){this.render();return}const op=doorsAt(e2);document.querySelectorAll('.ph .pframe .door:not(.op)').forEach(d=>{if(+d.dataset.j<op)d.classList.add('op')});const w=$('#pwo');if(w){const t=String(P_MAX-P_STEP*op);if(w.textContent!==t)w.textContent=t}},150);
+  return`<div class="picq"><div class="kicker">${kick}</div><div class="pframe">${P.svg}${Host.doorsH(this.pgOrd(G),open)}</div><p class="pworth">Worth <b id="pwo">${P_MAX-P_STEP*open}</b> if you're right</p><div class="pbtns pdgrid">${o.map((x,i)=>`<button class="c${i}" data-a="gxg" data-v="${i}"><span class="k"><b>${KEYS[i]}</b>${ico(i)}</span><span class="tx">${esc(x)}</span></button>`).join('')}</div></div>`},
+ pgOrd(G){return Array.isArray(G.d)?G.d:[...Array(PN).keys()]},
+ // ----- The Fireside Chair -----
+ seatH(G){const me=this.id,seat=G.seat===me,k=+G.k||0,u=+G.u||0,o=Array.isArray(G.o)?G.o:[],cut=Array.isArray(G.cut)?G.cut:[],life=G.life||{},won=+G.won||0,st=this.st,nm=esc(((st.pl||[]).find(p=>p.id===G.seat)||{}).n||'?');
+  const key=G.r+'|seat|'+u+'|'+k,kick=`The Fireside Chair<span class="sep"></span>question ${k+1} for ${LAD[k]||''}`,opt=i=>`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span><span class="tx">${esc(o[i]==null?'':o[i])}</span>`;
+  if(G.sub==='n')return seat?`<div class="center gmw"><div><div class="stampx sm">Your turn!</div><h1>You're in the chair</h1><p class="grule">Five questions, two lifelines, stop any time.</p><p class="muted">The host starts your first question on the TV.</p></div></div>`:`<div class="center"><div><div class="kicker">The Fireside Chair</div><h1>Next in the chair: ${nm}</h1><p class="muted">Get ready to vote.</p></div></div>`;
+  const bars=Array.isArray(G.bars)?G.bars:null,bt=bars?bars.reduce((a,x)=>a+(+x||0),0)||1:1;
+  if(G.sub==='q'){const dl=this.gsDead(key,+G.rem||0),mem=this.gsMem(key);
+   if(seat){
+    if(mem&&mem.a!=null){this.gsPend(false,{t:'gm',r:G.r,k,u,a:mem.a});return`<div class="center locked"><div><div class="kicker">${kick}</div><div class="lt c${mem.a}">${opt(mem.a)}</div><h1>Final answer</h1><p class="muted">Here we go...</p></div></div>`}
+    if(mem&&mem.w){this.gsPend(false,{t:'gm',r:G.r,k,u,w:1});return`<div class="center"><div><h1>Stopping with ${fmt(won)}</h1></div></div>`}
+    if(Date.now()>=dl)return`<div class="center timesup"><div><h1>Time's up</h1><p class="muted">You keep ${fmt(won)} points.</p></div></div>`;
+    if(this.seWalk===key)return`<div class="center"><div><div class="kicker">${kick}</div><h1>Stop here?</h1><p class="grule">You keep <b>${fmt(won)}</b> points and leave the chair.</p><div class="gsbtns"><button class="btn red big" data-a="gxw2">Yes, stop and keep ${fmt(won)}</button><button class="btn ghost big" data-a="gxx">No, keep playing</button></div></div></div>`;
+    if(this.seSel&&this.seSel.k===key){const a=this.seSel.a;return`<div class="seatc"><div class="kicker">${kick}</div><h2 class="qh">${esc(G.q||'')}</h2><div class="lt c${a}">${opt(a)}</div><h1>Final answer?</h1><div class="gsbtns"><button class="btn red big" data-a="gxf">Yes, final answer</button><button class="btn ghost big" data-a="gxx">Think again</button></div></div>`}
+    this.gsTimer(dl,SEAT_T);
+    return`<div class="seatq"><div class="kicker">${kick}</div><h2 class="qh">${esc(G.q||'')}</h2>${this.gsBarH(dl,SEAT_T)}<div class="pbtns">${o.map((x,i)=>`<button class="c${i}" data-a="gxa" data-v="${i}" ${cut.includes(i)?'hidden':''}>${opt(i)}${bars?`<span class="vp">${Math.round(100*(+bars[i]||0)/bt)}%</span>`:''}</button>`).join('')}</div>
+    <div class="life"><button class="btn ghost" data-a="gxl" data-v="ask" ${life.ask?'disabled':''}>${life.ask?'Family asked':'Ask the family'}</button><button class="btn ghost" data-a="gxl" data-v="5050" ${life.f50?'disabled':''}>${life.f50?'50:50 used':'50:50'}</button></div>${k?`<button class="btn ghost walk" data-a="gxw">Stop and keep ${fmt(won)}</button>`:''}</div>`}
+   const got=(G.got||[]).includes(me);
+   if(mem!=null){this.gsPend(got,{t:'gm',r:G.r,k,u,v:mem});return`<div class="center locked"><div><div class="kicker">Audience vote</div><div class="lt c${mem}">${opt(mem)}</div><h1>Voted</h1><p class="muted">+${AUD} if it's right. Will ${nm} agree?</p><p class="seal ${got?'in':''}">${got?'The TV has it':'Sending...'}</p></div></div>`}
+   if(Date.now()>=dl)return this.timesUp();this.gsTimer(dl,SEAT_T);
+   return`<div class="seatq"><div class="kicker">You're the audience: help ${nm}</div><h2 class="qh">${esc(G.q||'')}</h2>${this.gsBarH(dl,SEAT_T)}<div class="pbtns">${o.map((x,i)=>`<button class="c${i}" data-a="gxv" data-v="${i}" ${cut.includes(i)?'hidden':''}>${opt(i)}</button>`).join('')}</div><p class="gtip">Your vote scores ${AUD} if it's right</p></div>`}
+  const sel=G.sel==null?null:+G.sel,mine=this.gsMem(key);
+  if(G.sub==='l')return`<div class="center"><div><div class="kicker">${kick}</div>${sel!=null?`<div class="lt c${sel}">${opt(sel)}</div>`:''}<h1>${seat?'Final answer!':`${nm}'s final answer`}</h1><p class="muted">${seat?'Fingers crossed...':mine!=null?`You voted ${KEYS[+mine]||''}.`:'Watch the TV.'}</p></div></div>`;
+  const a=+G.a,end=G.end;
+  if(seat){const h=end==='walk'?`You stopped with ${fmt(won)}`:end==='time'?`Time's up: you keep ${fmt(won)}`:G.ok?(end==='top'?'You reached the top!':'Correct!'):'Oh no!';
+   return`<div class="res ${G.ok||end==='walk'?'ok':'neu'}"><div class="kicker">The Fireside Chair</div><h1>${h}</h1><p>${G.ok||end==='walk'||end==='time'?'':`It was ${KEYS[a]}: ${esc(o[a]||'')}. `}${end?`You leave the chair with <b>${fmt(won)}</b>.`:`You've banked <b>${fmt(won)}</b>.`}</p></div>`}
+  const right=mine!=null&&+mine===a,aud=+((G.aud||{})[me])||0;
+  return`<div class="res ${right?'ok':'neu'}"><div class="kicker">Audience vote</div><h1>${right?`+${AUD}`:mine!=null?'Not this time':'No vote'}</h1><p>The answer was ${KEYS[a]}: ${esc(o[a]||'')}.</p><p>Your audience points: <b>${fmt(aud)}</b></p></div>`},
+ // ----- Presents under the Tree -----
+ boxH(G){const me=this.id,st=this.st,n=+G.n||12,pk=G.pk||{},mine=pk[me]!=null?+pk[me]:null,taken={},nm=id=>((st.pl||[]).find(p=>p.id===id)||{}).n||'?',key=G.r+'|box',last=G.last===me,kick='Presents under the Tree';
+  for(const[id,b]of Object.entries(pk))taken[b]=id;const op=Array.isArray(G.op)?G.op:[],myOp=op.find(x=>Array.isArray(x)&&x[0]===me);
+  if(G.sub==='p'){const sent=this.gsMem(key);
+   if(mine!=null)return`<div class="center locked"><div><div class="kicker">${kick}</div><div class="pres1 c${mine%3}"><b>${mine+1}</b></div><h1>Present ${mine+1} is yours</h1><p class="muted">No peeking! They open on the TV.</p></div></div>`;
+   if(sent!=null&&!taken[sent]){this.gsPend(false,{t:'gm',r:G.r,b:sent});return`<div class="center"><div><h1>Present ${+sent+1}...</h1><p class="seal">Sending...</p></div></div>`}
+   if(sent!=null&&taken[sent]&&taken[sent]!==me){this.gsMem(key,null);toast(`${nm(taken[sent])} just took present ${+sent+1}. Pick another one.`)}
+   const dl=this.gsDead(key,+G.rem||0);if(Date.now()>=dl)return`<div class="center"><div><h1>Time's up</h1><p class="muted">The TV will give you a present.</p></div></div>`;this.gsTimer(dl,BOX_T);
+   return`<div class="boxq"><div class="kicker">${kick}</div><h2 class="qh">Pick a present</h2>${this.gsBarH(dl,BOX_T)}<div class="bxg">${[...Array(n).keys()].map(b=>{const t=taken[b];return`<button class="c${b%3} ${t?'tk':''}" data-a="gxb" data-v="${b}" ${t?'disabled':''} aria-label="${t?'Present '+(b+1)+', taken by '+esc(nm(t)):'Present '+(b+1)}"><b>${b+1}</b>${t?`<small>${esc(nm(t))}</small>`:''}</button>`}).join('')}</div><p class="gtip">Every present hides some points. It's pure luck!</p></div>`}
+  const myV=myOp?+myOp[2]:null;
+  if(G.sub==='o'){if(myOp)return`<div class="res ${myV>=100?'ok':'neu'}"><div class="kicker">${kick}</div><h1>${myV?'Your present':'Oh dear'}</h1><div class="big">${fmt(myV)}</div><p>${myV?'points from present '+(mine+1):'Present '+(mine+1)+' was empty!'}</p></div>`;
+   return`<div class="center"><div><div class="kicker">${kick}</div>${mine!=null?`<div class="pres1 c${mine%3}"><b>${mine+1}</b></div>`:''}<h1>${last?'Scrooge has his eye on you':'Watch the TV'}</h1><p class="muted">${last?"You're last on the scoreboard, so after the others Scrooge will make you an offer.":`Present ${mine!=null?mine+1:''} opens soon.`}</p></div></div>`}
+  if(G.sub==='b'){if(!last)return`<div class="center"><div><div class="kicker">${kick}</div><h1>${esc(nm(G.last))} is deciding</h1><p class="muted">Keep the present, or take Scrooge's ${+G.offer} points?</p></div></div>`;
+   const dec=this.gsMem(G.r+'|boxd');if(dec){this.gsPend(false,{t:'gm',r:G.r,d:dec});return`<div class="center"><div><h1>${dec==='deal'?'Taking the offer...':'Keeping the present...'}</h1></div></div>`}
+   const dl=this.gsDead(G.r+'|b',+G.brem||0);if(Date.now()>=dl)return`<div class="center"><div><h1>Time's up</h1><p class="muted">You keep your present.</p></div></div>`;this.gsTimer(dl,BOX_OFFER_T);
+   return`<div class="offer"><div class="kicker">Scrooge's offer</div><h1>${fmt(+G.offer||0)} points</h1>${this.gsBarH(dl,BOX_OFFER_T)}<p class="grule">Keep present ${mine+1} and whatever is in it, or take the offer?</p><div class="gsbtns"><button class="btn big" data-a="gxd" data-v="keep">Keep present ${mine+1}</button><button class="btn ghost big" data-a="gxd" data-v="deal">Take ${fmt(+G.offer||0)} points</button></div></div>`}
+  const all=Array.isArray(G.all)?G.all:[],lv=mine!=null?+all[mine]:0;
+  if(last){const deal=G.dec==='deal';return`<div class="res ${(deal?+G.offer:lv)>=100?'ok':'neu'}"><div class="kicker">${kick}</div><h1>${deal?'You took the offer':'You kept your present'}</h1><div class="big">${fmt(deal?+G.offer:lv)}</div><p>${deal?`Present ${mine+1} had ${fmt(lv)} in it.`:`Scrooge offered ${fmt(+G.offer||0)}.`}</p></div>`}
+  return`<div class="res ${myV>=100?'ok':'neu'}"><div class="kicker">${kick}</div><h1>Your present</h1><div class="big">${fmt(myV||0)}</div><p>${G.dec?`${esc(nm(G.last))} ${G.dec==='deal'?'took':'turned down'} Scrooge's offer.`:'All the presents are open.'}</p></div>`}
+});
 // ================= HOST REMOTE (the host's own phone) =================
 // Reads only the public room state. Sends {t:'cmd',k,c} with the secret key from the QR link; the TV ignores anything else.
 const Remote={
@@ -5979,7 +6534,7 @@ const Remote={
    else if(ph==='crk'&&st.crk){info=`<div class="rq"><div class="rqt">${esc(this.names(st.crk.ids).map(p=>p.n).join(' vs '))}</div></div>`}
    else if(ph==='tiebreak'&&st.tb){info=`<div class="rq"><div class="rqt">${esc(this.names(st.tb.ids).map(p=>p.n).join(' vs '))}</div></div>`}
    else if(ph==='game'&&st.gm&&GAMES[st.gm.g]){const G=st.gm,done=new Set(G.g==='hilo'?(G.vt||[]):(G.got||[])),left=this.names(G.ids||[]).filter(p=>!done.has(p.id)&&!(G.out||{})[p.id]);
-    info=`<div class="rq"><div class="rqt">${esc(GAMES[G.g].t)}</div></div>`;if(G.st===1)waitL=left.length?`<h3>${G.g==='hilo'?'Still to call':'Still to press'} (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}</span>`).join('')}</div>`:'<h3>Everyone is done</h3>'}
+    info=`<div class="rq"><div class="rqt">${esc(GAMES[G.g].t)}</div></div>`;if(G.st===1)waitL=left.length?`<h3>${G.g==='hilo'?'Still to call':isGS(G.g)?'Still to answer':'Still to press'} (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}</span>`).join('')}</div>`:'<h3>Everyone is done</h3>'}
    if(ph==='reveal'&&st.undo)extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="undo">Oops, go back</button></div>`;
    if(q&&(ph==='round'||ph==='reveal'||ph==='bets')){info=`<div class="rq"><div class="rmeta">${ph==='round'?(q.rn?`Round ${+q.rn}: `:'')+esc(q.r)+(q.rQ?` <span class="sep"></span>${+q.rQ} question${+q.rQ===1?'':'s'}`:''):q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:'Question '+(+q.qn)+' of '+(+q.qN)}</div>${ph!=='round'?`<div class="rqt">${esc(q.q)}</div>`:''}</div>`}
    const tuneCue=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue),cur=tuneCue?+tuneCue[1]:0;
