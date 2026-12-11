@@ -3610,7 +3610,7 @@ function countUp(el,a,b,ms=900){if(!el)return;if(FX.rm||a===b){el.textContent=fm
 
 // round twists, set per round in the editor (the "m" field on each question of the round)
 const MODS={double:{t:'Double points',d:'Every answer in this round scores twice as much.'},speed:{t:'Speed round',d:'Half the time to answer, and a bigger bonus for being quick.'},catch:{t:'Catch-up round',d:'The bottom half of the leaderboard score one and a half times the points.'}};
-// ---------- default quiz: Family Christmas Day (34 questions to play, about 25 minutes) ----------
+// ---------- default quiz: Family Christmas Day (38 questions to play, about 28 minutes) ----------
 // Every factual answer here was checked against a published source in December 2026.
 const SAMPLE=[
  // Warm-up
@@ -3636,6 +3636,14 @@ const SAMPLE=[
 
  {type:'crk',q:'Christmas cracker'},
 
+ // 2026: the year in headlines. Every story checked against a published source in December 2026; quoted headlines are the real wording.
+ {r:'2026: the year in headlines',type:'mc',q:'Finish the real 2026 headline: "Marathon runner knits scarf as long as a ___ during race"',e:'🏃 🧶',o:['Giraffe','Double-decker bus','Blue whale','Christmas tree'],a:0,t:20,f:'Simon Fannon knitted a 5.59m scarf while running the London Marathon in April, finishing in 5 hours 48. A Guinness World Record!'},
+ {r:'2026: the year in headlines',type:'tf',q:'Real or fake headline? "Dog that hunts invasive \'sea vomit\' honoured as animal of the year"',e:'🐕 🤢',o:['True','False'],a:0,t:20,f:'Real, from the BBC in October. Sgiath, a black Labrador from the Highlands, sniffs out a slimy sea squirt nicknamed sea vomit.'},
+ {r:'2026: the year in headlines',type:'tf',q:'Real or fake? Reddit users voted Blackpool Tower "the best place in the world" this year.',e:'🗼 🏆',o:['True','False'],a:1,t:15,f:'Fake! After 29 rounds of voting on Reddit in June, the winner was St Mary\'s, a tiny church in Beddgelert in Eryri, Wales.'},
+ {r:'2026: the year in headlines',type:'mc',q:'Britain\'s Got Talent 2026 was won by a choir. What do its members do for a living?',e:'🎤 🏆',o:['Farmers','Nurses','Firefighters','Dinner ladies'],a:0,t:20,f:'The Hawkstone Farmers\' Choir, first brought together by Jeremy Clarkson, won £250,000 in the final on 30 May.'},
+ {r:'2026: the year in headlines',type:'mc',q:'The public voted on wildlife for new Bank of England notes. Which animal made it?',e:'💷 🐾',o:['Hedgehog','Red fox','Basking shark','Grey seal'],a:0,t:20,f:'The hedgehog joins the barn owl, the puffin and the buff-tailed bumblebee, which topped the vote with over 360,000 votes.'},
+ {r:'2026: the year in headlines',type:'mc',q:'Who won the 2026 FIFA World Cup final in New Jersey in July?',e:'⚽ 🏆',o:['Spain','Argentina','France','Brazil'],a:0,t:20,f:'Spain beat Argentina 1-0, with a Ferran Torres goal in extra time. Their second World Cup, after 2010.'},
+
  // Name that tune (host plays clips, see NAME_THAT_TUNE in content.js). The clock waits until the host presses Start the clock.
  {r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 1',o:['Slade','Wizzard','Mud','Wham!'],a:0,t:30,f:'Merry Xmas Everybody, Christmas No.1 in 1973. Noddy Holder wrote the chorus tune back in 1967.'},
  {r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 2',o:['The Pogues and Kirsty MacColl','Elton John','Shakin\' Stevens','Chris de Burgh'],a:0,t:30,f:'Fairytale of New York (1987) peaked at No.2, behind the Pet Shop Boys\' Always on My Mind.'},
@@ -3644,7 +3652,6 @@ const SAMPLE=[
 
  // Around the world
  {r:'Christmas around the world',type:'mc',q:'In Japan, a hugely popular Christmas dinner comes from which chain?',e:'🇯🇵 🍗',o:['KFC','McDonald\'s','Pizza Hut','Burger King'],a:0,t:20,f:'It started with a 1974 advert: "Kentucky for Christmas!" Some families order months ahead.'},
- {r:'Christmas around the world',type:'mc',q:'In Iceland, how many mischievous Yule Lads visit before Christmas?',e:'🇮🇸 🧌',o:['3','9','13','24'],a:2,t:20,f:'One arrives each night. Good children find a gift in their shoe. Naughty ones get a rotten potato.'},
  {r:'Christmas around the world',type:'mc',q:'In Catalonia, children whack a Christmas log called the Caga Tió. What does it do?',e:'🪵 🥢',o:['Poos out sweets','Sings a carol','Bursts into flames','Turns into a reindeer'],a:0,t:20,f:'From 8 December children feed it and tuck it under a blanket so it stays warm. Then: sticks.'},
 
  // Family says (everyone types one word; points for matching the rest of the family)
@@ -3656,7 +3663,6 @@ const SAMPLE=[
  // Christmas dinner (double points round)
  {r:'Christmas dinner',m:'double',type:'mc',q:'Turkeys originally come from which part of the world?',e:'🦃',o:['North America','Turkey','India','Scandinavia'],a:0,t:20,f:'Europeans muddled them up with guinea fowl. In Turkey the bird is called "hindi", meaning from India!'},
  {r:'Christmas dinner',m:'double',type:'mc',q:'In A Christmas Carol, what bird do the Cratchits have for Christmas dinner?',o:['Goose','Turkey','Duck','Pheasant'],a:0,t:20,f:'Turkey was a pricey luxury in Victorian London. A reformed Scrooge sends them a giant prize one.'},
- {r:'Christmas dinner',m:'double',type:'mc',q:'On Stir-up Sunday, what does everyone do while stirring the Christmas pudding?',e:'🥣 🥄',o:['Make a wish','Sing the national anthem','Close their eyes','Hop on one leg'],a:0,t:20,f:'Tradition says stir from east to west, in honour of the three wise men.'},
 
  // Closest wins (catch-up round: the bottom half score one and a half times the points)
  {r:'Closest wins',m:'catch',type:'num',q:'Across all twelve days of the song, how many gifts does my true love give in total?',e:'🎁 × 12',a:364,t:20,f:'1, then 3, then 6, then 10... it adds up to 364. One for nearly every day of the year.'},
