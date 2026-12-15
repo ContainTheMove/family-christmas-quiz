@@ -1017,6 +1017,20 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .qwrap:has(.tiles.many){row-gap:2.4vh}
 .qwrap:has(.tiles.many) .qtext{font-size:min(4.4vw,7.6vh)}.qwrap:has(.tiles.many) .qtext.long{font-size:min(3.6vw,6.2vh)}
 @media(max-height:800px){.qwrap:has(.tiles.many) .qtext,.qwrap:has(.tiles.many) .qtext.long{font-size:min(4vw,6.6vh)}}
+/* final chart rows use the height they have; party-game cards are bigger and centred */
+.flist .lb{font-size:min(2.6vw,calc((var(--tvh) - 300px) / var(--n) / 2.2))}
+.cards:not(.art){justify-content:center}
+.cards:not(.art) .pcard{width:min(12vw,22vh)}
+.cards:not(.art) .pcard .cv{font-size:min(6vw,11vh)}
+.cards:not(.art) .pcard .cs{font-size:min(3vw,5.6vh)}
+
+/* TV question: the answers sit centred in the space left under the question (and its emoji), not jammed against the bar */
+.qwrap:not(.photo):not(.whoq){grid-template-areas:"head side" "media side" "tiles tiles" "sp sp";grid-template-rows:auto minmax(0,1fr) auto minmax(0,.8fr)}
+.qwrap:not(.photo):not(.whoq).noside{grid-template-areas:"head" "media" "tiles" "sp"}
+.qwrap:not(.photo):not(.whoq)>.media{align-self:center}
+.qwrap:not(.photo):not(.whoq).rv .qtext{font-size:min(4.2vw,7vh)}
+.qwrap:not(.photo):not(.whoq).rv .qtext.long{font-size:min(3.2vw,5.4vh)}
+.qwrap:not(.photo):not(.whoq).rv .media .emo:not(.typ){font-size:min(4.4vw,6.4vh)}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -1598,13 +1612,20 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* ===== Layout pass (15 Dec): answers fill the phone, nothing cramped ===== */
 .ph.qmode>.note{display:none}
 @media (min-height:700px){
-.ph.qmode .pbtns{flex:1 1 auto}
-.ph.qmode .pbtns:not(.tf):not(.compact):not(.two) button{flex:1 1 0;min-height:78px;max-height:150px;font-size:22px}
-.ph.qmode .pbtns.tf{flex:1 1 auto;max-height:52vh;min-height:200px}
-.ph.qmode .pbtns.tf button{min-height:0;font-size:36px}
+/* question screens: the answers keep a natural size and sit centred in the space under the question, with clear air above */
+.ph.qmode .qh{margin-bottom:8px}
+.ph.qmode .pbtns{margin-block:auto;padding-block:16px;gap:14px}
+.ph.qmode .pbtns:not(.tf):not(.compact):not(.two) button{min-height:84px;font-size:22px}
+.ph.qmode .pbtns.tf button{min-height:190px;font-size:34px}
 }
 .ph .center.locked .lt{margin:0 auto 30px}
 .ph .center.locked h1{margin:0 0 10px}
+/* results and waiting screens sit in the middle of the phone rather than bunching at the top */
+@media (min-height:700px){
+.ph>.center{flex:1 1 auto;min-height:0}
+.ph>.res:first-of-type{margin-top:auto}
+.ph.qmode .pbtns.two{grid-auto-rows:minmax(80px,auto)}
+}
 /* ===== game shows (TV) ===== */
 .gs{row-gap:2.2vh}
 .gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
