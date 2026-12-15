@@ -4070,7 +4070,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hid
 // ---------- routing ----------
 const P=new URLSearchParams(location.search);
 let urlRoom=(P.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
-const urlB=Math.min(BROKERS.length-1,Math.max(0,parseInt(P.get('b')||'0',10)||0));
+let urlB=Math.min(BROKERS.length-1,Math.max(0,parseInt(P.get('b')||'0',10)||0));
 let mode=null;
 
 // a quiz this laptop was hosting in the last 12 hours (so a refresh or a closed tab can carry on)
@@ -5030,7 +5030,7 @@ const Host={
   if(!this.S.hid)this.S.hid=rid(8);
   this.resumeOffer=null;this.saveS();
   if(this.cli)try{this.cli.end(true)}catch(e){}
-  const c=this.cli=connect(this.S.b,this.S.room,['p'],(t,m)=>{if(this.cli===c&&this.S)return this.recv(m)},ok=>{if(this.cli!==c)return;this.conn=ok;const el=$('#cst');if(el){el.textContent=ok?'Connected':'Reconnecting...';el.classList.toggle('bad',!ok)}if(ok)this.pub()});this.openAt=Date.now();
+  const c=this.cli=connect(this.S.b,this.S.room,['p'],(t,m)=>{if(this.cli===c&&this.S)return this.recv(m)},ok=>{if(this.cli!==c)return;this.conn=ok;const el=$('#cst');if(el){el.textContent=ok?'Connected':'Reconnecting...';el.classList.toggle('bad',!ok)}if(ok){this.pub();this.upAt=Date.now()}});this.openAt=Date.now();this.upAt=0;
   clearInterval(this.tk);this.tk=setInterval(()=>this.tick(),250);
   // keep the TV awake for the whole quiz, and reconnect cleanly if the laptop slept
   Wake.on();if(!this.wakeHooked){this.wakeHooked=true;onWake(()=>{if(this.S&&this.cli){try{this.cli.end(true)}catch(e){}this.open(this.S)}})}
@@ -5270,6 +5270,8 @@ const Host={
    else if((S.phase==='question'||(S.phase==='tiebreak'&&S.tb&&S.tb.step===1)||(S.phase==='game'&&S.gm&&S.gm.step===1))&&Date.now()-(this.pubAt||0)>4000)this.pub()
    // and republish every 8 seconds whatever the phase, so a phone never depends on the broker keeping the retained copy
    else if(Date.now()-(this.pubAt||0)>8000)this.pub()}
+  // the relay can't be reached from this device after 12 seconds: switch to the other one (the QR code follows, so phones do too)
+  if(!this.conn&&!this.upAt&&this.openAt&&Date.now()-this.openAt>12000&&BROKERS.length>1&&this.S){this.S.b=((+this.S.b||0)+1)%BROKERS.length;toast('Trying the backup connection...');this.open(this.S);return}
   if(!this.conn&&this.openAt&&Date.now()-this.openAt>15000){const el=$('#cst');const t='Not connected: check the internet';if(el&&el.textContent!==t){el.textContent=t;el.classList.add('bad')}}
  },
  // a picture beside answer tiles gets whatever height is left between the question and the button bar (less any fun fact)
@@ -5808,9 +5810,11 @@ const Player={
    clearInterval(this.hbT);this.hbT=setInterval(()=>{if(this.conn&&this.inRoom())this.send({t:'hb'})},8000)});
  },
  // leave this room (Back to the landing page, or a different code): stop listening and every timer
- leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT','lookQ'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
- dial(){const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c)t==='d'?this.onDirect(m):this.onState(m)},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}if(ok)this.look();this.render()})},
+ leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT','lookQ','swT'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
+ dial(){clearTimeout(this.swT);this.swT=setTimeout(()=>this.swap(),14000);const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c)t==='d'?this.onDirect(m):this.onState(m)},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}if(ok)this.look();this.render()})},
  // until the room's state arrives, ask the host for it every 2 seconds
+ // no room heard on this relay after 14 seconds (unreachable, or the host is on the other one): try the other relay, and keep alternating
+ swap(){if(this.left||mode!=='player'||this.st||BROKERS.length<2)return;urlB=(urlB+1)%BROKERS.length;goUrl('?r='+urlRoom+(urlB?'&b='+urlB:'')+(P.has('dev')?'&dev':''));try{this.cli&&this.cli.end(true)}catch(e){}this.conn=false;this.dial()},
  look(){clearTimeout(this.lookQ);if(this.left||mode!=='player'||this.st||!this.conn||!this.cli)return;this.send({t:'look'});this.lookQ=setTimeout(()=>this.look(),2000)},
  join(){Wake.on();const m=this.me,o={t:'join'};
   // the team goes with the join only once it was picked on this phone in this room (the host keeps it after that)
