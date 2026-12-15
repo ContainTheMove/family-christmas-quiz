@@ -1020,9 +1020,9 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* final chart rows use the height they have; party-game cards are bigger and centred */
 .flist .lb{font-size:min(2.6vw,calc((var(--tvh) - 300px) / var(--n) / 2.2))}
 .cards:not(.art){justify-content:center}
-.cards:not(.art) .pcard{width:min(12vw,22vh)}
-.cards:not(.art) .pcard .cv{font-size:min(6vw,11vh)}
-.cards:not(.art) .pcard .cs{font-size:min(3vw,5.6vh)}
+.cards:not(.art) .pcard{width:min(12vw,17.5vh)}
+.cards:not(.art) .pcard .cv{font-size:min(6vw,9.4vh)}
+.cards:not(.art) .pcard .cs{font-size:min(3vw,4.8vh)}
 
 /* TV question: the answers sit centred in the space left under the question (and its emoji), not jammed against the bar */
 .qwrap:not(.photo):not(.whoq){grid-template-areas:"head side" "media side" "tiles tiles" "sp sp";grid-template-rows:auto minmax(0,1fr) auto minmax(0,.8fr)}
@@ -1031,6 +1031,9 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .qwrap:not(.photo):not(.whoq).rv .qtext{font-size:min(4.2vw,7vh)}
 .qwrap:not(.photo):not(.whoq).rv .qtext.long{font-size:min(3.2vw,5.4vh)}
 .qwrap:not(.photo):not(.whoq).rv .media .emo:not(.typ){font-size:min(4.4vw,6.4vh)}
+/* focus pass: fewer words competing with the main thing on screen */
+.mast .rn,.mast .rn+.sep{display:none}
+.bar .hint{display:none}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -1626,6 +1629,19 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .ph>.res:first-of-type{margin-top:auto}
 .ph.qmode .pbtns.two{grid-auto-rows:minmax(80px,auto)}
 }
+/* focus pass: the question is the first thing you read; the "keep this page open" reminder only in the lobby */
+.ph .qno{display:none}
+.ph:not(:has(.bav))>.note{display:none}
+/* result screens: one block, centred in the phone; on the scoreboard, your place is the headline */
+.ph>.resw{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.resw.onb>.res{display:none}
+.resw.onb .kicker{text-align:center;margin:0}
+.resw.onb .rank .rk{justify-content:center}
+.resw.onb .rank .pos{font-size:64px}
+.resw.onb .rank .sub{text-align:center}
+.resw.onb .rank .rk{flex-direction:column;align-items:center;gap:6px}
+.resw.onb .rank .ldr{display:none}
+.resw.onb .rank .pts{font-size:26px}
 /* ===== game shows (TV) ===== */
 .gs{row-gap:2.2vh}
 .gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
@@ -5868,8 +5884,8 @@ const Host={
    const ci=q.r.indexOf(':'),rk=ci>0?q.r.slice(0,ci).trim():'',rt=ci>0?q.r.slice(ci+1).trim():q.r;
    const rno=this.roundNo(S.qi),md=this.mod(q),cast=this.rankList(),sc=Scenes.pick(rno,cast.length);
    const pc=cast.length,pcols=pc<=1?1:pc<=4?2:pc<=9?3:4,prows=Math.max(1,Math.ceil(pc/pcols)),par=pc&&pc<=16;
-   body=`<div class="roundc ident ${par?'withp':''}"><div class="rleft"><div class="rtop"><div class="rnum"><small>Round</small><b>${rno}</b></div>${rk?`<div class="rk">${esc(rk)}</div>`:''}</div><div class="rcin"><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:S.rline?`<p class="rline">${esc(S.rline)}</p>`:''}<div class="k">${rp.N} question${rp.N===1?'':'s'}<span class="dot"></span>round ${rno} of ${rp.R}</div></div></div>
-    <div class="rprev" aria-label="What's coming in this round"><span class="pk">What's coming</span><ol>${this.rprev(S.qi).map((x,k)=>`<li style="--k:${k}"><span class="rpi rp-${x.c}" aria-hidden="true">${PREV_ICON[x.c]||''}</span><span class="rpt">${x.n>1?`<b>${x.n} ×</b> `:''}${esc(x.t)}</span></li>`).join('')}</ol>${par?`<span class="rpf">Scoreboard this round: <b>${esc(sc.t)}</b></span>`:''}</div></div>`;nextL='First question';
+   body=`<div class="roundc ident ${par?'withp':''}"><div class="rleft"><div class="rtop"><div class="rnum"><small>Round</small><b>${rno}</b></div>${rk?`<div class="rk">${esc(rk)}</div>`:''}</div><div class="rcin"><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}<div class="k">${rp.N} question${rp.N===1?'':'s'}<span class="dot"></span>round ${rno} of ${rp.R}</div></div></div>
+    <div class="rprev" aria-label="What's coming in this round"><span class="pk">What's coming</span><ol>${this.rprev(S.qi).map((x,k)=>`<li style="--k:${k}"><span class="rpi rp-${x.c}" aria-hidden="true">${PREV_ICON[x.c]||''}</span><span class="rpt">${x.n>1?`<b>${x.n} ×</b> `:''}${esc(x.t)}</span></li>`).join('')}</ol>${par?``:''}</div></div>`;nextL='First question';
   }else if(S.phase==='question'||S.phase==='reveal'){
    const rv=S.phase==='reveal',long=q.q.length>90,short=q.q.length<=48;
    // every type has tiles to match the phones' buttons; family says swaps them for the word cloud on the reveal
@@ -6187,7 +6203,7 @@ const Player={
   if(!p)return{i,pl,p,place:i+1,joint:false,level:[],above:null};
   const level=pl.filter(x=>x!==p&&x.s===p.s),ab=pl.filter(x=>x.s>p.s);
   return{i,pl,p,place:1+ab.length,joint:level.length>0,level,above:ab.length?ab[ab.length-1]:null}},
- rankLine(r){const parts=[];if(r.above)parts.push(`${fmt(r.above.s-r.p.s)} behind ${esc(r.above.n)}`);if(r.joint)parts.push(`level with ${esc(andList(r.level.map(x=>x.n)))}`);
+ rankLine(r){const parts=[];if(r.above)parts.push(`${fmt(r.above.s-r.p.s)} behind ${esc(r.above.n)}`);if(r.joint&&!r.above)parts.push(`level with ${esc(andList(r.level.map(x=>x.n)))}`);
   const t=parts.join(', ');return t?t[0].toUpperCase()+t.slice(1):r.pl.length>1?'In the lead':'Playing solo'},
  // the whole table: everyone, their mascot and score, places shared on equal scores
  sheetHtml(){const st=this.st,pl=[...(st.pl||[])].sort((a,b)=>b.s-a.s||a.n.localeCompare(b.n)),place=p=>1+pl.filter(x=>x.s>p.s).length,jt=p=>pl.some(x=>x!==p&&x.s===p.s);
@@ -6269,7 +6285,7 @@ const Player={
     const mine=this.picked[st.qi]??null,got=(st.got||[]).includes(this.id);
     if(mine!=null||got){
      const tile=mine==null?'':q.type==='who'?`<div class="lt c${mine%8}"><span class="k av">${face((q.o||[])[mine]||'?',(q.mm||[])[mine])}</span><span class="tx">${esc((q.o||[])[mine]||'')}</span></div>`:`<div class="lt c${mine%8}"><span class="k">${q.type==='tf'?'':`<b>${KEYS[mine]}</b>`}${ico(mine)}</span><span class="tx">${esc((q.o||[])[mine]||'')}</span></div>`;
-     b=`<div class="center locked"><div>${tile}<h1>Locked in</h1><p class="muted">${mine!=null&&q.type==='word'?'You picked '+esc((q.o||[])[mine]||'')+'. Watch the word cloud on the TV':mine!=null?'You picked '+esc((q.o||[])[mine]||''):''}</p><p class="seal ${got?'in':''}">${got?'The TV has your answer':'Sending...'}</p></div></div>`;
+     b=`<div class="center locked"><div>${tile}<h1>Locked in</h1><p class="muted">${mine!=null&&q.type==='word'?'You picked '+esc((q.o||[])[mine]||'')+'. Watch the word cloud on the TV':''}</p><p class="seal ${got?'in':''}">${got?'The TV has your answer':'Sending...'}</p></div></div>`;
      if(!got&&mine!=null){clearTimeout(this.rs);this.rs=setTimeout(()=>{if(this.st.ph==='question'&&this.st.qi===st.qi&&!(this.st.got||[]).includes(this.id))this.send({t:'ans',q:st.qi,a:mine})},2500)}}
     else if(st.hold)b=`<div class="center hold"><div><div class="kicker">Get ready</div><h2 class="qh">${esc(q.q)}</h2><p class="muted">Listen to the music. The answers appear when the host starts the clock.</p></div></div>`;
     else if(this.late())b=this.timesUp();
@@ -6296,8 +6312,8 @@ const Player={
     }
     const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(this.picked[st.qi]!=null?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':this.picked[st.qi]!=null?'Not this time':"Time's up"):(ok?'Correct!':(this.picked[st.qi]!=null?'Not this time':"Time's up"));
     if(st.ph==='reveal'&&cls==='ok')fx='ok';
-    b=`<div class="res ${st.ph==='board'?'neu':cls}"><h1>${st.ph==='board'?'Leaderboard':st.ph==='bets'?(pts>0?'Your bet paid off!':pts<0?'Ouch!':'Safe and sound'):head}</h1>${st.w&&res?`<p>${res.bet?`You bet ${fmt(res.bet)}`:'You played safe'}</p>`:''}${st.ph==='reveal'&&msg?`<p>${msg}</p>`:''}${st.gold&&st.ph==='reveal'?`<p><span class="golden">Golden bauble! Triple points</span></p>`:''}<div class="big">${pts<0?'−':'+'}${fmt(Math.abs(pts||0))}</div>${res&&res.st>1&&ok&&q&&(q.type==='mc'||q.type==='tf')?`<p><span class="streak">${+res.st} in a row</span></p>`:''}</div>
-     <div class="rank"><div class="rk"><span class="pos">${r.joint?'<small>Joint</small> ':''}${ord(r.place)}</span><span class="ldr"></span><span class="pts">${fmt(r.p?.s||0)} points</span></div><div class="sub">${this.rankLine(r)}</div>${this.teamSub(mp)}</div>${sheetBtn}`;
+    b=`<div class="resw ${st.ph==='board'?'onb':''}">${st.ph==='board'?'<p class="kicker">After this round</p>':''}<div class="res ${cls}"><h1>${st.ph==='board'?'Leaderboard':st.ph==='bets'?(pts>0?'Your bet paid off!':pts<0?'Ouch!':'Safe and sound'):head}</h1>${st.w&&res?`<p>${res.bet?`You bet ${fmt(res.bet)}`:'You played safe'}</p>`:''}${st.ph==='reveal'&&msg?`<p>${msg}</p>`:''}${st.gold&&st.ph==='reveal'?`<p><span class="golden">Golden bauble! Triple points</span></p>`:''}<div class="big">${pts<0?'−':'+'}${fmt(Math.abs(pts||0))}</div>${res&&res.st>1&&ok&&q&&(q.type==='mc'||q.type==='tf')?`<p><span class="streak">${+res.st} in a row</span></p>`:''}</div>
+     <div class="rank"><div class="rk"><span class="pos">${r.joint?'<small>Joint</small> ':''}${ord(r.place)}</span><span class="ldr"></span><span class="pts">${fmt(r.p?.s||0)} points</span></div><div class="sub">${this.rankLine(r)}</div>${this.teamSub(mp)}</div>${sheetBtn}</div>`;
    }else if(st.ph==='final'){
     const fr=st.fr||[],mine=fr.find(x=>x[0]===this.id);
     if(!mine){b=`<div class="center"><div><div class="bav">${face(mp?mp.n:me.n,mp?mp.m:null)}</div><div class="kicker">The final countdown</div><h1 style="margin-top:8px">Waiting for your place...</h1><p class="muted">${fr.length>=(+st.fn||0)&&fr.length?'The scores were counted before you joined. Watch the TV!':fr.length?`${fr.length} of ${+st.fn||0} revealed on the TV. Fingers crossed.`:'Eyes on the TV. Places are revealed from the bottom up.'}</p>${this.teamFinal(mp)}</div></div>`}
