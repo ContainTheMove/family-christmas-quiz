@@ -5049,6 +5049,8 @@ const Host={
  onMsg(m){
   if(!m||typeof m!=='object'||typeof m.id!=='string'||!/^[A-Za-z0-9]{4,40}$/.test(m.id))return;
   const S=this.S,p=S.players[m.id];
+  // a phone that has heard nothing yet asks for the room (some brokers drop or delay retained messages)
+  if(m.t==='look'){if(Date.now()-(this.lookAt||0)>800){this.lookAt=Date.now();this.pub()}return}
   if(m.t==='cmd'){
    // presenter remote: must carry the room's secret key; at most one of each command per 600ms
    if(typeof m.k!=='string'||m.k!==S.key||typeof m.c!=='string')return;const now=Date.now(),ct=this.cmdT||(this.cmdT={});if(now-(ct[m.c]||0)<600)return;ct[m.c]=now;
@@ -5265,7 +5267,9 @@ const Host={
    // a phone went quiet (or came back): republish so its name is free to claim on another phone
    if(this.onSig()!==this.pubSig)this.pub();
    // during a question, refresh the published time left every few seconds (late joiners, refreshed phones, +10 seconds)
-   else if((S.phase==='question'||(S.phase==='tiebreak'&&S.tb&&S.tb.step===1)||(S.phase==='game'&&S.gm&&S.gm.step===1))&&Date.now()-(this.pubAt||0)>4000)this.pub()}
+   else if((S.phase==='question'||(S.phase==='tiebreak'&&S.tb&&S.tb.step===1)||(S.phase==='game'&&S.gm&&S.gm.step===1))&&Date.now()-(this.pubAt||0)>4000)this.pub()
+   // and republish every 8 seconds whatever the phase, so a phone never depends on the broker keeping the retained copy
+   else if(Date.now()-(this.pubAt||0)>8000)this.pub()}
   if(!this.conn&&this.openAt&&Date.now()-this.openAt>15000){const el=$('#cst');const t='Not connected: check the internet';if(el&&el.textContent!==t){el.textContent=t;el.classList.add('bad')}}
  },
  // a picture beside answer tiles gets whatever height is left between the question and the button bar (less any fun fact)
@@ -5804,8 +5808,10 @@ const Player={
    clearInterval(this.hbT);this.hbT=setInterval(()=>{if(this.conn&&this.inRoom())this.send({t:'hb'})},8000)});
  },
  // leave this room (Back to the landing page, or a different code): stop listening and every timer
- leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
- dial(){const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c)t==='d'?this.onDirect(m):this.onState(m)},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}this.render()})},
+ leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT','lookQ'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
+ dial(){const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c)t==='d'?this.onDirect(m):this.onState(m)},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}if(ok)this.look();this.render()})},
+ // until the room's state arrives, ask the host for it every 2 seconds
+ look(){clearTimeout(this.lookQ);if(this.left||mode!=='player'||this.st||!this.conn||!this.cli)return;this.send({t:'look'});this.lookQ=setTimeout(()=>this.look(),2000)},
  join(){Wake.on();const m=this.me,o={t:'join'};
   // the team goes with the join only once it was picked on this phone in this room (the host keeps it after that)
   if(m.tk===urlRoom&&Number.isInteger(m.tm))o.tm=m.tm;if(m.r!=null)o.r=m.r;else o.n=m.n;if(m.av)o.av=m.av;if(okM(m.mc)&&m.pk===urlRoom)o.mc=m.mc;this.send(o)},
