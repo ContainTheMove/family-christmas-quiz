@@ -1195,6 +1195,21 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 @media(max-height:800px){.p1 .pm{font-size:2.1em}.pst .pm{font-size:1.8em}}
 .p1 .pst .blk i,.pst.p1 .blk i,.p1 .blk i{color:var(--paper)}
 .steams{gap:.2em 1.8em}.steams small{font-weight:500;color:var(--mut);font-size:.7em;margin-left:.35em}.steams span{display:inline-flex;align-items:baseline}
+
+/* ===== round preview: what kinds of question are coming, each sliding in with a picture of its buttons ===== */
+.rprev{position:relative;align-self:stretch;display:flex;flex-direction:column;min-height:0;padding:2.6vh 2.2vw 2vh;border:1px solid var(--ink);background:var(--card);overflow:hidden}
+.rprev .pk{flex:none;font-family:var(--disp);font-style:italic;font-weight:500;font-size:max(20px,3.4vh);line-height:1.2;color:var(--ink2);padding-bottom:1.2vh;margin-bottom:1.8vh;border-bottom:1px solid var(--ink)}
+.rprev ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.8vh;flex:1;min-height:0;justify-content:center}
+.rprev li{display:flex;align-items:center;gap:1.2vw;font-size:max(22px,3.6vh);font-weight:700;line-height:1.15;opacity:0;animation:rpin .6s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(.9s + var(--k) * .7s)}
+.rprev li b{font-family:var(--disp);font-weight:900;color:var(--red)}
+.rprev .rpi{flex:none;display:flex;gap:.12em;font-size:.6em;width:6.4em;justify-content:flex-start}
+.rprev .rpi i{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .2em;font-style:normal;font-weight:900;font-family:var(--disp);color:var(--paper);background:var(--ink);border:2px solid var(--ink)}
+.rprev .rpi i.rq0{background:var(--red)}.rprev .rpi i.rq1{background:var(--gold);color:var(--ink)}.rprev .rpi i.rq2{background:var(--green)}.rprev .rpi i.rq3{background:var(--ink)}
+.rprev .rpi.rp-num i{background:var(--card);color:var(--ink)}.rprev .rpi i.rqw{background:var(--card);color:var(--ink);min-width:2.4em}
+.rprev .rpi i.rqh{border-radius:50%;background:var(--gold);color:var(--ink)}.rprev .rpi i.rqg{background:var(--red);border-radius:50%}
+.rprev .rpf{flex:none;margin-top:1.6vh;padding-top:1.2vh;border-top:1px solid var(--ink);font-size:max(16px,2.6vh);color:var(--ink2)}
+@keyframes rpin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.calm .rprev li{animation:none;opacity:1}
 /* ===== phone ===== */
 .ph{container:ph/inline-size;max-width:540px;margin:0 auto;padding:0 18px 24px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
 .ph .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0 9px;border-bottom:2px solid var(--ink);margin-bottom:4px;font-weight:500;font-size:14px;color:var(--mut)}
@@ -1534,6 +1549,17 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .mcg button .mc{width:56px;height:56px}
 @media(max-height:680px){.mcg button{min-height:76px}.mcg button .mc{width:48px;height:48px}}
 @media(min-width:560px){.mcg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* round preview on the phone: the same list as the TV, big and plain */
+.prev{margin:3vh auto 0;max-width:30em;text-align:left}
+.prev .pvh{font-family:var(--disp);font-style:italic;color:var(--ink2);margin:0 0 1.2vh;font-size:1.05em;border-bottom:1px solid var(--ink);padding-bottom:.6vh}
+.prev ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.4vh}
+.prev li{display:flex;align-items:center;gap:.7em;font-weight:700;font-size:1.05em;line-height:1.2}
+.prev li b{font-family:var(--disp);font-weight:900;color:var(--red)}
+.prev .rpi{flex:none;display:flex;gap:.1em;font-size:.7em}
+.prev .rpi i{display:inline-grid;place-items:center;min-width:1.8em;height:1.8em;padding:0 .2em;font-style:normal;font-weight:900;font-family:var(--disp);color:var(--paper);background:var(--ink)}
+.prev .rpi i.rq0{background:var(--red)}.prev .rpi i.rq1{background:var(--gold);color:var(--ink)}.prev .rpi i.rq2{background:var(--green)}
+.prev .rpi.rp-num i,.prev .rpi i.rqw{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}.prev .rpi i.rqh{border-radius:50%;background:var(--gold);color:var(--ink)}.prev .rpi i.rqg{background:var(--red);border-radius:50%}
 /* ===== game shows (TV) ===== */
 .gs{row-gap:2.2vh}
 .gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
@@ -4256,18 +4282,21 @@ const MODS={double:{t:'Double points',d:'Every answer in this round scores twice
 // Every factual answer here was checked against a published source in December 2026.
 const SAMPLE=[
  // Warm-up
- {r:'Warm-up: Jingle all the way',type:'tf',q:'Robins appear on Christmas cards because Victorian postmen were nicknamed "robins".',o:['True','False'],a:0,t:15,f:'Their red uniforms earned them the nickname. They delivered the cards, so robins started appearing on them.'},
- {r:'Warm-up: Jingle all the way',type:'mc',q:'On the eighth day of Christmas, what did my true love give to me?',o:['Eight maids a-milking','Eight ladies dancing','Eight lords a-leaping','Eight swans a-swimming'],a:0,t:20,f:'Swans are day seven, ladies day nine and lords day ten. That is a lot of houseguests.'},
+ {r:'Warm-up: Christmas telly and films',type:'tf',q:'Robins appear on Christmas cards because Victorian postmen were nicknamed "robins".',o:['True','False'],a:0,t:15,f:'Their red uniforms earned them the nickname. They delivered the cards, so robins started appearing on them.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'On the eighth day of Christmas, what did my true love give to me?',o:['Eight maids a-milking','Eight ladies dancing','Eight lords a-leaping','Eight swans a-swimming'],a:0,t:20,f:'Swans are day seven, ladies day nine and lords day ten. That is a lot of houseguests.'},
 
  // Telly and films
- {r:'Christmas telly and films',type:'mc',q:'Gavin & Stacey\'s 2019 Christmas special ended with a proposal. Who proposed?',o:['Nessa, to Smithy','Smithy, to Nessa','Gavin, to Stacey','Bryn, to Doris'],a:0,t:20,f:'Over 18 million people watched. The 2024 finale finally got them married. Oh! What\'s occurring!'},
- {r:'Christmas telly and films',type:'mc',q:'In the 1982 film The Snowman, who sings Walking in the Air?',e:'⛄ ❄️',o:['Aled Jones','Peter Auty','Cliff Richard','Charlotte Church'],a:1,t:20,f:'Choirboy Peter Auty sang it in the film. Aled Jones had the No.5 hit in 1985, so everyone thinks it was him.'},
- {r:'Christmas telly and films',type:'mc',q:'In Love Actually, Hugh Grant\'s Prime Minister dances round No.10 to which song?',o:['Jump (For My Love)','Dancing Queen','Wake Me Up Before You Go-Go','Girls Just Want to Have Fun'],a:0,t:20,f:'The Pointer Sisters. Director Richard Curtis says Hugh Grant was hugely grumpy about filming it.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'Gavin & Stacey\'s 2019 Christmas special ended with a proposal. Who proposed?',o:['Nessa, to Smithy','Smithy, to Nessa','Gavin, to Stacey','Bryn, to Doris'],a:0,t:20,f:'Over 18 million people watched. The 2024 finale finally got them married. Oh! What\'s occurring!'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'In the 1982 film The Snowman, who sings Walking in the Air?',e:'⛄ ❄️',o:['Aled Jones','Peter Auty','Cliff Richard','Charlotte Church'],a:1,t:20,f:'Choirboy Peter Auty sang it in the film. Aled Jones had the No.5 hit in 1985, so everyone thinks it was him.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'In Love Actually, Hugh Grant\'s Prime Minister dances round No.10 to which song?',o:['Jump (For My Love)','Dancing Queen','Wake Me Up Before You Go-Go','Girls Just Want to Have Fun'],a:0,t:20,f:'The Pointer Sisters. Director Richard Curtis says Hugh Grant was hugely grumpy about filming it.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'In Elf, Buddy says elves stick to four main food groups. Which is NOT one of them?',e:'🧝 🍝',o:['Chocolate','Candy canes','Candy corns','Syrup'],a:0,t:20,f:'The four are candy, candy canes, candy corns and syrup. He pours syrup on his spaghetti too.'},
 
  // Emoji round (speed round: three quarters of the time, bigger bonus for being quick)
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'💚 😠 🎄 🏔️',o:['The Grinch','Elf','Jingle All the Way','Arthur Christmas'],a:0,t:20,f:'His heart grows three sizes in one day. Best not to ask a doctor about that.'},
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'🏠 👦 😱 ✈️',o:['Home Alone','The Santa Clause','Elf','Nativity!'],a:0,t:20,f:'The family fly to Paris without Kevin. Mum gets home in a van with a polka band led by John Candy.'},
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the song from the emojis',e:'🎁 ❤️ ➡️ 🗑️',o:['Last Christmas','Mistletoe and Wine','Step into Christmas','Stay Another Day'],a:0,t:20,f:'Band Aid kept it off No.1 in 1984. It finally became Christmas No.1 in 2023, 39 years later.'},
+ {r:'Emoji round',m:'speed',type:'mc',q:'Name the song from the emojis',e:'🎸 🎄 💃',o:['Rockin\' Around the Christmas Tree','Jingle Bell Rock','Merry Christmas Everyone','Step into Christmas'],a:0,t:20,f:'Brenda Lee recorded it aged 13 in 1958. It finally reached UK No.1 in December 2023.'},
+ {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'🐸 👻 👻 👻 💰',o:['The Muppet Christmas Carol','Arthur Christmas','The Polar Express','Nativity!'],a:0,t:20,f:'Michael Caine played Scrooge in 1992, completely straight, opposite Kermit as Bob Cratchit.'},
 
  // Game show: Behind the Advent Doors (name the picture as 16 advent doors open; the sooner you're right, the more you score)
  {type:'game',g:'pic',q:'Behind the Advent Doors',s:2},
@@ -4299,42 +4328,47 @@ const SAMPLE=[
  {r:'Name that tune',type:'mc',q:'Name the band',cue:'Host: play clip 4',o:['Wizzard','Slade','The Wombles','Showaddywaddy'],a:0,t:30,f:'Slade kept it at No.4 in 1973. Roy Wood is credited with playing the cash register.'},
 
  // Around the world
- {r:'Christmas around the world',type:'mc',q:'In Japan, a hugely popular Christmas dinner comes from which chain?',e:'🇯🇵 🍗',o:['KFC','McDonald\'s','Pizza Hut','Burger King'],a:0,t:20,f:'It started with a 1974 advert: "Kentucky for Christmas!" Some families order months ahead.'},
- {r:'Christmas around the world',type:'mc',q:'In Catalonia, children whack a Christmas log called the Caga Tió. What does it do?',e:'🪵 🥢',o:['Poos out sweets','Sings a carol','Bursts into flames','Turns into a reindeer'],a:0,t:20,f:'From 8 December children feed it and tuck it under a blanket so it stays warm. Then: sticks.'},
+ {r:'Feasts and far-off places',m:'double',type:'mc',q:'In Japan, a hugely popular Christmas dinner comes from which chain?',e:'🇯🇵 🍗',o:['KFC','McDonald\'s','Pizza Hut','Burger King'],a:0,t:20,f:'It started with a 1974 advert: "Kentucky for Christmas!" Some families order months ahead.'},
+ {r:'Feasts and far-off places',m:'double',type:'mc',q:'In Catalonia, children whack a Christmas log called the Caga Tió. What does it do?',e:'🪵 🥢',o:['Poos out sweets','Sings a carol','Bursts into flames','Turns into a reindeer'],a:0,t:20,f:'From 8 December children feed it and tuck it under a blanket so it stays warm. Then: sticks.'},
+ {r:'Feasts and far-off places',m:'double',type:'mc',q:'In Iceland, 13 mischievous visitors arrive one by one before Christmas. What are they called?',e:'🇮🇸 🎅',o:['The Yule Lads','The Frost Boys','The Snow Trolls','The Candle Elves'],a:0,t:20,f:'One arrives each night from 12 December. Children leave a shoe on the windowsill for small gifts, or a potato if they\'ve been naughty.'},
+ {r:'Feasts and far-off places',m:'double',type:'mc',q:'Turkeys originally come from which part of the world?',e:'🦃',o:['North America','Turkey','India','Scandinavia'],a:0,t:20,f:'Europeans muddled them up with guinea fowl. In Turkey the bird is called "hindi", meaning from India!'},
+ {r:'Feasts and far-off places',m:'double',type:'mc',q:'In A Christmas Carol, what bird do the Cratchits have for Christmas dinner?',o:['Goose','Turkey','Duck','Pheasant'],a:0,t:20,f:'Turkey was a pricey luxury in Victorian London. A reformed Scrooge sends them a giant prize one.'},
 
  // Family says (everyone taps one answer, Family Fortunes style: points for picking what most of the family picks)
  {r:'Family says',type:'word',q:'Sum up Christmas Day in one word',e:'🎄',o:['Cosy','Chaotic','Magical','Delicious','Noisy','Sleepy','Merry','Busy'],t:25},
  {r:'Family says',type:'word',q:'What\'s the best thing on the Christmas dinner plate?',e:'🍽️',o:['Sprouts','Roast potatoes','Pigs in blankets','Turkey','Stuffing','Gravy','Yorkshire pudding','Cranberry sauce'],t:25},
+ {r:'Family says',type:'word',q:'What\'s the best Christmas film?',e:'🎬',o:['Elf','Home Alone','Love Actually','The Snowman','It\'s a Wonderful Life','The Muppet Christmas Carol','The Holiday','Die Hard'],t:25},
+ {r:'Family says',type:'word',q:'What\'s the best thing about Boxing Day?',e:'🥪',o:['Leftovers','A lie-in','A long walk','The sales','Football','Board games','Telly','Peace and quiet'],t:25},
 
  // Game show: The Lonely Sprout (tap a right answer that hardly any of our 100 elves said; lowest total wins)
  {type:'game',g:'pts',q:'The Lonely Sprout',s:2},
 
- // Christmas dinner (double points round)
- {r:'Christmas dinner',m:'double',type:'mc',q:'Turkeys originally come from which part of the world?',e:'🦃',o:['North America','Turkey','India','Scandinavia'],a:0,t:20,f:'Europeans muddled them up with guinea fowl. In Turkey the bird is called "hindi", meaning from India!'},
- {r:'Christmas dinner',m:'double',type:'mc',q:'In A Christmas Carol, what bird do the Cratchits have for Christmas dinner?',o:['Goose','Turkey','Duck','Pheasant'],a:0,t:20,f:'Turkey was a pricey luxury in Victorian London. A reformed Scrooge sends them a giant prize one.'},
 
  // Closest wins (catch-up round: the bottom half score one and a half times the points). Phones tap one of five numbers made from the answer.
  {r:'Closest wins',m:'catch',type:'num',q:'Across all twelve days of the song, how many gifts does my true love give in total?',e:'🎁 × 12',a:364,t:20,f:'1, then 3, then 6, then 10... it adds up to 364. One for nearly every day of the year.'},
  {r:'Closest wins',m:'catch',type:'num',q:'In what year was the first commercial Christmas card sent?',e:'💌',a:1843,t:20,f:'Henry Cole had 1,000 printed at a shilling each. Same year as A Christmas Carol. It was judged a flop!'},
+ {r:'Closest wins',m:'catch',type:'num',q:'In what year was "Do They Know It\'s Christmas?" first released?',e:'🎤 🌍',a:1984,t:20,f:'Recorded in a single day, 25 November 1984, at SARM studios in Notting Hill.'},
+ {r:'Closest wins',m:'catch',type:'num',q:'In what year was the Queen\'s Christmas message first shown on television?',e:'📺 👑',a:1957,t:20,f:'Broadcast live from Sandringham. The first Christmas message was on radio, by George V in 1932.'},
 
  // Game show: Presents under the Tree (everyone opens a present; Scrooge makes whoever is last an offer). A catch-up near the end.
  {type:'game',g:'box',q:'Presents under the Tree',s:400},
 
  // Family round (players vote for each other)
- {r:'The family round',type:'who',q:'Who would make the best elf in Santa\'s workshop?',e:'🧝',t:20},
- {r:'The family round',type:'who',q:'Who is most likely to still be in their pyjamas at lunchtime?',e:'🛌',t:20},
- {r:'The family round',type:'who',q:'Who would win a snowball fight?',e:'❄️ ⚪',t:20},
- {r:'The family round',type:'who',q:'Who is most likely to have a little snooze after Christmas dinner?',e:'😴',t:20},
+ {r:'All about us',type:'who',q:'Who would make the best elf in Santa\'s workshop?',e:'🧝',t:20},
+ {r:'All about us',type:'who',q:'Who is most likely to still be in their pyjamas at lunchtime?',e:'🛌',t:20},
+ {r:'All about us',type:'who',q:'Who would win a snowball fight?',e:'❄️ ⚪',t:20},
+ {r:'All about us',type:'who',q:'Who is most likely to have a little snooze after Christmas dinner?',e:'😴',t:20},
 
  // Who's this? Placeholders: the host adds their own photos and picks the answer in the editor. Skipped automatically until a photo is added.
- {r:'Who\'s this?',type:'who',ph:1,q:'Who\'s this little one?',e:'👶',t:20},
- {r:'Who\'s this?',type:'who',ph:1,q:'Whose holiday snap is this?',e:'🏖️',t:20},
+ {r:'All about us',type:'who',ph:1,q:'Who\'s this little one?',e:'👶',t:20},
+ {r:'All about us',type:'who',ph:1,q:'Whose holiday snap is this?',e:'🏖️',t:20},
 
  {type:'crk',q:'Christmas cracker'},
 
  // Golden finale
  {r:'Golden finale',type:'mc',q:'Die Hard is set at a Christmas party in which skyscraper?',e:'🏢 🎄',o:['Nakatomi Plaza','Stark Tower','The Gherkin','Overlook Tower'],a:0,t:25,g:1,f:'The real building is Fox Plaza in Los Angeles. And yes, it is a Christmas film.'},
  {r:'Golden finale',type:'mc',q:'What is the best-selling physical single of all time?',e:'💿 🏆',o:['White Christmas','Candle in the Wind 1997','Bohemian Rhapsody','Do They Know It\'s Christmas?'],a:0,t:25,g:1,f:'Bing Crosby\'s 1942 recording has sold an estimated 50 million copies.'},
+ {r:'Golden finale',type:'mc',q:'Which carol includes the line "Born is the King of Israel"?',e:'🎶 ⭐',o:['The First Nowell','O Come, All Ye Faithful','Hark! The Herald Angels Sing','Once in Royal David\'s City'],a:0,t:25,g:1,f:'"Nowell" comes from the French Noël. It was first printed in 1823 in a book of carols from the West of England.'},
 
  // All or nothing: everyone bets a share of the leader's score before the last question
  {r:'All or nothing',type:'mc',w:1,q:'Which country sends Britain the giant Christmas tree for Trafalgar Square every year?',e:'🎄 🇬🇧',o:['Norway','Sweden','Denmark','Finland'],a:0,t:25,f:'Oslo has sent one every year since 1947, as a thank you for Britain\'s help during the Second World War.'}
@@ -4559,6 +4593,10 @@ const cardH=(v,i)=>{const red=i%2===0;return`<span class="cv ${red?'r':''}">${CA
 // when a tap or press really happened, on the phone's own clock: the event's time stamp (so a busy old phone that runs the handler late
 // is not penalised), else now
 const evT=e=>{const n=performance.now();return e&&typeof e.timeStamp==='number'&&e.timeStamp>n-5000&&e.timeStamp<=n+5?e.timeStamp:n};
+
+// round preview: how each party game is played, in a few plain words, and a little picture of each kind of answer
+const PREV_G={blind:'press your button when you think the time is up',hold:'hold your button down, let go before the end',hilo:'is the next card higher or lower?',pts:'pick the right answer the fewest people gave',pic:'guess the picture as the doors open',box:'open a present on your phone',seat:'one of you in the chair, the rest help'};
+const PREV_ICON={mc:'<i class="rq0">A</i><i class="rq1">B</i><i class="rq2">C</i><i class="rq3">D</i>',tf:'<i class="rq2">✓</i><i class="rq0">✗</i>',num:'<i>12</i><i>15</i><i>18</i>',word:'<i class="rqw">Aa</i>',who:'<i class="rqh">?</i>',bet:'<i class="rqw">%</i>',game:'<i class="rqg">★</i>',crk:'<i class="rqg">✦</i>'};
 // ---------- mascots: twenty linocut-style Christmas characters, one per player (their counter on the TV and phone) ----------
 // Flat print: warm black ink, paper and the three spot inks. Each sits on a tinted badge and is drawn to read at 40px.
 // Bodies are clipped to the badge; hats, ears and antlers break out of it.
@@ -4825,6 +4863,20 @@ const Host={
  isQ(x){return this.playable(x)&&!this.brk(x)},
  qnum(i){let n=0,N=0;this.quiz.forEach((x,k)=>{if(this.isQ(x)){N++;if(k<=i)n++}});return{n,N}},
  // where question i sits: round r of R, question n of N inside that round (crackers and empty photo slots don't count)
+ // the round preview: each kind of question or game in this round, in order, with how to answer it (plain words for the grandparents)
+ rprev(i){const qz=this.quiz,rs=[];let lr=null;qz.forEach((x,k)=>{if(this.isQ(x)){if(x.r!==lr){rs.push([]);lr=x.r}rs[rs.length-1].push(k)}});
+  const g=rs.find(g=>g.includes(i))||[];if(!g.length)return[];const ks=[...g];for(let k=g[g.length-1]+1;k<qz.length&&!this.isQ(qz[k]);k++)if(this.playable(qz[k]))ks.push(k);
+  const out=[];for(const k of ks){const x=qz[k];let c,t;
+   if(x.type==='game'){const G=GAMES[x.g]||{};c='game';t=(G.k==='Party game'?'Party game: ':'Game show: ')+(G.t||'')}
+   else if(x.type==='crk'){c='crk';t='Cracker pull'}
+   else if(x.w){c='bet';t='Bet points, then answer'}
+   else if(x.type==='tf'){c='tf';t='True or false'}
+   else if(x.type==='num'){c='num';t='Pick the closest number'}
+   else if(x.type==='word'){c='word';t=Array.isArray(x.a)?'Pick the right word':"Guess the family's favourite"}
+   else if(x.type==='who'){c='who';t=x.img?"Who's in the photo?":'Vote for a family member'}
+   else{c='mc';t='Pick the right answer'}
+   const last=out[out.length-1];if(last&&last.c===c&&last.t===t)last.n++;else out.push({c,t,n:1})}
+  return out},
  rpos(i){const rs=[];let lr=null;this.quiz.forEach((x,k)=>{if(this.isQ(x)){if(x.r!==lr){rs.push([]);lr=x.r}rs[rs.length-1].push(k)}});let r=0;rs.forEach((g,j)=>{if(g[0]<=i)r=j});const g=rs[r]||[];return{r:r+1,R:rs.length,n:g.filter(k=>k<=i).length,N:g.length}},
  moreQ(){return this.quiz.slice(this.S.qi+1).some(x=>this.isQ(x))},
  // ----- setup / editor -----
@@ -5291,6 +5343,7 @@ const Host={
   const q=S.qi>=0?this.curQ():null;
   if(q&&['round','question','reveal','bets'].includes(S.phase)){st.q={type:q.type,q:q.q,w:q.w?1:0,...(this.mod(q)?{m:this.mod(q)}:{}),...(Array.isArray(S.cu)&&this.mod(q)==='catch'&&S.phase!=='round'?{cu:S.cu}:{}),...(q.cue?{cue:q.cue}:{}),qn:this.qnum(S.qi).n,qN:this.qnum(S.qi).N,...(({r,n,N})=>({rn:r,rq:n,rQ:N}))(this.rpos(S.qi)),o:q.type==='who'?(S.phase==='round'?[]:(S.who||[]).map(w=>w.n)):S.phase==='round'?[]:q.o,t:q.t,g:q.g?1:0,r:q.r,e:q.e||''};
    if(q.type==='word'&&Array.isArray(q.a))st.q.k=1;if(q.type==='who'&&S.phase!=='round'){st.q.av=(S.who||[]).map(w=>w.av);st.q.mm=(S.who||[]).map(w=>okM(w.m)?w.m:-1);if(S.whoAns>=0)st.q.k=1}if(q.img)st.q.pic=1}
+  if(S.phase==='round'&&q)st.rp=this.rprev(S.qi).map(x=>[x.c,x.n,x.t]);
   if(S.phase==='question'&&S.hold){st.hold=1;st.rem=q.t*1000;st.got=[]}
   else if(S.phase==='question'){st.rem=Math.max(0,S.qEnd-Date.now());st.got=Object.keys(S.ans);if(S.lc)st.lc=1}
   if(['reveal','bets','board','final'].includes(S.phase)){st.res={};for(const[id,p]of Object.entries(S.players))if(p.last&&p.last.qi===S.qi){st.res[id]={p:p.last.pts,ok:p.last.ok,st:p.streak,...(p.last.cl?{cl:1}:{})};if(p.last.w!=null){st.res[id].w=p.last.w;st.res[id].m=p.last.m}}}
@@ -5656,7 +5709,7 @@ const Host={
    const rno=this.roundNo(S.qi),md=this.mod(q),cast=this.rankList(),sc=Scenes.pick(rno,cast.length);
    const pc=cast.length,pcols=pc<=1?1:pc<=4?2:pc<=9?3:4,prows=Math.max(1,Math.ceil(pc/pcols)),par=pc&&pc<=16;
    body=`<div class="roundc ident ${par?'withp':''}"><div class="rleft"><div class="rtop"><div class="rnum"><small>Round</small><b>${rno}</b></div>${rk?`<div class="rk">${esc(rk)}</div>`:''}</div><div class="rcin"><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:S.rline?`<p class="rline">${esc(S.rline)}</p>`:''}<div class="k">${rp.N} question${rp.N===1?'':'s'}<span class="dot"></span>round ${rno} of ${rp.R}</div></div></div>
-    ${par?`<div class="parade" aria-hidden="true" style="--cols:${pcols};--rows:${prows}"><span class="pk">This round's scoreboard: <b>${esc(sc.t)}</b></span><div class="pgrid">${cast.map(([id,p],k)=>`<span class="pm" style="--k:${pc-1-k}">${Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)})}<small>${esc(p.name)}</small></span>`).join('')}</div></div>`:''}</div>`;nextL='First question';
+    <div class="rprev" aria-label="What's coming in this round"><span class="pk">What's coming</span><ol>${this.rprev(S.qi).map((x,k)=>`<li style="--k:${k}"><span class="rpi rp-${x.c}" aria-hidden="true">${PREV_ICON[x.c]||''}</span><span class="rpt">${x.n>1?`<b>${x.n} ×</b> `:''}${esc(x.t)}</span></li>`).join('')}</ol>${par?`<span class="rpf">Scoreboard this round: <b>${esc(sc.t)}</b></span>`:''}</div></div>`;nextL='First question';
   }else if(S.phase==='question'||S.phase==='reveal'){
    const rv=S.phase==='reveal',long=q.q.length>90,short=q.q.length<=48;
    // every type has tiles to match the phones' buttons; family says swaps them for the word cloud on the reveal
@@ -6051,7 +6104,7 @@ const Player={
     b=`<div class="center inn"><div><div class="bav">${face(mp.n||me.n,mp.m)}</div><h1>You're in, ${esc(mp.n||me.n)}</h1><p class="muted">Eyes on the TV. The quiz starts soon. ${+st.pl.length} playing.</p>${mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}
     ${st.teams&&this.okT(mp.tm)?`<p class="myteam" style="--tc:${TCOL[mp.tm]};--tk:${TINK[mp.tm]}">${esc(st.teams[mp.tm])}</p>`:''}
     <p style="margin-top:14px" class="row" ><button class="btn ghost sm" data-a="mcx">Change my mascot</button>${st.teams?'<button class="btn ghost sm" data-a="tchg">Change team</button>':''}<button class="btn ghost sm" data-a="change">Not ${esc(mp.n||me.n)}? Pick again</button></p>${sheetBtn}</div></div>`}
-   else if(st.ph==='round'){b=`<div class="center"><div><div class="kicker">Get ready</div><h1 style="margin-top:10px">${esc(q?.r||'')}</h1>${q&&q.rn?`<p class="qno">Round ${+q.rn} · ${+q.rQ} question${+q.rQ===1?'':'s'}</p>`:''}${mp&&mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}</div></div>`}
+   else if(st.ph==='round'){b=`<div class="center"><div><div class="kicker">Get ready</div><h1 style="margin-top:10px">${esc(q?.r||'')}</h1>${q&&q.rn?`<p class="qno">Round ${+q.rn} · ${+q.rQ} question${+q.rQ===1?'':'s'}</p>`:''}${Array.isArray(st.rp)&&st.rp.length?`<div class="prev"><p class="pvh">What's coming</p><ol>${st.rp.slice(0,8).map(x=>Array.isArray(x)?`<li><span class="rpi rp-${esc(String(x[0]))}" aria-hidden="true">${PREV_ICON[x[0]]||''}</span><span>${+x[1]>1?`<b>${+x[1]} ×</b> `:''}${esc(String(x[2]||''))}</span></li>`:'').join('')}</ol></div>`:''}${mp&&mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}</div></div>`}
    else if(st.ph==='question'&&q){
     const mine=this.picked[st.qi]??null,got=(st.got||[]).includes(this.id);
     if(mine!=null||got){
