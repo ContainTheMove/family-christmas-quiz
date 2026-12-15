@@ -995,6 +995,28 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .bar .standw .stand{flex:none;max-width:100%}
 .stt{display:flex;gap:clamp(10px,1.4vw,28px);font-weight:700;font-size:max(15px,2.1vh);white-space:nowrap;overflow:hidden;max-width:100%}
 .stt span{display:inline-flex;align-items:center;gap:.35em}.stt b{font-family:var(--disp);font-weight:800}.stt small{font-weight:500;color:var(--mut)}
+
+.spot{margin-top:14px;padding:12px 14px;border:1px solid #1d1a1633;border-radius:10px}
+.spot h3{margin:0 0 6px;font-size:1.05em}.spot h3 small{font-weight:400;color:var(--ink2)}
+.spot .ok{margin:4px 0 8px;font-weight:700}.spot .bad{color:#a3241c}
+.spot .sprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.spot .sprow select{flex:1;min-width:0}
+
+/* ===== Layout pass (15 Dec): bigger question, slimmer clock column, taller answers, more air ===== */
+.qwrap:not(.photo):not(.whoq){grid-template-columns:minmax(0,1fr) max(220px,17vw);row-gap:3.4vh}
+.qwrap:not(.photo):not(.whoq).rv{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.qwrap:not(.photo):not(.whoq)>.qside{padding-left:2.4vw}
+.qwrap:not(.photo):not(.whoq) .qtext{font-size:min(4.9vw,8.2vh);line-height:1.08}
+.qwrap:not(.photo):not(.whoq) .qtext.long{font-size:min(3.9vw,6.4vh)}
+.qwrap:not(.photo):not(.whoq):not(.qt-tf) .qtext.long{font-size:min(3.5vw,5.8vh)}
+.qwrap:not(.photo):not(.whoq)>.tiles{gap:max(12px,1.3vw)}
+.qwrap:not(.photo):not(.whoq)>.tiles:not(.many):not(.who) .tile{font-size:max(22px,min(2.6vw,4.5vh))}
+.qwrap:not(.photo):not(.whoq).qt-tf>.tiles .tile{min-height:max(80px,min(17vh,210px))}
+.qwrap:not(.photo):not(.whoq) .media .emo:not(.typ){font-size:min(5.4vw,8vh)}
+.qwrap:not(.photo):not(.whoq):not(.qt-tf) .qtext.long~.emo,.qwrap:not(.photo):not(.whoq):has(.qtext.long):not(.qt-tf) .media .emo:not(.typ){font-size:min(4.8vw,7.2vh)}
+.qwrap.whoq .qtext{font-size:min(4.4vw,7.6vh)}.qwrap.whoq .qtext.long{font-size:min(3.6vw,6.2vh)}
+.qwrap:has(.tiles.many){row-gap:2.4vh}
+.qwrap:has(.tiles.many) .qtext{font-size:min(4.4vw,7.6vh)}.qwrap:has(.tiles.many) .qtext.long{font-size:min(3.6vw,6.2vh)}
+@media(max-height:800px){.qwrap:has(.tiles.many) .qtext,.qwrap:has(.tiles.many) .qtext.long{font-size:min(4vw,6.6vh)}}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -1204,12 +1226,21 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .rprev li b{font-family:var(--disp);font-weight:900;color:var(--red)}
 .rprev .rpi{flex:none;display:flex;gap:.12em;font-size:.6em;width:6.4em;justify-content:flex-start}
 .rprev .rpi i{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .2em;font-style:normal;font-weight:900;font-family:var(--disp);color:var(--paper);background:var(--ink);border:2px solid var(--ink)}
-.rprev .rpi i.rq0{background:var(--red)}.rprev .rpi i.rq1{background:var(--gold);color:var(--ink)}.rprev .rpi i.rq2{background:var(--green)}.rprev .rpi i.rq3{background:var(--ink)}
+.rprev .rpi i.rq0{background:var(--red)}.rprev .rpi i.rq1{background:var(--mus);color:var(--ink)}.rprev .rpi i.rq2{background:var(--green)}.rprev .rpi i.rq3{background:var(--ink)}
 .rprev .rpi.rp-num i{background:var(--card);color:var(--ink)}.rprev .rpi i.rqw{background:var(--card);color:var(--ink);min-width:2.4em}
-.rprev .rpi i.rqh{border-radius:50%;background:var(--gold);color:var(--ink)}.rprev .rpi i.rqg{background:var(--red);border-radius:50%}
+.rprev .rpi i.rqh{border-radius:50%;background:var(--mus);color:var(--ink)}.rprev .rpi i.rqg{background:var(--red);border-radius:50%}
 .rprev .rpf{flex:none;margin-top:1.6vh;padding-top:1.2vh;border-top:1px solid var(--ink);font-size:max(16px,2.6vh);color:var(--ink2)}
 @keyframes rpin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 .calm .rprev li{animation:none;opacity:1}
+/* row dividers in "What's coming": dotted rules like a printed listings page */
+.rprev ol{gap:0}
+.rprev li{padding:1.15vh .2vw;border-bottom:2px dotted color-mix(in srgb,var(--ink) 45%,transparent)}
+.rprev li:last-child{border-bottom:0}
+.rprev ol{justify-content:flex-start}
+.rprev .rpi{width:7.2em}
+.roundc:has(.rprev){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4vw}
+.rprev .rpi{width:6.6em}
+@media(max-height:800px){.rprev li{padding:.9vh .2vw}}
 /* ===== phone ===== */
 .ph{container:ph/inline-size;max-width:540px;margin:0 auto;padding:0 18px 24px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
 .ph .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0 9px;border-bottom:2px solid var(--ink);margin-bottom:4px;font-weight:500;font-size:14px;color:var(--mut)}
@@ -1558,8 +1589,22 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .prev li b{font-family:var(--disp);font-weight:900;color:var(--red)}
 .prev .rpi{flex:none;display:flex;gap:.1em;font-size:.7em}
 .prev .rpi i{display:inline-grid;place-items:center;min-width:1.8em;height:1.8em;padding:0 .2em;font-style:normal;font-weight:900;font-family:var(--disp);color:var(--paper);background:var(--ink)}
-.prev .rpi i.rq0{background:var(--red)}.prev .rpi i.rq1{background:var(--gold);color:var(--ink)}.prev .rpi i.rq2{background:var(--green)}
-.prev .rpi.rp-num i,.prev .rpi i.rqw{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}.prev .rpi i.rqh{border-radius:50%;background:var(--gold);color:var(--ink)}.prev .rpi i.rqg{background:var(--red);border-radius:50%}
+.prev .rpi i.rq0{background:var(--red)}.prev .rpi i.rq1{background:var(--mus);color:var(--ink)}.prev .rpi i.rq2{background:var(--green)}
+.prev .rpi.rp-num i,.prev .rpi i.rqw{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}.prev .rpi i.rqh{border-radius:50%;background:var(--mus);color:var(--ink)}.prev .rpi i.rqg{background:var(--red);border-radius:50%}
+.prev ol{gap:0}
+.prev li{padding:1.1vh 0;border-bottom:2px dotted color-mix(in srgb,var(--ink) 45%,transparent)}
+.prev li:last-child{border-bottom:0}
+
+/* ===== Layout pass (15 Dec): answers fill the phone, nothing cramped ===== */
+.ph.qmode>.note{display:none}
+@media (min-height:700px){
+.ph.qmode .pbtns{flex:1 1 auto}
+.ph.qmode .pbtns:not(.tf):not(.compact):not(.two) button{flex:1 1 0;min-height:78px;max-height:150px;font-size:22px}
+.ph.qmode .pbtns.tf{flex:1 1 auto;max-height:52vh;min-height:200px}
+.ph.qmode .pbtns.tf button{min-height:0;font-size:36px}
+}
+.ph .center.locked .lt{margin:0 auto 30px}
+.ph .center.locked h1{margin:0 0 10px}
 /* ===== game shows (TV) ===== */
 .gs{row-gap:2.2vh}
 .gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
@@ -4326,6 +4371,7 @@ const SAMPLE=[
  {r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 2',o:['The Pogues and Kirsty MacColl','Elton John','Shakin\' Stevens','Chris de Burgh'],a:0,t:30,f:'Fairytale of New York (1987) peaked at No.2, behind the Pet Shop Boys\' Always on My Mind.'},
  {r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 3',o:['Mariah Carey','Whitney Houston','Celine Dion','Kylie Minogue'],a:0,t:30,f:'Released in 1994, it only reached UK No.1 in December 2020. 26 years. Worth the wait.'},
  {r:'Name that tune',type:'mc',q:'Name the band',cue:'Host: play clip 4',o:['Wizzard','Slade','The Wombles','Showaddywaddy'],a:0,t:30,f:'Slade kept it at No.4 in 1973. Roy Wood is credited with playing the cash register.'},
+{r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 5',o:['Wham!','Spandau Ballet','Duran Duran','Erasure'],a:0,t:30,f:'Last Christmas (1984) was kept off No.1 by Band Aid. It finally got there on 1 January 2021, 36 years later.'},
 
  // Around the world
  {r:'Feasts and far-off places',m:'double',type:'mc',q:'In Japan, a hugely popular Christmas dinner comes from which chain?',e:'🇯🇵 🍗',o:['KFC','McDonald\'s','Pizza Hut','Burger King'],a:0,t:20,f:'It started with a 1974 advert: "Kentucky for Christmas!" Some families order months ahead.'},
@@ -4339,6 +4385,7 @@ const SAMPLE=[
  {r:'Family says',type:'word',q:'What\'s the best thing on the Christmas dinner plate?',e:'🍽️',o:['Sprouts','Roast potatoes','Pigs in blankets','Turkey','Stuffing','Gravy','Yorkshire pudding','Cranberry sauce'],t:25},
  {r:'Family says',type:'word',q:'What\'s the best Christmas film?',e:'🎬',o:['Elf','Home Alone','Love Actually','The Snowman','It\'s a Wonderful Life','The Muppet Christmas Carol','The Holiday','Die Hard'],t:25},
  {r:'Family says',type:'word',q:'What\'s the best thing about Boxing Day?',e:'🥪',o:['Leftovers','A lie-in','A long walk','The sales','Football','Board games','Telly','Peace and quiet'],t:25},
+{r:'Family says',type:'word',q:'What\'s the best Christmas song?',e:'🎶',o:['Fairytale of New York','All I Want for Christmas Is You','Last Christmas','Merry Xmas Everybody','Driving Home for Christmas','White Christmas','Do They Know It\'s Christmas?','Mistletoe and Wine'],t:25},
 
  // Game show: The Lonely Sprout (tap a right answer that hardly any of our 100 elves said; lowest total wins)
  {type:'game',g:'pts',q:'The Lonely Sprout',s:2},
@@ -4349,6 +4396,7 @@ const SAMPLE=[
  {r:'Closest wins',m:'catch',type:'num',q:'In what year was the first commercial Christmas card sent?',e:'💌',a:1843,t:20,f:'Henry Cole had 1,000 printed at a shilling each. Same year as A Christmas Carol. It was judged a flop!'},
  {r:'Closest wins',m:'catch',type:'num',q:'In what year was "Do They Know It\'s Christmas?" first released?',e:'🎤 🌍',a:1984,t:20,f:'Recorded in a single day, 25 November 1984, at SARM studios in Notting Hill.'},
  {r:'Closest wins',m:'catch',type:'num',q:'In what year was the Queen\'s Christmas message first shown on television?',e:'📺 👑',a:1957,t:20,f:'Broadcast live from Sandringham. The first Christmas message was on radio, by George V in 1932.'},
+{r:'Closest wins',m:'catch',type:'num',q:'In what year did Home Alone come out?',e:'🏠 🎬',a:1990,t:20,f:'Released in November 1990. It was the highest-grossing live-action comedy for over 20 years.'},
 
  // Game show: Presents under the Tree (everyone opens a present; Scrooge makes whoever is last an offer). A catch-up near the end.
  {type:'game',g:'box',q:'Presents under the Tree',s:400},
@@ -4358,6 +4406,7 @@ const SAMPLE=[
  {r:'All about us',type:'who',q:'Who is most likely to still be in their pyjamas at lunchtime?',e:'🛌',t:20},
  {r:'All about us',type:'who',q:'Who would win a snowball fight?',e:'❄️ ⚪',t:20},
  {r:'All about us',type:'who',q:'Who is most likely to have a little snooze after Christmas dinner?',e:'😴',t:20},
+{r:'All about us',type:'who',q:'Who is most likely to cry at a Christmas advert?',e:'📺 🥲',t:20},
 
  // Who's this? Placeholders: the host adds their own photos and picks the answer in the editor. Skipped automatically until a photo is added.
  {r:'All about us',type:'who',ph:1,q:'Who\'s this little one?',e:'👶',t:20},
@@ -4369,6 +4418,8 @@ const SAMPLE=[
  {r:'Golden finale',type:'mc',q:'Die Hard is set at a Christmas party in which skyscraper?',e:'🏢 🎄',o:['Nakatomi Plaza','Stark Tower','The Gherkin','Overlook Tower'],a:0,t:25,g:1,f:'The real building is Fox Plaza in Los Angeles. And yes, it is a Christmas film.'},
  {r:'Golden finale',type:'mc',q:'What is the best-selling physical single of all time?',e:'💿 🏆',o:['White Christmas','Candle in the Wind 1997','Bohemian Rhapsody','Do They Know It\'s Christmas?'],a:0,t:25,g:1,f:'Bing Crosby\'s 1942 recording has sold an estimated 50 million copies.'},
  {r:'Golden finale',type:'mc',q:'Which carol includes the line "Born is the King of Israel"?',e:'🎶 ⭐',o:['The First Nowell','O Come, All Ye Faithful','Hark! The Herald Angels Sing','Once in Royal David\'s City'],a:0,t:25,g:1,f:'"Nowell" comes from the French Noël. It was first printed in 1823 in a book of carols from the West of England.'},
+{r:'Golden finale',type:'mc',q:'Which country sends London a Christmas tree for Trafalgar Square every year?',e:'🌲 🇬🇧',o:['Norway','Sweden','Denmark','Finland'],a:0,t:25,g:1,f:'Oslo has sent one every year since 1947, as thanks for Britain\'s help in the Second World War.'},
+{r:'Golden finale',type:'mc',q:'How many ghosts visit Scrooge in A Christmas Carol, counting Marley?',e:'👻',o:['Four','Three','Five','Two'],a:0,t:25,g:1,f:'Marley, then the Ghosts of Christmas Past, Present and Yet to Come.'},
 
  // All or nothing: everyone bets a share of the leader's score before the last question
  {r:'All or nothing',type:'mc',w:1,q:'Which country sends Britain the giant Christmas tree for Trafalgar Square every year?',e:'🎄 🇬🇧',o:['Norway','Sweden','Denmark','Finland'],a:0,t:25,f:'Oslo has sent one every year since 1947, as a thank you for Britain\'s help during the Second World War.'}
@@ -4389,7 +4440,8 @@ const NAME_THAT_TUNE=[
  {clip:1,song:'Merry Xmas Everybody',artist:'Slade'},
  {clip:2,song:'Fairytale of New York',artist:'The Pogues feat. Kirsty MacColl'},
  {clip:3,song:'All I Want for Christmas Is You',artist:'Mariah Carey'},
- {clip:4,song:'I Wish It Could Be Christmas Everyday',artist:'Wizzard'}
+ {clip:4,song:'I Wish It Could Be Christmas Everyday',artist:'Wizzard'},
+ {clip:5,song:'Last Christmas',artist:'Wham!'}
 ];
 
 // Christmas cracker jokes, as {q, a}
@@ -4597,6 +4649,84 @@ const evT=e=>{const n=performance.now();return e&&typeof e.timeStamp==='number'&
 // round preview: how each party game is played, in a few plain words, and a little picture of each kind of answer
 const PREV_G={blind:'press your button when you think the time is up',hold:'hold your button down, let go before the end',hilo:'is the next card higher or lower?',pts:'pick the right answer the fewest people gave',pic:'guess the picture as the doors open',box:'open a present on your phone',seat:'one of you in the chair, the rest help'};
 const PREV_ICON={mc:'<i class="rq0">A</i><i class="rq1">B</i><i class="rq2">C</i><i class="rq3">D</i>',tf:'<i class="rq2">✓</i><i class="rq0">✗</i>',num:'<i>12</i><i>15</i><i>18</i>',word:'<i class="rqw">Aa</i>',who:'<i class="rqh">?</i>',bet:'<i class="rqw">%</i>',game:'<i class="rqg">★</i>',crk:'<i class="rqg">✦</i>'};
+// ---------- Spotify remote control (optional) ----------
+// The quiz never plays audio itself here: it tells the host's own Spotify (on the iPad, a phone or a speaker, through Spotify Connect)
+// what to play. Background Christmas music between questions, turned down (or paused, where the device won't take volume) while people
+// answer, and the real song for Name that tune. Sign-in is Spotify's PKCE flow, so no server and no secret: the host pastes the Client ID
+// of their own Spotify developer app (its redirect URI must be this page's address). Needs Spotify Premium.
+const SPOT_BG=[['Merry Xmas Everybody','Slade'],['Fairytale of New York','The Pogues'],['All I Want for Christmas Is You','Mariah Carey'],
+ ['I Wish It Could Be Christmas Everyday','Wizzard'],['Last Christmas','Wham!'],['Do They Know It\'s Christmas','Band Aid'],['Driving Home for Christmas','Chris Rea'],
+ ['Step into Christmas','Elton John'],['Rockin\' Around the Christmas Tree','Brenda Lee'],['Merry Christmas Everyone','Shakin\' Stevens'],['Wonderful Christmastime','Paul McCartney'],
+ ['Santa Claus Is Comin\' to Town','Michael Bublé'],['It\'s Beginning to Look a Lot Like Christmas','Michael Bublé'],['Let It Snow! Let It Snow! Let It Snow!','Dean Martin'],
+ ['Jingle Bell Rock','Bobby Helms'],['Have Yourself a Merry Little Christmas','Frank Sinatra'],['White Christmas','Bing Crosby'],['Feliz Navidad','José Feliciano'],
+ ['Underneath the Tree','Kelly Clarkson'],['Mistletoe and Wine','Cliff Richard'],['Stay Another Day','East 17'],['Lonely This Christmas','Mud'],
+ ['A Winter\'s Tale','David Essex'],['Christmas Wrapping','The Waitresses'],['Sleigh Ride','The Ronettes'],['Santa Tell Me','Ariana Grande'],
+ ['Last Christmas','Ariana Grande'],['Merry Christmas','Ed Sheeran'],['Walking in the Air','Aled Jones'],['Happy Xmas (War Is Over)','John Lennon']];
+const Spot={
+ tok:null,cfg:null,mode:'',busy:false,volOk:true,bg:null,tuneUri:{},err:'',
+ load(){this.cfg=Object.assign({cid:'',dev:'',devName:'',pl:'',on:true},ls.get('fq-spot',{}));this.tok=ls.get('fq-spot-tok',null);return this},
+ save(){ls.set('fq-spot',this.cfg)},
+ get on(){return !!(this.cfg&&this.cfg.on&&this.cfg.cid&&this.tok&&this.cfg.dev)},
+ get linked(){return !!(this.cfg&&this.cfg.cid&&this.tok)},
+ redirect(){return location.origin+location.pathname.replace(/index\.html$/,'')},
+ b64u(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ async login(){const v=this.b64u(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem('fq-spot-v',v);
+  const ch=this.b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+  const q=new URLSearchParams({client_id:this.cfg.cid,response_type:'code',redirect_uri:this.redirect(),code_challenge_method:'S256',code_challenge:ch,state:'fqspot',
+   scope:'user-read-playback-state user-modify-playback-state'});
+  location.href='https://accounts.spotify.com/authorize?'+q},
+ // back from Spotify's sign-in page with ?code=...&state=fqspot
+ async finish(code){this.load();const v=sessionStorage.getItem('fq-spot-v');if(!v||!this.cfg.cid)return false;
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:new URLSearchParams({client_id:this.cfg.cid,grant_type:'authorization_code',code,redirect_uri:this.redirect(),code_verifier:v})}).catch(()=>null);
+  if(!r||!r.ok)return false;this.setTok(await r.json());sessionStorage.removeItem('fq-spot-v');return true},
+ setTok(j){this.tok={at:j.access_token,rt:j.refresh_token||(this.tok&&this.tok.rt)||'',exp:Date.now()+((j.expires_in||3600)-60)*1000};ls.set('fq-spot-tok',this.tok)},
+ async fresh(){if(!this.tok)return null;if(Date.now()<this.tok.exp)return this.tok.at;if(!this.tok.rt)return null;
+  const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:new URLSearchParams({client_id:this.cfg.cid,grant_type:'refresh_token',refresh_token:this.tok.rt})}).catch(()=>null);
+  if(!r||!r.ok){if(r&&r.status===400){this.tok=null;ls.set('fq-spot-tok',null)}return null}this.setTok(await r.json());return this.tok.at},
+ async api(method,path,body){const at=await this.fresh();if(!at){this.err='Spotify sign-in has expired: connect again in setup';return{ok:false,status:401}}
+  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+at,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}).catch(()=>null);
+  if(!r)return{ok:false,status:0};let j=null;if(r.status!==204)try{j=await r.json()}catch(e){}
+  return{ok:r.ok,status:r.status,j}},
+ async devices(){const r=await this.api('GET','/me/player/devices');return r.ok&&r.j?r.j.devices||[]:[]},
+ async find(name,artist){const k=name+'|'+artist;if(this.tuneUri[k])return this.tuneUri[k];
+  const r=await this.api('GET','/search?type=track&limit=1&market=from_token&q='+encodeURIComponent(`track:${name} artist:${artist}`));
+  const u=r.ok&&r.j&&r.j.tracks&&r.j.tracks.items&&r.j.tracks.items[0]?r.j.tracks.items[0].uri:null;if(u)this.tuneUri[k]=u;return u},
+ // the background list: the host's own playlist, or 30 well-known Christmas songs found by name (shuffled)
+ async bgList(){if(this.bg)return this.bg;const out=[];for(const[n,a]of SPOT_BG){const u=await this.find(n,a);if(u&&!out.includes(u))out.push(u)}
+  for(let i=out.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[out[i],out[j]]=[out[j],out[i]]}return this.bg=out},
+ dq(){return '?device_id='+encodeURIComponent(this.cfg.dev)},
+ async vol(p){if(!this.volOk)return false;const r=await this.api('PUT','/me/player/volume?volume_percent='+p+'&device_id='+encodeURIComponent(this.cfg.dev));if(!r.ok){this.volOk=false;return false}return true},
+ async pause(){await this.api('PUT','/me/player/pause'+this.dq())},
+ async resume(){return this.api('PUT','/me/player/play'+this.dq())},
+ async playBg(){const pl=this.plUri();if(pl){await this.api('PUT','/me/player/shuffle?state=true&device_id='+encodeURIComponent(this.cfg.dev));return this.api('PUT','/me/player/play'+this.dq(),{context_uri:pl})}
+  const l=await this.bgList();if(!l.length)return{ok:false};return this.api('PUT','/me/player/play'+this.dq(),{uris:l})},
+ // a playlist link or URI pasted in setup
+ plUri(){const m=String(this.cfg.pl||'').match(/playlist[/:]([A-Za-z0-9]{10,40})/);return m?'spotify:playlist:'+m[1]:''},
+ // the host's screen asks for one of: bg (full), duck (quiet while answering), quiet (paused), tune:<n> (the real song for Name that tune)
+ want(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
+ async go(m){if(m!==this.mode)return;
+  if(m==='quiet'){await this.pause();this.cur='paused';return}
+  if(m==='duck'){if(!(await this.vol(22))){await this.pause();this.cur='paused'}return}
+  if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
+   if(u){const r=await this.api('PUT','/me/player/play'+this.dq(),{uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.cur='tune';return}}
+   this.err='Spotify could not find '+(t?t.song:'that song');return}
+  if(m==='bg'){let r;if(this.cur==='bg-paused'||(this.cur==='paused'&&this.last==='bg'))r=await this.resume();
+   else if(this.cur!=='bg')r=await this.playBg();
+   if(r&&!r.ok&&r.status===404)this.err='Spotify has no active device: open Spotify on the '+(this.cfg.devName||'device')+' and press play once';
+   await this.vol(70);this.cur='bg';this.last='bg';return}},
+ // the setup box: Client ID, connect, pick the device, optional playlist link
+ html(){const c=this.cfg;return`<div class="spot"><h3>Spotify <small>(optional, needs Premium)</small></h3>
+   ${!c.cid||!this.tok?`<label for="spCid">Client ID from your Spotify app</label><input id="spCid" value="${esc(c.cid)}" autocomplete="off" spellcheck="false" placeholder="32 letters and numbers">
+    <button class="btn" data-a="spLogin">Connect Spotify</button><p class="note">The app's redirect URI must be exactly <b>${esc(this.redirect())}</b></p>`
+   :`<p class="ok">Connected to Spotify.</p><label for="spDev">Play on</label><div class="sprow"><select id="spDev"><option value="">Choose a device...</option>${(this.devs||[]).map(d=>`<option value="${esc(d.id)}" ${d.id===c.dev?'selected':''}>${esc(d.name)} (${esc(d.type)})</option>`).join('')}</select><button class="btn" data-a="spDevs">Refresh</button></div>
+    <p class="note">Don't see it? Open Spotify on that device, press play for a second, then Refresh.</p>
+    <label for="spPl">Background playlist (optional)</label><input id="spPl" value="${esc(c.pl)}" placeholder="Paste a Spotify playlist link, or leave empty for 30 Christmas classics">
+    <label><input type="checkbox" id="spOn" ${c.on?'checked':''} style="width:auto;margin-right:8px">Use Spotify during the quiz (instead of the built-in music)</label>
+    <div class="sprow"><button class="btn" data-a="spTest">Test: play for 5 seconds</button><button class="btn" data-a="spOut">Disconnect</button></div>${this.err?`<p class="note bad">${esc(this.err)}</p>`:''}`}</div>`},
+ async refreshDevs(){this.devs=await this.devices();if(!this.cfg.dev&&this.devs.length){const a=this.devs.find(d=>d.is_active)||this.devs[0];this.cfg.dev=a.id;this.cfg.devName=a.name;this.save()}}
+};
 // ---------- mascots: twenty linocut-style Christmas characters, one per player (their counter on the TV and phone) ----------
 // Flat print: warm black ink, paper and the three spot inks. Each sits on a tinted badge and is drawn to read at 40px.
 // Bodies are clipped to the badge; hats, ears and antlers break out of it.
@@ -4801,7 +4931,7 @@ const RAYS=`<svg viewBox="0 0 100 100">${Array.from({length:18},(_,i)=>{const a=
 const Host={
  quiz:null,set:null,S:null,cli:null,conn:false,edit:-1,tk:null,pubT:null,
  init(){
-  mode='host';Snd.init();goUrl('?host'+(P.has('dev')?'&dev':''));
+  mode='host';Snd.init();Spot.load();goUrl('?host'+(P.has('dev')?'&dev':''));
   this.quiz=this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));
   this.set=Object.assign({teams:false,teamNames:TNAMES.slice(0,2),broker:0,sound:true,music:true,gold:true},ls.get('fq-set',{}));
   if(!Array.isArray(this.set.roster))this.set.roster=JSON.parse(JSON.stringify(FAMILY));
@@ -4903,6 +5033,7 @@ const Host={
     <label><input type="checkbox" id="sSound" ${st.sound?'checked':''} style="width:auto;margin-right:8px">Sound effects</label>
     <label><input type="checkbox" id="sMusic" ${st.music?'checked':''} style="width:auto;margin-right:8px">Quiet festive music while people answer</label>
     <p class="note">Music pauses by itself on "Name that tune" questions, and their clock waits until you press <b>Start the clock</b>, so you have time to start the clip.</p>
+    ${Spot.html()}
     <label><input type="checkbox" id="sGold" ${st.gold?'checked':''} style="width:auto;margin-right:8px">Golden bauble: one secret question is worth triple</label>
     <details class="adv"><summary>Advanced</summary>
      <label for="sBroker">Connection server</label>
@@ -4937,6 +5068,9 @@ const Host={
   $('#sSound').onchange=e=>{st.sound=Snd.on=e.target.checked;this.saveSet()};
   $('#sMusic').onchange=e=>{st.music=e.target.checked;this.saveSet()};
   $('#sGold').onchange=e=>{st.gold=e.target.checked;this.saveSet()};
+  {const c=Spot.cfg,sv=()=>Spot.save();const ci=$('#spCid');if(ci)ci.oninput=()=>{c.cid=ci.value.trim();sv()};const dv=$('#spDev');if(dv)dv.onchange=()=>{c.dev=dv.value;c.devName=(dv.selectedOptions[0]||{}).textContent||'';Spot.bg=null;Spot.cur='';sv()};
+   const pl=$('#spPl');if(pl)pl.oninput=()=>{c.pl=pl.value.trim();Spot.bg=null;Spot.cur='';sv()};const on=$('#spOn');if(on)on.onchange=()=>{c.on=on.checked;sv()};
+   if(Spot.linked&&!Spot.devs){Spot.devs=[];Spot.refreshDevs().then(()=>{if(!this.S)this.renderSetup()})}}
   $('#sBroker').onchange=e=>{st.broker=+e.target.value;this.saveSet()};
   document.querySelectorAll('.rn').forEach(el=>el.oninput=()=>{st.roster[+el.dataset.i].n=el.value.replace(/\s+/g,' ').slice(0,18);this.saveSet()});
   document.querySelectorAll('.tn').forEach(el=>el.oninput=()=>{st.teamNames[+el.dataset.i]=el.value.slice(0,24);this.saveSet()});
@@ -5513,7 +5647,7 @@ const Host={
    S.phase='round';Snd.jingle();this.render();this.pub()}else if(q.w)this.wagerStart();else this.startQ();
  },
  // background music only while people are answering (and never over a host's audio clip)
- music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;const want=!!(S&&this.set.music&&Snd.on&&S.phase==='question'&&!S.hold&&q&&!(q.cue&&/clip/i.test(q.cue)));if(want)Mus.start();else Mus.stop()},
+ music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;if(S&&Spot.on){Mus.stop();const cl=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(!this.set.music?'quiet':S.phase==='question'&&cl?'tune:'+cl[1]:S.phase==='question'?'duck':'bg');return}if(!S&&Spot.on&&Spot.mode&&Spot.mode!=='quiet')Spot.want('quiet');const want=!!(S&&this.set.music&&Snd.on&&S.phase==='question'&&!S.hold&&q&&!(q.cue&&/clip/i.test(q.cue)));if(want)Mus.start();else Mus.stop()},
  // is the scoreboard due after this reveal? At a round end (the next thing is a cracker or a new round) or after the golden bauble
  boardDue(){const S=this.S;if(S.goldHit&&S.gold===S.qi)return true;const q=this.quiz[S.qi];let k=S.qi+1;while(k<this.quiz.length&&!this.playable(this.quiz[k]))k++;const nx=this.quiz[k];return !nx||this.brk(nx)||!q||nx.r!==q.r},
  // standings in one line, for reveals that are not followed by the scoreboard
@@ -5639,6 +5773,11 @@ const Host={
   if(a==='rmc'){const r=this.set.roster[+b.dataset.i];if(!r)return;const used=new Set(this.set.roster.filter(x=>x!==r).map(x=>x.m));let k=okM(r.m)?r.m:-1;for(let j=0;j<MASCOTS.length;j++){k=(k+1)%MASCOTS.length;if(!used.has(k))break}r.m=k;b.innerHTML=face(r.n||'?',k);b.title=MASCOTS[k].n;this.saveSet();return}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
   if(a==='rdel'){this.set.roster.splice(+b.dataset.i,1);this.saveSet();this.renderSetup();return}
+  if(a==='spLogin'){if(!/^[0-9a-f]{32}$/i.test(Spot.cfg.cid||'')){toast('Paste the Client ID first: 32 letters and numbers');return}Spot.login();return}
+  if(a==='spDevs'){Spot.refreshDevs().then(()=>this.renderSetup());return}
+  if(a==='spOut'){Spot.tok=null;ls.del('fq-spot-tok');Spot.devs=null;Spot.cfg.dev='';Spot.save();this.renderSetup();return}
+  if(a==='spTest'){if(!Spot.cfg.dev){toast('Choose a device first');return}Spot.err='';Spot.mode='';Spot.cur='';b.disabled=true;b.textContent='Finding songs...';
+   Spot.playBg().then(r=>{if(r&&r.ok){toast('Playing on '+(Spot.cfg.devName||'Spotify'));Spot.vol(70);setTimeout(()=>{Spot.pause();Spot.cur='paused'},5000)}else Spot.err=r&&r.status===404?'No active device: open Spotify on it, press play once, then Refresh':r&&r.status===403?'Spotify said no: this needs Premium, and your account must be on the app\'s user list':'Could not play ('+(r?r.status:'no connection')+')';this.renderSetup()});return}
   if(a==='radd'){const used=new Set(this.set.roster.map(r=>r.av));{const um=new Set(this.set.roster.map(r=>r.m));this.set.roster.push({n:'',av:AVS.find(v=>!used.has(v))||AVS[0],m:Math.max(0,MASCOTS.findIndex((_,k)=>!um.has(k)))})}this.saveSet();this.renderSetup();const l=[...document.querySelectorAll('.rn')].pop();l&&l.focus();return}
   if(a==='rreset'){if(b.dataset.sure){this.set.roster=JSON.parse(JSON.stringify(FAMILY));this.saveSet();this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to reset'}return}
   if(a==='ww'){const cw=S.cloudWho||{},ids=Object.prototype.hasOwnProperty.call(cw,b.dataset.k)&&Array.isArray(cw[b.dataset.k])?cw[b.dataset.k]:[];const el=$('#wwho');document.querySelectorAll('.cw.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(el)el.innerHTML='Said by '+esc(andList(ids.map(id=>S.players[id]?S.players[id].name:'someone')));return}
@@ -6624,6 +6763,8 @@ const Remote={
 if(!MQTT){ $('#app').innerHTML='<div class="center"><div><h2>Could not load</h2><p class="muted">Check the internet connection and refresh.</p></div></div>'}
 // the room is encrypted with WebCrypto, which browsers only allow on https:// (or localhost)
 else if(!(window.crypto&&crypto.subtle)){ $('#app').innerHTML='<div class="center"><div><h2>Open the secure link</h2><p class="muted">This page needs an address starting with https://. Scan the QR code on the TV again.</p></div></div>'}
+else if(P.get('state')==='fqspot'&&(P.get('code')||P.get('error'))){const code=P.get('code');history.replaceState(null,'',location.pathname);
+ (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
 else if(urlRoom&&P.get('k'))Remote.init();
 else if(urlRoom)Player.init();
 else if(P.has('host'))Host.init();
