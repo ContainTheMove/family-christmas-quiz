@@ -4251,7 +4251,7 @@ const FX={cv:$('#fx'),ps:[],run:false,seen:{},rainTo:0,
 function countUp(el,a,b,ms=900){if(!el)return;if(FX.rm||a===b){el.textContent=fmt(b);return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(a+(b-a)*e));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 // round twists, set per round in the editor (the "m" field on each question of the round)
-const MODS={double:{t:'Double points',d:'Every answer in this round scores twice as much.'},speed:{t:'Speed round',d:'Half the time to answer, and a bigger bonus for being quick.'},catch:{t:'Catch-up round',d:'The bottom half of the leaderboard score one and a half times the points.'}};
+const MODS={double:{t:'Double points',d:'Every answer in this round scores twice as much.'},speed:{t:'Speed round',d:'A bit less time to answer, and a bigger bonus for being quick.'},catch:{t:'Catch-up round',d:'The bottom half of the leaderboard score one and a half times the points.'}};
 // ---------- default quiz: Family Christmas Day (38 questions, 2 crackers and 2 party games: about 31 minutes at family pace) ----------
 // Every factual answer here was checked against a published source in December 2026.
 const SAMPLE=[
@@ -4264,7 +4264,7 @@ const SAMPLE=[
  {r:'Christmas telly and films',type:'mc',q:'In the 1982 film The Snowman, who sings Walking in the Air?',e:'⛄ ❄️',o:['Aled Jones','Peter Auty','Cliff Richard','Charlotte Church'],a:1,t:20,f:'Choirboy Peter Auty sang it in the film. Aled Jones had the No.5 hit in 1985, so everyone thinks it was him.'},
  {r:'Christmas telly and films',type:'mc',q:'In Love Actually, Hugh Grant\'s Prime Minister dances round No.10 to which song?',o:['Jump (For My Love)','Dancing Queen','Wake Me Up Before You Go-Go','Girls Just Want to Have Fun'],a:0,t:20,f:'The Pointer Sisters. Director Richard Curtis says Hugh Grant was hugely grumpy about filming it.'},
 
- // Emoji round (speed round: half the time, bigger bonus for being quick)
+ // Emoji round (speed round: three quarters of the time, bigger bonus for being quick)
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'💚 😠 🎄 🏔️',o:['The Grinch','Elf','Jingle All the Way','Arthur Christmas'],a:0,t:20,f:'His heart grows three sizes in one day. Best not to ask a doctor about that.'},
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'🏠 👦 😱 ✈️',o:['Home Alone','The Santa Clause','Elf','Nativity!'],a:0,t:20,f:'The family fly to Paris without Kevin. Mum gets home in a van with a polka band led by John Candy.'},
  {r:'Emoji round',m:'speed',type:'mc',q:'Name the song from the emojis',e:'🎁 ❤️ ➡️ 🗑️',o:['Last Christmas','Mistletoe and Wine','Step into Christmas','Stay Another Day'],a:0,t:20,f:'Band Aid kept it off No.1 in 1984. It finally became Christmas No.1 in 2023, 39 years later.'},
@@ -4803,8 +4803,8 @@ const Host={
   // closest wins: numbers to tap, smallest first (no: the numbers, ai: where the answer is); family says: words to tap
   if(q.type==='num'){const r=numOpts(q0);q={...q,no:r.o,ai:r.ai,o:r.o.map(v=>fmtA(v,q0.q))}}
   if(q.type==='word')q={...q,o:this.wordOpts(q0)};
-  // speed round: half the time
-  if(this.mod(q)==='speed')q={...q,t:Math.max(5,Math.round(q.t/2))};
+  // speed round: three quarters of the time, never under 12 seconds
+  if(this.mod(q)==='speed')q={...q,t:Math.max(12,Math.round(q.t*.75))};
   return q},
  // "Waiting for the music": the clock only starts when the host says so. Automatic for a clip cue ("Host: play clip 1"); hold 1 or 0 overrides.
  isHold(q){return !!q&&!this.brk(q)&&(q.hold===1||(q.hold!==0&&/\bclip\b/i.test(q.cue||'')))},
@@ -6072,12 +6072,14 @@ const Player={
    }else if(st.ph==='reveal'||st.ph==='board'||st.ph==='bets'){
     const ok=res&&res.ok,pts=res?res.p:0;let msg='',cls='neu';
     if(q&&st.ph==='reveal'){
+     // what this phone picked, so a wrong answer reads "You picked X. It was Y"
+     const pk=this.picked[st.qi],yp=pk!=null&&Array.isArray(q.o)&&q.o[pk]!=null?'You picked '+esc(String(q.o[pk]))+'. ':'';
      if(q.type==='word'){const w=res&&res.w,top=Array.isArray(st.ans)?st.ans:[];if(st.wk){msg=w?(ok?'You picked '+esc(w):'We wanted '+esc(andList(top))):'No answer';cls=ok?'ok':'bad'}
       else{msg=!w?(top.length?'The family picked '+esc(andList(top)):'No answer'):ok?`The family's top pick${top.length>1?'s were':' was'} ${esc(andList(top))}`:top.length?`The family picked ${esc(andList(top))}.${res.m>0?` You matched ${+res.m} other${res.m>1?'s':''}`:''}`:`You matched ${+res.m} other${res.m>1?'s':''}`;cls=ok||pts?'ok':'neu'}}
-     else if(q.type==='who'&&q.k){const w=q.o[(st.ans||[])[0]]||'';msg=ok?'It was '+esc(w)+'!':'It was '+esc(w);cls=ok?'ok':'bad'}
+     else if(q.type==='who'&&q.k){const w=q.o[(st.ans||[])[0]]||'';msg=ok?'It was '+esc(w)+'!':yp+'It was '+esc(w);cls=ok?'ok':'bad'}
      else if(q.type==='who'){const w=(st.ans||[]).map(i=>q.o[i]).filter(Boolean);msg=w.length?'The family picked '+esc(andList(w)):'No votes';cls=ok?'ok':'neu'}
-     else if(q.type==='num'){msg='The answer was '+esc(fmtA(st.ans,q.q));cls=ok?'ok':pts?'neu':'bad'}
-     else{msg=ok?'':'It was '+esc(q.o[st.ans]||'');cls=ok?'ok':'bad'}
+     else if(q.type==='num'){msg=(ok?'':yp)+'The answer was '+esc(fmtA(st.ans,q.q));cls=ok?'ok':pts?'neu':'bad'}
+     else{msg=ok?'':yp+'It was '+esc(q.o[st.ans]||'');cls=ok?'ok':'bad'}
     }
     const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(this.picked[st.qi]!=null?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':this.picked[st.qi]!=null?'Not this time':"Time's up"):(ok?'Correct!':(this.picked[st.qi]!=null?'Not this time':"Time's up"));
     if(st.ph==='reveal'&&cls==='ok')fx='ok';
