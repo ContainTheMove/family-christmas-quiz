@@ -1132,6 +1132,17 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .setup2 .sb .sprow{margin:0;width:100%}
 .setup2 .sb label+input,.setup2 .sb label+select{margin-top:-8px}
 .setup2 .sb .famfile[open]{display:grid;gap:12px}
+/* the host's quiet music controls in the bar: small, ink only, next to More */
+.bar .mctl{display:inline-flex;gap:6px;margin-left:auto;margin-right:12px;align-items:center}
+.bar .mctl .ib{min-height:0;width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid #1d1a1650;background:none;color:var(--ink2);opacity:.75}
+.bar .mctl .ib svg{width:16px;height:16px}
+@media(hover:hover){.bar .mctl .ib:hover{opacity:1;background:var(--paper2)}}
+.bar .mctl+.bmore{margin-left:0}
+
+.setup2 .famgate{display:grid;gap:14px;justify-items:start;padding:20px 22px;border:2px solid var(--gold,#c8962a);border-radius:12px;margin:6px 0 4px;max-width:640px}
+.setup2 .famgate .note{margin:0}
+.setup2 .famgate .row{display:flex;gap:12px;width:100%;flex-wrap:wrap}
+.setup2 .famgate input{flex:1;min-width:220px}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -4941,6 +4952,7 @@ const Spot={
  async vol(p){if(!this.volOk)return false;const r=await this.api('PUT','/me/player/volume?volume_percent='+p+'&device_id='+encodeURIComponent(this.cfg.dev));if(!r.ok){this.volOk=false;return false}return true},
  async pause(){await this.api('PUT','/me/player/pause'+this.dq())},
  async resume(){return this.api('PUT','/me/player/play'+this.dq())},
+ async skip(){return this.api('POST','/me/player/next'+this.dq())},
  async playBg(){const pl=this.plUri();if(pl){await this.api('PUT','/me/player/shuffle?state=true&device_id='+encodeURIComponent(this.cfg.dev));return this.play({context_uri:pl})}
   const l=await this.bgList();if(!l.length)return{ok:false,status:'search',why:this.sErr};return this.play({uris:l})},
  // a playlist link or URI pasted in setup
@@ -4949,7 +4961,7 @@ const Spot={
  want(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
  async go(m){if(m!==this.mode)return;
   if(m==='quiet'){await this.pause();this.cur='paused';return}
-  if(m==='duck'){if(!(await this.vol(32))){await this.pause();this.cur='paused'}return}
+  if(m==='duck'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(!(await this.vol(32))){await this.pause();this.cur='paused'}return}
   if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
    if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.cur='tune';return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
@@ -5350,7 +5362,7 @@ const Host={
     <p class="kicker">${this.reh?'Rehearsal quiz (practice questions)':'Ready when you are'}</p>
     <h1>${q.filter(x=>this.isQ(x)).length} questions, ${st.roster.length} players</h1>
     <ul class="chk">${[[1,'qs',this.reh?'Practice questions loaded':'Real questions loaded'],[Fam.has()?1:0,'photos',Fam.has()?'Family photos on':'Family photos locked: type the password'],[Spot.on?1:0,'music',Spot.on?'Spotify connected':'Spotify not connected: built-in music instead'],[2,'players',st.roster.length+' players: check the names'],[2,'game',(st.teams?st.teamNames.length+' teams':'No teams')+(st.gold?', golden bauble on':'')]].map(([ok,k,t])=>`<li class="${ok===1?'ok':ok===0?'warn':'info'}"><button class="lnk" data-a="sec" data-k="${k}">${t}</button></li>`).join('')}</ul>
-    <button class="btn red big" data-a="open">Open the room</button>
+    ${this.famGate&&!Fam.has()?`<div class="famgate"><b>The family photos are still locked.</b><p class="note">Type the family password once and this computer remembers it for good.</p><div class="row"><input id="famPw2" type="password" autocomplete="off" placeholder="Family password"><button class="btn red" data-a="famOn" ${Fam.busy?'disabled':''}>${Fam.busy?'Unlocking...':'Unlock and open the room'}</button></div>${Fam.err?`<p class="note warn">${esc(Fam.err)}</p>`:''}<button class="lnk" data-a="openNoFam">Open without photos</button></div>`:`<button class="btn red big" data-a="open">Open the room</button>`}
     <p class="hnote">Put this screen on the TV, then everyone scans the code. <button class="lnk" data-a="howto">How it works</button></p>
     <p class="hreh">${this.reh?'<b>Rehearsal is on.</b> Your real quiz is safe and hidden. <button class="lnk" data-a="reh">Back to the real quiz</button>':'Just testing? <button class="lnk" data-a="reh">Use the rehearsal quiz</button> so you never see the real answers.'}</p>
    </section>
@@ -5570,6 +5582,8 @@ ${Spot.html()}`)}
    else if(m.c==='more')this.more();
    else if(m.c==='snd')this.act('snd',{dataset:{}});
    else if(m.c==='mus')this.act('mus',{dataset:{}});
+   else if(m.c==='mpause')this.act('mpause',{dataset:{}});
+   else if(m.c==='mskip')this.act('mskip',{dataset:{}});
    else if((m.c==='allow'||m.c==='deny')&&typeof m.a==='string')this[m.c](m.a);
    else if(m.c==='kick'&&typeof m.a==='string')this.kick(m.a);
    else if(m.c==='undo')this.undo();
@@ -5802,7 +5816,7 @@ ${Spot.html()}`)}
  pub(){clearTimeout(this.pubT);this.pubT=setTimeout(()=>this.pubNow(),120)},
  pubNow(){
   const S=this.S;if(!this.cli||!S)return;
-  const st={v:2,hid:S.hid,seq:++S.seq,nl:this.nl||'',so:Snd.on?1:0,mu:this.set.music?1:0,ph:S.phase,qi:S.qi,N:this.quiz.length,teams:S.teams,pl:Object.entries(S.players).map(([id,p])=>({id,n:p.name,av:p.av,m:p.m,tm:this.okT(p.team)?p.team:null,s:p.score,...(p.tfix?{tf:1}:{}),...(p.help?{h:1}:{}),...(p.hat?{hat:1}:{})}))};
+  const st={v:2,hid:S.hid,seq:++S.seq,nl:this.nl||'',so:Snd.on?1:0,mu:this.set.music?1:0,...(this.mpaused?{mp:1}:{}),...(Spot.on?{sk:1}:{}),ph:S.phase,qi:S.qi,N:this.quiz.length,teams:S.teams,pl:Object.entries(S.players).map(([id,p])=>({id,n:p.name,av:p.av,m:p.m,tm:this.okT(p.team)?p.team:null,s:p.score,...(p.tfix?{tf:1}:{}),...(p.help?{h:1}:{}),...(p.hat?{hat:1}:{})}))};
   const now=Date.now();st.ros=S.ros.map((r,i)=>{const e=Object.entries(S.players).find(([,p])=>p.ri===i),h=e&&e[1];return{n:r.n,av:h?h.av:r.av,m:h&&okM(h.m)?h.m:r.m,c:h&&now-h.seen<30000?1:0,...(h&&h.own&&h.own!==e[0]?{o:h.own}:{})}});
   const asks=(S.asks||[]).filter(a=>now-a.at<120000);if(asks.length)st.ask=asks.map(a=>({id:a.id,n:a.n}));
   const den=Object.entries(S.den||{}).filter(([,d])=>now-d.at<60000).map(([id])=>id);if(den.length)st.den=den;
@@ -5979,7 +5993,7 @@ ${Spot.html()}`)}
    S.phase='round';Snd.jingle();this.render();this.pub()}else if(q.w)this.wagerStart();else this.startQ();
  },
  // background music only while people are answering (and never over a host's audio clip)
- music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;if(S&&Spot.on){Mus.stop();const cl=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(!this.set.music?'quiet':S.phase==='question'&&cl?'tune:'+cl[1]:S.phase==='question'?'duck':'bg');return}if(!S&&Spot.on&&Spot.mode&&Spot.mode!=='quiet')Spot.want('quiet');const want=!!(S&&this.set.music&&Snd.on&&S.phase==='question'&&!S.hold&&q&&!(q.cue&&/clip/i.test(q.cue)));if(want)Mus.start();else Mus.stop()},
+ music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;if(S&&this.mpaused){if(Spot.on)Spot.want('quiet');Mus.stop();return}if(S&&Spot.on){Mus.stop();const cl=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(!this.set.music?'quiet':S.phase==='question'&&cl?'tune:'+cl[1]:S.phase==='question'?'duck':'bg');return}if(!S&&Spot.on&&Spot.mode&&Spot.mode!=='quiet')Spot.want('quiet');const want=!!(S&&this.set.music&&Snd.on&&S.phase==='question'&&!S.hold&&q&&!(q.cue&&/clip/i.test(q.cue)));if(want)Mus.start();else Mus.stop()},
  // is the scoreboard due after this reveal? At a round end (the next thing is a cracker or a new round) or after the golden bauble
  boardDue(){const S=this.S;if(S.goldHit&&S.gold===S.qi)return true;const q=this.quiz[S.qi];let k=S.qi+1;while(k<this.quiz.length&&!this.playable(this.quiz[k]))k++;const nx=this.quiz[k];return !nx||this.brk(nx)||!q||nx.r!==q.r},
  // standings in one line, for reveals that are not followed by the scoreboard
@@ -6114,8 +6128,8 @@ ${Spot.html()}`)}
   if(a==='rmc'){const r=this.set.roster[+b.dataset.i];if(!r)return;const used=new Set(this.set.roster.filter(x=>x!==r).map(x=>x.m));let k=okM(r.m)?r.m:-1;for(let j=0;j<MASCOTS.length;j++){k=(k+1)%MASCOTS.length;if(!used.has(k))break}r.m=k;b.innerHTML=face(r.n||'?',k);b.title=MASCOTS[k].n;this.saveSet();return}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
   if(a==='rdel'){this.set.roster.splice(+b.dataset.i,1);this.saveSet();this.renderSetup();return}
-  if(a==='famOn'){const pw=($('#famPw')||{}).value||'';if(!pw.trim()){toast('Type the family password first');return}Fam.busy=true;Fam.err='';this.renderSetup();
-   (this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf)).then(ok=>{Fam.busy=false;if(ok){toast(Fam.list.length+' family photos unlocked')}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
+  if(a==='famOn'){const gate=!!b.closest('.famgate'),pw=((gate?$('#famPw2'):$('#famPw'))||{}).value||'';if(!pw.trim()){toast('Type the family password first');return}Fam.busy=true;Fam.err='';this.renderSetup();
+   (this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf)).then(ok=>{Fam.busy=false;if(ok){toast(Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
    .catch(()=>{Fam.busy=false;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
   if(a==='famOff'){Fam.forget().then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
   if(a==='famShow'){this.famShow=!this.famShow;this.render();return}
@@ -6142,7 +6156,7 @@ ${Spot.html()}`)}
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="iocopy">Copy</button><button class="btn" data-a="ioload">Load pasted quiz</button></div></div></div>`;return}
   if(a==='iocopy'){navigator.clipboard?.writeText($('#ioT').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'));return}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
-  if(a==='open'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}this.open();return}
+  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(a==='open'&&!Fam.has()&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;this.open();return}
   if(a==='resume'){this.open(this.resumeOffer);return}
   if(a==='next')return this.next();
   if(a==='undo')return this.undo();
@@ -6150,6 +6164,9 @@ ${Spot.html()}`)}
   if(a==='skip'){if(S.phase==='question'){S.phase='board';for(const p of Object.values(S.players))p.last=null;this.go()}return}
   if(a==='snd'){Snd.on=this.set.sound=!Snd.on;this.saveSet();this.music();const el=$('[data-a=snd]');if(el)el.textContent=Snd.on?'Sound on':'Sound off';this.pub();return}
   if(a==='calm'){this.set.calm=!this.set.calm;this.saveSet();FX.calm(this.set.calm);this.render();return}
+  // the host's own quick music controls (bar, remote, P and N keys): pause or play for now, and skip to the next song
+  if(a==='mpause'){this.mpaused=!this.mpaused;this.music();this.render();this.pub();toast(this.mpaused?'Music paused':'Music back on');return}
+  if(a==='mskip'){if(Spot.on){this.mpaused=false;this.music();Spot.skip();toast('Next song');this.render();this.pub()}return}
   if(a==='mus'){this.set.music=!this.set.music;this.saveSet();const el=$('[data-a=mus]');if(el)el.textContent=this.set.music?'Music on':'Music off';this.music();this.pub();return}
   if(a==='remote'){const qr=qrcode(0,'M');qr.addData(this.remoteUrl());qr.make();
    // the remote's QR only ever shows in this window, and the players' QR is hidden while it is open so nobody scans the wrong one
@@ -6312,7 +6329,7 @@ ${Spot.html()}`)}
     body=`<div class="gm gmp"><div class="gml"><p class="kicker">${esc(D.t)}</p><h1>${pre?`<span class="gcd" id="gcd">${this.gcdT(G)}</span>`:G.g==='blind'?'Shh... everyone is counting':'Hold it... hold it...'}</h1><p class="lead">${esc(D.ph(G.s))}</p><p class="gst">${k} of ${n} ${G.g==='blind'?'pressed':'let go'}</p></div><div class="gart" aria-hidden="true">${this.gmArt(G)}</div>${this.gmCast(G.ids,id=>got[id]?(G.g==='blind'?'Pressed':'Let go'):'')}</div>`;nextL='Reveal now'}
    else{body=isGS(G.g)?this.gsDone(G):G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
   }
-  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ${Fam.has()?'ghost':''}" data-a="again">Play again, same players</button>`}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
+  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ${Fam.has()?'ghost':''}" data-a="again">Play again, same players</button>`}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music (P)':'Pause the music (P)'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song (N)" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
   const turned=this.lastPh!==S.phase;
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
@@ -6338,6 +6355,8 @@ document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.
 
 // the More menu in the bottom bar closes on a tap anywhere else, or after picking something that opens a window
 document.addEventListener('click',e=>{if(mode!=='host')return;const m=document.querySelector('.bar details.bmore[open]');if(!m)return;const b=e.target.closest('[data-a]');if(!m.contains(e.target)||(b&&/remote|fs|howto|sndtest|players/.test(b.dataset.a)))m.open=false});
+document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.innerHTML&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key.toLowerCase();if(k==='p'){e.preventDefault();Host.act('mpause',{dataset:{}})}else if(k==='n'&&Spot.on){e.preventDefault();Host.act('mskip',{dataset:{}})}}});
+document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Enter'&&e.target&&(e.target.id==='famPw2'||e.target.id==='famPw')){e.preventDefault();const b=e.target.parentElement.querySelector('[data-a=famOn]');if(b&&!b.disabled)b.click()}});
 document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Escape'){const m=document.querySelector('.bar details.bmore[open]');if(m)m.open=false}});
 // browsers only allow sound after a click or key press on this page: wake the audio on any touch of the host screen (the remote alone cannot)
 ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{if(mode==='host')Snd.init()},true));
@@ -7116,12 +7135,15 @@ const Remote={
     ${this.pls?`<div class="rpl">${(st.pl||[]).map(p=>`<div><span>${okT(p.tm)?`<i class="tsw" style="background:${TCOL[p.tm]}"></i>`:''}${esc(p.n)}</span><b>${fmt(+p.s||0)}</b><button class="btn ghost sm" data-a="kx" data-v="${esc(p.id)}">${this.kx===p.id?'Tap again to remove':'Remove'}</button></div>`).join('')}</div>`:''}</div>
     <div class="card tunes"><button class="btn ghost sm" data-a="tunes" style="width:100%">${this.tunes?'Hide':'Show'} the Name that tune cue sheet</button>
     ${this.tunes?`<ol>${NAME_THAT_TUNE.map(t=>`<li class="${t.clip===cur?'on':''}"><b>Clip ${t.clip}</b><span>${esc(t.song)} <span class="muted">${esc(t.artist)}</span></span></li>`).join('')}</ol><p class="note">Only on this phone, never on the TV.</p>`:''}</div>
-    <div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="snd">Sound ${st.so===0?'off':'on'}</button>${'mu' in st?`<button class="btn ghost sm" data-a="cmd" data-c="mus">Music ${st.mu?'on':'off'}</button>`:''}</div>`;
+    <div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="snd">Sound ${st.so===0?'off':'on'}</button>${'mu' in st?`<button class="btn ghost sm" data-a="cmd" data-c="mus">Music ${st.mu?'on':'off'}</button>`:''}</div>${st.mu||st.sk?`<div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="mpause">${st.mp?'Play the music':'Pause the music'}</button>${st.sk?'<button class="btn ghost sm" data-a="cmd" data-c="mskip">Next song</button>':''}</div>`:''}`;
   }
   $('#app').innerHTML=`<div class="ph remote"><div class="hd"><span>Host remote</span><span>Room <b>${esc(urlRoom)}</b>${this.conn?'':' <i>offline</i>'}</span></div>${body}<p class="note">If buttons do nothing, scan the remote code on the TV again.</p></div>`;
  }
 };
 // ---------- boot ----------
+// a one-click photo link for the host's own laptop: ...?host#fam=<password>. The part after # never leaves the browser
+// (not sent to GitHub, not in the repo); it unlocks the family photos once, then is wiped from the address bar
+const famKey=(()=>{const m=location.hash.match(/[#&]fam=([^&]+)/);if(!m)return'';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{return decodeURIComponent(m[1])}catch(e){return m[1]}})();
 if(!MQTT){ $('#app').innerHTML='<div class="center"><div><h2>Could not load</h2><p class="muted">Check the internet connection and refresh.</p></div></div>'}
 // the room is encrypted with WebCrypto, which browsers only allow on https:// (or localhost)
 else if(!(window.crypto&&crypto.subtle)){ $('#app').innerHTML='<div class="center"><div><h2>Open the secure link</h2><p class="muted">This page needs an address starting with https://. Scan the QR code on the TV again.</p></div></div>'}
@@ -7129,7 +7151,7 @@ else if(P.get('state')==='fqspot'&&(P.get('code')||P.get('error'))){const code=P
  (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.sec='music';Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
 else if(urlRoom&&P.get('k'))Remote.init();
 else if(urlRoom)Player.init();
-else if(P.has('host'))Host.init();
+else if(P.has('host')||famKey){Host.init();if(famKey)Fam.load().then(()=>{if(Fam.has())return;Fam.busy=true;return Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).then(ok=>{Fam.busy=false;toast(ok?Fam.list.length+' family photos unlocked':'That photo link did not work. Type the password in Setup instead.');if(!Host.S)Host.renderSetup()}).catch(()=>{Fam.busy=false})})}
 else landing();
 // test hook (localhost dev mode only)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={Host,Fam,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
