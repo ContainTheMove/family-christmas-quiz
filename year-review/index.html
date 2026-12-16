@@ -215,6 +215,7 @@ async function goNext(skipped){
   const btn = $('#next'); btn.disabled = true; const label = btn.textContent; btn.textContent = 'Saving...';
   try{
     if(step === Q.length-1) A._done = 1;
+    A._at = Math.max(A._at||0, Math.min(step+1, Q.length-1));
     const clean = {}; for(const [k,v] of Object.entries(A)) clean[k] = typeof v === 'string' ? v.trim() : v;
     await rpc('yr_submit', {p_token: token, p_answers: clean});
     if(q.photo && photoNew[q.photo] && !skipped){
@@ -232,7 +233,7 @@ async function goNext(skipped){
 }
 
 $('#back').onclick = () => { if(step === 0) show('welcome'); else { step--; render(); scrollTo(0,0); } };
-$('#start').onclick = () => { step = 0; render(); show('q'); };
+$('#start').onclick = () => { step = Math.min(A._at||0, Q.length-1); render(); show('q'); };
 $('#edit').onclick = () => { step = 0; render(); show('q'); };
 
 (async () => {
@@ -241,6 +242,7 @@ $('#edit').onclick = () => { step = 0; render(); show('q'); };
   if(!me || !me.name) return show('bad');
   document.querySelectorAll('.nm').forEach(n => n.textContent = me.name);
   A = Object.assign({}, me.answers || {}); photoHave = me.photos || [];
+  if(!A._done && A._at){ $('#start').textContent = 'Carry on where you left off'; }
   show(A._done ? 'done' : 'welcome');
 })();
 </script>
