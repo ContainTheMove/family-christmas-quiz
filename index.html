@@ -4778,13 +4778,19 @@ const Spot={
    body:new URLSearchParams({client_id:this.cfg.cid,grant_type:'refresh_token',refresh_token:this.tok.rt})}).catch(()=>null);
   if(!r||!r.ok){if(r&&r.status===400){this.tok=null;ls.set('fq-spot-tok',null)}return null}this.setTok(await r.json());return this.tok.at},
  async api(method,path,body){const at=await this.fresh();if(!at){this.err='Spotify sign-in has expired: connect again in setup';return{ok:false,status:401}}
-  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+at,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}).catch(()=>null);
+  const call=()=>fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+at,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}).catch(()=>null);
+  let r=await call();
+  // too many requests: wait as long as Spotify asks (up to 6 seconds) and try once more
+  if(r&&r.status===429){await new Promise(z=>setTimeout(z,Math.min(6,+(r.headers.get('Retry-After')||2))*1000));r=await call()}
   if(!r)return{ok:false,status:0};let j=null;if(r.status!==204)try{j=await r.json()}catch(e){}
   return{ok:r.ok,status:r.status,j}},
  async devices(){const r=await this.api('GET','/me/player/devices');return r.ok&&r.j?r.j.devices||[]:[]},
  async find(name,artist){const k=name+'|'+artist;if(this.tuneUri[k])return this.tuneUri[k];
   const r=await this.api('GET','/search?type=track&limit=1&market=from_token&q='+encodeURIComponent(`track:${name} artist:${artist}`));
-  const u=r.ok&&r.j&&r.j.tracks&&r.j.tracks.items&&r.j.tracks.items[0]?r.j.tracks.items[0].uri:null;if(u)this.tuneUri[k]=u;return u},
+  const u=r.ok&&r.j&&r.j.tracks&&r.j.tracks.items&&r.j.tracks.items[0]?r.j.tracks.items[0].uri:null;if(u)this.tuneUri[k]=u;else this.sErr=r.ok?'no match':r.status;return u},
+ // the setup test: one well-known song, found and played, so a problem shows quickly with its reason
+ async testPlay(){this.sErr='';let u=null;for(const[n,a]of SPOT_BG.slice(0,4)){u=await this.find(n,a);if(u)break}
+  if(!u)return{ok:false,status:'search',why:this.sErr};const r=await this.api('PUT','/me/player/play'+this.dq(),{uris:[u]});return r},
  // the background list: the host's own playlist, or 30 well-known Christmas songs found by name (shuffled)
  async bgList(){if(this.bg)return this.bg;const out=[];for(const[n,a]of SPOT_BG){const u=await this.find(n,a);if(u&&!out.includes(u))out.push(u)}
   for(let i=out.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[out[i],out[j]]=[out[j],out[i]]}return this.bg=out},
@@ -4793,7 +4799,7 @@ const Spot={
  async pause(){await this.api('PUT','/me/player/pause'+this.dq())},
  async resume(){return this.api('PUT','/me/player/play'+this.dq())},
  async playBg(){const pl=this.plUri();if(pl){await this.api('PUT','/me/player/shuffle?state=true&device_id='+encodeURIComponent(this.cfg.dev));return this.api('PUT','/me/player/play'+this.dq(),{context_uri:pl})}
-  const l=await this.bgList();if(!l.length)return{ok:false};return this.api('PUT','/me/player/play'+this.dq(),{uris:l})},
+  const l=await this.bgList();if(!l.length)return{ok:false,status:'search',why:this.sErr};return this.api('PUT','/me/player/play'+this.dq(),{uris:l})},
  // a playlist link or URI pasted in setup
  plUri(){const m=String(this.cfg.pl||'').match(/playlist[/:]([A-Za-z0-9]{10,40})/);return m?'spotify:playlist:'+m[1]:''},
  // the host's screen asks for one of: bg (full), duck (quiet while answering), quiet (paused), tune:<n> (the real song for Name that tune)
@@ -5949,7 +5955,10 @@ const Host={
   if(a==='spDevs'){Spot.refreshDevs().then(()=>this.renderSetup());return}
   if(a==='spOut'){Spot.tok=null;ls.del('fq-spot-tok');Spot.devs=null;Spot.cfg.dev='';Spot.save();this.renderSetup();return}
   if(a==='spTest'){if(!Spot.cfg.dev){toast('Choose a device first');return}Spot.err='';Spot.mode='';Spot.cur='';b.disabled=true;b.textContent='Finding songs...';
-   Spot.playBg().then(r=>{if(r&&r.ok){toast('Playing on '+(Spot.cfg.devName||'Spotify'));Spot.vol(70);setTimeout(()=>{Spot.pause();Spot.cur='paused'},5000)}else Spot.err=r&&r.status===404?'No active device: open Spotify on it, press play once, then Refresh':r&&r.status===403?'Spotify said no: this needs Premium, and your account must be on the app\'s user list':'Could not play ('+(r?r.status:'no connection')+')';this.renderSetup()});return}
+   Spot.testPlay().then(r=>{if(r&&r.ok){toast('Playing on '+(Spot.cfg.devName||'Spotify'));Spot.vol(70);setTimeout(()=>{Spot.pause();Spot.cur='paused'},5000)}
+    else Spot.err=!r?'Could not reach Spotify. Check the internet connection.':r.status==='search'?'Could not find songs on Spotify ('+(r.why||'no reply')+'). Try again in a minute, or paste a playlist link above.'
+     :r.status===404?'That device is not ready: open Spotify on it, press play once, then Refresh':r.status===403?'Spotify refused to play on that device. Try another device (the Spotify app on this laptop is the safest), and check the account has Premium.'
+     :r.status===401?'Spotify sign-in has expired: press Disconnect, then connect again':'Could not play (Spotify error '+r.status+')';this.renderSetup()});return}
   if(a==='radd'){const used=new Set(this.set.roster.map(r=>r.av));{const um=new Set(this.set.roster.map(r=>r.m));this.set.roster.push({n:'',av:AVS.find(v=>!used.has(v))||AVS[0],m:Math.max(0,MASCOTS.findIndex((_,k)=>!um.has(k)))})}this.saveSet();this.renderSetup();const l=[...document.querySelectorAll('.rn')].pop();l&&l.focus();return}
   if(a==='rreset'){if(b.dataset.sure){this.set.roster=JSON.parse(JSON.stringify(FAMILY));this.saveSet();this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to reset'}return}
   if(a==='ww'){const cw=S.cloudWho||{},ids=Object.prototype.hasOwnProperty.call(cw,b.dataset.k)&&Array.isArray(cw[b.dataset.k])?cw[b.dataset.k]:[];const el=$('#wwho');document.querySelectorAll('.cw.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(el)el.innerHTML='Said by '+esc(andList(ids.map(id=>S.players[id]?S.players[id].name:'someone')));return}
