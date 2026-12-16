@@ -1827,6 +1827,29 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .res.ok .kicker{color:var(--paper)}
 @media(max-width:370px){.spb button{font-size:16px;min-height:56px}.bxg button b{font-size:26px}}
 .ph .kicker .sep{display:inline-block;width:.28em;height:.28em;margin:0 .5em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
+/* ---- family photos (TV only) ---- */
+.famstack{position:relative;container-type:size;min-height:0;min-width:0}
+.pol{position:absolute;left:50%;top:50%;margin:0;background:#fbf8f1;padding:1.8cqmin 1.8cqmin 6.5cqmin;box-shadow:0 1px 0 rgba(0,0,0,.08),0 12px 30px -10px rgba(40,25,10,.5);translate:-50% -50%;rotate:var(--r)}
+.pol img{display:block;aspect-ratio:var(--a);width:min(calc(100cqw - 3.6cqmin - 9cqmin),calc((100cqh - 8.3cqmin - 9cqmin)*var(--a)));height:auto;object-fit:cover;background:#ddd}
+.pol.pdrop{animation:poldrop 1s cubic-bezier(.2,.8,.25,1) both}
+@keyframes poldrop{from{opacity:0;translate:-50% -56%;scale:1.07}}
+.rm .pol.pdrop{animation:fade .8s both}
+@container (max-height:150px){.pol{display:none}}
+/* lobby: prints on the right, the QR code pinned over their lower-left corner */
+.lobby.fam>.lside{grid-area:qr;position:relative;align-self:stretch;justify-self:end;width:max(260px,min(40vw,calc(var(--tvh) - 300px)));min-height:0}
+.lobby.fam .lfam{position:absolute;inset:0 0 24% 24%}
+.lobby.fam .lside>.qrbox{position:absolute;left:0;bottom:0;width:min(58%,46vh);max-width:none;padding:1.3vh;transform:rotate(-1.5deg);z-index:2}
+/* smaller screens (an iPad, a small laptop on the TV): the QR code matters more than the photos */
+@media(max-width:1180px),(max-height:700px){.lobby.fam .lfam{display:none}.lobby.fam>.lside{align-self:center}.lobby.fam .lside>.qrbox{position:static;width:100%;transform:none}}
+/* round card: the round's photo fills the space under "What's coming" */
+.roundc.fam .rprev ol{flex:none;justify-content:flex-start}
+.roundc.fam .rfam{flex:1 1 0;margin-top:2vh}
+/* the end: a slideshow of the family */
+.famend{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);gap:4vw;align-items:center;height:calc(var(--tvh) - 230px)}
+.famend .kicker{font-family:var(--disp);font-style:italic;font-size:max(20px,3vh);color:var(--red);margin:0 0 1.5vh}
+.famend h1{font-size:min(6.2vw,11vh);font-weight:900;letter-spacing:-.03em;line-height:.95}
+.famend .efam{height:100%}
+@media(max-width:860px){.lobby.fam>.lside{width:100%;min-height:50vh}.famend{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}}
 
 </style>
 </head>
@@ -4781,6 +4804,41 @@ const Spot={
     <div class="sprow"><button class="btn" data-a="spTest">Test: play for 5 seconds</button><button class="btn" data-a="spOut">Disconnect</button></div>${this.err?`<p class="note bad">${esc(this.err)}</p>`:''}`}</div>`},
  async refreshDevs(){this.devs=await this.devices();if(!this.cfg.dev&&this.devs.length){const a=this.devs.find(d=>d.is_active)||this.devs[0];this.cfg.dev=a.id;this.cfg.devName=a.name;this.save()}}
 };
+// Family photos: an encrypted pack that sits beside the page (family.pack). The host unlocks it once with the family
+// password; the photos are then kept in this browser (IndexedDB) and only ever shown on the TV, never sent to phones.
+const Fam={list:[],order:[],cur:0,last:{},err:'',busy:false,
+ db(){return new Promise((res,rej)=>{if(!window.indexedDB){rej(new Error('no idb'));return}const r=indexedDB.open('fq-fam',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async get(){try{const d=await this.db();return await new Promise(res=>{const t=d.transaction('kv').objectStore('kv').get('pack');t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)})}catch(e){return null}},
+ async put(v){const d=await this.db();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite'),s=tx.objectStore('kv');if(v==null)s.delete('pack');else s.put(v,'pack');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
+ use(p){this.list.forEach(x=>URL.revokeObjectURL(x.u));const ph=(p&&Array.isArray(p.photos)?p.photos:[]).filter(x=>x&&x.b&&x.w>0&&x.h>0);
+  this.list=ph.map(x=>({u:URL.createObjectURL(new Blob([x.b],{type:'image/jpeg'})),a:x.w/x.h}));
+  // a shuffled order, so each round card and the lobby walk through different photos
+  const o=this.list.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}this.order=o;this.cur=0},
+ async load(){this.use(await this.get());return this.list.length},
+ has(){return this.list.length>0},
+ at(k){const n=this.order.length;return n?this.list[this.order[((k%n)+n)%n]]:null},
+ // unlock the pack bytes with the password; false if the password is wrong or the file isn't a photo pack
+ async unlock(pass,buf){const u=new Uint8Array(buf);if(u.length<40||String.fromCharCode(...u.subarray(0,4))!=='FQF1')throw new Error('pack');
+  const it=new DataView(buf).getUint32(4),salt=u.subarray(8,24),iv=u.subarray(24,36);
+  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+  let pt;try{pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,u.subarray(36)))}catch(e){return false}
+  const hl=new DataView(pt.buffer).getUint32(0),h=JSON.parse(new TextDecoder().decode(pt.subarray(4,4+hl)));let o=4+hl;
+  const photos=(h.p||[]).map(x=>{const b=pt.slice(o,o+x.n).buffer;o+=x.n;return{b,w:x.w,h:x.h}});
+  await this.put({photos,at:Date.now()}).catch(()=>{});this.use({photos});return true},
+ async fetchPack(){const r=await fetch('family.pack',{cache:'no-store'});if(!r.ok)throw new Error('fetch');return r.arrayBuffer()},
+ async forget(){await this.put(null).catch(()=>{});this.use(null)},
+ // one photo in a white print border; --a is its shape, --r a slight tilt
+ pol(k,anim){const p=this.at(k);if(!p)return'';const r=(((k*37)%9)-4)*.9;return`<figure class="pol ${anim?'pdrop':''}" style="--a:${p.a.toFixed(3)};--r:${r.toFixed(1)}deg"><img src="${p.u}" alt=""></figure>`},
+ // a stack of prints; with ms set, a new print drops on top every ms milliseconds (the last few stay underneath)
+ stack(k,ms,cls){if(!this.has())return'';return`<div class="famstack ${cls||''}" ${ms?`data-ms="${ms}" data-id="${cls||'s'}"`:''} aria-hidden="true">${ms?this.pol(k-2)+this.pol(k-1):''}${this.pol(k,!ms)}</div>`},
+ tick(){const now=Date.now();document.querySelectorAll('.famstack[data-ms]').forEach(el=>{const ms=+el.dataset.ms,id=el.dataset.id||(el.dataset.id=Math.random().toString(36).slice(2));
+  if(!this.last[id]){this.last[id]=now;return}if(now-this.last[id]<ms)return;this.last[id]=now;
+  this.cur++;el.insertAdjacentHTML('beforeend',this.pol(this.cur,true));const ps=el.querySelectorAll('.pol');for(let i=0;i<ps.length-3;i++)ps[i].remove()})},
+ html(){const n=this.list.length;return`<div class="famset"><h3>Family photos</h3>${n?`<p class="note">${n} family photos are unlocked on this computer. They show on the TV in the lobby, on each round card and in a slideshow at the end. They are never sent to phones.</p><div class="row"><button class="btn ghost sm" data-a="famOff">Remove them from this computer</button></div>`
+  :`<p class="note">Type the family password to show your family photos on the TV. You only need to do this once on this computer.</p><div class="row"><input id="famPw" type="password" autocomplete="off" placeholder="Family password" style="flex:1"><button class="btn sm" data-a="famOn" ${this.busy?'disabled':''}>${this.busy?'Unlocking...':'Unlock photos'}</button></div>${this.err?`<p class="note warn">${esc(this.err)}</p>`:''}<details class="famfile"><summary>Opening the quiz from a saved file?</summary><p class="note">Choose the family.pack file, then type the password above and press Unlock.</p><input id="famFile" type="file" accept=".pack,application/octet-stream"></details>`}</div>`}
+};
+setInterval(()=>Fam.tick(),500);
 // ---------- mascots: twenty linocut-style Christmas characters, one per player (their counter on the TV and phone) ----------
 // Flat print: warm black ink, paper and the three spot inks. Each sits on a tinted badge and is drawn to read at 40px.
 // Bodies are clipped to the badge; hats, ears and antlers break out of it.
@@ -4985,7 +5043,7 @@ const RAYS=`<svg viewBox="0 0 100 100">${Array.from({length:18},(_,i)=>{const a=
 const Host={
  quiz:null,set:null,S:null,cli:null,conn:false,edit:-1,tk:null,pubT:null,
  init(){
-  mode='host';Snd.init();Spot.load();goUrl('?host'+(P.has('dev')?'&dev':''));
+  mode='host';Snd.init();Spot.load();Fam.load().then(n=>{if(n&&this.S&&['lobby','round','final'].includes(this.S.phase))this.render();else if(n&&!this.S&&$('.famset'))this.renderSetup()});goUrl('?host'+(P.has('dev')?'&dev':''));
   this.quiz=this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));
   this.set=Object.assign({teams:false,teamNames:TNAMES.slice(0,2),broker:0,sound:true,music:true,gold:true},ls.get('fq-set',{}));
   if(!Array.isArray(this.set.roster))this.set.roster=JSON.parse(JSON.stringify(FAMILY));
@@ -5088,6 +5146,7 @@ const Host={
     <label><input type="checkbox" id="sMusic" ${st.music?'checked':''} style="width:auto;margin-right:8px">Quiet festive music while people answer</label>
     <p class="note">Music pauses by itself on "Name that tune" questions, and their clock waits until you press <b>Start the clock</b>, so you have time to start the clip.</p>
     ${Spot.html()}
+    ${Fam.html()}
     <label><input type="checkbox" id="sGold" ${st.gold?'checked':''} style="width:auto;margin-right:8px">Golden bauble: one secret question is worth triple</label>
     <details class="adv"><summary>Advanced</summary>
      <label for="sBroker">Connection server</label>
@@ -5125,6 +5184,7 @@ const Host={
   {const c=Spot.cfg,sv=()=>Spot.save();const ci=$('#spCid');if(ci)ci.oninput=()=>{c.cid=ci.value.trim();sv()};const dv=$('#spDev');if(dv)dv.onchange=()=>{c.dev=dv.value;c.devName=(dv.selectedOptions[0]||{}).textContent||'';Spot.bg=null;Spot.cur='';sv()};
    const pl=$('#spPl');if(pl)pl.oninput=()=>{c.pl=pl.value.trim();Spot.bg=null;Spot.cur='';sv()};const on=$('#spOn');if(on)on.onchange=()=>{c.on=on.checked;sv()};
    if(Spot.linked&&!Spot.devs){Spot.devs=[];Spot.refreshDevs().then(()=>{if(!this.S)this.renderSetup()})}}
+  {const ff=$('#famFile');if(ff)ff.onchange=e=>{const f=e.target.files[0];if(f)f.arrayBuffer().then(b=>{this.famBuf=b;Fam.err='';toast('Now type the password and press Unlock')})}}
   $('#sBroker').onchange=e=>{st.broker=+e.target.value;this.saveSet()};
   document.querySelectorAll('.rn').forEach(el=>el.oninput=()=>{st.roster[+el.dataset.i].n=el.value.replace(/\s+/g,' ').slice(0,18);this.saveSet()});
   document.querySelectorAll('.tn').forEach(el=>el.oninput=()=>{st.teamNames[+el.dataset.i]=el.value.slice(0,24);this.saveSet()});
@@ -5827,6 +5887,11 @@ const Host={
   if(a==='rmc'){const r=this.set.roster[+b.dataset.i];if(!r)return;const used=new Set(this.set.roster.filter(x=>x!==r).map(x=>x.m));let k=okM(r.m)?r.m:-1;for(let j=0;j<MASCOTS.length;j++){k=(k+1)%MASCOTS.length;if(!used.has(k))break}r.m=k;b.innerHTML=face(r.n||'?',k);b.title=MASCOTS[k].n;this.saveSet();return}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
   if(a==='rdel'){this.set.roster.splice(+b.dataset.i,1);this.saveSet();this.renderSetup();return}
+  if(a==='famOn'){const pw=($('#famPw')||{}).value||'';if(!pw.trim()){toast('Type the family password first');return}Fam.busy=true;Fam.err='';this.renderSetup();
+   (this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf)).then(ok=>{Fam.busy=false;if(ok){toast(Fam.list.length+' family photos unlocked')}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
+   .catch(()=>{Fam.busy=false;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
+  if(a==='famOff'){Fam.forget().then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
+  if(a==='famShow'){this.famShow=!this.famShow;this.render();return}
   if(a==='spLogin'){if(!/^[0-9a-f]{32}$/i.test(Spot.cfg.cid||'')){toast('Paste the Client ID first: 32 letters and numbers');return}Spot.login();return}
   if(a==='spDevs'){Spot.refreshDevs().then(()=>this.renderSetup());return}
   if(a==='spOut'){Spot.tok=null;ls.del('fq-spot-tok');Spot.devs=null;Spot.cfg.dev='';Spot.save();this.renderSetup();return}
@@ -5881,6 +5946,7 @@ const Host={
  waiting(){const S=this.S,ents=Object.values(S.players);const w=S.ros.filter((r,i)=>!S.away[i]&&!ents.some(p=>p.ri===i)).map(r=>r.n);
   if(!S.ros.length)return'';if(!w.length)return`<span class="all">Everyone's here.</span>`;return`Still waiting for <b>${esc(andList(w))}</b>`},
  render(light){
+  if(this.S&&this.S.phase!=='final')this.famShow=false;
   const S=this.S,q=S.qi>=0?this.curQ():null,N=this.quiz.length;
   if(light&&S.phase==='lobby'&&$('#chips')){$('#chips').innerHTML=this.chips()||'<span class="muted">Waiting for players...</span>';$('#pc').textContent=Object.keys(S.players).length;$('#wait').innerHTML=this.waiting();const tl=$('#tleg');if(tl)tl.innerHTML=this.tlegend();return}
   if(light&&S.phase!=='lobby')return;
@@ -5891,18 +5957,18 @@ const Host={
   if(S.phase==='lobby'){
    FX.seen={};
    const qr=qrcode(0,'M');qr.addData(this.joinUrl());qr.make();
-   body=`<div class="lobby"><div class="lmain"><p class="lkick">The Smiths' Christmas Quiz 2026</p><h1>Scan the code to play</h1>
+   const fam=Fam.has();body=`<div class="lobby ${fam?'fam':''}"><div class="lmain"><p class="lkick">The Smiths' Christmas Quiz 2026</p><h1>Scan the code to play</h1>
     <div class="joinby"><p class="jl">Room code</p><div class="bigcode" aria-label="Room code">${[...S.room].map(c=>`<b>${esc(c)}</b>`).join('')}</div><p class="url">No camera? Go to <b>${esc(this.siteUrl())}</b>${this.S.b?'':' and type the code'}</p></div>
     <p class="lhype" id="lhype" aria-live="polite">${esc(this.lline||(this.lline=this.hype('lobby')))}</p></div>
     <div class="cast"><div class="casth"><span class="inroom"><span id="pc">${Object.keys(S.players).length}</span> in the room</span><span class="wait" id="wait">${this.waiting()}</span></div>${S.teams?`<div class="tlegend" id="tleg">${this.tlegend()}</div>`:''}<div class="chips" id="chips">${this.chips()||'<span class="muted">Waiting for players...</span>'}</div></div>
-    <aside class="qrbox"><div class="qr">${qr.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></aside></div>`;
+    ${fam?'<div class="lside">'+Fam.stack(Fam.cur,7000,'lfam'):''}<aside class="qrbox"><div class="qr">${qr.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></aside>${fam?'</div>':''}</div>`;
    nextL='Start the quiz';
   }else if(S.phase==='round'){
    const ci=q.r.indexOf(':'),rk=ci>0?q.r.slice(0,ci).trim():'',rt=ci>0?q.r.slice(ci+1).trim():q.r;
    const rno=this.roundNo(S.qi),md=this.mod(q),cast=this.rankList(),sc=Scenes.pick(rno,cast.length);
    const pc=cast.length,pcols=pc<=1?1:pc<=4?2:pc<=9?3:4,prows=Math.max(1,Math.ceil(pc/pcols)),par=pc&&pc<=16;
-   body=`<div class="roundc ident ${par?'withp':''}"><div class="rleft"><div class="rtop"><div class="rnum"><small>Round</small><b>${rno}</b></div>${rk?`<div class="rk">${esc(rk)}</div>`:''}</div><div class="rcin"><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}<div class="k">${rp.N} question${rp.N===1?'':'s'}<span class="dot"></span>round ${rno} of ${rp.R}</div></div></div>
-    <div class="rprev" aria-label="What's coming in this round"><span class="pk">What's coming</span><ol>${this.rprev(S.qi).map((x,k)=>`<li style="--k:${k}"><span class="rpi rp-${x.c}" aria-hidden="true">${PREV_ICON[x.c]||''}</span><span class="rpt">${x.n>1?`<b>${x.n} ×</b> `:''}${esc(x.t)}</span></li>`).join('')}</ol>${par?``:''}</div></div>`;nextL='First question';
+   body=`<div class="roundc ident ${par?'withp':''} ${Fam.has()?'fam':''}"><div class="rleft"><div class="rtop"><div class="rnum"><small>Round</small><b>${rno}</b></div>${rk?`<div class="rk">${esc(rk)}</div>`:''}</div><div class="rcin"><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}<div class="k">${rp.N} question${rp.N===1?'':'s'}<span class="dot"></span>round ${rno} of ${rp.R}</div></div></div>
+    <div class="rprev" aria-label="What's coming in this round"><span class="pk">What's coming</span><ol>${this.rprev(S.qi).map((x,k)=>`<li style="--k:${k}"><span class="rpi rp-${x.c}" aria-hidden="true">${PREV_ICON[x.c]||''}</span><span class="rpt">${x.n>1?`<b>${x.n} ×</b> `:''}${esc(x.t)}</span></li>`).join('')}</ol>${Fam.stack(rno+9,0,'rfam')}</div></div>`;nextL='First question';
   }else if(S.phase==='question'||S.phase==='reveal'){
    const rv=S.phase==='reveal',long=q.q.length>90,short=q.q.length<=48;
    // every type has tiles to match the phones' buttons; family says swaps them for the word cloud on the reveal
@@ -5956,6 +6022,7 @@ const Host={
    if(S.ftm===1&&tw){const t=this.teamScores(),one=tw.w.length===1;
     body=`<div class="tbeat tfin"><p class="kicker">The team prize</p><h1 class="twin" style="--tc:${TCOL[tw.w[0].i]}">${one?`${esc(tw.w[0].n)} wins!`:`${esc(andList(tw.w.map(x=>x.n)))} tie!`}</h1><p class="scl">${esc(this.teamMsg(t,true))}</p>${this.tbars(t,true)}<p class="tnote">Next, the individual chart: who is Christmas Number One?</p></div>`;
     nextL=this.fnextLabel()}
+   else if(done&&n&&this.famShow&&Fam.has()){body=`<div class="famend"><div class="fetx"><p class="kicker">The Smiths' Christmas Quiz 2026</p><h1>Merry Christmas, everyone</h1></div>${Fam.stack(Fam.cur,5000,'efam')}</div>`;nextL=''}
    else if(done&&n){const dr=nw(0),hd=p=>Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},false);
     const blk=i=>{const p=P(fr[i]),d=i===0?(dr?2.2:.6):i===1?.3:0;return`<div class="pst p${i+1}" style="--d:${d}s">${i===0?`<div class="rays" aria-hidden="true">${RAYS}</div>`:''}<div class="pm">${Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},i===0)}</div><div class="blk"><b>${this.place(i)}</b><span>${esc(p.name)}</span><i>${fmt(p.score)}</i></div></div>`};
     const rest=fr.slice(3,11).map((id,j)=>({p:P(id),i:j+3})),cm=x=>`<div class="cm" style="--k:${x.i}">${hd(x.p)}<span>${esc(x.p.name)}</span><small>${ord(this.place(x.i))} · ${fmt(x.p.score)}</small></div>`;
@@ -6008,7 +6075,7 @@ const Host={
     body=`<div class="gm gmp"><div class="gml"><p class="kicker">${esc(D.t)}</p><h1>${pre?`<span class="gcd" id="gcd">${this.gcdT(G)}</span>`:G.g==='blind'?'Shh... everyone is counting':'Hold it... hold it...'}</h1><p class="lead">${esc(D.ph(G.s))}</p><p class="gst">${k} of ${n} ${G.g==='blind'?'pressed':'let go'}</p></div><div class="gart" aria-hidden="true">${this.gmArt(G)}</div>${this.gmCast(G.ids,id=>got[id]?(G.g==='blind'?'Pressed':'Let go'):'')}</div>`;nextL='Reveal now'}
    else{body=isGS(G.g)?this.gsDone(G):G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
   }
-  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:'<button class="btn" data-a="again">Play again, same players</button>'}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
+  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ${Fam.has()?'ghost':''}" data-a="again">Play again, same players</button>`}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
   const turned=this.lastPh!==S.phase;
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
@@ -6825,7 +6892,7 @@ else if(urlRoom)Player.init();
 else if(P.has('host'))Host.init();
 else landing();
 // test hook (localhost dev mode only)
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={Host,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={Host,Fam,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
