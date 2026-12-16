@@ -1835,12 +1835,12 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 @keyframes poldrop{from{opacity:0;translate:-50% -56%;scale:1.07}}
 .rm .pol.pdrop{animation:fade .8s both}
 @container (max-height:150px){.pol{display:none}}
-/* lobby: prints on the right, the QR code pinned over their lower-left corner */
-.lobby.fam>.lside{grid-area:qr;position:relative;align-self:stretch;justify-self:end;width:max(260px,min(40vw,calc(var(--tvh) - 300px)));min-height:0}
-.lobby.fam .lfam{position:absolute;inset:0 0 24% 24%}
-.lobby.fam .lside>.qrbox{position:absolute;left:0;bottom:0;width:min(58%,46vh);max-width:none;padding:1.3vh;transform:rotate(-1.5deg);z-index:2}
+/* lobby: the photos above, the QR code below on the right, never overlapping */
+.lobby.fam>.lside{grid-area:qr;align-self:stretch;justify-self:end;display:grid;grid-template-rows:minmax(0,1fr) auto;row-gap:2.4vh;width:max(260px,min(40vw,calc(var(--tvh) - 300px)));min-height:0}
+.lobby.fam .lfam{position:relative;min-height:0}
+.lobby.fam .lside>.qrbox{position:static;justify-self:center;width:min(50%,34vh);max-width:none;padding:1.2vh;transform:none}
 /* smaller screens (an iPad, a small laptop on the TV): the QR code matters more than the photos */
-@media(max-width:1180px),(max-height:700px){.lobby.fam .lfam{display:none}.lobby.fam>.lside{align-self:center}.lobby.fam .lside>.qrbox{position:static;width:100%;transform:none}}
+@media(max-width:1180px),(max-height:700px){.lobby.fam .lfam{display:none}.lobby.fam>.lside{align-self:center;display:block}.lobby.fam .lside>.qrbox{width:100%}}
 /* round card: the round's photo fills the space under "What's coming" */
 .roundc.fam .rprev ol{flex:none;justify-content:flex-start}
 .roundc.fam .rfam{flex:1 1 0;margin-top:2vh}
