@@ -612,7 +612,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 
 /* question: question on the left, the clock and answered count in a ruled column on the right, answers right across the bottom.
    On the reveal the column holds the fun fact (or who it was); with nothing for it, the question runs the full width. */
-.qwrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-areas:"head side" "media side" "tiles tiles";grid-template-rows:auto minmax(0,1fr) auto;column-gap:3.4vw;row-gap:2.4vh}
+.qwrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-areas:"head side" "media side" "tiles tiles";grid-template-rows:auto minmax(0,1fr) auto;column-gap:3.4vw;row-gap:3.6vh}
 .qwrap>.qhead{grid-area:head;display:block}
 .qwrap>.qside{grid-area:side;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;min-width:0;padding-left:3vw;border-left:1px solid var(--ink)}
 .qwrap>.media{grid-area:media;min-width:0}
@@ -672,6 +672,8 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* a big family (11 or more names): the list runs under both, and the QR gives up some height */
 .lobby:has(.chips>:nth-child(11)){grid-template-areas:"main qr" "cast cast"}
 .lobby:has(.chips>:nth-child(11)) .qrbox{width:min(34vw,calc(var(--tvh) - 560px));max-width:none}
+.lobby:has(.chips>:nth-child(14)) .qrbox{width:min(26vw,calc(var(--tvh) - 660px))}
+.lobby:has(.chips>:nth-child(14)) .bigcode{font-size:min(4.6vw,8vh)}
 
 /* wager: the rules on the left, everyone's bet status on the right */
 .wagin{max-width:none;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4vw;align-items:center;text-align:left}
@@ -1042,11 +1044,49 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .mast .brand .yr{font-weight:inherit;color:var(--red)}
 @media(max-height:800px){.lobby .lkick{display:none}}
 /* lobby: a green tick beside everyone who has joined (a phone that has gone quiet loses it) */
-.chip:not(.wait) .cb::after{content:"";flex:none;width:1em;height:1em;margin-left:.1em;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
-.chip.new:not(.wait) .cb::after{animation:tickpop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
-.chip.off .cb::after{display:none}
+.chip:not(.wait) .cb .av::after{content:"";position:absolute;right:-.3em;bottom:-.2em;width:1.05em;height:1.05em;border:.14em solid var(--paper);border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.chip.new:not(.wait) .cb .av::after{animation:tickpop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
+.chip.off .cb .av::after{display:none}
 @keyframes tickpop{from{transform:scale(0)}}
-.rm .chip.new .cb::after{animation:none}
+.rm .chip.new .cb .av::after{animation:none}
+/* drumroll: for a moment after time's up the tiles show how everyone voted, then the right answer lands */
+.qwrap.drumq .fact,.qwrap.drumq .hy,.qwrap.drumq .its,.qwrap.drumq .tile .ok,.qwrap.drumq .numrev{display:none}
+.tiles.drum .tile{animation:drumpulse .42s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.09s)}
+@keyframes drumpulse{to{transform:translateY(-3px)}}
+.rm .tiles.drum .tile{animation:none}
+.tiles.drum + *,.qwrap.drumq .tiles{position:relative}
+/* closest wins: the ruler */
+.ruler{width:100%;align-self:center;display:grid;gap:4vh}
+.rlw{position:relative;height:min(30vh,320px);margin:0 1vw}
+.ruler.done{gap:calc(2.4vh + 1.34*min(4.6vw,7.5vh) + 14px + 3.4vh)}
+.qwrap.qt-num.rv{grid-template-areas:"head side" "media media" "tiles tiles"}
+.qwrap.qt-num.rv.noside{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "media" "tiles"}
+.qwrap.qt-num.rv>.media{align-self:center}
+.rl-line{position:absolute;left:0;right:0;bottom:9vh;height:4px;background:var(--ink);border-radius:2px}
+.rl-t{position:absolute;bottom:0;top:0;width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.rl-ps{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:.3vh;width:min(14vw,190px);margin-bottom:calc(9vh + 1.4vh);font-size:min(3.2vw,5.4vh)}
+.rl-ps i{font-style:normal;font-weight:700;font-size:.5em;align-self:center}
+.ruler.drum .rl-ps>*{animation:fade .35s both;animation-delay:calc(var(--i)*.12s + .1s)}
+.rl-v{position:absolute;bottom:2.4vh;white-space:nowrap;font-family:var(--disp);font-weight:700;font-size:max(20px,min(2.2vw,4vh));font-variant-numeric:tabular-nums;padding:.1em .45em;border-radius:6px;transition:background .3s,color .3s}
+.rl-t.yes .rl-v{background:var(--green);color:var(--paper);font-weight:900}
+.rl-t.close .rl-v{background:var(--mus);color:var(--ink)}
+.rl-t.far{opacity:.5}
+.rl-ans{position:absolute;top:calc(100% + 2.4vh);transform:translateX(-50%);animation:rldrop .6s cubic-bezier(.3,1.4,.5,1) both;z-index:2}
+.rl-ans span{display:block;font-family:var(--disp);font-weight:900;font-size:min(4.6vw,7.5vh);line-height:1;color:var(--red);background:var(--card);padding:.14em .5em .2em;border:3px solid var(--red);box-shadow:5px 5px 0 var(--ink)}
+.rl-ans::after{content:"";position:absolute;left:50%;bottom:100%;width:0;height:0;border:1.1vh solid transparent;border-bottom-color:var(--red);transform:translateX(-50%)}
+@keyframes rldrop{from{transform:translate(-50%,-30px);opacity:0}}
+.rl-sum{margin:0;text-align:center;font-size:var(--ess);font-weight:500;color:var(--ink2)}
+.rl-sum b{color:var(--ink);font-weight:800}
+.rl-sum .dot{display:inline-block;width:.3em;height:.3em;margin:0 .7em .18em;border-radius:50%;background:currentColor;opacity:.5;vertical-align:middle}
+.ruler.drum .rl-sum{font-family:var(--disp);font-style:italic;font-size:max(22px,min(2.4vw,4.4vh))}
+.rm .rl-ans{animation:fade .5s both}
+/* rehearsal quiz switch (setup) and its badge on the TV, so nobody mistakes it for the real thing */
+.rehbox{border:1px dashed #1d1a1680;padding:14px 16px;margin:0 0 22px;display:grid;gap:6px;justify-items:start}
+.rehbox .note{margin:0 0 6px}
+.rehbox.on{border:2px solid var(--red);background:var(--tr)}
+.qhide{padding:28px 0 8px;display:grid;gap:12px;justify-items:start}
+.qhide p{margin:0}
+.rehb{margin-left:.8em;padding:.2em .6em;font:800 .5em/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--paper);background:var(--red);vertical-align:middle;align-self:center}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -1054,7 +1094,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* ===== scoreboard scenes: one big set piece, names and scores big enough for the sofa ===== */
 .ph-board{padding-top:2.2vh}
 .scene{display:flex;flex-direction:column;height:calc(var(--tvh) - 200px);max-width:1760px;margin:0 auto}
-.sch{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:.7vh;border-bottom:3px solid var(--ink)}
+.sch{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:1.4vh;margin-bottom:.6vh;border-bottom:3px solid var(--ink)}
 .sch h1{font-size:clamp(34px,3.3vw,64px);font-weight:900;letter-spacing:-.03em}
 .schs{font-weight:500;font-size:clamp(16px,1.2vw,22px);color:var(--mut);white-space:nowrap}
 .scl{font-family:var(--disp);font-style:italic;font-weight:600;font-size:clamp(22px,2.1vw,40px);line-height:1.15;color:var(--ink);margin:1.1vh 0 1.3vh;min-height:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1068,7 +1108,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .hdm>.mc,.hdm>.rd{width:100%;height:100%;font-size:.9em;display:grid}
 .hdm .hat{z-index:2}
 .crown{position:absolute;left:50%;top:-.56em;width:.95em;margin-left:-.475em;z-index:3;overflow:visible}
-.gain{position:absolute;z-index:4;padding:.06em .35em .1em;background:var(--mus);color:var(--ink);font:800 .58em/1.1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap;border:2px solid var(--ink)}
+.gain{position:absolute;z-index:4;padding:.12em .45em .16em;background:var(--mus);color:var(--ink);font:800 .58em/1.1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap;border:2px solid var(--ink)}
 .gain.neg{background:var(--paper2);color:var(--ink2)}
 .upb{margin-left:.35em;font:800 .5em/1 var(--body);color:var(--green);vertical-align:.25em;white-space:nowrap}
 
@@ -1099,7 +1139,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .cols .sca{--cf:min(calc(min(100vw,1760px) * .86 / var(--n) * .2),4.4vh);font-size:var(--cf)}
 .col{position:absolute;top:0;bottom:0;left:calc(var(--i) * 100% / var(--n));width:calc(100% / var(--n));display:flex;flex-direction:column;align-items:center;padding:0 .2em}
 .col .area{position:relative;flex:1;width:100%;min-height:0}
-.lab{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;padding:.2em 0 .25em;line-height:1.08;text-align:center}
+.lab{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;padding:.3em 0 .6em;line-height:1.08;text-align:center}
 .lab .ln{max-width:100%;font-weight:700;font-stretch:84%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lab .ln b{font-family:var(--disp);font-weight:700;color:var(--mut);margin-right:.25em;font-variant-numeric:tabular-nums}
 .lab .ls{font-family:var(--disp);font-weight:800;font-size:1.22em;font-variant-numeric:tabular-nums}
@@ -1288,7 +1328,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .ph .center p{font-size:19px}
 .ph label{font-size:16px}
 .ph #pn{font-size:24px;min-height:62px;font-weight:700}
-.ph .kicker{font-size:20px}
+.ph .kicker{font-size:20px;margin-bottom:8px}
 .joinh{text-align:center;margin-top:6px}
 .joinh h1{font-size:48px;margin-top:4px}
 .ph .golden{align-self:flex-start;font-weight:700;font-size:14px;padding:.15em .6em;background:var(--mus)}
@@ -1573,8 +1613,8 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .pcard .cv{font-size:2.6em;line-height:.9}.pcard.big .cv{font-size:3.4em}
 .pcard .cs{font-size:1.4em;line-height:1}
 .pcard .r{color:var(--red)}
-.hlo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.hlo h2{font-size:24px;margin:4px 0 8px}
+.hlo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.hlo h2{font-size:24px;margin:6px 0 14px}
 .hlo .kicker .sep{display:inline-block;width:.25em;height:.25em;border-radius:50%;background:currentColor;margin:0 .5em .2em;vertical-align:middle}
 .hlb{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .hlb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:132px;font-size:26px;font-weight:800;color:var(--paper);background:var(--c);border:2px solid var(--ink)}
@@ -1668,6 +1708,9 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* lobby on the phone: the extra choices as one tidy column of equal buttons, set apart from the welcome */
 .inn .innb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,340px);margin:28px auto 0;padding-top:24px;border-top:1px solid var(--line,rgba(0,0,0,.18))}
 .inn .innb .btn{width:100%;justify-content:center;text-align:center;margin:0}
+.drumw h1{margin-top:8px}
+.drumw .muted{margin-top:10px}
+.ph .center .kicker{margin-bottom:10px}
 /* ===== game shows (TV) ===== */
 .gs{row-gap:2.2vh}
 .gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
@@ -1692,7 +1735,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* The Lonely Sprout: the answers to tap, then the draining columns */
 .sp{grid-template-rows:auto auto auto auto}
 .sptiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vh 1vw}
-.sptile{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,8.6vh);padding:.1em .5em;background:var(--card);box-shadow:inset 0 0 0 1px #1d1a1666;font-size:var(--ess);font-weight:700;line-height:1.04;overflow-wrap:anywhere}
+.sptile{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,8.6vh);padding:.3em .6em;background:var(--card);box-shadow:inset 0 0 0 1px #1d1a1666;font-size:var(--ess);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
 .sptile:nth-child(4n+1){background:var(--tr)}.sptile:nth-child(4n+2){background:var(--tm)}.sptile:nth-child(4n+3){background:var(--tg)}
 .spr{grid-template-rows:auto minmax(0,1fr) auto}
 /* the reveal: one row per answer picked, worst first; each bar drains from 100 to its elves as the number counts down */
@@ -1794,7 +1837,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .vboard li.hi{background:var(--tr)}
 .vboard li.gone{background:none;color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
 .gsd h1{font-size:min(4.4vw,7.8vh)}
-@media(max-height:800px){.gs h1{font-size:min(4.2vw,7.4vh)}.sp h1,.pic h1{font-size:min(3.6vw,6.4vh)}.sptile{min-height:max(44px,7.4vh);padding:.1em .5em;line-height:1.04}.sptiles{row-gap:1vh}.chairw{width:max(150px,min(18vw,28vh))}.gstrip{padding-top:1.1vh}.gs{row-gap:1.6vh}.presents{margin-top:2vh}}
+@media(max-height:800px){.gs h1{font-size:min(4.2vw,7.4vh)}.sp h1,.pic h1{font-size:min(3.6vw,6.4vh)}.sptile{min-height:max(44px,7.4vh);padding:.22em .5em;line-height:1.08}.sptiles{row-gap:1vh}.chairw{width:max(150px,min(18vw,28vh))}.gstrip{padding-top:1.1vh}.gs{row-gap:1.6vh}.presents{margin-top:2vh}}
 
 /* ===== game shows (phones) ===== */
 .ph .gtip{font-family:var(--disp);font-style:italic;font-size:17px;color:var(--ink2);margin:0;text-align:center}
@@ -1827,7 +1870,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .bxg button b{font-family:var(--disp);font-weight:900;font-size:30px;line-height:1}
 .bxg button small{font-size:12px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
 .bxg button.tk{background:var(--paper2);color:var(--ink2);box-shadow:inset 0 0 0 1px #1d1a1666}
-.pres1{display:inline-grid;place-items:center;width:96px;aspect-ratio:1/.9;margin:0 auto 12px;background:var(--c);box-shadow:inset 0 0 0 3px var(--ink);color:var(--paper)}
+.pres1{display:inline-grid;place-items:center;width:96px;aspect-ratio:1/.9;margin:4px auto 22px;background:var(--c);box-shadow:inset 0 0 0 3px var(--ink);color:var(--paper)}
 .pres1.c0{--c:var(--red)}.pres1.c1{--c:var(--green)}.pres1.c2{--c:var(--mus);color:var(--ink)}
 .pres1 b{font-family:var(--disp);font-weight:900;font-size:40px}
 .offer h1{font-size:54px;text-align:center;color:var(--red)}
@@ -1872,8 +1915,23 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .rvt i.off{transform:rotateY(90deg);opacity:0}
 .rvs{position:absolute;inset:0}
 .rm .rvt i{transition:opacity .4s}
-.rvhint{margin:1.6vh 0 0;font-weight:700;font-size:var(--ess);line-height:1.2;color:var(--ink);text-align:center}
+.rvhint{margin:2.6vh 0 0;font-weight:700;font-size:var(--ess);line-height:1.2;color:var(--ink);text-align:center}
 .rvhint::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.5em;border-radius:50%;background:var(--red);vertical-align:.08em}
+/* ---- build-up clues: pieces of a lyric, quote or emoji film appear one at a time; hidden ones are blank slots ---- */
+.rvclue{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:1.2vh 1.1vw;max-width:min(82vw,1500px);margin:0 auto;font-family:var(--disp);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;line-height:1.15;text-align:center}
+.rvclue.txtc{font-size:min(3.4vw,6vh)}
+.rvclue.txtc.long{font-size:min(2.8vw,4.9vh)}
+.rvclue.txtc:not([data-rv]){font-size:min(2.5vw,4.3vh)}
+.rvclue.emoc:not([data-rv]){font-size:min(5vw,8vh)}
+.rvclue.emoc{font-size:min(7vw,12vh);gap:1.4vh 1.6vw}
+.rvclue .cp{position:relative;display:inline-block}
+.rvclue .cp.off>span{visibility:hidden}
+.rvclue .cp.off::after{content:"";position:absolute;left:4%;right:4%;bottom:.08em;height:.12em;background:#1d1a1640;border-radius:.06em}
+.rvclue.emoc .cp.off::after{inset:12% 6%;height:auto;bottom:auto;border:.06em dashed #1d1a1660;background:none;border-radius:.2em}
+.rvclue .cp.on>span{display:inline-block;animation:cpin .45s cubic-bezier(.3,1.5,.5,1) both}
+.rvclue:not([data-rv]) .cp.on>span{animation:none}
+@keyframes cpin{from{opacity:0;transform:translateY(.25em) scale(.85)}to{opacity:1;transform:none}}
+.rm .rvclue .cp.on>span{animation:none}
 
 </style>
 </head>
@@ -4348,6 +4406,7 @@ const Snd={ctx:null,on:true,
   reveal(){[523,659,784,1047].forEach((f,i)=>this.tone(f,.35,'triangle',.13,i*.08))},
   noise(d,v=.2,when=0,f=1800,q=.8){if(!this.on||!this.ctx)return;const c=this.ctx;
    const t=c.currentTime+when,s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nbuf();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bp).connect(g).connect(c.destination);s.start(t,Math.random()*.5);s.stop(t+d+.05)},
+  roll(){for(let i=0;i<26;i++){const k=i/26;this.noise(.06,.03+.12*k,i*.066,1300+k*500,1.2)}},
   drum(){for(let i=0;i<34;i++){const k=i/34;this.noise(.07,.04+.16*k,i*.062,1400+k*600,1.2)}this.noise(1.2,.25,2.15,5200,.5);this.tone(98,.5,'sine',.3,2.12)},
   bang(){this.noise(.5,.5,0,900,.4);this.noise(.25,.35,0,3500,.6);this.tone(70,.35,'sine',.35)},
   // round title sting: the opening of Jingle Bells (traditional) with sleigh bells
@@ -4361,7 +4420,7 @@ const Snd={ctx:null,on:true,
 };
 
 // ---------- quiz music: a quiet, generated loop (music box arpeggio, bass, sleigh bells) on I-vi-IV-V; speeds up in the last 5 seconds ----------
-const Mus={playing:false,t:0,step:0,fast:false,g:null,timer:null,vol:.35,
+const Mus={playing:false,t:0,step:0,fast:false,g:null,timer:null,vol:.45,
  PROG:[[48,[60,64,67,72]],[45,[57,60,64,69]],[41,[53,57,60,65]],[43,[55,59,62,67]]],
  hz:m=>440*Math.pow(2,(m-69)/12),
  start(){const c=Snd.ctx;if(!c||this.playing||!Snd.on)return;this.playing=true;this.fast=false;this.g=c.createGain();this.g.gain.setValueAtTime(0,c.currentTime);this.g.gain.linearRampToValueAtTime(this.vol,c.currentTime+1.5);this.g.connect(c.destination);this.t=c.currentTime+.12;this.step=0;this.timer=setInterval(()=>this.sched(),40)},
@@ -4428,21 +4487,22 @@ const MODS={double:{t:'Double points',d:'Every answer in this round scores twice
 // Every factual answer here was checked against a published source in December 2026.
 const SAMPLE=[
  // Warm-up
- {r:'Warm-up: Christmas telly and films',type:'tf',q:'Robins appear on Christmas cards because Victorian postmen were nicknamed "robins".',o:['True','False'],a:0,t:15,f:'Their red uniforms earned them the nickname. They delivered the cards, so robins started appearing on them.'},
- {r:'Warm-up: Christmas telly and films',type:'mc',q:'On the eighth day of Christmas, what did my true love give to me?',o:['Eight maids a-milking','Eight ladies dancing','Eight lords a-leaping','Eight swans a-swimming'],a:0,t:20,f:'Swans are day seven, ladies day nine and lords day ten. That is a lot of houseguests.'},
+ {r:'Warm-up: Christmas telly and films',type:'tf',q:'It\'s a Wonderful Life lost money when it first came out in 1946.',o:['True','False'],a:0,t:15,f:'It flopped. When its copyright lapsed in 1974, TV channels could show it for free, and it became a Christmas staple.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'Who played the Grinch in the 2000 live-action film?',o:['Jim Carrey','Steve Martin','Robin Williams','Eddie Murphy'],a:0,t:20,f:'Ron Howard directed it. The green make-up took hours to put on every filming day.'},
 
  // Telly and films
- {r:'Warm-up: Christmas telly and films',type:'mc',q:'Gavin & Stacey\'s 2019 Christmas special ended with a proposal. Who proposed?',o:['Nessa, to Smithy','Smithy, to Nessa','Gavin, to Stacey','Bryn, to Doris'],a:0,t:20,f:'Over 18 million people watched. The 2024 finale finally got them married. Oh! What\'s occurring!'},
- {r:'Warm-up: Christmas telly and films',type:'mc',q:'In the 1982 film The Snowman, who sings Walking in the Air?',e:'⛄ ❄️',o:['Aled Jones','Peter Auty','Cliff Richard','Charlotte Church'],a:1,t:20,f:'Choirboy Peter Auty sang it in the film. Aled Jones had the No.5 hit in 1985, so everyone thinks it was him.'},
- {r:'Warm-up: Christmas telly and films',type:'mc',q:'In Love Actually, Hugh Grant\'s Prime Minister dances round No.10 to which song?',o:['Jump (For My Love)','Dancing Queen','Wake Me Up Before You Go-Go','Girls Just Want to Have Fun'],a:0,t:20,f:'The Pointer Sisters. Director Richard Curtis says Hugh Grant was hugely grumpy about filming it.'},
- {r:'Warm-up: Christmas telly and films',type:'mc',q:'In Elf, Buddy says elves stick to four main food groups. Which is NOT one of them?',e:'🧝 🍝',o:['Chocolate','Candy canes','Candy corns','Syrup'],a:0,t:20,f:'The four are candy, candy canes, candy corns and syrup. He pours syrup on his spaghetti too.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'In Gavin & Stacey, which town is Stacey from?',o:['Barry','Billericay','Swansea','Cardiff'],a:0,t:20,f:'Barry, in the Vale of Glamorgan. Gavin\'s family are in Billericay, Essex.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'Which Love Actually character is played by Bill Nighy?',o:['Billy Mack, the ageing rock star','Harry, the boss','Jamie, the writer','Daniel, the stepdad'],a:0,t:20,f:'His comeback single, Christmas Is All Around, is a festive remake of Love Is All Around.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'In The Holiday, Kate Winslet\'s cosy English cottage is in which county?',o:['Surrey','Cornwall','Yorkshire','Devon'],a:0,t:20,f:'The cottage was never real. It was built just for the film, in a field in Surrey.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'Which Christmas song is this lyric from?',clue:"It's Christmas time, there's no need to be afraid",o:['Do They Know It\'s Christmas?','Merry Christmas Everyone','Stop the Cavalry','Mistletoe and Wine'],a:0,t:20,f:'Bob Geldof and Midge Ure wrote it after seeing news reports of the famine in Ethiopia.'},
+ {r:'Warm-up: Christmas telly and films',type:'mc',q:'Miracle on 34th Street (1947) is set in which city?',e:'🎅 🏬',o:['New York','Chicago','Boston','Philadelphia'],a:0,t:20,f:'34th Street is home to Macy\'s, and the film opens at its Thanksgiving parade.'},
 
  // Emoji round (speed round: three quarters of the time, bigger bonus for being quick)
- {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'💚 😠 🎄 🏔️',o:['The Grinch','Elf','Jingle All the Way','Arthur Christmas'],a:0,t:20,f:'His heart grows three sizes in one day. Best not to ask a doctor about that.'},
- {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'🏠 👦 😱 ✈️',o:['Home Alone','The Santa Clause','Elf','Nativity!'],a:0,t:20,f:'The family fly to Paris without Kevin. Mum gets home in a van with a polka band led by John Candy.'},
- {r:'Emoji round',m:'speed',type:'mc',q:'Name the song from the emojis',e:'🎁 ❤️ ➡️ 🗑️',o:['Last Christmas','Mistletoe and Wine','Step into Christmas','Stay Another Day'],a:0,t:20,f:'Band Aid kept it off No.1 in 1984. It finally became Christmas No.1 in 2023, 39 years later.'},
- {r:'Emoji round',m:'speed',type:'mc',q:'Name the song from the emojis',e:'🎸 🎄 💃',o:['Rockin\' Around the Christmas Tree','Jingle Bell Rock','Merry Christmas Everyone','Step into Christmas'],a:0,t:20,f:'Brenda Lee recorded it aged 13 in 1958. It finally reached UK No.1 in December 2023.'},
- {r:'Emoji round',m:'speed',type:'mc',q:'Name the film from the emojis',e:'🐸 👻 👻 👻 💰',o:['The Muppet Christmas Carol','Arthur Christmas','The Polar Express','Nativity!'],a:0,t:20,f:'Michael Caine played Scrooge in 1992, completely straight, opposite Kermit as Bob Cratchit.'},
+ {r:'Emoji round',m:'double',type:'mc',q:'Name the film from the emojis',clue:'🚂 ❄️ 🎫 🔔',o:['The Polar Express','Arthur Christmas','Elf','The Santa Clause'],a:0,t:35,f:'Tom Hanks plays several characters in it, including the conductor and Santa.'},
+ {r:'Emoji round',m:'double',type:'mc',q:'Name the song from the emojis',clue:'🚗 🏠 🎄',o:['Driving Home for Christmas','Stop the Cavalry','Lonely This Christmas','Stay Another Day'],a:0,t:35,f:'Chris Rea came up with it stuck in traffic on the way home for Christmas in 1978.'},
+ {r:'Emoji round',m:'double',type:'mc',q:'Name the song from the emojis',clue:'🎁 ❤️ ➡️ 🗑️',o:['Last Christmas','Mistletoe and Wine','Step into Christmas','Stay Another Day'],a:0,t:35,f:'Band Aid kept it off No.1 in 1984. It finally became Christmas No.1 in 2023, 39 years later.'},
+ {r:'Emoji round',m:'double',type:'mc',q:'Name the song from the emojis',clue:'🎸 🎄 💃',o:['Rockin\' Around the Christmas Tree','Jingle Bell Rock','Merry Christmas Everyone','Step into Christmas'],a:0,t:35,f:'Brenda Lee recorded it aged 13 in 1958. It finally reached UK No.1 in December 2023.'},
+ {r:'Emoji round',m:'double',type:'mc',q:'Name the film from the emojis',clue:'💪 🧸 🛍️ 🏃',o:['Jingle All the Way','Arthur Christmas','Nativity!','Bad Santa'],a:0,t:35,f:'Arnold Schwarzenegger races round the shops on Christmas Eve hunting a sold-out Turbo-Man toy.'},
 
  // Game show: Behind the Advent Doors (name the picture as 16 advent doors open; the sooner you're right, the more you score)
  {type:'game',g:'pic',q:'Behind the Advent Doors',s:2},
@@ -4475,11 +4535,11 @@ const SAMPLE=[
 {r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 5',o:['Wham!','Spandau Ballet','Duran Duran','Erasure'],a:0,t:30,f:'Last Christmas (1984) was kept off No.1 by Band Aid. It finally got there on 1 January 2021, 36 years later.'},
 
  // Around the world
- {r:'Feasts and far-off places',m:'double',type:'mc',q:'In Japan, a hugely popular Christmas dinner comes from which chain?',e:'🇯🇵 🍗',o:['KFC','McDonald\'s','Pizza Hut','Burger King'],a:0,t:20,f:'It started with a 1974 advert: "Kentucky for Christmas!" Some families order months ahead.'},
- {r:'Feasts and far-off places',m:'double',type:'mc',q:'In Catalonia, children whack a Christmas log called the Caga Tió. What does it do?',e:'🪵 🥢',o:['Poos out sweets','Sings a carol','Bursts into flames','Turns into a reindeer'],a:0,t:20,f:'From 8 December children feed it and tuck it under a blanket so it stays warm. Then: sticks.'},
- {r:'Feasts and far-off places',m:'double',type:'mc',q:'In Iceland, 13 mischievous visitors arrive one by one before Christmas. What are they called?',e:'🇮🇸 🎅',o:['The Yule Lads','The Frost Boys','The Snow Trolls','The Candle Elves'],a:0,t:20,f:'One arrives each night from 12 December. Children leave a shoe on the windowsill for small gifts, or a potato if they\'ve been naughty.'},
- {r:'Feasts and far-off places',m:'double',type:'mc',q:'Turkeys originally come from which part of the world?',e:'🦃',o:['North America','Turkey','India','Scandinavia'],a:0,t:20,f:'Europeans muddled them up with guinea fowl. In Turkey the bird is called "hindi", meaning from India!'},
- {r:'Feasts and far-off places',m:'double',type:'mc',q:'In A Christmas Carol, what bird do the Cratchits have for Christmas dinner?',o:['Goose','Turkey','Duck','Pheasant'],a:0,t:20,f:'Turkey was a pricey luxury in Victorian London. A reformed Scrooge sends them a giant prize one.'},
+ {r:'Feasts and far-off places',m:'speed',type:'mc',q:'In Japan, a hugely popular Christmas dinner comes from which chain?',e:'🇯🇵 🍗',o:['KFC','McDonald\'s','Pizza Hut','Burger King'],a:0,t:20,f:'It started with a 1974 advert: "Kentucky for Christmas!" Some families order months ahead.'},
+ {r:'Feasts and far-off places',m:'speed',type:'mc',q:'In Catalonia, children whack a Christmas log called the Caga Tió. What does it do?',e:'🪵 🥢',o:['Poos out sweets','Sings a carol','Bursts into flames','Turns into a reindeer'],a:0,t:20,f:'From 8 December children feed it and tuck it under a blanket so it stays warm. Then: sticks.'},
+ {r:'Feasts and far-off places',m:'speed',type:'mc',q:'In Iceland, 13 mischievous visitors arrive one by one before Christmas. What are they called?',e:'🇮🇸 🎅',o:['The Yule Lads','The Frost Boys','The Snow Trolls','The Candle Elves'],a:0,t:20,f:'One arrives each night from 12 December. Children leave a shoe on the windowsill for small gifts, or a potato if they\'ve been naughty.'},
+ {r:'Feasts and far-off places',m:'speed',type:'mc',q:'Turkeys originally come from which part of the world?',e:'🦃',o:['North America','Turkey','India','Scandinavia'],a:0,t:20,f:'Europeans muddled them up with guinea fowl. In Turkey the bird is called "hindi", meaning from India!'},
+ {r:'Feasts and far-off places',m:'speed',type:'mc',q:'In A Christmas Carol, what bird do the Cratchits have for Christmas dinner?',o:['Goose','Turkey','Duck','Pheasant'],a:0,t:20,f:'Turkey was a pricey luxury in Victorian London. A reformed Scrooge sends them a giant prize one.'},
 
  // Family says (everyone taps one answer, Family Fortunes style: points for picking what most of the family picks)
  {r:'Family says',type:'word',q:'Sum up Christmas Day in one word',e:'🎄',o:['Cosy','Chaotic','Magical','Delicious','Noisy','Sleepy','Merry','Busy'],t:25},
@@ -4496,7 +4556,7 @@ const SAMPLE=[
  {r:'Closest wins',m:'catch',type:'num',q:'Across all twelve days of the song, how many gifts does my true love give in total?',e:'🎁 × 12',a:364,t:20,f:'1, then 3, then 6, then 10... it adds up to 364. One for nearly every day of the year.'},
  {r:'Closest wins',m:'catch',type:'num',q:'In what year was the first commercial Christmas card sent?',e:'💌',a:1843,t:20,f:'Henry Cole had 1,000 printed at a shilling each. Same year as A Christmas Carol. It was judged a flop!'},
  {r:'Closest wins',m:'catch',type:'num',q:'In what year was "Do They Know It\'s Christmas?" first released?',e:'🎤 🌍',a:1984,t:20,f:'Recorded in a single day, 25 November 1984, at SARM studios in Notting Hill.'},
- {r:'Closest wins',m:'catch',type:'num',q:'In what year was the Queen\'s Christmas message first shown on television?',e:'📺 👑',a:1957,t:20,f:'Broadcast live from Sandringham. The first Christmas message was on radio, by George V in 1932.'},
+ {r:'Closest wins',m:'catch',type:'num',q:'In what year was the film Elf released?',e:'🧝 🎬',a:2003,t:20,f:'It was directed by Jon Favreau, who went on to direct Iron Man.'},
 {r:'Closest wins',m:'catch',type:'num',q:'In what year did Home Alone come out?',e:'🏠 🎬',a:1990,t:20,f:'Released in November 1990. It was the highest-grossing live-action comedy for over 20 years.'},
 
  // Game show: Presents under the Tree (everyone opens a present; Scrooge makes whoever is last an offer). A catch-up near the end.
@@ -4529,8 +4589,8 @@ const SAMPLE=[
 // ---------- sudden-death tiebreak questions (closest number wins; the host can edit these in setup) ----------
 const TIEBREAK=[
  {q:'In what year was the film Home Alone first released?',a:1990},
- {q:'In what year was the film Elf first released?',a:2003},
- {q:'In what year did the Queen give the first televised Christmas broadcast?',a:1957},
+ {q:'In what year did Slade release Merry Xmas Everybody?',a:1973},
+ {q:'In what year was The Snowman first shown on Channel 4?',a:1982},
  {q:'In what year was Band Aid\'s Do They Know It\'s Christmas? first released?',a:1984},
  {q:'How many reindeer pull Santa\'s sleigh, counting Rudolph?',a:9}
 ];
@@ -4750,6 +4810,30 @@ const evT=e=>{const n=performance.now();return e&&typeof e.timeStamp==='number'&
 // round preview: how each party game is played, in a few plain words, and a little picture of each kind of answer
 const PREV_G={blind:'press your button when you think the time is up',hold:'hold your button down, let go before the end',hilo:'is the next card higher or lower?',pts:'pick the right answer the fewest people gave',pic:'guess the picture as the doors open',box:'open a present on your phone',seat:'one of you in the chair, the rest help'};
 const PREV_ICON={mc:'<i class="rq0">A</i><i class="rq1">B</i><i class="rq2">C</i><i class="rq3">D</i>',tf:'<i class="rq2">✓</i><i class="rq0">✗</i>',num:'<i>12</i><i>15</i><i>18</i>',word:'<i class="rqw">Aa</i>',who:'<i class="rqh">?</i>',bet:'<i class="rqw">%</i>',game:'<i class="rqg">★</i>',crk:'<i class="rqg">✦</i>'};
+
+// ---------- rehearsal quiz: made-up practice questions in every format, so the host can test the whole flow on the
+// TV and phones without seeing the real answers. "demo" marks questions that get a drawn practice picture. ----------
+const REHEARSAL=[
+ {r:'Practice round: the basics',type:'mc',q:'Practice: what colour is Rudolph\'s nose?',e:'🦌',o:['Red','Blue','Green','Purple'],a:0,t:20,f:'A practice fact appears here after each answer.'},
+ {r:'Practice round: the basics',type:'tf',q:'Practice: snow is cold.',o:['True','False'],a:0,t:15,f:'Short and sweet, like a true or false should be.'},
+ {r:'Practice round: the basics',type:'mc',q:'Practice: which of these is a vegetable?',clue:'It is small and green and some people hate it at Christmas',o:['A sprout','A mince pie','A cracker','A bauble'],a:0,t:20,f:'Build-up clues appear a word at a time. Answer early for more points.'},
+ {r:'Practice round: the basics',type:'num',q:'Practice: how many days are there in December?',e:'📅',a:31,o:[28,29,30,31,32],t:20,f:'Closest wins: the answer drops onto the ruler after the drumroll.'},
+ {type:'crk',q:'Christmas cracker',j:'Practice joke: what do you call a cat on the beach at Christmas?',p:'Sandy Claws'},
+ {r:'Practice round: pictures and emojis',m:'speed',type:'mc',q:'Practice: name the thing from the emojis',clue:'⛄ 🥕 🧣',o:['A snowman','A scarecrow','A reindeer','A chimney'],a:0,t:20,f:'Emoji clues appear one at a time.'},
+ {r:'Practice round: pictures and emojis',m:'speed',type:'mc',q:'Practice: what is in the picture?',demo:'tree',rv:'tiles',o:['A Christmas tree','A snowman','A present','A star'],a:0,t:20,f:'Photo questions start hidden and show themselves over the time.'},
+ {r:'Practice round: pictures and emojis',m:'speed',type:'mc',q:'Practice: what is in the picture?',demo:'present',rv:'blur',o:['A present','A cracker','A stocking','A candle'],a:0,t:20,f:'Each photo question uses a different reveal.'},
+ {type:'game',g:'hilo',q:'Higher or lower',s:4},
+ {r:'Practice round: the family',m:'double',type:'word',q:'Practice: what\'s the best Christmas biscuit?',e:'🍪',o:['Shortbread','Gingerbread','Chocolate fingers','Jammie Dodgers','Custard creams','Bourbons'],t:25},
+ {r:'Practice round: the family',m:'double',type:'who',q:'Practice: who is most likely to fall asleep after dinner?',e:'😴',t:20},
+ {type:'game',g:'box',q:'Presents under the Tree',s:400},
+ {r:'Practice round: the finale',type:'mc',w:1,q:'Practice: how many legs does a reindeer have?',e:'🦌',o:['Four','Two','Six','Eight'],a:0,t:20,f:'The wager question: everyone bets before the last question.'}
+];
+// a simple drawn picture for the rehearsal's photo questions (no real photos in the practice quiz)
+function demoPic(k){const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');g.fillStyle='#f3ead7';g.fillRect(0,0,640,480);
+ g.fillStyle='#e8dbbd';for(let i=0;i<40;i++){g.beginPath();g.arc((i*97)%640,(i*61)%480,6+(i%5)*3,0,7);g.fill()}
+ if(k==='tree'){g.fillStyle='#1f5a3a';for(let i=0;i<3;i++){g.beginPath();g.moveTo(320,70+i*90);g.lineTo(170-i*25,220+i*90);g.lineTo(470+i*25,220+i*90);g.fill()}g.fillStyle='#6b4423';g.fillRect(295,400,50,60);g.fillStyle='#d9a12b';g.beginPath();g.arc(320,70,26,0,7);g.fill();g.fillStyle='#c62b1f';[[260,250],[380,300],[300,360],[230,380],[410,390]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,13,0,7);g.fill()})}
+ else{g.fillStyle='#c62b1f';g.fillRect(170,190,300,230);g.fillStyle='#d9a12b';g.fillRect(305,190,30,230);g.fillRect(170,290,300,30);g.strokeStyle='#d9a12b';g.lineWidth=22;g.beginPath();g.ellipse(275,160,55,35,-.4,0,7);g.stroke();g.beginPath();g.ellipse(365,160,55,35,.4,0,7);g.stroke()}
+ return c.toDataURL('image/jpeg',.85)}
 // ---------- Spotify remote control (optional) ----------
 // The quiz never plays audio itself here: it tells the host's own Spotify (on the iPad, a phone or a speaker, through Spotify Connect)
 // what to play. Background Christmas music between questions, turned down (or paused, where the device won't take volume) while people
@@ -4820,7 +4904,7 @@ const Spot={
  want(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
  async go(m){if(m!==this.mode)return;
   if(m==='quiet'){await this.pause();this.cur='paused';return}
-  if(m==='duck'){if(!(await this.vol(22))){await this.pause();this.cur='paused'}return}
+  if(m==='duck'){if(!(await this.vol(32))){await this.pause();this.cur='paused'}return}
   if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
    if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.cur='tune';return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
@@ -4880,7 +4964,7 @@ setInterval(()=>Fam.tick(),500);
 const RV={types:['blur','pixel','tiles','zoom','spot'],
  name:{blur:'Out of focus',pixel:'Pixel by pixel',tiles:'Puzzle pieces',zoom:'Zooming out',spot:'Spotlight'},
  // the style a question uses ('' for none). Random styles are fixed per question number so a re-render never changes them
- kind(q,qi,quiz){if(!q||!q.img||q.rv==='none')return'';if(this.types.includes(q.rv))return q.rv;
+ kind(q,qi,quiz){if(q&&q.clue&&!q.img)return'clue';if(!q||!q.img||q.rv==='none')return'';if(this.types.includes(q.rv))return q.rv;
   const h=k=>{let x=(k+1)*2654435761%4294967296;return(x>>>8)%this.types.length};
   // step back to the previous photo question with no style set, so two in a row never match
   let prev='';if(Array.isArray(quiz))for(let j=qi-1;j>=0;j--){const p=quiz[j];if(p&&p.img&&p.rv!=='none'){prev=this.types.includes(p.rv)?p.rv:this.types[h(j)];break}}
@@ -4907,7 +4991,16 @@ const RV={types:['blur','pixel','tiles','zoom','spot'],
    const x=50+32*Math.sin(t*.8+sd*6),y=50+28*Math.sin(t*1.1+sd*11);s.style.display=p>=1?'none':'';
    s.style.background=`radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, transparent ${r.toFixed(0)}px, rgba(28,22,18,.97) ${(r+2).toFixed(0)}px)`}}}
 };
-setInterval(()=>RV.tick(),80);
+// Build-up clues: a lyric, a quote or a film in emojis, shown one piece at a time over the answer time (first piece at
+// the start, the last at 80%), scored like the photos. Pieces split on "|" if the clue has any, else on spaces, else
+// one emoji or letter at a time. Hidden pieces show as blank slots the size of the word, which is half the fun.
+RV.parts=function(c){c=String(c||'').trim();if(!c)return[];let a;if(c.includes('|'))a=c.split('|');else if(/\s/.test(c))a=c.split(/\s+/);
+ else a=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter().segment(c)].map(x=>x.segment):Array.from(c);return a.map(x=>x.trim()).filter(Boolean).slice(0,24)};
+RV.clue=function(q,t0,dur,full){const a=this.parts(q.clue),emo=!/[A-Za-z0-9]/.test(q.clue);
+ return`<div class="rvclue ${emo?'emoc':'txtc'} ${a.length>10?'long':''}" ${full?'':`data-rv="clue" ${t0?`data-t0="${t0}"`:''} data-dur="${dur}"`}>${a.map((x,i)=>`<span class="cp ${full||i===0?'on':'off'}"><span>${esc(x)}</span></span>`).join(' ')}</div>`};
+RV.clueTick=function(){for(const el of document.querySelectorAll('.rvclue[data-rv]')){const ps=el.querySelectorAll('.cp'),n=ps.length;if(!n)continue;
+ const p=this.prog(el),vis=n===1?1:1+Math.floor(p*(n-1)+1e-9);ps.forEach((x,i)=>{const on=i<vis;if(on!==x.classList.contains('on')){x.classList.toggle('on',on);x.classList.toggle('off',!on)}})}};
+setInterval(()=>{RV.tick();RV.clueTick()},80);
 // ---------- mascots: twenty linocut-style Christmas characters, one per player (their counter on the TV and phone) ----------
 // Flat print: warm black ink, paper and the three spot inks. Each sits on a tinted badge and is drawn to read at 40px.
 // Bodies are clipped to the badge; hats, ears and antlers break out of it.
@@ -5109,11 +5202,14 @@ const Scenes={
 const BAUBLE='<svg viewBox="0 -2 100 146"><path d="M50 -2v28" stroke="#1d1a16" stroke-width="3"/><rect x="39" y="22" width="22" height="16" rx="2" fill="#1d1a16"/><circle cx="50" cy="90" r="50" fill="#d9a12b" stroke="#1d1a16" stroke-width="4"/><path d="M3 78q47 22 94 0M5 106q45 20 90 0" fill="none" stroke="#c62b1f" stroke-width="8"/><path d="M26 60q8-12 22-15" fill="none" stroke="#f3ead7" stroke-width="6" stroke-linecap="round"/><path d="M50 76l4.5 9.5 10.5 1-8 7 2.5 10.5-9.5-5.5-9.5 5.5 2.5-10.5-8-7 10.5-1z" fill="#f3ead7"/></svg>';
 const RAYS=`<svg viewBox="0 0 100 100">${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180,b=(i*20+10)*Math.PI/180,p=(t,r)=>(50+r*Math.cos(t)).toFixed(1)+' '+(50+r*Math.sin(t)).toFixed(1);return`<path d="M50 50L${p(a,50)}L${p(b,50)}z" fill="#efd395"/>`}).join('')}</svg>`;
 // ================= HOST =================
+const DRUM=1900; // ms of drumroll between time up and the answer landing on the TV
 const Host={
  quiz:null,set:null,S:null,cli:null,conn:false,edit:-1,tk:null,pubT:null,
  init(){
   mode='host';Snd.init();Spot.load();Fam.load().then(n=>{if(n&&this.S&&['lobby','round','final'].includes(this.S.phase))this.render();else if(n&&!this.S&&$('.famset'))this.renderSetup()});goUrl('?host'+(P.has('dev')?'&dev':''));
-  this.quiz=this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));
+  // rehearsal: a practice quiz in every format, so the host can test everything without seeing the real answers
+  this.reh=!!ls.get('fq-reh',0);this.showQ=P.has('dev');
+  this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));
   this.set=Object.assign({teams:false,teamNames:TNAMES.slice(0,2),broker:0,sound:true,music:true,gold:true},ls.get('fq-set',{}));
   if(!Array.isArray(this.set.roster))this.set.roster=JSON.parse(JSON.stringify(FAMILY));
   Snd.on=this.set.sound;FX.calm(this.set.calm);
@@ -5122,7 +5218,8 @@ const Host={
   if(savedGame())this.resumeOffer=saved;
   this.renderSetup();
  },
- saveQuiz(){if(!ls.set('fq-quiz',this.quiz))toast('Could not save: too many big photos. Remove one and try again.')},
+ rehQuiz(){return this.clean(JSON.parse(JSON.stringify(REHEARSAL)).map(x=>x.demo?Object.assign(x,{img:demoPic(x.demo)}):x))},
+ saveQuiz(){if(this.reh)return;if(!ls.set('fq-quiz',this.quiz))toast('Could not save: too many big photos. Remove one and try again.')},
  saveSet(){ls.set('fq-set',this.set)},
  saveS(){if(this.S){this.S.ts=Date.now();if(!ls.set('fq-host',this.S)&&!this.warnedS){this.warnedS=true;toast('This browser is full, so the quiz cannot be resumed after a refresh. Remove a photo or two.')}}},
  // make a saved or pasted quiz safe to play: known types only, sensible fields, pictures must be real images
@@ -5134,7 +5231,7 @@ const Host={
    const q={r:str(x.r,50).trim()||'Round',type:x.type,q:str(x.q,220).trim(),t:Math.max(5,Math.min(120,parseInt(x.t,10)||20))};if(!q.q)continue;
    for(const k of ['e','cue','f'])if(str(x[k],240))q[k]=str(x[k],k==='e'?40:k==='cue'?60:240);
    if(typeof x.img==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(x.img))q.img=x.img;
-   if(['blur','pixel','tiles','zoom','spot','none'].includes(x.rv))q.rv=x.rv;if(x.g)q.g=1;if(x.w)q.w=1;if(x.ph)q.ph=1;if(x.hold===1||x.hold===0)q.hold=x.hold;if(MODS[x.m])q.m=x.m;
+   if(['blur','pixel','tiles','zoom','spot','none'].includes(x.rv))q.rv=x.rv;if(x.type!=='word'&&x.type!=='num'&&RV.parts(str(x.clue,160)).length)q.clue=str(x.clue,160).trim();if(x.g)q.g=1;if(x.w)q.w=1;if(x.ph)q.ph=1;if(x.hold===1||x.hold===0)q.hold=x.hold;if(MODS[x.m])q.m=x.m;
    if(x.type==='mc'){const o=(Array.isArray(x.o)?x.o:[]).map(v=>str(String(v??''),70).trim()).filter(Boolean).slice(0,6);if(o.length<2)continue;q.o=o;const a=parseInt(x.a,10);q.a=a>=0&&a<o.length?a:0}
    else if(x.type==='tf'){q.o=['True','False'];q.a=x.a===1||x.a==='1'?1:0}
    else if(x.type==='num'){const a=Number(x.a);if(x.a===null||x.a===''||!isFinite(a))continue;q.a=a;
@@ -5204,6 +5301,7 @@ const Host={
   <div class="stage"><div class="setup"><div class="lcol">
    <div class="card">
     ${this.resumeOffer?`<div class="card resume"><b>A quiz is in progress (room ${esc(this.resumeOffer.room)}).</b><p class="muted" style="margin:6px 0 10px">Resume it and phones reconnect automatically.</p><button class="btn red" data-a="resume">Resume quiz</button></div>`:''}
+    <div class="rehbox ${this.reh?'on':''}">${this.reh?`<b>Rehearsal quiz is on.</b><p class="note">Made-up practice questions in every format. Test the TV, phones and music as much as you like. Your real quiz is safe and hidden.</p><button class="btn red sm" data-a="reh">Back to the real quiz</button>`:`<b>Testing it out?</b><p class="note">Switch to the rehearsal quiz: practice questions in every format, so you never see the real answers.</p><button class="btn ghost sm" data-a="reh">Switch to the rehearsal quiz</button>`}</div>
     <h2>Get ready</h2>
     <p class="muted">${q.filter(x=>this.isQ(x)).length} questions are ready to go. Change anything you like on the right, then press <b>Open the room</b> and put this screen on the TV.</p>
     <button class="btn ghost ${ls.get('fq-help',0)?'sm':''} howbtn" data-a="howto">${ls.get('fq-help',0)?'How to run the quiz':'New to this? How to run the quiz (1 minute read)'}</button>
@@ -5243,7 +5341,7 @@ const Host={
     <div class="row" style="justify-content:space-between"><h2>Questions</h2>
      <div class="row"><button class="btn ghost sm" data-a="new">Add question</button><button class="btn ghost sm" data-a="io">Save / load</button><button class="btn ghost sm" data-a="reset">Reset to sample</button></div></div>
     <p class="note">Tip: add your own family questions. "Family vote" questions use everyone's names as the answers automatically.</p>
-    <div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}</div>
+    ${!this.reh&&!this.showQ?`<div class="qhide"><p class="muted">The questions are hidden so you don't spoil the answers for yourself.</p><button class="btn ghost sm" data-a="showq">Show the questions (spoilers)</button></div>`:`<div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}</div>`}
    </div>
   </div></div><div id="modal"></div>`;
   $('#sTeams').onchange=e=>{st.teams=e.target.checked;this.saveSet();this.renderSetup()};
@@ -5284,6 +5382,8 @@ const Host={
     <div><label for="eTime">Seconds to answer</label><input id="eTime" type="number" min="5" max="120" value="${x.t||20}"></div>
     <div><label for="eE">Emojis or big text (optional)</label><input id="eE" value="${esc(x.e||'')}" maxlength="40"></div>
    </div>
+   <label for="eClue">Build-up clue (optional): appears a word at a time while people answer</label><input id="eClue" value="${esc(x.clue||'')}" maxlength="160" placeholder="e.g. a lyric, a quote, or emojis such as 🎅 | 🏠 | 😢">
+   <p class="note">Words appear one by one (or split it with | for chunks; emojis with no spaces appear one at a time). Knowing it early scores up to 1,000, like the hidden photos. Not used on photo or number questions.</p>
    <label for="eCue">Host cue (optional, e.g. "Host: play clip 1")</label><input id="eCue" value="${esc(x.cue||'')}" maxlength="60">
    <label><input type="checkbox" id="eHold" ${this.isHold(x)?'checked':''} style="width:auto;margin-right:8px">Wait for me to start the clock (for music clips: the timer starts when you press Start the clock)</label>
    <label for="eF">Fun fact shown after the answer (optional)</label><textarea id="eF" rows="2" maxlength="240">${esc(x.f||'')}</textarea>
@@ -5343,7 +5443,7 @@ const Host={
   if(d.type==='crk'){const j=$('#eJ'),pp=$('#eP');const jv=j?j.value.trim():d.j||'',pv=pp?pp.value.trim():d.p||'';if(soft){d.j=jv;d.p=pv;return true}for(const k of Object.keys(d))if(k!=='type')delete d[k];d.q='Christmas cracker';
    if(!soft&&jv&&!pv){toast('Add the punchline too');return false}if(jv&&pv){d.j=jv;d.p=pv}return true}
   d.r=$('#eR').value.trim()||'Round';d.q=$('#eQ').value.trim();d.t=Math.max(5,Math.min(120,parseInt($('#eTime').value,10)||20));
-  d.e=$('#eE').value.trim();d.cue=$('#eCue').value.trim();d.f=$('#eF').value.trim();d.g=$('#eG').checked?1:0;d.w=$('#eW8').checked?1:0;d.m=$('#eM').value;{const rv=($('#eRv')||{}).value;if(rv)d.rv=rv;else delete d.rv}
+  d.e=$('#eE').value.trim();{const c=($('#eClue')||{}).value;if(c&&c.trim())d.clue=c.trim();else delete d.clue}d.cue=$('#eCue').value.trim();d.f=$('#eF').value.trim();d.g=$('#eG').checked?1:0;d.w=$('#eW8').checked?1:0;d.m=$('#eM').value;{const rv=($('#eRv')||{}).value;if(rv)d.rv=rv;else delete d.rv}
   {const h=$('#eHold').checked;delete d.hold;if(h!==this.isHold(d))d.hold=h?1:0;else if(h&&!/\bclip\b/i.test(d.cue))d.hold=1}
   const r=document.querySelector('input[name=eA]:checked');
   if(d.type==='tf'){d.o=['True','False'];d.a=r?+r.value:0}
@@ -5646,6 +5746,15 @@ const Host={
   if(!this.conn&&this.openAt&&Date.now()-this.openAt>15000){const el=$('#cst');const t='Not connected: check the internet';if(el&&el.textContent!==t){el.textContent=t;el.classList.add('bad')}}
  },
  // a picture beside answer tiles gets whatever height is left between the question and the button bar (less any fun fact)
+ // long questions with a picture-emoji, a clue or the ruler can push the answers under the bar: shrink the question and
+ // the middle a step at a time until everything clears the bar with room to spare (photos have their own fit)
+ fitQ(){const w=$('.qwrap'),bar=$('.bar');if(!w||!bar)return;const photo=w.classList.contains('photo'),parts=[w.querySelector('.qhead'),w.querySelector(photo?'.tiles':'.media')].filter(Boolean);parts.forEach(p=>p.style.zoom='');
+  const lim=bar.getBoundingClientRect().top-Math.max(14,innerHeight*.02),low=()=>Math.max(0,...[...w.querySelectorAll('*')].map(e=>{const v=e.parentElement&&e.parentElement.closest('.rvw');if(v)return 0;const r=e.getBoundingClientRect();return r.height?r.bottom:0}));
+  // a photo shrinks first (fitPhoto's first guess misses the frame and the hint), then the words if that is not enough
+  const im=photo&&w.querySelector('.media img.photo');if(im&&!im.complete){im.addEventListener('load',()=>this.fitQ(),{once:true});return}if(im)for(let k=0;k<6&&low()>lim;k++){const h=im.offsetHeight;if(h<=130)break;im.style.maxHeight=Math.max(120,Math.floor(h*.9))+'px'}
+  for(const z of[.92,.85,.78,.72,.66]){if(low()<=lim)break;parts.forEach(p=>p.style.zoom=z)}},
+ // a row of players under a game (the cast) never runs under the bar: tighter, then smaller
+ fitCast(){const bar=$('.bar');if(!bar)return;const lim=bar.getBoundingClientRect().top-Math.max(12,innerHeight*.018);for(const c of document.querySelectorAll('.gcast,.gstrip')){c.style.zoom='';const low=()=>Math.max(0,...[...c.querySelectorAll('*')].map(e=>e.getBoundingClientRect().bottom));if(low()<=lim)continue;c.classList.add('many');for(const z of[.9,.8,.7]){if(low()<=lim)break;c.style.zoom=z}}},
  fitPhoto(){const im=$('.qwrap.photo .media img.photo'),bar=$('.bar');if(!im||!bar)return;im.style.maxHeight='';const m=im.closest('.media')||im.parentElement,f=m.querySelector('.fact'),g=m.querySelector('.got,.hold');
   const top=m.getBoundingClientRect().top,room=bar.getBoundingClientRect().top-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
   // a name on a "Who's this?" tile is never cut off: if a long name does not fit its tile, its text gets smaller until it does
@@ -5861,7 +5970,7 @@ const Host={
   const sh=now-u.at;S.qStart+=sh;S.qEnd=Math.max(S.qEnd+sh,now+5000);
   S.phase='question';S.undo=null;S.allAt=0;S.goldHit=false;S.hy=null;S.cloud=null;S.near=null;S.whoWin=null;S.wtop=null;
   toast('Back to the question');Snd.whoosh();this.saveS();this.render();this.pub()},
- lastCall(){const S=this.S;S.lc=1;S.qEnd=Date.now()+5000;const r=$('.ring');if(r)r.style.setProperty('--dz','0ms');const b=$('.qhead .badges');if(b&&!b.querySelector('.lcall'))b.insertAdjacentHTML('afterbegin','<span class="lcall">Last call!</span>');
+ lastCall(){const S=this.S;S.lc=1;S.qEnd=Date.now()+5000;const r=$('.ring');if(r)r.style.setProperty('--dz','0ms');const b=$('.qhead .badges');if(b&&!b.querySelector('.lcall'))b.insertAdjacentHTML('afterbegin','<span class="lcall">Last call!</span>');this.fitQ();
   Snd.tone(988,.12,'square',.08);Snd.tone(784,.2,'square',.08,.14);this.saveS();this.pub()},
  more(){const S=this.S;if(S.phase!=='question'||S.hold)return;S.qEnd+=10000;S.allAt=0;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');toast('+10 seconds');this.pub()},
  closeRemote(){const m=$('#modal');if(m&&m.querySelector('.rpair'))m.innerHTML='';document.body.classList.remove('rpair-on')},
@@ -5935,7 +6044,11 @@ const Host={
    else if(ansd.length&&!okN)S.hy=this.hype('nobodyCorrect');
    else if(act.length>2&&act.filter(id=>!S.ans[id]).length*2>=act.length)S.hy=this.hype('tooSlow');
   }
-  Snd.reveal();if(gold)setTimeout(()=>Snd.fanfare(),700);this.render();this.pub();
+  // a drumroll first: the TV shows how everyone voted, then the right answer lands (word clouds reveal themselves)
+  const dr=q.type!=='word';this.drumUntil=dr?Date.now()+DRUM:0;clearTimeout(this.drumT);
+  if(dr){Snd.roll();this.drumT=setTimeout(()=>{Snd.reveal();if(gold)setTimeout(()=>Snd.fanfare(),700);if(this.S&&this.S.phase==='reveal'&&this.S.qi===S.qi)this.render()},DRUM)}
+  else{Snd.reveal();if(gold)setTimeout(()=>Snd.fanfare(),700)}
+  this.render();this.pub();
  },
  final(){const S=this.S;S.phase='final';S.ftm=0;S.tbeat=0;S.fr=this.rankList().map(([id])=>id);S.fstep=0;S.fpub=null;S.tbDone=false;S.tbN=0;S.tb=null;Snd.start();this.render();this.pub()},
  act(a,b){
@@ -5943,7 +6056,7 @@ const Host={
   if(a==='home'){landing();return}
   if(a==='edit')return this.editor(+b.dataset.i);
   if(a==='gsre'){const G=S.gm;if(S.phase==='game'&&G&&G.g==='seat'&&G.step===0){this.seatPick(G,1);this.render();this.pub()}return}
-  if(a==='new')return this.editor(-1);
+  if(a==='new'){this.showQ=true;return this.editor(-1)}
   if(a==='mclose')return this.closeModal();
   if(a==='mdiscard'){$('#modal').innerHTML='';return}
   if(a==='mkeep'){$('#modal .edq')?.remove();return}
@@ -5956,6 +6069,8 @@ const Host={
   if(a==='dup'){this.grab(true);this.quiz.splice(this.edit+1,0,JSON.parse(JSON.stringify(this.draft)));this.saveQuiz();this.renderSetup();return}
   if(a==='up'||a==='down'){const i=this.edit,j=a==='up'?i-1:i+1;if(j<0||j>=this.quiz.length)return;if(!this.grab())return;this.quiz[i]=this.draft;[this.quiz[i],this.quiz[j]]=[this.quiz[j],this.quiz[i]];this.saveQuiz();this.renderSetup();this.editor(j);return}
   if(a==='imgdel'){delete this.draft.img;$('#eImgP').innerHTML='';b.remove();return}
+  if(a==='showq'){this.showQ=true;this.renderSetup();return}
+  if(a==='reh'){this.reh=!this.reh;ls.set('fq-reh',this.reh?1:0);ls.del('fq-host');this.resumeOffer=null;this.showQ=P.has('dev');this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));toast(this.reh?'Rehearsal quiz on':'Real quiz back');this.renderSetup();return}
   if(a==='reset'){if(b.dataset.sure){this.quiz=JSON.parse(JSON.stringify(SAMPLE));this.saveQuiz();this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to replace all';}return}
   if(a==='rmc'){const r=this.set.roster[+b.dataset.i];if(!r)return;const used=new Set(this.set.roster.filter(x=>x!==r).map(x=>x.m));let k=okM(r.m)?r.m:-1;for(let j=0;j<MASCOTS.length;j++){k=(k+1)%MASCOTS.length;if(!used.has(k))break}r.m=k;b.innerHTML=face(r.n||'?',k);b.title=MASCOTS[k].n;this.saveSet();return}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
@@ -6028,7 +6143,7 @@ const Host={
   if(light&&S.phase!=='lobby')return;
   const inQ=q&&!['final','lobby','tiebreak','crk','game'].includes(S.phase),qn=this.qnum(S.qi),rp=this.rpos(S.qi),rlab=q?`Round ${rp.r}<span class="dot"></span>${esc(q.r)}`:'';
   const ring=(left,total)=>`<div class="ring" style="--dz:${Math.round(left-5000)}ms"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#1d1a161f" stroke-width="5"/><circle id="rarc" cx="50" cy="50" r="45" fill="none" stroke="#1d1a16" stroke-width="5" stroke-dasharray="283" stroke-dashoffset="0"/></svg><div class="num" id="rnum">${total}</div></div>`;
-  const top=`<header class="mast"><span class="brand">${ROBIN}<span>The Smiths' Christmas Quiz <b class="yr">2026</b></span></span><span class="dl">${inQ?`<span class="rn">${rlab}</span>${['round','board'].includes(S.phase)?'':`<span class="qn">Question ${rp.n} of ${rp.N}</span>`}<span class="sep"></span>`:''}${S.phase==='lobby'?'':`<span class="code">Room ${esc(S.room)}</span>`}${S.phase==='lobby'?'':'<span class="sep"></span>'}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${S.qi>=0&&S.phase!=='lobby'&&qn.N?`<span class="prog" role="img" aria-label="Question ${qn.n} of ${qn.N} in the whole quiz" style="--p:${(S.phase==='final'||S.phase==='tiebreak'?1:qn.n/qn.N).toFixed(3)}"></span>`:''}</header>`;
+  const top=`<header class="mast"><span class="brand">${ROBIN}<span>The Smiths' Christmas Quiz <b class="yr">2026</b></span>${this.reh?'<span class="rehb">Rehearsal</span>':''}</span><span class="dl">${inQ?`<span class="rn">${rlab}</span>${['round','board'].includes(S.phase)?'':`<span class="qn">Question ${rp.n} of ${rp.N}</span>`}<span class="sep"></span>`:''}${S.phase==='lobby'?'':`<span class="code">Room ${esc(S.room)}</span>`}${S.phase==='lobby'?'':'<span class="sep"></span>'}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${S.qi>=0&&S.phase!=='lobby'&&qn.N?`<span class="prog" role="img" aria-label="Question ${qn.n} of ${qn.N} in the whole quiz" style="--p:${(S.phase==='final'||S.phase==='tiebreak'?1:qn.n/qn.N).toFixed(3)}"></span>`:''}</header>`;
   let body='',nextL='Next';
   if(S.phase==='lobby'){
    FX.seen={};
@@ -6053,15 +6168,21 @@ const Host={
    const tot=Object.keys(S.ans).length||1;
    const isRight=i=>q.type==='who'?(S.whoAns>=0?i===S.whoAns:(S.whoWin||[]).includes(i)):isNum?i===q.ai:q.type==='word'?false:i===q.a;
    const stampT=q.type==='who'&&S.whoAns<0?'Top pick':'Correct';
-   const tiles=opts?`<div class="tiles ${rv?'reveal':'anim'} ${opts.length>4&&!isNum?'many':''} ${opts.length>6?'w8':''} ${q.type==='who'?'who':''} ${isNum?'nl':''}" style="--n:${opts.length}">${opts.map((o,i)=>`<div class="tile c${i%8} ${rv?(isRight(i)?'yes':near(i)?'no close':'no'):''}" style="--i:${i}">${q.type==='who'?`<span class="k av">${face(o,(S.who[i]||{}).m,'',this.tc(this.whoP(S.who[i])))}</span>`:`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span>`}<span class="tx">${esc(o)}</span>${rv?`${pk[i].length?`<span class="pk">${pk[i].slice(0,4).map(p=>this.pf(p)).join('')}${pk[i].length>4?`<i>+${pk[i].length-4}</i>`:''}</span>`:''}<span class="cnt">${cnt[i]}</span>${isRight(i)?`<span class="ok">${stampT}</span>`:near(i)?'<span class="ok cl">Close</span>':''}<span class="bar2" style="transform:scaleX(${cnt[i]/tot})"></span>`:''}</div>`).join('')}</div>`:'';
+   const drum=rv&&Date.now()<(this.drumUntil||0);
+   const tiles=opts&&!(isNum&&rv)?`<div class="tiles ${rv?(drum?'drum':'reveal'):'anim'} ${opts.length>4&&!isNum?'many':''} ${opts.length>6?'w8':''} ${q.type==='who'?'who':''} ${isNum?'nl':''}" style="--n:${opts.length}">${opts.map((o,i)=>`<div class="tile c${i%8} ${rv?(isRight(i)?'yes':near(i)?'no close':'no'):''}" style="--i:${i}">${q.type==='who'?`<span class="k av">${face(o,(S.who[i]||{}).m,'',this.tc(this.whoP(S.who[i])))}</span>`:`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span>`}<span class="tx">${esc(o)}</span>${rv?`${pk[i].length?`<span class="pk">${pk[i].slice(0,4).map(p=>this.pf(p)).join('')}${pk[i].length>4?`<i>+${pk[i].length-4}</i>`:''}</span>`:''}<span class="cnt">${cnt[i]}</span>${isRight(i)?`<span class="ok">${stampT}</span>`:near(i)?'<span class="ok cl">Close</span>':''}<span class="bar2" style="transform:scaleX(${cnt[i]/tot})"></span>`:''}</div>`).join('')}</div>`:'';
    let mid='';
    // any picture with answer tiles: picture on the left, answers on the right, so every answer fits above the bar
    const photo=!!(q.img&&opts);
    const rk=rv?'':RV.kind(this.quiz[S.qi],S.qi,this.quiz);
-   if(q.img)mid=RV.wrap(`<img src="${q.img}" alt="" class="${photo?'photo':''}">`,rk,S.qi,S.hold?null:S.qStart,S.hold?q.t*1000:S.qEnd-S.qStart)+(q.img&&rk?'<p class="rvhint">Answer early for more points</p>':'');else if(q.e)mid=`<div class="emo">${esc(q.e)}</div>`;
+   if(q.img)mid=RV.wrap(`<img src="${q.img}" alt="" class="${photo?'photo':''}">`,rk,S.qi,S.hold?null:S.qStart,S.hold?q.t*1000:S.qEnd-S.qStart)+(q.img&&rk?'<p class="rvhint">Answer early for more points</p>':'');else if(q.clue)mid=RV.clue(q,S.hold?null:S.qStart,S.hold?q.t*1000:S.qEnd-S.qStart,!rk)+(rk?'<p class="rvhint">Answer early for more points</p>':'');else if(q.e)mid=`<div class="emo">${esc(q.e)}</div>`;
    // closest wins: the answer, big, with who was spot on and who was close (the tiles below are the number line)
-   if(isNum&&rv){const by=d=>Object.entries(S.ans).filter(([id,x])=>Math.abs(x.a-q.ai)===d&&S.players[id]).map(([id])=>S.players[id]),sp=by(0),cl=by(1),row=(l,ps,pts)=>ps.length?`<div><span class="nn">${l}</span><span class="nf">${ps.slice(0,6).map(p=>this.pf(p)).join('')}</span><span class="nv">${esc(andList(ps.map(p=>p.name)))}</span></div>`:'';
-    mid=`<div class="numrev"><div class="numans" id="numans">${esc(fmtA(q.a,q.q))}</div><div class="near">${row('Spot on',sp)}${row('Close',cl)}${sp.length+cl.length?'':`<div><span class="nn">${Object.keys(S.ans).length?'Nobody was close this time':'No guesses'}</span></div>`}</div></div>`}
+   // closest wins on a ruler: everyone's guess sits as their mascot above their number; after the drumroll the real answer
+   // drops onto the ruler, the spot-on number turns green and the ones either side go gold
+   if(isNum&&rv){const n=opts.length,pos=i=>n>1?6+88*i/(n-1):50,who=l=>l.length?esc(andList(l.map(p=>p.name))):'';
+    const sp=pk[q.ai]||[],cl=[...(pk[q.ai-1]||[]),...(pk[q.ai+1]||[])];
+    mid=`<div class="ruler ${drum?'drum':'done'}"><div class="rlw"><div class="rl-line"></div>${opts.map((o,i)=>`<div class="rl-t ${drum?'':i===q.ai?'yes':Math.abs(i-q.ai)===1?'close':'far'}" style="left:${pos(i)}%;--i:${i}"><div class="rl-ps">${pk[i].slice(0,9).map(p=>this.pf(p)).join('')}${pk[i].length>9?`<i>+${pk[i].length-9}</i>`:''}</div><i class="rl-k"></i><b class="rl-v">${esc(o)}</b></div>`).join('')}
+     ${drum?'':`<div class="rl-ans" style="left:${pos(q.ai)}%"><span>${esc(fmtA(q.a,q.q))}</span></div>`}</div>
+     ${drum?'<p class="rl-sum">And the answer is...</p>':`<p class="rl-sum">${sp.length?`<b>Spot on:</b> ${who(sp)}`:''}${sp.length&&cl.length?'<span class="dot"></span>':''}${cl.length?`<b>Close:</b> ${who(cl)}`:''}${sp.length+cl.length?'':Object.keys(S.ans).length?'Nobody was close this time':'No guesses'}</p>`}</div>`}
    if(isNum&&!rv&&!mid)mid=`<div class="emo typ">Pick the closest number on your phone</div>`;
    if(q.type==='word'){
     if(!rv)mid=`${q.e?`<div class="emo sm">${esc(q.e)}</div>`:''}<div class="emo typ">${Array.isArray(q.a)?'Tap the right answer on your phone':'Tap what you think most of the family will pick'}</div>`;
@@ -6073,12 +6194,12 @@ const Host={
    const whoTxt=rv&&q.type==='who'?(wa?`<div class="its"><span class="sav">${face(wa.n,wa.m,'',this.tc(this.whoP(wa)))}</span><span>It's ${esc(wa.n)}!</span></div>`:`<div class="fact">${S.whoWin&&S.whoWin.length?'The family has spoken: '+esc(andList(S.whoWin.map(i=>S.who[i].n))):'Nobody voted'}</div>`):'';
    // widescreen: the question on the left; the clock and answered count (or, on the reveal, the fun fact) in a ruled column on the right; answers across the full width
    const gb=rv&&S.goldHit&&S.gold===S.qi?`<div class="gbau" aria-hidden="true">${BAUBLE}<b>Golden bauble!</b><small>Secretly worth triple points</small></div>`:'';
-   const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:q.type==='num'&&q.a!=null?fmtA(q.a,q.q):null;
+   const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
    const factH=rv&&(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:`<span class="fl">Did you know?</span>`}${q.f?`<p class="fwhy">${esc(q.f)}</p>`:''}</div>`:'';
    const side=rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
    const hold=!rv&&S.hold?`<div class="hold"><b>Waiting for the music...</b><span>The clock starts when the host presses Start the clock</span></div>`:'';
-   body=`<div class="qwrap ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} qt-${q.type}"><div class="qhead"><div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">All or nothing</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${rv&&S.goldHit&&S.gold===S.qi?`<span class="golden">Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}${rv&&S.hy?`<span class="hy">${esc(S.hy)}</span>`:''}${!rv&&!this.moreQ()&&!q.w&&this.qnum(S.qi).N>3?`<span class="hy">${esc(S.lastLine||(S.lastLine=this.hype('finalCountdown')))}</span>`:''}</div><h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
+   body=`<div class="qwrap ${drum?'drumq':''} ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} qt-${q.type}"><div class="qhead"><div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">All or nothing</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${rv&&S.goldHit&&S.gold===S.qi?`<span class="golden">Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}${rv&&S.hy?`<span class="hy">${esc(S.hy)}</span>`:''}${!rv&&!this.moreQ()&&!q.w&&this.qnum(S.qi).N>3?`<span class="hy">${esc(S.lastLine||(S.lastLine=this.hype('finalCountdown')))}</span>`:''}</div><h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
     <div class="media">${wide}${hold}</div>${tiles}</div>`;
    if(S.hold)nextL='Start the clock';else nextL=rv?(q.w?'Show the bets':!this.moreQ()?'Final results':this.boardDue()?'Leaderboard':'Next question'):'Reveal now';
   }else if(S.phase==='board'){
@@ -6152,7 +6273,7 @@ const Host={
     body=`<div class="gm gmp"><div class="gml"><p class="kicker">${esc(D.t)}</p><h1>${pre?`<span class="gcd" id="gcd">${this.gcdT(G)}</span>`:G.g==='blind'?'Shh... everyone is counting':'Hold it... hold it...'}</h1><p class="lead">${esc(D.ph(G.s))}</p><p class="gst">${k} of ${n} ${G.g==='blind'?'pressed':'let go'}</p></div><div class="gart" aria-hidden="true">${this.gmArt(G)}</div>${this.gmCast(G.ids,id=>got[id]?(G.g==='blind'?'Pressed':'Let go'):'')}</div>`;nextL='Reveal now'}
    else{body=isGS(G.g)?this.gsDone(G):G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
   }
-  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ${Fam.has()?'ghost':''}" data-a="again">Play again, same players</button>`}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
+  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ${Fam.has()?'ghost':''}" data-a="again">Play again, same players</button>`}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
   const turned=this.lastPh!==S.phase;
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
@@ -6161,7 +6282,7 @@ const Host={
   $('#app').innerHTML=top+`<div class="stage ${turned?'turn':''} ph-${S.phase}">${body}</div>`+bar+`<div id="asks" class="asks" aria-live="assertive">${this.asksHtml()}</div><div id="modal">${keepModal}</div>`;
     this.music();
   if(S.phase==='question'&&!S.hold)this.updGot();
-  this.fitPhoto();this.fitNames();this.gsAfter();
+  this.fitPhoto();this.fitQ();this.fitCast();this.fitNames();this.gsAfter();
   // motion: scores tick up on the leaderboard, and one short burst of paper streamers for the winner
   const k=S.room+S.phase+S.qi;
   if((S.phase==='board'&&S.tbeat)||(S.phase==='final'&&S.ftm===1)){if(FX.once(k+'tb'+S.ftm))this.tplay()}
@@ -6181,7 +6302,7 @@ document.addEventListener('click',e=>{if(mode!=='host')return;const m=document.q
 document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Escape'){const m=document.querySelector('.bar details.bmore[open]');if(m)m.open=false}});
 // browsers only allow sound after a click or key press on this page: wake the audio on any touch of the host screen (the remote alone cannot)
 ['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{if(mode==='host')Snd.init()},true));
-addEventListener('resize',()=>{if(mode==='host'&&Host.S){Host.fitPhoto();Host.fitNames()}});
+addEventListener('resize',()=>{if(mode==='host'&&Host.S){Host.fitPhoto();Host.fitQ();Host.fitNames()}});
 // hide the pointer on the TV after 3 s without the mouse moving
 {let it;const wake=()=>{document.body.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>{if(document.body.classList.contains('tv'))document.body.classList.add('idle')},3000)};for(const ev of['mousemove','mousedown','pointerdown','keydown','wheel'])addEventListener(ev,wake,{passive:true});wake()}
 // ================= PLAYER =================
@@ -6218,6 +6339,8 @@ const Player={
   if(m.v!==2||typeof m.ph!=='string'||!Array.isArray(m.pl)||typeof m.hid!=='string'||!Number.isFinite(m.seq))return;if(this.st&&this.st.seq>m.seq&&this.st.qi===m.qi&&this.st.ph!=='closed')return;
   if(!stateOk(this.sv,m))return;if(this.me.hid!==m.hid){this.me.hid=m.hid;this.save()}
   const prevPh=this.st?.ph,prevQ=this.st?.qi,prevHold=!!this.st?.hold;this.st=m;
+  // the TV has a short drumroll before the answer lands: the phone waits for it too, so it never gives the answer away first
+  if(m.ph==='reveal'&&prevPh==='question'&&m.q&&m.q.type!=='word'){this.drumUntil=Date.now()+1900;clearTimeout(this.drumT);this.drumT=setTimeout(()=>this.render(),1950)}
   // new game (or Play again): forget anything remembered from the last one
   if(m.ph==='lobby'){this.picked={};this.cuts=null;this.pulled=null;this.ask5050=null;this.used5050={};this.betQ=null;this.myBet=null;this.wsel=null}
   const mp=(m.pl||[]).find(p=>p.id===this.id),hx=mp&&mp.h?10000:0;
@@ -6406,7 +6529,7 @@ const Player={
   clearInterval(this.timer);this.busy=false;
   const st=this.st,me=this.me,mp=st&&st.pl&&st.pl.find(p=>p.id===this.id),big=this.bigOn(mp),hd=`<div class="hd"><span>Room <b>${esc(urlRoom)}</b></span><span class="${this.conn?'':'off'}">${this.conn?(mp?`${face(mp.n,mp.m,'hm',st.teams&&this.okT(mp.tm)?TCOL[mp.tm]:undefined)}${esc(mp.n)}${mp.hat?' <i>in a paper hat</i>':''}`:''):'Connecting...'}</span><button class="aa" data-a="big" aria-pressed="${big}" aria-label="Bigger text">Aa</button></div>`;
   // view key: entrance animations only play when the screen actually changes, not on every state update
-  const vk=[!!st,st&&st.ph,st&&st.qi,st&&st.crk&&st.crk.st,st&&st.tb&&st.tb.st,st&&st.gm&&[st.gm.st,st.gm.k,st.gm.sub].join(),this.gr&&[this.gr.r,this.gr.done,performance.now()>=this.gr.go].join(),st&&st.fr&&st.fr.some(x=>x[0]===this.id),this.inRoom(),this.editing,this.other,st&&this.picked[st.qi]!=null,this.wantJoin,this.me.pk===urlRoom,this.pickM,this.sheet,this.wchange,this.pickT,this.me.tk===urlRoom,this.stab].join('|'),fresh=vk!==this._vk;this._vk=vk;
+  const vk=[!!st,st&&st.ph,Date.now()<(this.drumUntil||0),st&&st.qi,st&&st.crk&&st.crk.st,st&&st.tb&&st.tb.st,st&&st.gm&&[st.gm.st,st.gm.k,st.gm.sub].join(),this.gr&&[this.gr.r,this.gr.done,performance.now()>=this.gr.go].join(),st&&st.fr&&st.fr.some(x=>x[0]===this.id),this.inRoom(),this.editing,this.other,st&&this.picked[st.qi]!=null,this.wantJoin,this.me.pk===urlRoom,this.pickM,this.sheet,this.wchange,this.pickT,this.me.tk===urlRoom,this.stab].join('|'),fresh=vk!==this._vk;this._vk=vk;
   // tap guard: a tap in the first 400 ms after the screen changes is ignored (a shaky double tap must not land on the next screen)
   if(fresh)this.freshAt=performance.now();
   let b='',fx=null,rx=false,qm=false;
@@ -6460,6 +6583,7 @@ const Player={
      b=`${this.tbarHtml()}${this.badges(st,q)}<h2 class="qh" data-a="qx">${esc(q.q)}</h2>${ui}`;qm=true;
      const T=q.t*1000+(helper?10000:0);this.timer=setInterval(()=>this.tickBar(T),200);
     }
+   }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){b=`<div class="center drumw"><div><p class="kicker">Time's up</p><h1>And the answer is...</h1><p class="muted">Watch the TV</p></div></div>`
    }else if(st.ph==='reveal'||st.ph==='board'||st.ph==='bets'){
     const ok=res&&res.ok,pts=res?res.p:0;let msg='',cls='neu';
     if(q&&st.ph==='reveal'){
