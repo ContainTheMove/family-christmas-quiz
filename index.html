@@ -1041,6 +1041,12 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .lobby .lkick{font-family:var(--disp);font-style:italic;font-size:max(20px,3vh);color:var(--red);margin:0 0 .6vh}
 .mast .brand .yr{font-weight:inherit;color:var(--red)}
 @media(max-height:800px){.lobby .lkick{display:none}}
+/* lobby: a green tick beside everyone who has joined (a phone that has gone quiet loses it) */
+.chip:not(.wait) .cb::after{content:"";flex:none;width:1em;height:1em;margin-left:.1em;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat}
+.chip.new:not(.wait) .cb::after{animation:tickpop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
+.chip.off .cb::after{display:none}
+@keyframes tickpop{from{transform:scale(0)}}
+.rm .chip.new .cb::after{animation:none}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -1659,6 +1665,9 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .locked .lks:not(.in) h1{color:var(--mut)}
 .resw .rank{padding-top:18px;border-top:2px solid var(--ink)}
 .res.bad{border-bottom:0;padding-bottom:6px}
+/* lobby on the phone: the extra choices as one tidy column of equal buttons, set apart from the welcome */
+.inn .innb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,340px);margin:28px auto 0;padding-top:24px;border-top:1px solid var(--line,rgba(0,0,0,.18))}
+.inn .innb .btn{width:100%;justify-content:center;text-align:center;margin:0}
 /* ===== game shows (TV) ===== */
 .gs{row-gap:2.2vh}
 .gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
@@ -6430,9 +6439,9 @@ const Player={
      return`<button data-a="tsel" data-v="${i}" class="${on?'on':''}" style="--tc:${TCOL[i]};--tk:${TINK[i]}" aria-pressed="${on}"><span class="tnm">${esc(t)}</span><span class="tws">${ms.length?esc(andList(ms.length>4?[...ms.slice(0,3),(ms.length-3)+' more']:ms)):'Nobody yet'}</span></button>`}).join('')}</div>
     <button class="btn red big send" data-a="tok" ${sel==null?'disabled':''}>${sel==null?'Pick a team':'Join '+esc(st.teams[sel])}</button>`}
    else if(st.ph==='lobby'){FX.seen={};const mp=r.p||{};
-    b=`<div class="center inn"><div><div class="bav">${face(mp.n||me.n,mp.m)}</div><h1>You're in, ${esc(mp.n||me.n)}</h1><p class="muted">Eyes on the TV. The quiz starts soon. ${+st.pl.length} playing.</p>${mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}
+    b=`<div class="center inn"><div><div class="bav">${face(mp.n||me.n,mp.m)}</div><h1>You're in, ${esc(mp.n||me.n)}</h1><p class="muted">Eyes on the TV.<br>The quiz starts soon.</p>${mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}
     ${st.teams&&this.okT(mp.tm)?`<p class="myteam" style="--tc:${TCOL[mp.tm]};--tk:${TINK[mp.tm]}">${esc(st.teams[mp.tm])}</p>`:''}
-    <p style="margin-top:14px" class="row" ><button class="btn ghost sm" data-a="mcx">Change my mascot</button>${st.teams?'<button class="btn ghost sm" data-a="tchg">Change team</button>':''}<button class="btn ghost sm" data-a="change">Not ${esc(mp.n||me.n)}? Pick again</button></p>${sheetBtn}</div></div>`}
+    <div class="innb"><button class="btn ghost" data-a="mcx">Change my mascot</button>${st.teams?'<button class="btn ghost" data-a="tchg">Change my team</button>':''}<button class="btn ghost" data-a="change">Not ${esc(mp.n||me.n)}? Pick again</button></div></div></div>`}
    else if(st.ph==='round'){b=`<div class="center"><div><div class="kicker">Get ready</div><h1 style="margin-top:10px">${esc(q?.r||'')}</h1>${q&&q.rn?`<p class="qno">Round ${+q.rn} · ${+q.rQ} question${+q.rQ===1?'':'s'}</p>`:''}${Array.isArray(st.rp)&&st.rp.length?`<div class="prev"><p class="pvh">What's coming</p><ol>${st.rp.slice(0,8).map(x=>Array.isArray(x)?`<li><span class="rpi rp-${esc(String(x[0]))}" aria-hidden="true">${PREV_ICON[x[0]]||''}</span><span>${+x[1]>1?`<b>${+x[1]} ×</b> `:''}${esc(String(x[2]||''))}</span></li>`:'').join('')}</ol></div>`:''}${mp&&mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}</div></div>`}
    else if(st.ph==='question'&&q){
     const mine=this.picked[st.qi]??null,got=(st.got||[]).includes(this.id);
