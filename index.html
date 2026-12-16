@@ -4791,17 +4791,20 @@ const Spot={
   let r,u=null;for(const k of (this.sWay!=null?[qs[this.sWay]]:qs)){r=await this.api('GET','/search?type=track&limit=1&'+k);
    u=r.ok&&r.j&&r.j.tracks&&r.j.tracks.items&&r.j.tracks.items[0]?r.j.tracks.items[0].uri:null;if(r.ok){if(this.sWay==null)this.sWay=qs.indexOf(k);break}}if(u)this.tuneUri[k]=u;else this.sErr=r.ok?'no match':r.status;return u},
  // the setup test: one well-known song, found and played, so a problem shows quickly with its reason
- async testPlay(){this.sErr='';const pl=this.plUri();if(pl)return this.api('PUT','/me/player/play'+this.dq(),{context_uri:pl});let u=null;for(const[n,a]of SPOT_BG.slice(0,4)){u=await this.find(n,a);if(u)break}
-  if(!u)return{ok:false,status:'search',why:this.sErr};const r=await this.api('PUT','/me/player/play'+this.dq(),{uris:[u]});return r},
+ async testPlay(){this.sErr='';const pl=this.plUri();if(pl)return this.play({context_uri:pl});let u=null;for(const[n,a]of SPOT_BG.slice(0,4)){u=await this.find(n,a);if(u)break}
+  if(!u)return{ok:false,status:'search',why:this.sErr};const r=await this.play({uris:[u]});return r},
  // the background list: the host's own playlist, or 30 well-known Christmas songs found by name (shuffled)
  async bgList(){if(this.bg)return this.bg;const out=[];for(const[n,a]of SPOT_BG){const u=await this.find(n,a);if(u&&!out.includes(u))out.push(u)}
   for(let i=out.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[out[i],out[j]]=[out[j],out[i]]}return this.bg=out},
  dq(){return '?device_id='+encodeURIComponent(this.cfg.dev)},
+ // play, and if Spotify says the device isn't active (404), wake it by moving playback there, then try once more
+ async play(body){let r=await this.api('PUT','/me/player/play'+this.dq(),body);
+  if(r.status===404){await this.api('PUT','/me/player',{device_ids:[this.cfg.dev],play:false});await new Promise(z=>setTimeout(z,1200));r=await this.api('PUT','/me/player/play'+this.dq(),body)}return r},
  async vol(p){if(!this.volOk)return false;const r=await this.api('PUT','/me/player/volume?volume_percent='+p+'&device_id='+encodeURIComponent(this.cfg.dev));if(!r.ok){this.volOk=false;return false}return true},
  async pause(){await this.api('PUT','/me/player/pause'+this.dq())},
  async resume(){return this.api('PUT','/me/player/play'+this.dq())},
- async playBg(){const pl=this.plUri();if(pl){await this.api('PUT','/me/player/shuffle?state=true&device_id='+encodeURIComponent(this.cfg.dev));return this.api('PUT','/me/player/play'+this.dq(),{context_uri:pl})}
-  const l=await this.bgList();if(!l.length)return{ok:false,status:'search',why:this.sErr};return this.api('PUT','/me/player/play'+this.dq(),{uris:l})},
+ async playBg(){const pl=this.plUri();if(pl){await this.api('PUT','/me/player/shuffle?state=true&device_id='+encodeURIComponent(this.cfg.dev));return this.play({context_uri:pl})}
+  const l=await this.bgList();if(!l.length)return{ok:false,status:'search',why:this.sErr};return this.play({uris:l})},
  // a playlist link or URI pasted in setup
  plUri(){const m=String(this.cfg.pl||'').match(/playlist[/:]([A-Za-z0-9]{10,40})/);return m?'spotify:playlist:'+m[1]:''},
  // the host's screen asks for one of: bg (full), duck (quiet while answering), quiet (paused), tune:<n> (the real song for Name that tune)
@@ -4810,7 +4813,7 @@ const Spot={
   if(m==='quiet'){await this.pause();this.cur='paused';return}
   if(m==='duck'){if(!(await this.vol(22))){await this.pause();this.cur='paused'}return}
   if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
-   if(u){const r=await this.api('PUT','/me/player/play'+this.dq(),{uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.cur='tune';return}}
+   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.cur='tune';return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
   if(m==='bg'){let r;if(this.cur==='bg-paused'||(this.cur==='paused'&&this.last==='bg'))r=await this.resume();
    else if(this.cur!=='bg')r=await this.playBg();
