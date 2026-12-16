@@ -4786,10 +4786,12 @@ const Spot={
   return{ok:r.ok,status:r.status,j}},
  async devices(){const r=await this.api('GET','/me/player/devices');return r.ok&&r.j?r.j.devices||[]:[]},
  async find(name,artist){const k=name+'|'+artist;if(this.tuneUri[k])return this.tuneUri[k];
-  const r=await this.api('GET','/search?type=track&limit=1&market=from_token&q='+encodeURIComponent(`track:${name} artist:${artist}`));
-  const u=r.ok&&r.j&&r.j.tracks&&r.j.tracks.items&&r.j.tracks.items[0]?r.j.tracks.items[0].uri:null;if(u)this.tuneUri[k]=u;else this.sErr=r.ok?'no match':r.status;return u},
+  // three ways of asking, as Spotify's rules for personal apps keep changing: with the account's country, without it, and plain words
+  const qs=[`market=from_token&q=${encodeURIComponent(`track:${name} artist:${artist}`)}`,`q=${encodeURIComponent(`track:${name} artist:${artist}`)}`,`q=${encodeURIComponent(name+' '+artist)}`];
+  let r,u=null;for(const k of (this.sWay!=null?[qs[this.sWay]]:qs)){r=await this.api('GET','/search?type=track&limit=1&'+k);
+   u=r.ok&&r.j&&r.j.tracks&&r.j.tracks.items&&r.j.tracks.items[0]?r.j.tracks.items[0].uri:null;if(r.ok){if(this.sWay==null)this.sWay=qs.indexOf(k);break}}if(u)this.tuneUri[k]=u;else this.sErr=r.ok?'no match':r.status;return u},
  // the setup test: one well-known song, found and played, so a problem shows quickly with its reason
- async testPlay(){this.sErr='';let u=null;for(const[n,a]of SPOT_BG.slice(0,4)){u=await this.find(n,a);if(u)break}
+ async testPlay(){this.sErr='';const pl=this.plUri();if(pl)return this.api('PUT','/me/player/play'+this.dq(),{context_uri:pl});let u=null;for(const[n,a]of SPOT_BG.slice(0,4)){u=await this.find(n,a);if(u)break}
   if(!u)return{ok:false,status:'search',why:this.sErr};const r=await this.api('PUT','/me/player/play'+this.dq(),{uris:[u]});return r},
  // the background list: the host's own playlist, or 30 well-known Christmas songs found by name (shuffled)
  async bgList(){if(this.bg)return this.bg;const out=[];for(const[n,a]of SPOT_BG){const u=await this.find(n,a);if(u&&!out.includes(u))out.push(u)}
