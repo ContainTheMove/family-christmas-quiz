@@ -1087,6 +1087,51 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .qhide{padding:28px 0 8px;display:grid;gap:12px;justify-items:start}
 .qhide p{margin:0}
 .rehb{margin-left:.8em;padding:.2em .6em;font:800 .5em/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--paper);background:var(--red);vertical-align:middle;align-self:center}
+/* ---- setup, redesigned: one clear start, a pre-flight checklist, everything else one tap away with its state shown ---- */
+.setup2{max-width:980px;margin:0 auto;padding:10px 0 60px;display:grid;gap:34px}
+.setup2>.card.resume{margin:0}
+.hero{background:var(--card);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:clamp(26px,3vw,44px);display:grid;gap:18px;justify-items:start}
+.hero .kicker{margin:0}
+.hero h1{font-size:clamp(34px,3.4vw,54px);margin:0}
+.hero .chk{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px 30px;width:100%}
+.hero .chk li{display:flex;align-items:center;gap:12px;font-size:18px}
+.hero .chk li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--tk) center/70% no-repeat}
+.hero .chk li.ok::before{background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.hero .chk li.warn::before{background-color:var(--mus);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v8M12 18v.5' fill='none' stroke='%231d1a16' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.hero .chk li.warn .lnk{font-weight:700}
+.hero .btn.big{width:auto;min-width:min(100%,360px);margin-top:8px}
+.hero .hnote,.hero .hreh{margin:0;color:var(--ink2);font-size:16px}
+.hero .hreh{padding-top:14px;border-top:1px solid #1d1a1630;width:100%}
+.lnk{min-height:0;padding:0;background:none;border:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;text-align:left}
+.lnk:hover{color:var(--red)}
+.secs{border-top:2px solid var(--ink)}
+.sec{border-bottom:1px solid #1d1a1640}
+.sec>summary{list-style:none;display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) auto;align-items:baseline;gap:20px;padding:20px 4px;cursor:pointer}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translateY(-3px);transition:transform .2s;align-self:center}
+.sec[open]>summary::after{transform:rotate(-135deg)}
+.sec .st{font-family:var(--disp);font-weight:800;font-size:22px}
+.sec .ss{color:var(--ink2);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec[open] .ss{visibility:hidden}
+.sec>.sb{padding:4px 4px 30px;display:grid;gap:12px}
+.sec>.sb h3{font-size:20px;margin:14px 0 0}
+.sec>.sb .note{margin:0}
+.sec>.sb>.row{gap:16px;flex-wrap:wrap}
+@media(hover:hover){.sec>summary:hover .st{color:var(--red)}}
+@media(max-width:700px){.sec>summary{grid-template-columns:minmax(0,1fr) auto}.sec .ss{grid-column:1;grid-row:2}}
+/* setup panels: one even rhythm, so no button sits on an input and no note sits on a button */
+.setup2 .sb .spot,.setup2 .sb .famset{margin:0;padding:0;border:0;display:grid;gap:16px;justify-items:start}
+.setup2 .sb .spot>*,.setup2 .sb .famset>*{margin:0}
+.setup2 .sb .spot h3,.setup2 .sb .famset h3{display:none}
+.setup2 .sb input:not([type=checkbox]),.setup2 .sb select{width:100%}
+.setup2 .sb label{margin:0}
+.setup2 .sb .row{gap:12px;width:100%;align-items:center}
+.setup2 .sb .row>input{flex:1}
+.setup2 .sb .note{line-height:1.5}
+.setup2 .sb details summary{cursor:pointer}
+.setup2 .sb .sprow{margin:0;width:100%}
+.setup2 .sb label+input,.setup2 .sb label+select{margin-top:-8px}
+.setup2 .sb .famfile[open]{display:grid;gap:12px}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -5297,53 +5342,46 @@ const Host={
    const tl={mc:'Choice',tf:'True/false',num:'Closest',word:'Family says',who:Number.isInteger(x.ans)?"Who's this?":'Family vote'}[x.type]||x.type;
    return h+`<button class="qrow" data-a="edit" data-i="${i}"><span class="n">${this.isQ(x)?++qn:''}</span><span class="t">${esc(x.q)}${x.e?' '+esc(x.e):''}</span><span class="row" style="gap:4px">${x.ph&&!x.img?'<span class="tag nopic">Add a photo or it is skipped</span>':''}${x.img?'<span class="tag">Photo</span>':''}${x.w?'<span class="tag g">Wager</span>':''}${x.g?'<span class="tag g">Double</span>':''}<span class="tag">${tl}</span></span></button>`}).join('');
   const st=this.set;
+  const dev=P.has('dev'),sec=(k,t,sum,body)=>`<details class="sec" data-sec="${k}" ${dev||this.sec===k?'open':''}><summary><span class="st">${t}</span><span class="ss">${esc(sum)}</span></summary><div class="sb">${body}</div></details>`;
   $('#app').innerHTML=`<header class="mast"><span class="brand">${ROBIN}<span>The Smiths' Christmas Quiz <b class="yr">2026</b></span></span><span class="dl">Setting up <button class="btn ghost sm" data-a="home" style="margin-left:12px">Back</button></span></header>
-  <div class="stage"><div class="setup"><div class="lcol">
-   <div class="card">
-    ${this.resumeOffer?`<div class="card resume"><b>A quiz is in progress (room ${esc(this.resumeOffer.room)}).</b><p class="muted" style="margin:6px 0 10px">Resume it and phones reconnect automatically.</p><button class="btn red" data-a="resume">Resume quiz</button></div>`:''}
-    <div class="rehbox ${this.reh?'on':''}">${this.reh?`<b>Rehearsal quiz is on.</b><p class="note">Made-up practice questions in every format. Test the TV, phones and music as much as you like. Your real quiz is safe and hidden.</p><button class="btn red sm" data-a="reh">Back to the real quiz</button>`:`<b>Testing it out?</b><p class="note">Switch to the rehearsal quiz: practice questions in every format, so you never see the real answers.</p><button class="btn ghost sm" data-a="reh">Switch to the rehearsal quiz</button>`}</div>
-    <h2>Get ready</h2>
-    <p class="muted">${q.filter(x=>this.isQ(x)).length} questions are ready to go. Change anything you like on the right, then press <b>Open the room</b> and put this screen on the TV.</p>
-    <button class="btn ghost ${ls.get('fq-help',0)?'sm':''} howbtn" data-a="howto">${ls.get('fq-help',0)?'How to run the quiz':'New to this? How to run the quiz (1 minute read)'}</button>
-    <label><input type="checkbox" id="sTeams" ${st.teams?'checked':''} style="width:auto;margin-right:8px">Play in teams</label>
+  <div class="stage"><div class="setup2">
+       ${this.resumeOffer?`<div class="card resume"><b>A quiz is in progress (room ${esc(this.resumeOffer.room)}).</b><p class="muted" style="margin:6px 0 10px">Resume it and phones reconnect automatically.</p><button class="btn red" data-a="resume">Resume quiz</button></div>`:''}
+   <section class="hero">
+    <p class="kicker">${this.reh?'Rehearsal quiz (practice questions)':'Ready when you are'}</p>
+    <h1>${q.filter(x=>this.isQ(x)).length} questions, ${st.roster.length} players</h1>
+    <ul class="chk">${[[1,'qs',this.reh?'Practice questions loaded':'Real questions loaded'],[Fam.has()?1:0,'photos',Fam.has()?'Family photos on':'Family photos locked: type the password'],[Spot.on?1:0,'music',Spot.on?'Spotify connected':'Spotify not connected: built-in music instead'],[2,'players',st.roster.length+' players: check the names'],[2,'game',(st.teams?st.teamNames.length+' teams':'No teams')+(st.gold?', golden bauble on':'')]].map(([ok,k,t])=>`<li class="${ok===1?'ok':ok===0?'warn':'info'}"><button class="lnk" data-a="sec" data-k="${k}">${t}</button></li>`).join('')}</ul>
+    <button class="btn red big" data-a="open">Open the room</button>
+    <p class="hnote">Put this screen on the TV, then everyone scans the code. <button class="lnk" data-a="howto">How it works</button></p>
+    <p class="hreh">${this.reh?'<b>Rehearsal is on.</b> Your real quiz is safe and hidden. <button class="lnk" data-a="reh">Back to the real quiz</button>':'Just testing? <button class="lnk" data-a="reh">Use the rehearsal quiz</button> so you never see the real answers.'}</p>
+   </section>
+   <div class="secs">
+    ${sec('players','Players',st.roster.map(r=>r.n).filter(Boolean).join(', '),`<div class="fam">    <p class="note">Phones show these as big buttons, so nobody has to type. Tap Extra help for anyone who would like it: 10 extra seconds and a 50:50 each round. It never shows on the TV. You can also switch it on or off in More, then Players.</p>
+    <div class="froster">${st.roster.map((r,i)=>`<div class="fr"><button class="fav" data-a="rmc" data-i="${i}" title="Default mascot: tap to change" aria-label="Change ${esc(r.n)}'s mascot">${face(r.n||'?',r.m)}</button><input class="rn" data-i="${i}" value="${esc(r.n)}" maxlength="18" aria-label="Name ${i+1}"><button class="hbtn ${r.h?'on':''}" data-a="rhelp" data-i="${i}" aria-pressed="${r.h?'true':'false'}" title="Extra help: 10 extra seconds and a 50:50 each round">Extra help</button><button class="btn ghost sm fx" data-a="rdel" data-i="${i}" aria-label="Remove ${esc(r.n)}">✕</button></div>`).join('')}</div>
+    <div class="row" style="margin-top:8px">${st.roster.length<16?'<button class="btn ghost sm" data-a="radd">Add a name</button>':''}<button class="btn ghost sm" data-a="rreset">Reset names</button></div>
+</div>`)}
+    ${sec('music','Sound and music',[st.sound?'Sound effects on':'Sound effects off',Spot.on?'Spotify':st.music?'Built-in music':'No music'].join(', '),`    <label><input type="checkbox" id="sSound" ${st.sound?'checked':''} style="width:auto;margin-right:8px">Sound effects</label>
+    <label><input type="checkbox" id="sMusic" ${st.music?'checked':''} style="width:auto;margin-right:8px">Quiet festive music while people answer</label>
+    <p class="note">Music pauses by itself on "Name that tune" questions, and their clock waits until you press <b>Start the clock</b>, so you have time to start the clip.</p>
+${Spot.html()}`)}
+    ${sec('photos','Family photos',Fam.has()?Fam.list.length+' photos on':'Locked: type the password to use them',`${Fam.html()}`)}
+    ${sec('game','Game options',[st.teams?'Teams':'No teams',st.gold?'golden bauble on':'golden bauble off'].join(', '),`    <label><input type="checkbox" id="sTeams" ${st.teams?'checked':''} style="width:auto;margin-right:8px">Play in teams</label>
     <div id="tnames" class="${st.teams?'':'hide'}">${st.teamNames.map((n,i)=>`<div class="tnr"><i class="tsw" style="background:${TCOL[i]}"></i><input class="tn" data-i="${i}" value="${esc(n)}" maxlength="24" aria-label="Team ${i+1} name"></div>`).join('')}
      <div class="row" style="margin-top:6px">${st.teamNames.length<6?'<button class="btn ghost sm" data-a="tadd">Add team</button>':''}${st.teamNames.length>2?'<button class="btn ghost sm" data-a="tdel">Remove last</button>':''}</div>
      <p class="note">Everyone still scores on their own, and a team's score is the average of its players, so a team of 4 can beat a team of 5. Players pick a team on their phone after their mascot. You can move anyone in the lobby (tap their team) or later in More, then Players. Catch-up rounds, bets and party game prizes stay individual and count towards the team average.</p></div>
-    <label><input type="checkbox" id="sSound" ${st.sound?'checked':''} style="width:auto;margin-right:8px">Sound effects</label>
-    <label><input type="checkbox" id="sMusic" ${st.music?'checked':''} style="width:auto;margin-right:8px">Quiet festive music while people answer</label>
-    <p class="note">Music pauses by itself on "Name that tune" questions, and their clock waits until you press <b>Start the clock</b>, so you have time to start the clip.</p>
-    ${Spot.html()}
-    ${Fam.html()}
     <label><input type="checkbox" id="sGold" ${st.gold?'checked':''} style="width:auto;margin-right:8px">Golden bauble: one secret question is worth triple</label>
-    <details class="adv"><summary>Advanced</summary>
+<h3>Sudden death</h3>    <p class="note">If two people tie for first, they face off with no typing: a blind stopwatch. Each presses the big button on their phone when they think ${TB_S} seconds have passed, with no clock to see. Closest wins. Phones time it themselves, so a slow connection makes no difference.</p>
+`)}
+    ${sec('qs','Questions',this.reh?'Practice questions':'Hidden, so you are not spoiled',`<div class="row" style="justify-content:space-between;align-items:center"><p class="note">Tip: add your own family questions. "Family vote" questions use everyone's names as the answers automatically.</p><div class="row"><button class="btn ghost sm" data-a="new">Add question</button><button class="btn ghost sm" data-a="io">Save / load</button><button class="btn ghost sm" data-a="reset">Reset to sample</button></div></div>${!this.reh&&!this.showQ?`<div class="qhide"><p class="muted">The questions are hidden so you don't spoil the answers for yourself.</p><button class="btn ghost sm" data-a="showq">Show the questions (spoilers)</button></div>`:`<div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}</div>`}${this.reh||this.showQ?`<div class="cues"><h3>Name that tune cue sheet</h3>    <p class="note">For your eyes only: queue these up on your phone or speaker. The TV just says "Host: play clip 1" and so on. This list is also on your remote, never on the TV.</p>
+    <ol class="tl">${NAME_THAT_TUNE.map(t=>`<li><b>Clip ${t.clip}</b><span>${esc(t.song)}<small>${esc(t.artist)}</small></span></li>`).join('')}</ol>
+</div>`:''}`)}
+    ${sec('adv','Connection','Only if phones cannot connect',`    
      <label for="sBroker">Connection server</label>
      <select id="sBroker">${BROKERS.map((b,i)=>`<option value="${i}" ${i==st.broker?'selected':''}>${esc(b.n)}</option>`).join('')}</select>
-     <p class="note">Only switch if no phones can connect. Close the room first, then open it again.</p></details>
-    <div style="margin-top:18px"><button class="btn red big" data-a="open">Open the room</button></div>
-    <p class="note" style="margin-top:10px">Tip: once the room is open, press More, then Remote, and scan it with your own phone to run the quiz from the sofa.</p>
-   </div>
-   <div class="card fam">
-    <h2>Family names</h2>
-    <p class="note">Phones show these as big buttons, so nobody has to type. Tap Extra help for anyone who would like it: 10 extra seconds and a 50:50 each round. It never shows on the TV. You can also switch it on or off in More, then Players.</p>
-    <div class="froster">${st.roster.map((r,i)=>`<div class="fr"><button class="fav" data-a="rmc" data-i="${i}" title="Default mascot: tap to change" aria-label="Change ${esc(r.n)}'s mascot">${face(r.n||'?',r.m)}</button><input class="rn" data-i="${i}" value="${esc(r.n)}" maxlength="18" aria-label="Name ${i+1}"><button class="hbtn ${r.h?'on':''}" data-a="rhelp" data-i="${i}" aria-pressed="${r.h?'true':'false'}" title="Extra help: 10 extra seconds and a 50:50 each round">Extra help</button><button class="btn ghost sm fx" data-a="rdel" data-i="${i}" aria-label="Remove ${esc(r.n)}">✕</button></div>`).join('')}</div>
-    <div class="row" style="margin-top:8px">${st.roster.length<16?'<button class="btn ghost sm" data-a="radd">Add a name</button>':''}<button class="btn ghost sm" data-a="rreset">Reset names</button></div>
-   </div>
-   <div class="card fam cues">
-    <h2>Name that tune cue sheet</h2>
-    <p class="note">For your eyes only: queue these up on your phone or speaker. The TV just says "Host: play clip 1" and so on. This list is also on your remote, never on the TV.</p>
-    <ol class="tl">${NAME_THAT_TUNE.map(t=>`<li><b>Clip ${t.clip}</b><span>${esc(t.song)}<small>${esc(t.artist)}</small></span></li>`).join('')}</ol>
-   </div>
-   <div class="card fam">
-    <h2>Sudden death</h2>
-    <p class="note">If two people tie for first, they face off with no typing: a blind stopwatch. Each presses the big button on their phone when they think ${TB_S} seconds have passed, with no clock to see. Closest wins. Phones time it themselves, so a slow connection makes no difference.</p>
-   </div></div>
-   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2>Questions</h2>
-     <div class="row"><button class="btn ghost sm" data-a="new">Add question</button><button class="btn ghost sm" data-a="io">Save / load</button><button class="btn ghost sm" data-a="reset">Reset to sample</button></div></div>
-    <p class="note">Tip: add your own family questions. "Family vote" questions use everyone's names as the answers automatically.</p>
-    ${!this.reh&&!this.showQ?`<div class="qhide"><p class="muted">The questions are hidden so you don't spoil the answers for yourself.</p><button class="btn ghost sm" data-a="showq">Show the questions (spoilers)</button></div>`:`<div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}</div>`}
+     <p class="note">Only switch if no phones can connect. Close the room first, then open it again.</p>
+`)}
    </div>
   </div></div><div id="modal"></div>`;
+  document.querySelectorAll('.sec').forEach(d=>d.addEventListener('toggle',()=>{if(P.has('dev'))return;if(d.open){this.sec=d.dataset.sec;document.querySelectorAll('.sec').forEach(o=>{if(o!==d)o.open=false})}else if(this.sec===d.dataset.sec)this.sec=null}));
   $('#sTeams').onchange=e=>{st.teams=e.target.checked;this.saveSet();this.renderSetup()};
   $('#sSound').onchange=e=>{st.sound=Snd.on=e.target.checked;this.saveSet()};
   $('#sMusic').onchange=e=>{st.music=e.target.checked;this.saveSet()};
@@ -6069,6 +6107,7 @@ const Host={
   if(a==='dup'){this.grab(true);this.quiz.splice(this.edit+1,0,JSON.parse(JSON.stringify(this.draft)));this.saveQuiz();this.renderSetup();return}
   if(a==='up'||a==='down'){const i=this.edit,j=a==='up'?i-1:i+1;if(j<0||j>=this.quiz.length)return;if(!this.grab())return;this.quiz[i]=this.draft;[this.quiz[i],this.quiz[j]]=[this.quiz[j],this.quiz[i]];this.saveQuiz();this.renderSetup();this.editor(j);return}
   if(a==='imgdel'){delete this.draft.img;$('#eImgP').innerHTML='';b.remove();return}
+  if(a==='sec'){this.sec=b.dataset.k;this.renderSetup();const d=document.querySelector(`.sec[data-sec="${this.sec}"]`);if(d)d.scrollIntoView({block:'start',behavior:'smooth'});return}
   if(a==='showq'){this.showQ=true;this.renderSetup();return}
   if(a==='reh'){this.reh=!this.reh;ls.set('fq-reh',this.reh?1:0);ls.del('fq-host');this.resumeOffer=null;this.showQ=P.has('dev');this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));toast(this.reh?'Rehearsal quiz on':'Real quiz back');this.renderSetup();return}
   if(a==='reset'){if(b.dataset.sure){this.quiz=JSON.parse(JSON.stringify(SAMPLE));this.saveQuiz();this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to replace all';}return}
@@ -7087,7 +7126,7 @@ if(!MQTT){ $('#app').innerHTML='<div class="center"><div><h2>Could not load</h2>
 // the room is encrypted with WebCrypto, which browsers only allow on https:// (or localhost)
 else if(!(window.crypto&&crypto.subtle)){ $('#app').innerHTML='<div class="center"><div><h2>Open the secure link</h2><p class="muted">This page needs an address starting with https://. Scan the QR code on the TV again.</p></div></div>'}
 else if(P.get('state')==='fqspot'&&(P.get('code')||P.get('error'))){const code=P.get('code');history.replaceState(null,'',location.pathname);
- (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
+ (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.sec='music';Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
 else if(urlRoom&&P.get('k'))Remote.init();
 else if(urlRoom)Player.init();
 else if(P.has('host'))Host.init();
