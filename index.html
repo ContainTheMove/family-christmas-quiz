@@ -1850,6 +1850,21 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .famend h1{font-size:min(6.2vw,11vh);font-weight:900;letter-spacing:-.03em;line-height:.95}
 .famend .efam{height:100%}
 @media(max-width:860px){.lobby.fam>.lside{width:100%;min-height:50vh}.famend{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}}
+/* ---- photo reveals (TV only): the picture starts hidden and shows itself over the answer time ---- */
+.rvw{position:relative;display:inline-block;overflow:hidden;line-height:0;vertical-align:top;max-width:100%}
+.media .rvw:has(img.photo){transform:rotate(-1deg);border:10px solid var(--card);outline:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.media .rvw:not(:has(img.photo)){border:1px solid var(--ink)}
+.rvw img,.media .rvw img.photo{border:0;outline:0;box-shadow:none;transform:none;will-change:transform,filter}
+.rvc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.rvc[hidden]{display:none}
+.rvt{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);perspective:900px}
+.rvt i{display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:900;font-size:max(16px,3vh);line-height:1;color:var(--paper);border:1px solid var(--card);transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .6s}
+.rvt i.c0{background:var(--red)}.rvt i.c1{background:var(--green)}.rvt i.c2{background:var(--mus);color:var(--ink)}.rvt i.c3{background:var(--ink)}
+.rvt i.off{transform:rotateY(90deg);opacity:0}
+.rvs{position:absolute;inset:0}
+.rm .rvt i{transition:opacity .4s}
+.rvhint{margin:1.6vh 0 0;font-weight:700;font-size:var(--ess);line-height:1.2;color:var(--ink);text-align:center}
+.rvhint::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.5em;border-radius:50%;background:var(--red);vertical-align:.08em}
 
 </style>
 </head>
@@ -4741,7 +4756,7 @@ const SPOT_BG=[['Merry Xmas Everybody','Slade'],['Fairytale of New York','The Po
  ['Last Christmas','Ariana Grande'],['Merry Christmas','Ed Sheeran'],['Walking in the Air','Aled Jones'],['Happy Xmas (War Is Over)','John Lennon']];
 const Spot={
  tok:null,cfg:null,mode:'',busy:false,volOk:true,bg:null,tuneUri:{},err:'',
- load(){this.cfg=Object.assign({cid:'',dev:'',devName:'',pl:'',on:true},ls.get('fq-spot',{}));this.tok=ls.get('fq-spot-tok',null);return this},
+ load(){this.cfg=Object.assign({cid:'',dev:'',devName:'',pl:'',on:true},ls.get('fq-spot',{}));if(!this.cfg.cid)this.cfg.cid='4e2c0b8b044f4c38a222049dbb0fa7a7';this.tok=ls.get('fq-spot-tok',null);return this},
  save(){ls.set('fq-spot',this.cfg)},
  get on(){return !!(this.cfg&&this.cfg.on&&this.cfg.cid&&this.tok&&this.cfg.dev)},
  get linked(){return !!(this.cfg&&this.cfg.cid&&this.tok)},
@@ -4839,6 +4854,40 @@ const Fam={list:[],order:[],cur:0,last:{},err:'',busy:false,
   :`<p class="note">Type the family password to show your family photos on the TV. You only need to do this once on this computer.</p><div class="row"><input id="famPw" type="password" autocomplete="off" placeholder="Family password" style="flex:1"><button class="btn sm" data-a="famOn" ${this.busy?'disabled':''}>${this.busy?'Unlocking...':'Unlock photos'}</button></div>${this.err?`<p class="note warn">${esc(this.err)}</p>`:''}<details class="famfile"><summary>Opening the quiz from a saved file?</summary><p class="note">Choose the family.pack file, then type the password above and press Unlock.</p><input id="famFile" type="file" accept=".pack,application/octet-stream"></details>`}</div>`}
 };
 setInterval(()=>Fam.tick(),500);
+// Photo reveals: a question's picture starts hidden on the TV and shows itself over the answer time, so knowing it
+// early pays (see the scoring in Host.reveal). Five styles; a question's "rv" picks one, "none" shows it straight away,
+// and without "rv" each photo question gets one of the five (never the same as the photo question before it).
+const RV={types:['blur','pixel','tiles','zoom','spot'],
+ name:{blur:'Out of focus',pixel:'Pixel by pixel',tiles:'Puzzle pieces',zoom:'Zooming out',spot:'Spotlight'},
+ // the style a question uses ('' for none). Random styles are fixed per question number so a re-render never changes them
+ kind(q,qi,quiz){if(!q||!q.img||q.rv==='none')return'';if(this.types.includes(q.rv))return q.rv;
+  const h=k=>{let x=(k+1)*2654435761%4294967296;return(x>>>8)%this.types.length};
+  // step back to the previous photo question with no style set, so two in a row never match
+  let prev='';if(Array.isArray(quiz))for(let j=qi-1;j>=0;j--){const p=quiz[j];if(p&&p.img&&p.rv!=='none'){prev=this.types.includes(p.rv)?p.rv:this.types[h(j)];break}}
+  let i=h(qi);if(this.types[i]===prev)i=(i+1)%this.types.length;return this.types[i]},
+ seed(qi){return((qi+1)*9301+49297)%233280/233280},
+ // the picture wrapped for its reveal. t0 is when the clock started (null while it waits), dur the answer time in ms
+ wrap(img,k,qi,t0,dur){if(!k)return img;const sd=this.seed(qi);let inner='';
+  if(k==='pixel')inner='<canvas class="rvc"></canvas>';
+  else if(k==='tiles'){const o=[...Array(20).keys()];let r=sd;for(let i=o.length-1;i>0;i--){r=(r*9301+49297)%233280/233280;const j=Math.floor(r*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+   inner=`<div class="rvt">${o.map((n,i)=>`<i data-n="${n}" class="c${(i+Math.floor(i/5))%4}">${i+1}</i>`).join('')}</div>`}
+  else if(k==='spot')inner='<div class="rvs"></div>';
+  return`<span class="rvw rv-${k}" data-rv="${k}" data-sd="${sd.toFixed(4)}" ${t0?`data-t0="${t0}"`:''} data-dur="${dur}">${img}${inner}</span>`},
+ // how far through: 0 hidden, 1 fully shown (at 80% of the time, so the last few seconds show the whole photo)
+ prog(el){const t0=+el.dataset.t0;if(!t0)return 0;return Math.max(0,Math.min(1,(Date.now()-t0)/(+el.dataset.dur*.8)))},
+ tick(){for(const el of document.querySelectorAll('.rvw[data-rv]')){const k=el.dataset.rv,p=this.prog(el),sd=+el.dataset.sd,im=el.querySelector('img');if(!im)continue;
+  const w=el.clientWidth||400,h=el.clientHeight||300;
+  if(k==='blur'){const b=w*.07*Math.pow(1-p,1.4);im.style.filter=b>.3?`blur(${b.toFixed(1)}px)`:'';im.style.transform=b>.3?'scale(1.08)':''}
+  else if(k==='zoom'){const s=1+7*Math.pow(1-p,2);im.style.transformOrigin=`${(25+50*sd).toFixed(0)}% ${(25+50*((sd*7)%1)).toFixed(0)}%`;im.style.transform=s>1.001?`scale(${s.toFixed(3)})`:''}
+  else if(k==='pixel'){const c=el.querySelector('canvas');if(!c)continue;const L=[5,8,12,18,26,38,56,80],i=Math.floor(p*L.length);
+   if(i>=L.length){c.hidden=true;continue}c.hidden=false;if(!im.complete||!im.naturalWidth)continue;const bw=L[i],bh=Math.max(1,Math.round(bw*im.naturalHeight/im.naturalWidth));
+   if(c.width!==bw||c.height!==bh||!c.dataset.ok){c.width=bw;c.height=bh;c.getContext('2d').drawImage(im,0,0,bw,bh);c.dataset.ok=1}}
+  else if(k==='tiles'){const ts=el.querySelectorAll('.rvt i'),n=ts.length,hide=Math.ceil(n*(1-p));ts.forEach(t=>t.classList.toggle('off',+t.dataset.n>=hide))}
+  else if(k==='spot'){const s=el.querySelector('.rvs');if(!s)continue;const t=(Date.now()-(+el.dataset.t0||Date.now()))/1000,d=Math.hypot(w,h),r=d*(.09+1.05*p*p);
+   const x=50+32*Math.sin(t*.8+sd*6),y=50+28*Math.sin(t*1.1+sd*11);s.style.display=p>=1?'none':'';
+   s.style.background=`radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, transparent ${r.toFixed(0)}px, rgba(28,22,18,.97) ${(r+2).toFixed(0)}px)`}}}
+};
+setInterval(()=>RV.tick(),80);
 // ---------- mascots: twenty linocut-style Christmas characters, one per player (their counter on the TV and phone) ----------
 // Flat print: warm black ink, paper and the three spot inks. Each sits on a tinted badge and is drawn to read at 40px.
 // Bodies are clipped to the badge; hats, ears and antlers break out of it.
@@ -5065,7 +5114,7 @@ const Host={
    const q={r:str(x.r,50).trim()||'Round',type:x.type,q:str(x.q,220).trim(),t:Math.max(5,Math.min(120,parseInt(x.t,10)||20))};if(!q.q)continue;
    for(const k of ['e','cue','f'])if(str(x[k],240))q[k]=str(x[k],k==='e'?40:k==='cue'?60:240);
    if(typeof x.img==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(x.img))q.img=x.img;
-   if(x.g)q.g=1;if(x.w)q.w=1;if(x.ph)q.ph=1;if(x.hold===1||x.hold===0)q.hold=x.hold;if(MODS[x.m])q.m=x.m;
+   if(['blur','pixel','tiles','zoom','spot','none'].includes(x.rv))q.rv=x.rv;if(x.g)q.g=1;if(x.w)q.w=1;if(x.ph)q.ph=1;if(x.hold===1||x.hold===0)q.hold=x.hold;if(MODS[x.m])q.m=x.m;
    if(x.type==='mc'){const o=(Array.isArray(x.o)?x.o:[]).map(v=>str(String(v??''),70).trim()).filter(Boolean).slice(0,6);if(o.length<2)continue;q.o=o;const a=parseInt(x.a,10);q.a=a>=0&&a<o.length?a:0}
    else if(x.type==='tf'){q.o=['True','False'];q.a=x.a===1||x.a==='1'?1:0}
    else if(x.type==='num'){const a=Number(x.a);if(x.a===null||x.a===''||!isFinite(a))continue;q.a=a;
@@ -5221,6 +5270,8 @@ const Host={
    <label for="eImg">Picture (optional, shown on the TV)</label>
    <div class="row"><input id="eImg" type="file" accept="image/*" style="flex:1">${x.img?'<button class="btn ghost sm" data-a="imgdel">Remove picture</button>':''}</div>
    <div id="eImgP" style="margin-top:6px">${x.img?`<img src="${x.img}" style="max-height:120px;border-radius:10px">`:''}</div>
+   <label for="eRv">How the picture appears while people answer</label><select id="eRv">${[['','Surprise me (a different reveal each time)'],['blur','Out of focus, then sharpens'],['pixel','Big pixels, then sharpens'],['tiles','Puzzle pieces flip away'],['zoom','Zoomed in, then pulls out'],['spot','A spotlight that grows'],['none','Show it straight away']].map(([v,t])=>`<option value="${v}" ${(x.rv||'')===v?'selected':''}>${t}</option>`).join('')}</select>
+   <p class="note">Hidden pictures reward quick answers: a right answer scores up to 1,000 while the picture is still hidden, down to 200 at the last second.</p>
    <label style="margin-top:12px"><input type="checkbox" id="eG" ${x.g?'checked':''} style="width:auto;margin-right:8px">Double points (golden question)</label>
    <label><input type="checkbox" id="eW8" ${x.w?'checked':''} style="width:auto;margin-right:8px">Wager question: everyone bets up to a quarter of the leader's score first (best as the very last question)</label>
    </div>
@@ -5272,7 +5323,7 @@ const Host={
   if(d.type==='crk'){const j=$('#eJ'),pp=$('#eP');const jv=j?j.value.trim():d.j||'',pv=pp?pp.value.trim():d.p||'';if(soft){d.j=jv;d.p=pv;return true}for(const k of Object.keys(d))if(k!=='type')delete d[k];d.q='Christmas cracker';
    if(!soft&&jv&&!pv){toast('Add the punchline too');return false}if(jv&&pv){d.j=jv;d.p=pv}return true}
   d.r=$('#eR').value.trim()||'Round';d.q=$('#eQ').value.trim();d.t=Math.max(5,Math.min(120,parseInt($('#eTime').value,10)||20));
-  d.e=$('#eE').value.trim();d.cue=$('#eCue').value.trim();d.f=$('#eF').value.trim();d.g=$('#eG').checked?1:0;d.w=$('#eW8').checked?1:0;d.m=$('#eM').value;
+  d.e=$('#eE').value.trim();d.cue=$('#eCue').value.trim();d.f=$('#eF').value.trim();d.g=$('#eG').checked?1:0;d.w=$('#eW8').checked?1:0;d.m=$('#eM').value;{const rv=($('#eRv')||{}).value;if(rv)d.rv=rv;else delete d.rv}
   {const h=$('#eHold').checked;delete d.hold;if(h!==this.isHold(d))d.hold=h?1:0;else if(h&&!/\bclip\b/i.test(d.cue))d.hold=1}
   const r=document.querySelector('input[name=eA]:checked');
   if(d.type==='tf'){d.o=['True','False'];d.a=r?+r.value:0}
@@ -5575,8 +5626,8 @@ const Host={
   if(!this.conn&&this.openAt&&Date.now()-this.openAt>15000){const el=$('#cst');const t='Not connected: check the internet';if(el&&el.textContent!==t){el.textContent=t;el.classList.add('bad')}}
  },
  // a picture beside answer tiles gets whatever height is left between the question and the button bar (less any fun fact)
- fitPhoto(){const im=$('.qwrap.photo .media img.photo'),bar=$('.bar');if(!im||!bar)return;im.style.maxHeight='';const m=im.parentElement,f=m.querySelector('.fact'),g=m.querySelector('.got,.hold');
-  const top=m.getBoundingClientRect().top,room=bar.getBoundingClientRect().top-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
+ fitPhoto(){const im=$('.qwrap.photo .media img.photo'),bar=$('.bar');if(!im||!bar)return;im.style.maxHeight='';const m=im.closest('.media')||im.parentElement,f=m.querySelector('.fact'),g=m.querySelector('.got,.hold');
+  const top=m.getBoundingClientRect().top,room=bar.getBoundingClientRect().top-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
   // a name on a "Who's this?" tile is never cut off: if a long name does not fit its tile, its text gets smaller until it does
  fitNames(){for(const t of document.querySelectorAll('.tiles .tile .tx')){t.style.fontSize='';let f=1;while(t.scrollWidth>t.clientWidth+1&&f>.6){f-=.05;t.style.fontSize=f+'em'}}},
  canUndo(){const S=this.S,u=S&&S.undo;return !!u&&S.phase==='reveal'&&u.qi===S.qi&&Date.now()<u.until},
@@ -5819,13 +5870,15 @@ const Host={
   // "Oops, go back": for 10 seconds the host can undo this reveal (answers, time left and scores as they were)
   S.undo={until:Date.now()+10000,at:Date.now(),qi:S.qi,ans:JSON.parse(JSON.stringify(S.ans)),pl:JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(S.players).map(([id,p])=>[id,{score:p.score,streak:p.streak,last:p.last}]))))};
   S.phase='reveal';const md=this.mod(q),gold=S.gold===S.qi&&!q.w;S.goldHit=gold;
+  // a photo that reveals itself: an early right answer (photo still hidden) is worth up to 1,000, a last-second one 200
+  const rk=RV.kind(this.quiz[S.qi],S.qi,this.quiz);
   const mult=(q.g?2:1)*(md==='double'?2:1)*(gold?3:1),cm=id=>md==='catch'&&Array.isArray(S.cu)&&S.cu.includes(id)?1.5:1;
   const ents=Object.entries(S.ans);
   for(const p of Object.values(S.players))p.last={qi:S.qi,pts:0,ok:false};
   const right=q.type==='who'?S.whoAns:q.a;
   if(q.type==='mc'||q.type==='tf'||(q.type==='who'&&S.whoAns>=0)){
    for(const[id,x]of ents){const p=S.players[id];if(!p)continue;
-    if(x.a===right){p.streak++;const sp=Math.max(0,1-x.ms/(S.qEnd-S.qStart+(p.help?10000:0)));let pts=Math.round((md==='speed'?300+700*sp:500+500*sp)*mult*cm(id));const bonus=Math.min(p.streak-1,3)*100;pts+=bonus;p.score+=pts;p.last={qi:S.qi,pts,ok:true}}
+    if(x.a===right){p.streak++;const sp=Math.max(0,1-x.ms/(S.qEnd-S.qStart+(p.help?10000:0)));let pts=Math.round((rk?200+800*sp:md==='speed'?300+700*sp:500+500*sp)*mult*cm(id));const bonus=Math.min(p.streak-1,3)*100;pts+=bonus;p.score+=pts;p.last={qi:S.qi,pts,ok:true}}
     else p.streak=0}
    for(const[id,p]of Object.entries(S.players))if(!S.ans[id])p.streak=0;
   }else if(q.type==='word'){
@@ -5981,7 +6034,8 @@ const Host={
    let mid='';
    // any picture with answer tiles: picture on the left, answers on the right, so every answer fits above the bar
    const photo=!!(q.img&&opts);
-   if(q.img)mid=`<img src="${q.img}" alt="" class="${photo?'photo':''}">`;else if(q.e)mid=`<div class="emo">${esc(q.e)}</div>`;
+   const rk=rv?'':RV.kind(this.quiz[S.qi],S.qi,this.quiz);
+   if(q.img)mid=RV.wrap(`<img src="${q.img}" alt="" class="${photo?'photo':''}">`,rk,S.qi,S.hold?null:S.qStart,S.hold?q.t*1000:S.qEnd-S.qStart)+(q.img&&rk?'<p class="rvhint">Answer early for more points</p>':'');else if(q.e)mid=`<div class="emo">${esc(q.e)}</div>`;
    // closest wins: the answer, big, with who was spot on and who was close (the tiles below are the number line)
    if(isNum&&rv){const by=d=>Object.entries(S.ans).filter(([id,x])=>Math.abs(x.a-q.ai)===d&&S.players[id]).map(([id])=>S.players[id]),sp=by(0),cl=by(1),row=(l,ps,pts)=>ps.length?`<div><span class="nn">${l}</span><span class="nf">${ps.slice(0,6).map(p=>this.pf(p)).join('')}</span><span class="nv">${esc(andList(ps.map(p=>p.name)))}</span></div>`:'';
     mid=`<div class="numrev"><div class="numans" id="numans">${esc(fmtA(q.a,q.q))}</div><div class="near">${row('Spot on',sp)}${row('Close',cl)}${sp.length+cl.length?'':`<div><span class="nn">${Object.keys(S.ans).length?'Nobody was close this time':'No guesses'}</span></div>`}</div></div>`}
