@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f3ead7">
+<title>Your 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3ead7;--ink:#1d1a16;--mute:#5d564b;--line:#d9ccb2;--green:#1f5a3a;--greent:#dfe9df;
+  --disp:"Fraunces",Georgia,serif;--body:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:20px/1.45 var(--body)}
+main{max-width:560px;margin:0 auto;padding:20px 22px calc(36px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+h1{font:800 40px/1.1 var(--disp);margin:0 0 18px;letter-spacing:-.01em}
+h2{font:700 29px/1.2 var(--disp);margin:0 0 12px}
+p{margin:0 0 16px}
+.hint{color:var(--mute);font-size:18px;margin:0 0 26px}
+.top{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:8px}
+.back{background:none;border:0;font:600 18px var(--body);color:var(--green);padding:10px 10px 10px 0;cursor:pointer}
+.count{font-size:16px;color:var(--mute);font-weight:600}
+.prog{height:6px;background:var(--line);border-radius:3px;margin:0 0 28px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .3s}
+label.f{display:block;font-weight:700;font-size:18px;margin:0 0 8px}
+.field{margin:0 0 24px}
+input[type=text],textarea{width:100%;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:16px;font:20px/1.4 var(--body);-webkit-appearance:none}
+textarea{min-height:120px;resize:none}
+input::placeholder,textarea::placeholder{color:#a39a8a}
+input:focus,textarea:focus{outline:none;border-color:var(--green)}
+.grow{flex:1;min-height:20px}
+.btn{display:block;width:100%;min-height:62px;border:0;border-radius:16px;background:var(--green);color:#fff;font:700 22px var(--body);cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.second{background:transparent;color:var(--green);border:2px solid var(--green);margin-top:12px;min-height:56px;font-size:19px}
+.err{display:none;background:#fbe4df;color:#8a1f15;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:18px}
+.err.on{display:block}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:220px;border:3px dashed var(--green);border-radius:18px;background:var(--greent);color:var(--green);font:700 22px var(--body);cursor:pointer;background-size:cover;background-position:center}
+.pick span{font-size:46px;line-height:1}
+.pick.has{border-style:solid;min-height:280px}
+.pick.has *{display:none}
+.change{display:none;background:none;border:0;color:var(--green);font:600 18px var(--body);text-decoration:underline;padding:12px 0;cursor:pointer}
+.change.on{display:block}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 24px}
+.names button{min-height:58px;border:2px solid var(--line);background:#fff;border-radius:14px;font:600 20px var(--body);color:var(--ink);cursor:pointer}
+.names button.sel{border-color:var(--green);background:var(--green);color:#fff}
+.center{text-align:center;justify-content:center}
+.tick{width:96px;height:96px;border-radius:50%;background:var(--green);color:#fff;font-size:56px;line-height:96px;margin:0 auto 24px}
+.link{background:none;border:0;color:var(--mute);font:500 17px var(--body);text-decoration:underline;padding:14px;cursor:pointer;margin-top:28px}
+.facts{list-style:none;padding:0;margin:8px 0 28px}
+.facts li{padding:16px 0;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center}
+.facts li:first-child{border-top:1px solid var(--line)}
+.facts b{font-size:26px;width:32px;text-align:center;flex:none}
+</style>
+</head>
+<body>
+<main>
+
+<section class="screen on center" id="s-loading"><p class="hint">Loading...</p></section>
+
+<section class="screen center" id="s-bad">
+  <h2>This link isn't working</h2>
+  <p class="hint">Please open the exact link you were sent. If it still doesn't work, let Lewis know.</p>
+</section>
+
+<section class="screen" id="s-welcome">
+  <div style="height:24px"></div>
+  <h1>Hi <span class="nm"></span></h1>
+  <p>Answer 8 short questions about your year. They'll become surprise questions in the family Christmas quiz.</p>
+  <ul class="facts">
+    <li><b>⏱</b><span>Takes about 5 minutes</span></li>
+    <li><b>🎄</b><span>Please finish by Friday 18 December</span></li>
+    <li><b>🤫</b><span>Keep your answers secret. Only you can see them.</span></li>
+  </ul>
+  <div class="grow"></div>
+  <button class="btn" id="start">Start</button>
+</section>
+
+<section class="screen" id="s-q">
+  <div class="top"><button class="back" id="back">‹ Back</button><span class="count" id="count"></span></div>
+  <div class="prog"><i id="bar"></i></div>
+  <div id="qbody" style="display:flex;flex-direction:column;flex:1"></div>
+</section>
+
+<section class="screen center" id="s-done">
+  <div class="tick">✓</div>
+  <h1 style="text-align:center">Thank you, <span class="nm"></span></h1>
+  <p style="text-align:center">That's everything. Your answers are saved.<br>You can close this page now.</p>
+  <button class="link" id="edit">I want to change an answer</button>
+</section>
+
+</main>
+
+<script>
+// Public settings. The publishable key can only call the three yr_ functions; it cannot read any table.
+const SUPABASE_URL = "https://tyiadfbkqhpybgjvafom.supabase.co";
+const SUPABASE_KEY = "sb_publishable_85lCj3eqtlWTuxYSGm1_4A_8cHlDTz4";
+
+const $ = s => document.querySelector(s);
+const token = new URLSearchParams(location.search).get('k') || '';
+let me = null, A = {}, step = 0, photoNew = {}, photoHave = [];
+
+const Q = [
+  {title:"What was the best part of your year?", hint:"Just one sentence. Everyone will try to guess it was you.",
+   fields:[{k:'highlight', type:'area', ph:'e.g. Finally finishing the kitchen'}]},
+  {title:"Pick something from your year you can count.", hint:"Like books you read, miles you walked or cups of tea. Everyone will guess the number.",
+   fields:[{k:'numWhat', label:'What did you count?', ph:'e.g. books I read'},{k:'num', label:'How many?', type:'number', ph:'e.g. 12'}]},
+  {title:"What did you do this year that most of the family doesn't know about?", hint:"Something fun that you're happy to have read out. Nothing about relationships or partners, please.",
+   fields:[{k:'secret', type:'area'}]},
+  {title:"Tell us two true things about your year, and one made-up thing.", hint:"Everyone will try to spot the made-up one, so make it believable.",
+   fields:[{k:'t1', label:'True thing'},{k:'t2', label:'Another true thing'},{k:'lie', label:'Made-up thing'}]},
+  {title:"What's the best thing you ate, watched, read or visited this year?", hint:"Be specific, for example \"Fish and chips in Whitby\".",
+   fields:[{k:'best'}]},
+  {title:"Add a photo from your year.", hint:"A place, a moment or something you did. Ideally one the family hasn't seen yet.",
+   photo:'year', fields:[{k:'photoCaption', label:'Where was it taken?', ph:'e.g. Lake Garda in June'}]},
+  {title:"Add a photo of you as a child.", hint:"It'll be used in a \"Who's this?\" round. If you don't have one, that's fine.",
+   photo:'child', optional:true, fields:[]},
+  {title:"Make a prediction about someone in the family for 2027.", hint:"Keep it light, and nothing about relationships or partners. It's read out at the end and isn't scored.",
+   names:'predFor', fields:[{k:'pred', type:'area', label:'What do you predict?', ph:'e.g. Will finally learn to cook'}]},
+];
+
+async function rpc(fn, body){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},
+    body: JSON.stringify(body)});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 's-'+id)); scrollTo(0,0); }
+function el(tag, props={}, kids=[]){ const e = Object.assign(document.createElement(tag), props); for(const k of kids) e.append(k); return e; }
+
+async function shrink(file){
+  const img = await createImageBitmap(file, {imageOrientation:'from-image'}).catch(()=>null)
+    || await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+  const s = Math.min(1, 1400/Math.max(img.width, img.height));
+  const c = el('canvas', {width:Math.round(img.width*s), height:Math.round(img.height*s)});
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  let q = .85, d = c.toDataURL('image/jpeg', q);
+  while(d.length > 1400000 && q > .4){ q -= .1; d = c.toDataURL('image/jpeg', q); }
+  return d;
+}
+
+function render(){
+  const q = Q[step], body = $('#qbody');
+  $('#count').textContent = `Question ${step+1} of ${Q.length}`;
+  $('#bar').style.width = ((step+1)/Q.length*100)+'%';
+  body.replaceChildren(el('h2', {textContent:q.title}), el('p', {className:'hint', textContent:q.hint}));
+
+  if(q.photo){
+    const isNew = !!photoNew[q.photo], saved = photoHave.includes(q.photo);
+    const box = el('button', {className:'pick'+(isNew?' has':''), type:'button'},
+      saved && !isNew ? [el('span',{textContent:'✓'}), el('div',{textContent:'Photo saved'})]
+                      : [el('span',{textContent:'📷'}), el('div',{textContent:'Tap to add a photo'})]);
+    if(isNew) box.style.backgroundImage = `url("${photoNew[q.photo]}")`;
+    const input = el('input', {type:'file', accept:'image/*', hidden:true});
+    const change = el('button', {className:'change'+(isNew||saved?' on':''), type:'button', textContent:'Choose a different photo'});
+    box.onclick = change.onclick = () => input.click();
+    input.onchange = async () => {
+      const f = input.files[0]; if(!f) return;
+      box.classList.remove('has'); box.style.backgroundImage=''; box.replaceChildren(el('div',{textContent:'Loading photo...'}));
+      try{ photoNew[q.photo] = await shrink(f); render(); }
+      catch(e){ box.replaceChildren(el('div',{textContent:"That photo didn't work. Tap to try another."})); }
+    };
+    body.append(el('div',{className:'field'},[box, change, input]));
+  }
+  if(q.names){
+    const grid = el('div', {className:'names'});
+    for(const n of (me.players||[]).filter(n => n !== me.name)){
+      const b = el('button', {type:'button', textContent:n, className: A[q.names]===n ? 'sel' : ''});
+      b.onclick = () => { A[q.names] = n; grid.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x===b)); err(''); };
+      grid.append(b);
+    }
+    body.append(el('label',{className:'f', textContent:'Who is it about?'}), grid);
+  }
+  for(const f of q.fields){
+    const inp = f.type === 'area' ? el('textarea', {maxLength:200}) :
+      el('input', {type:'text', inputMode: f.type==='number' ? 'decimal' : 'text', maxLength:140, enterKeyHint:'done'});
+    inp.placeholder = f.ph || ''; inp.value = A[f.k] || '';
+    inp.oninput = () => { A[f.k] = inp.value; err(''); };
+    if(inp.tagName === 'INPUT') inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); inp.blur(); } };
+    body.append(el('div', {className:'field'}, [...(f.label ? [el('label',{className:'f', textContent:f.label})] : []), inp]));
+  }
+  body.append(el('div',{className:'grow'}), el('div',{className:'err', id:'err'}));
+  const last = step === Q.length-1;
+  const next = el('button', {className:'btn', id:'next', type:'button', textContent: last ? 'Send my answers' : 'Next'});
+  next.onclick = () => goNext(false);
+  if(q.optional && !(photoNew[q.photo] || photoHave.includes(q.photo))){
+    // No photo yet: the only action is to skip (choosing a photo swaps this for Next).
+    next.className = 'btn second'; next.textContent = "Skip, I don't have one"; next.onclick = () => goNext(true);
+  }
+  body.append(next);
+}
+
+function err(msg){ const e = $('#err'); if(!e) return; e.textContent = msg; e.classList.toggle('on', !!msg); }
+
+function missing(q){
+  if(q.photo && !q.optional && !(photoNew[q.photo] || photoHave.includes(q.photo))) return 'Please add a photo first.';
+  if(q.names && !A[q.names]) return 'Please tap a name first.';
+  for(const f of q.fields){
+    const v = (A[f.k]||'').trim();
+    if(!v) return f.label ? `Please fill in "${f.label}".` : 'Please write an answer first.';
+    if(f.type === 'number' && !/^\d+(\.\d+)?$/.test(v.replace(/,/g,''))) return 'Please write just a number, like 12.';
+  }
+  return '';
+}
+
+async function goNext(skipped){
+  const q = Q[step];
+  const m = skipped ? '' : missing(q);
+  if(m) return err(m);
+  const btn = $('#next'); btn.disabled = true; const label = btn.textContent; btn.textContent = 'Saving...';
+  try{
+    if(step === Q.length-1) A._done = 1;
+    const clean = {}; for(const [k,v] of Object.entries(A)) clean[k] = typeof v === 'string' ? v.trim() : v;
+    await rpc('yr_submit', {p_token: token, p_answers: clean});
+    if(q.photo && photoNew[q.photo] && !skipped){
+      btn.textContent = 'Sending photo...';
+      await rpc('yr_photo', {p_token: token, p_slot: q.photo, p_data: photoNew[q.photo]});
+      photoHave = [...new Set([...photoHave, q.photo])]; delete photoNew[q.photo];
+    }
+    if(step === Q.length-1) show('done');
+    else { step++; render(); scrollTo(0,0); }
+  }catch(e){
+    if(step === Q.length-1) delete A._done;
+    btn.disabled = false; btn.textContent = label;
+    err("That didn't save. Check you have signal, then tap the button again.");
+  }
+}
+
+$('#back').onclick = () => { if(step === 0) show('welcome'); else { step--; render(); scrollTo(0,0); } };
+$('#start').onclick = () => { step = 0; render(); show('q'); };
+$('#edit').onclick = () => { step = 0; render(); show('q'); };
+
+(async () => {
+  if(!/^[A-Za-z0-9_-]{16,}$/.test(token)) return show('bad');
+  try{ me = await rpc('yr_me', {p_token: token}); }catch(e){ me = null; }
+  if(!me || !me.name) return show('bad');
+  document.querySelectorAll('.nm').forEach(n => n.textContent = me.name);
+  A = Object.assign({}, me.answers || {}); photoHave = me.photos || [];
+  show(A._done ? 'done' : 'welcome');
+})();
+</script>
+</body>
+</html>
