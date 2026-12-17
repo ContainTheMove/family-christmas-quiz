@@ -21,7 +21,9 @@
  --red:#c62b1f;--green:#1f5a3a;--mus:#d9a12b;--redt:#eab3a6;--greent:#b4c9b5;--must:#efd395;
  --disp:"Fraunces",Georgia,"Times New Roman",serif;--body:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
  --rule:2px solid var(--ink);--hair:1px solid #1d1a1638;
- --tr:#f1d6cd;--tm:#f2e3b8;--tg:#d3dfd0;--tk:#ddd3c1}
+ --tr:#f1d6cd;--tm:#f2e3b8;--tg:#d3dfd0;--tk:#ddd3c1;
+ /* motion tokens: arrivals, stamps and landings, wipes */
+ --e-out:cubic-bezier(.2,.8,.3,1);--e-pop:cubic-bezier(.3,1.4,.5,1);--e-io:cubic-bezier(.65,0,.35,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--ink);font:500 17px/1.45 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent;
@@ -1006,6 +1008,9 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 /* ===== Layout pass (15 Dec): bigger question, slimmer clock column, taller answers, more air ===== */
 .qwrap:not(.photo):not(.whoq){grid-template-columns:minmax(0,1fr) max(220px,17vw);row-gap:3.4vh}
 .qwrap:not(.photo):not(.whoq).rv{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+/* a reveal with no fun fact keeps the question's width (no reflow as the answer lands) */
+.qwrap:not(.photo):not(.whoq).rv.nofact{grid-template-columns:minmax(0,1fr) max(220px,17vw)}
+.qwrap.nofact .fact .fan{overflow-wrap:normal}
 .qwrap:not(.photo):not(.whoq)>.qside{padding-left:2.4vw}
 .qwrap:not(.photo):not(.whoq) .qtext{font-size:min(4.9vw,8.2vh);line-height:1.08}
 .qwrap:not(.photo):not(.whoq) .qtext.long{font-size:min(3.9vw,6.4vh)}
@@ -1051,6 +1056,8 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .rm .chip.new .cb .av::after{animation:none}
 /* drumroll: for a moment after time's up the tiles show how everyone voted, then the right answer lands */
 .qwrap.drumq .fact,.qwrap.drumq .hy,.qwrap.drumq .its,.qwrap.drumq .tile .ok,.qwrap.drumq .numrev{display:none}
+/* the hype line keeps its place during the drumroll, so nothing jumps when the answer lands */
+.qwrap.drumq .hy{display:inline;visibility:hidden}
 .tiles.drum .tile{animation:drumpulse .42s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.09s)}
 @keyframes drumpulse{to{transform:translateY(-3px)}}
 .rm .tiles.drum .tile{animation:none}
@@ -1066,6 +1073,10 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .rl-t{position:absolute;bottom:0;top:0;width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .rl-ps{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:.3vh;width:min(14vw,190px);margin-bottom:calc(9vh + 1.4vh);font-size:min(3.2vw,5.4vh)}
 .rl-ps i{font-style:normal;font-weight:700;font-size:.5em;align-self:center}
+/* several on the same number: side by side and smaller, so the stack never climbs over the question */
+.rl-ps.n2{width:min(20vw,300px)}
+.rl-ps.n4{width:4.7em;font-size:min(2.3vw,3.9vh)}
+.rl-ps.n9{width:6.9em;font-size:min(1.75vw,3vh)}
 .ruler.drum .rl-ps>*{animation:fade .35s both;animation-delay:calc(var(--i)*.12s + .1s)}
 .rl-v{position:absolute;bottom:2.4vh;white-space:nowrap;font-family:var(--disp);font-weight:700;font-size:max(20px,min(2.2vw,4vh));font-variant-numeric:tabular-nums;padding:.1em .45em;border-radius:6px;transition:background .3s,color .3s}
 .rl-t.yes .rl-v{background:var(--green);color:var(--paper);font-weight:900}
@@ -1143,6 +1154,127 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .setup2 .famgate .note{margin:0}
 .setup2 .famgate .row{display:flex;gap:12px;width:100%;flex-wrap:wrap}
 .setup2 .famgate input{flex:1;min-width:220px}
+/* cracker: once it has banged, the row steps down so the joke and its punchline sit clear above the bar */
+.st1 .crkrow,.st2 .crkrow{margin:1.4vh 0}
+.st1 .cend .av,.st2 .cend .av{font-size:max(34px,min(3.2vw,5.6vh))}
+.st1 .cracker,.st2 .cracker{height:max(56px,min(5.6vw,9.4vh))}
+.crkw.st1 h1,.crkw.st2 h1{font-size:min(5vw,8.6vh)}
+/* sudden death intro: a smaller stamp and faces, so the explainer line sits clear above the bar */
+.sd .sdin>.stampx{font-size:min(6vw,10vh)}
+.sd .sdin .fo .av{font-size:max(44px,min(5.6vw,10vh))}
+.sd .sdin .cw{font-size:max(22px,min(2.2vw,4vh));line-height:1.3;max-width:48ch;margin-left:auto;margin-right:auto;text-wrap:balance}
+@media(max-height:800px){.sd .sdin>.stampx{font-size:min(5vw,8.4vh)}.sd .sdin .fo .av{font-size:max(40px,min(4.8vw,8.4vh))}}
+.sd .sdin>.stampx+.lead{margin-top:max(3vh,22px)}
+/* the standings strip keeps clear of the music button, and on smaller screens shows the top two in full rather than three cut short */
+.bar .stand{margin-right:40px}
+@media(max-width:1365px){.bar .stand .sti:nth-child(n+3){display:none}}
+/* on the podium a mustard paper hat reads as a second crown: the hats there are red tissue */
+.pst .hat,.crowd .hat{background:var(--red)}
+/* ===== opening titles: a red listings page over the Round 1 card (host.js titles()); 4.8 s, once, never in calm motion ===== */
+#ttl{position:fixed;left:0;right:0;z-index:4;overflow:hidden}
+/* while the titles play, #app stops being its own layer so the bar (z 5) and its More menu stay above the titles (z 4) */
+body.ttlon #app{z-index:auto}
+/* behind the red: a still copy of the lobby, so the wipe goes over the room code rather than the Round 1 card */
+#ttl .tback{position:absolute;left:0;right:0;top:var(--bt,0);background:var(--paper)}
+#ttl .tback,#ttl .tback *{animation:none!important;transition:none!important}
+#ttl.out .tback{display:none}
+#ttl .tred{position:absolute;inset:0;background:var(--red);display:grid;place-items:center;padding:3vh 5vw;animation:ttlin .45s var(--e-io) both}
+#ttl.out .tred{animation:ttlout .5s var(--e-io) both}
+@keyframes ttlin{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+@keyframes ttlout{from{clip-path:inset(0)}to{clip-path:inset(0 0 100% 0)}}
+#ttl .tbox{position:relative;width:min(100%,1500px);max-height:100%;padding:5vh 4vw 3.6vh;background:var(--paper);box-shadow:8px 8px 0 var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;animation:fade .25s .25s both}
+#ttl .trule{align-self:stretch;height:8px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);transform-origin:0 50%;animation:ttlrule .5s var(--e-out) .35s both;margin-bottom:4.2vh}
+#ttl .trule.b{margin:4vh 0 0;animation-delay:.5s}
+@keyframes ttlrule{from{transform:scaleX(0)}}
+/* the robin hops in from the right in three hops and settles on the top rule */
+#ttl .trob{position:absolute;right:8%;top:calc(5vh - 10.5vh);width:13vh;height:11.9vh;transform-origin:50% 87%;animation:ttlhop .72s ease-in-out .6s both}
+#ttl .trob .robin{display:block;width:100%;height:100%}
+#ttl .trob .br{display:none}
+@keyframes ttlhop{0%{transform:translate(27vh,0);opacity:0}3%{opacity:1}15.3%{transform:translate(22.5vh,-22px)}30.6%{transform:translate(18vh,0) scaleY(.92)}33%{transform:translate(18vh,0)}45.8%{transform:translate(13.5vh,-22px)}61.1%{transform:translate(9vh,0) scaleY(.92)}63.5%{transform:translate(9vh,0)}76.4%{transform:translate(4.5vh,-22px)}91.7%{transform:scaleY(.92)}100%{transform:none;opacity:1}}
+#ttl h1{font-size:min(5vw,9vh);font-weight:900;letter-spacing:-.025em;line-height:1.02;color:var(--ink);max-width:none}
+#ttl h1 .w{display:inline-block;animation:wordup .6s var(--e-pop) both;animation-delay:calc(1.1s + var(--w) * .09s)}
+#ttl .tyr{margin-top:3.8vh}
+#ttl .tyr span{display:inline-block;font-family:var(--disp);font-weight:900;font-size:min(4.2vw,7.4vh);line-height:1;color:var(--red);padding:.06em .32em .02em;border:.07em solid var(--red);outline:.03em solid var(--red);outline-offset:-.14em;--st:rotate(-4deg);transform:var(--st);animation:thunk .45s var(--e-pop) 1.7s both}
+#ttl .tstar{margin:3.4vh 0 1.4vh;font-family:var(--disp);font-style:italic;font-weight:500;font-size:max(18px,3.4vh);line-height:1.2;color:var(--ink2);animation:fade .5s 2.3s both}
+/* the cast: everyone who joined, mascot over first name, marching in as one row (two for a big family) */
+#ttl .tcast{align-self:stretch;display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vh 2.4vw;padding-top:.35em;overflow:hidden;font-size:min(calc((min(90vw,1500px) - 8vw - (var(--n) - 1) * 2.4vw) / (var(--n) * 2.7)),5.4vh)}
+#ttl.big .tcast{font-size:min(calc((min(90vw,1500px) - 8vw - 8 * 2.4vw) / 24.3),4.2vh)}
+#ttl .tc{display:flex;flex-direction:column;align-items:center;max-width:5.5em;animation:ttlmarch 1.2s cubic-bezier(.25,.7,.3,1) 2.35s both}
+@keyframes ttlmarch{0%{transform:translateX(100vw)}100%{transform:none}}
+#ttl .tc .hdm{width:2.2em;height:2.2em;animation:hop .22s ease-in-out both;animation-delay:calc(2.35s + var(--k) * .05s);animation-iteration-count:6;animation-direction:alternate}
+#ttl .tc small{margin-top:.3em;max-width:100%;font:700 max(15px,min(.62em,3vh))/1.2 var(--body);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== drumroll "roulette lamp": a heavy ink frame cuts between the tiles and lands on the answer (host.js lampStart) ===== */
+.tiles:has(>.lamp){position:relative}
+.tiles .lamp{position:absolute;z-index:4;pointer-events:none;outline:5px solid var(--ink);outline-offset:6px}
+.tiles .lamp.lampin{animation:lampland .55s var(--e-pop) both}
+@keyframes lampland{0%{transform:scale(1.08)}36%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.tiles.drum.lamped .tile{animation:none}
+.rm .tiles .lamp{display:none}
+/* the robin as a recurring character: in the lobby the masthead robin hops and tilts its head every 14 s (the only idle motion there);
+   on the chart rundown the cover robin gives one small hop as each place is read out */
+#app:has(.stage.ph-lobby) .mast .brand .robin{transform-origin:50% 90%;animation:robidle 14s ease-in-out 3s infinite}
+@keyframes robidle{0%,100%{transform:none}3%{transform:translateY(-7px) rotate(-6deg)}6%{transform:none}8%{transform:rotate(5deg)}11%{transform:none}}
+.cover:not(.won) .cvrobin .robin{transform-origin:50% 90%;animation:robstep .42s var(--e-out) .5s both}
+@keyframes robstep{0%,100%{transform:none}45%{transform:translateY(-14%) rotate(-5deg)}80%{transform:scaleY(.94)}}
+/* ===== closing credits: a slow roll in listings type, one line of real-data praise each, then the goodbye stays put ===== */
+.cred{position:relative;height:calc(var(--tvh) - 230px);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
+.crroll{position:relative;width:min(1180px,84vw);margin:0 auto;will-change:transform;font-size:max(18px,min(2.1vw,3.7vh))}
+.crhd{text-align:center;padding-bottom:9vh}
+.crhd .kicker{font-size:1.1em;margin:0 0 2vh}
+.crhd h1{font-size:2.6em;font-weight:900;letter-spacing:-.03em}.crhd h1 .yr{font-weight:inherit;color:var(--red)}
+.crsec{padding-bottom:9vh}
+.crh{display:flex;align-items:center;gap:1.2em;margin:0 0 5vh;font-family:var(--body);font-weight:800;font-size:.72em;letter-spacing:.24em;text-transform:uppercase;color:var(--red)}
+.crh::before,.crh::after{content:"";flex:1;border-top:1px solid var(--ink)}
+.crlist{display:flex;flex-direction:column;gap:5.2vh}
+.crw{display:grid;grid-template-columns:4.4em 2.5em minmax(0,1fr);align-items:center;column-gap:1.3em}
+.crpl{font-family:var(--disp);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 0;font-size:1.15em;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crw.no1 .crpl{color:var(--red)}
+.crav .hdm{width:2.5em;height:2.5em}
+.crav .crown{z-index:3}
+.crt{display:flex;flex-direction:column;gap:.35em;padding-left:1.3em;border-left:1px solid #1d1a1659}
+.crn{display:flex;align-items:baseline;gap:.5em}
+.crn b{font-family:var(--disp);font-weight:800;font-size:1.45em;line-height:1.05;letter-spacing:-.01em;overflow-wrap:anywhere}
+.crn .crs{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.cra{margin:0;font-family:var(--disp);font-style:italic;font-weight:500;font-size:.95em;line-height:1.3;color:var(--ink2)}
+.crnum p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6em 1.1em;margin:0;font-size:1.05em;color:var(--ink2)}
+.crnum b{font-family:var(--disp);font-weight:800;font-size:1.5em;color:var(--ink);margin-right:.15em;vertical-align:-.08em}
+.crnum .dot{display:inline-block;width:.3em;height:.3em;border-radius:50%;background:var(--mut)}
+.crend{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3.2vh;padding:2vh 0}
+.crby{display:flex;flex-direction:column;align-items:center;gap:.4em;margin:0}
+.crby span{font-family:var(--body);font-weight:800;font-size:.72em;letter-spacing:.24em;text-transform:uppercase;color:var(--red)}
+.crby b{font-family:var(--disp);font-weight:800;font-size:1.9em;line-height:1}
+.crrob{width:4.6em}.crrob .robin{width:100%;height:auto;display:block}
+.crend h1{font-size:2.5em;font-weight:900;letter-spacing:-.03em;max-width:14ch}
+/* calm motion: no roll; the whole bill on one still page (the type shrinks to fit, see credRoll) */
+.cred.still{-webkit-mask-image:none;mask-image:none;display:flex;align-items:center}
+.cred.still .crroll{font-size:max(13px,min(1.6vw,2.8vh));display:flex;flex-direction:column;gap:3.4vh}
+.cred.still .crhd,.cred.still .crsec{padding:0}.cred.still .crhd h1{font-size:1.9em}.cred.still .crhd .kicker{margin-bottom:1vh}
+.cred.still .crnum{display:none}
+.cred.still .crh{margin-bottom:2.6vh}.cred.still .crlist{gap:2.4vh}
+.cred.still.many .crroll{width:min(1500px,90vw)}
+.cred.still.many .crlist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.4vh 4vw}
+.cred.still.many .crw{grid-template-columns:3.2em 2.2em minmax(0,1fr);column-gap:1em}.cred.still.many .crav .hdm{width:2.2em;height:2.2em}.cred.still.many .crt{padding-left:1em}.cred.still.many .crn b{font-size:1.25em}
+.cred.still .crend{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:1em 2.4em;padding:0}.cred.still .crrob{display:none}.cred.still .crend h1{font-size:1.6em;max-width:none}.cred.still .crby b{font-size:1.4em}
+.bmain .rollc{order:-1}
+.bmain:has([data-a=fview]) [data-a=again],.bmain:has(.rollc) [data-a=famShow]{background:none;color:var(--ink);box-shadow:none;border:1px solid #1d1a1680;font-weight:700}
+/* ===== short break: a calm card over wherever the show is; Next carries on from there ===== */
+.brk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center;min-height:calc(var(--tvh) - 230px);max-width:1600px;margin:0 auto;animation:fade .6s both}
+.brk:not(.fam){grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr)}
+.brkl{display:flex;flex-direction:column;align-items:flex-start}
+.brk .kicker{font-size:max(18px,min(1.6vw,3vh));margin:0 0 2vh}
+.brk h1{font-size:min(7.4vw,13vh);font-weight:900;letter-spacing:-.035em;line-height:.92}
+.brkb{font-family:var(--disp);font-style:italic;font-weight:500;font-size:min(3vw,5.4vh);color:var(--red);margin:2.2vh 0 0}
+.brkt{list-style:none;margin:4.5vh 0 0;padding:2vh 0 0;border-top:1px solid var(--ink);width:min(620px,100%);display:flex;flex-direction:column;gap:1.6vh;font-size:max(18px,min(1.9vw,3.4vh))}
+.brkt li{display:flex;align-items:center;gap:.6em}
+.brkt b{font-family:var(--disp);font-weight:800;width:1.2em;color:var(--mut)}
+.brkt .av{width:1.8em;height:1.8em;flex:none;display:grid}.brkt .av>*{width:100%;height:100%}
+.brkt .nm{font-weight:700}.brkt i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.brku{display:flex;flex-direction:column;gap:.3em;margin:4vh 0 0;font-family:var(--disp);font-weight:700;font-size:max(18px,min(1.8vw,3.2vh))}
+.brku span{font-family:var(--body);font-weight:800;font-size:.6em;letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.brk .bfam{height:calc(var(--tvh) - 300px);min-height:300px}
+.brkr{justify-self:center;width:min(22vw,36vh)}.brkr .robin{width:100%;height:auto;display:block}
+.stage.onbrk~.bar .stand,.stage.onbrk~.bar .standw{display:none}
+.rm .brk{animation:none}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -1190,6 +1322,8 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .rider .rein{position:absolute;left:2.45em;bottom:.72em;width:.75em;height:2px;background:var(--mus);transform:rotate(-8deg)}
 .rider .dr{position:absolute;left:3em;bottom:.04em;width:1.9em;height:1.48em}
 .rider .gain.c{top:28%;left:auto;right:100%;margin:0 .25em 0 0}
+/* sleigh dash: a sleigh still near the start carries its points in front, never over the names */
+.rider .gain.c.ahead{right:auto;left:100%;margin:0 0 0 .25em}
 
 /* columns: shared label line at the foot of each column */
 .cols .sca{--cf:min(calc(min(100vw,1760px) * .86 / var(--n) * .2),4.4vh);font-size:var(--cf)}
@@ -1267,6 +1401,11 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .parade .pm small{font:700 var(--ess)/1.2 var(--body);margin-top:.25em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes march{0%{transform:translateX(50vw)}100%{transform:none}}
 @media(max-height:800px){.modst{margin-top:2vh}}
+/* a twist round: the stamp is as wide as its words, and the title steps down a little so the card clears the bar */
+.modst .stampx{white-space:nowrap;width:max-content;max-width:100%}
+.roundc:has(.modst) h1{font-size:min(4.7vw,8.4vh)}
+.roundc:has(.modst) .modst{margin-top:3.8vh}
+@media(max-height:800px){.roundc:has(.modst) h1{font-size:min(4.6vw,7.6vh)}.roundc:has(.modst) .modst{margin-top:3.2vh}.roundc:has(.modst) .modst .stampx{font-size:min(4vw,6.6vh)}}
 
 /* question screen: round twist badge */
 .golden.mod{background:var(--ink);color:var(--paper)}
@@ -1366,7 +1505,23 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .rprev .rpi{width:7.2em}
 .roundc:has(.rprev){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4vw}
 .rprev .rpi{width:6.6em}
+/* the count (5 ×) has its own column, so every label starts at the same place */
+.rprev .rpn{flex:none;min-width:2.3em;white-space:nowrap;text-align:right;margin-right:-.5vw}
 @media(max-height:800px){.rprev li{padding:.9vh .2vw}}
+/* winner, like a printing press: the empty #1 slot waits as a dashed outline, the red block rises on the drum's crash,
+   the mascot drops, the name is stamped in ink, then the red plate slides into register; crown, streamers and fanfare last (host.js fnext 3250 ms) */
+.fin.drum .p1::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5.4em;border:3px dashed #1d1a1673;pointer-events:none;animation:slotout .15s 2s forwards}
+@keyframes slotout{to{opacity:0}}
+.fin.drum .p1 .pm{animation-delay:2.3s}
+.fin.drum h1.win{animation:thunk .45s var(--e-pop) 2.65s both,regshake .12s linear 3.15s}
+.fin.drum h1.win::before{animation:register .32s var(--e-pop) 2.95s both}
+@keyframes register{from{transform:translate(.22em,.18em);opacity:0}}
+@keyframes regshake{33%{transform:var(--st) translate(2px,-1px)}66%{transform:var(--st) translate(-2px,1px)}}
+.fin.drum .fsub{animation-delay:2.95s}
+.fin.drum .p1 .pm .crown{animation-delay:3.25s}
+.fin.drum .ffoot{animation-delay:4s}
+.rm .fin.drum .p1::after{display:none}
+@media (prefers-reduced-motion:reduce){.fin.drum .p1::after{display:none}}
 /* ===== phone ===== */
 .ph{container:ph/inline-size;max-width:540px;margin:0 auto;padding:0 18px 24px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
 .ph .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 0 9px;border-bottom:2px solid var(--ink);margin-bottom:4px;font-weight:500;font-size:14px;color:var(--mut)}
@@ -1537,6 +1692,10 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .names .nav .mc{width:1.9em;height:1.9em}
 .names button.taken .mc{opacity:.45}
 .ph .hd .hm{width:24px;height:24px;margin:-4px 6px 0 0}
+/* a paper hat from the cracker: a small crown on the header mascot, so the name never wraps */
+.ph .hd .hmw{position:relative;display:inline-block}
+.ph .hd .hmw .hat{left:12px;top:-11px;font-size:15px}
+.ph.tight .hd .hmw .hat{display:none}
 .fmc{position:relative;width:96px;height:96px;margin:0 auto 4px}
 .fmc .mc{width:100%;height:100%}
 .fmc .crown{position:absolute;left:50%;top:-26px;width:44px;margin-left:-22px}
@@ -1544,6 +1703,20 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .ph .golden.mod{background:var(--ink);color:var(--paper)}
 .remote .rask{border:3px solid var(--ink);padding:14px}.remote .rask p{margin:0 0 10px;font-size:19px}
 .remote .rpl>div{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:var(--hair)}.remote .rpl span{flex:1;font-weight:700;overflow-wrap:anywhere}.remote .rpl .btn{min-height:48px}
+/* the remote's cue card: what the TV shows now, to read out; breaks and the ending */
+.remote .rcue{display:flex;flex-direction:column;gap:12px;padding:4px 2px 2px;text-align:left}
+.remote .rcue p{margin:0}
+.remote .rcl{font-family:var(--disp);font-style:italic;font-weight:500;font-size:20px;line-height:1.3;color:var(--ink)}
+.remote .rtw{font-size:16px;line-height:1.4;color:var(--ink2)}.remote .rtw b{display:inline-block;background:var(--ink);color:var(--paper);padding:1px 8px;margin-right:6px;font-size:14px}
+.remote .rans{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--card);border:2px solid var(--ink)}
+.remote .rans span{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.remote .rans b{font-family:var(--disp);font-weight:800;font-size:30px;line-height:1.1;overflow-wrap:anywhere}
+.remote .rgot{font-size:17px;line-height:1.4}.remote .rgot .sep{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--mut);vertical-align:middle;margin:0 6px}
+.remote .rfact{font-size:16px;line-height:1.45;color:var(--ink2);padding-top:10px;border-top:var(--hair)}
+.remote .rbrk{border:2px solid var(--ink);padding:14px 16px}.remote .rbrk b{font-family:var(--disp);font-size:22px}.remote .rbrk p{margin:6px 0 0;font-size:16px;color:var(--ink2)}
+.remote .rend{display:flex;flex-direction:column;gap:10px}.remote .rend .btn{min-height:56px;font-size:18px}
+.remote .rpl i{font-style:normal;font-weight:600;font-size:13px;padding:1px 7px;margin-left:6px;white-space:nowrap;vertical-align:2px}
+.remote .rpl .ron{color:var(--green);border:1px solid var(--green)}.remote .rpl .roff{color:var(--paper);background:var(--red)}
 /* places shared on equal scores, and the full scoreboard sheet */
 .rank .pos small{font-size:.5em;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .ph .shb{width:100%;min-height:56px;margin-top:6px;font-size:18px}
@@ -1643,7 +1816,7 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .ph.tight .pbtns.compact:not(.two){gap:5px}
 .ph.tight .pbtns.compact:not(.two) button{min-height:48px;font-size:17px}
 .ph.tight .pbtns.compact:not(.two) button .tx{padding:4px 0}
-@container ph (max-width:300px){.ph .hd .hm{display:none}.ph .hd>span:nth-child(2){font-size:16px}}
+@container ph (max-width:300px){.ph .hd .hm,.ph .hd .hmw .hat{display:none}.ph .hd>span:nth-child(2){font-size:16px}}
 /* pale answer blocks (E to H) and the pale bet get an ink edge on the phone too */
 .pbtns button.c4,.pbtns button.c5,.pbtns button.c6,.pbtns button.c7,.locked .lt.c4,.locked .lt.c5,.locked .lt.c6,.locked .lt.c7{box-shadow:inset 0 0 0 2px var(--ink)}
 .pbtns button.c4 .k,.pbtns button.c5 .k,.pbtns button.c6 .k,.pbtns button.c7 .k{box-shadow:inset -2px 0 0 var(--ink)}
@@ -1705,6 +1878,8 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .mcg button{min-height:86px;padding:6px 2px 5px;font-size:13px;letter-spacing:-.01em}
 .mcg button .mc{width:56px;height:56px}
 @media(max-height:680px){.mcg button{min-height:76px}.mcg button .mc{width:48px;height:48px}}
+/* long names (Gingerbread, Nutcracker) fit whole at 360 wide: a touch smaller there, and two-word names may wrap */
+.mcg button span{font-size:min(13px,3.15vw);white-space:normal;line-height:1.1}
 @media(min-width:560px){.mcg{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
 /* round preview on the phone: the same list as the TV, big and plain */
@@ -1767,6 +1942,31 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .drumw h1{margin-top:8px}
 .drumw .muted{margin-top:10px}
 .ph .center .kicker{margin-bottom:10px}
+/* ===== polish: the right-answer moment, the TV has it, the night's card, the reaction caption ===== */
+.res.ok.stamp{--st:none;animation:thunk .42s cubic-bezier(.4,1.3,.6,1) both}
+.res .praise{margin:0 0 10px;font-family:var(--disp);font-style:italic;font-weight:700;font-size:20px;line-height:1.2}
+.locked .lks{position:relative}
+.locked .lks.in:has(.tvhas){padding-top:46px}
+.tvhas{position:absolute;right:0;top:0;--st:translateY(-50%) rotate(-5deg);transform:var(--st);font-family:var(--body);font-weight:900;font-stretch:75%;text-transform:uppercase;letter-spacing:.05em;font-size:17px;line-height:1;white-space:nowrap;padding:.4em .6em .32em;color:var(--red);background:var(--paper);border:2.5px solid var(--red);outline:1.5px solid var(--red);outline-offset:-5px}
+.tvhas.go{animation:thunk .3s cubic-bezier(.4,1.3,.6,1) both}
+.tally{margin:16px auto 4px;max-width:300px;padding:12px 18px 12px;border:2px solid var(--ink);border-top-width:5px;background:var(--card);text-align:center}
+.tally .tyh{margin:0 0 6px;font-family:var(--body);font-weight:900;font-stretch:75%;text-transform:uppercase;letter-spacing:.08em;font-size:14px;color:var(--red)}
+.tally ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.tally li{font-size:18px;font-weight:500;line-height:1.3}
+.tally li b{font-family:var(--disp);font-weight:900;font-size:1.15em}
+.fresh .tally{animation:fade .5s .5s both}
+.ph.rxtight .tally{margin-top:8px;padding:8px 14px}
+.ph.rxtight .tally li{font-size:16px}
+/* the caption is a little tab on the bar's top edge: it sits in the space the page already keeps above the bar, so nothing moves */
+.rxbar .rxcap{position:absolute;left:50%;bottom:calc(100% - 1px);transform:translateX(-50%);margin:0;padding:4px 12px 3px;white-space:nowrap;font-size:12px;line-height:1.1;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);background:var(--paper);border:1px solid var(--ink);border-bottom:0}
+.hlo .hlh{margin:-10px 0 4px;font-size:16px;font-weight:600;color:var(--ink2)}
+.hlb button.nope{opacity:.4}
+/* the final screen with the card: a smaller medal on shorter phones, so it all fits without a scroll */
+@media (max-height:800px){.hasty .fmc{width:76px;height:76px}.hasty .fmc .crown{width:34px;top:-19px;margin-left:-17px}
+.hasty .medal{width:106px;height:106px;font-size:56px;margin-bottom:10px}
+.hasty .fpts{margin:8px 0}.hasty .tally{margin:10px auto 0;padding:9px 16px 10px}.hasty .tally li{line-height:1.25}}
+.ph.rxtight .hasty .medal{width:92px;height:92px;font-size:48px}
+.inn .innb:has(.bigb){margin-top:16px;padding-top:16px;gap:10px}
 /* ===== game shows (TV) ===== */
 .gs{row-gap:2.2vh}
 .gs .gst .dot,.gs .spno .dot{display:inline-block;width:.28em;height:.28em;margin:0 .6em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
@@ -1911,6 +2111,8 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .pdgrid button{min-height:64px;font-size:18px;gap:10px;width:100%}
 .pdgrid button .k{width:44px}
 .pdgrid button .k b{font-size:24px}
+.pdgrid button .tx{overflow-wrap:normal;word-break:normal}
+.pdgrid.one{grid-template-columns:minmax(0,1fr)}
 .seatq .pbtns button{min-height:62px}
 .seatq .vp{margin-left:auto;align-self:center;font-family:var(--disp);font-weight:900;font-size:22px}
 .life{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1934,7 +2136,9 @@ body.tv #rxc{right:5vw;bottom:calc(84px + 5vh)}
 .res .kicker{margin-bottom:6px}
 .res.ok .kicker{color:var(--paper)}
 @media(max-width:370px){.spb button{font-size:16px;min-height:56px}.bxg button b{font-size:26px}}
-.ph .kicker .sep{display:inline-block;width:.28em;height:.28em;margin:0 .5em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
+.ph .kicker .sep,.pullcd .pk .sep{display:inline-block;width:.28em;height:.28em;margin:0 .5em .18em;border-radius:50%;background:currentColor;opacity:.55;vertical-align:middle}
+/* a game show where nobody scored: the headline and one calm line, not a list of everyone in 1st */
+.gsd .gnone{font-family:var(--disp);font-style:italic;font-weight:500;font-size:max(24px,min(2.6vw,4.6vh));color:var(--ink2);margin:4vh 0 0}
 /* ---- family photos (TV only) ---- */
 .famstack{position:relative;container-type:size;min-height:0;min-width:0}
 .pol{position:absolute;left:50%;top:50%;margin:0;background:#fbf8f1;padding:1.8cqmin 1.8cqmin 6.5cqmin;box-shadow:0 1px 0 rgba(0,0,0,.08),0 12px 30px -10px rgba(40,25,10,.5);translate:-50% -50%;rotate:var(--r)}
@@ -4838,7 +5042,7 @@ const GAMES={
   d:s=>`Press and hold the button on your phone, then let go when you think exactly ${s} seconds have passed. Closest wins.`,
   ph:s=>`Hold the button down, then let go at exactly ${s} seconds.`},
  hilo:{t:'Higher or lower',k:'Party game',s:5,min:3,max:7,lab:'Cards to call',u:s=>s+' cards',
-  d:s=>`A row of cards on the TV. Before each card turns over, say whether it will be higher or lower on your phone. Get one wrong and you're out. Most in a row wins (${s} cards to call).`,
+  d:s=>`A row of cards on the TV. Before each card turns over, say whether it will be higher or lower on your phone. Aces are high. Get one wrong and you're out. Most in a row wins (${s} cards to call).`,
   ph:()=>`Will the next card be higher or lower?`},
  // game shows: our own mini-games in the style of famous telly formats (the format only: our names, look and questions)
  pts:{t:'The Lonely Sprout',k:'In the style of a certain teatime quiz',s:2,min:1,max:3,lab:'Categories to play',u:s=>s+(s>1?' categories':' category'),
@@ -4900,7 +5104,7 @@ const SPOT_BG=[['Merry Xmas Everybody','Slade'],['Fairytale of New York','The Po
  ['Step into Christmas','Elton John'],['Rockin\' Around the Christmas Tree','Brenda Lee'],['Merry Christmas Everyone','Shakin\' Stevens'],['Wonderful Christmastime','Paul McCartney'],
  ['Santa Claus Is Comin\' to Town','Michael Bublé'],['It\'s Beginning to Look a Lot Like Christmas','Michael Bublé'],['Let It Snow! Let It Snow! Let It Snow!','Dean Martin'],
  ['Jingle Bell Rock','Bobby Helms'],['Have Yourself a Merry Little Christmas','Frank Sinatra'],['White Christmas','Bing Crosby'],['Feliz Navidad','José Feliciano'],
- ['Underneath the Tree','Kelly Clarkson'],['Mistletoe and Wine','Cliff Richard'],['Stay Another Day','East 17'],['Lonely This Christmas','Mud'],
+ ['Underneath the Tree','Kelly Clarkson'],['Mistletoe and Wine','Cliff Richard'],
  ['A Winter\'s Tale','David Essex'],['Christmas Wrapping','The Waitresses'],['Sleigh Ride','The Ronettes'],['Santa Tell Me','Ariana Grande'],
  ['Last Christmas','Ariana Grande'],['Merry Christmas','Ed Sheeran'],['Walking in the Air','Aled Jones'],['Happy Xmas (War Is Over)','John Lennon']];
 const Spot={
@@ -5181,7 +5385,7 @@ const Scenes={
  sky(){return`<div class="sky" aria-hidden="true">${[[6,12],[18,70],[31,30],[44,46],[57,16],[69,58],[83,36],[93,50],[12,44],[50,32],[76,8],[38,6],[24,20],[88,18]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%"></i>`).join('')}</div>`},
  head(sc,o){return`<div class="sch"><h1>${esc(sc.t)}</h1><span class="schs">${esc(o.sub||'')}</span></div><p class="scl" id="scl">${esc(o.line||sc.s)}</p>`},
  mc(r,lead){return`<span class="hdm">${face(r.n,r.m,'',r.tc)}${r.hat?'<i class="hat" aria-label="paper hat"></i>':''}${lead?this.CROWN:''}</span>`},
- gain(r){return r.g?`<span class="gain c ${r.g<0?'neg':''}">${r.g>0?'+':'−'}${fmt(Math.abs(r.g))}</span>`:''},
+ gain(r,x){return r.g?`<span class="gain c ${r.g<0?'neg':''} ${x||''}">${r.g>0?'+':'−'}${fmt(Math.abs(r.g))}</span>`:''},
  up(r){return r.pi>r.i?`<span class="upb">▲${r.pi-r.i}</span>`:''},
  lab(r){return`<div class="lab"><span class="ln"><b>${r.i+1}</b>${esc(r.n)}</span>${this.up(r)}<span class="ls" data-from="${r.ps}" data-to="${r.s}">${fmt(r.s)}</span></div>`},
  html(sc,rows,o={}){
@@ -5190,7 +5394,7 @@ const Scenes={
   if(sc.k==='sleigh'){
    inner=this.sky()
     +rows.map(r=>`<div class="pl lane ${lead(r)?'lead':''}" style="--i:${r.i}" data-k="${r.i}" data-pi="${r.pi}"><span class="lr">${r.i+1}</span><span class="ln">${esc(r.n)}${this.up(r)}</span>
-     <div class="trk">${this.CHIM}<div class="run"><div class="mv rider" data-ax="x" data-f="${r.f}" data-pf="${r.pf}" style="--f:${r.f}"><div class="bob">${this.mc(r,lead(r))}${this.SLEIGH}<i class="rein"></i>${this.DEER}</div>${this.gain(r)}</div></div></div>
+     <div class="trk">${this.CHIM}<div class="run"><div class="mv rider" data-ax="x" data-f="${r.f}" data-pf="${r.pf}" style="--f:${r.f}"><div class="bob">${this.mc(r,lead(r))}${this.SLEIGH}<i class="rein"></i>${this.DEER}</div>${this.gain(r,r.f<.3?'ahead':'')}</div></div></div>
      <span class="ls" data-from="${r.ps}" data-to="${r.s}">${fmt(r.s)}</span></div>`).join('');
   }else if(sc.k==='tree'){
    inner=rows.map(r=>`<div class="pl col ${lead(r)?'lead':''}" style="--i:${r.i}" data-k="${r.i}" data-pi="${r.pi}"><div class="area">${this.TREE}<span class="star ${r.f>=1&&r.s>0?'on':''}">${this.STAR}</span>
@@ -5226,7 +5430,7 @@ const Scenes={
    if(ld){pl.classList.remove('lead');setTimeout(()=>pl.classList.add('lead'),T.swap)}
    pl.querySelectorAll('.upb').forEach(u=>an(u,[{opacity:0},{opacity:1}],{duration:400,delay:T.swap+T.sd}));
    // +points pop up first
-   const g=pl.querySelector('.gain');if(g)an(g,[{opacity:0,transform:'translateY(.6em) scale(.4)'},{opacity:1,transform:'translateY(-.15em) scale(1.25)',offset:.55},{opacity:1,transform:'none'}],{duration:600,delay:T.gain+st,easing:'cubic-bezier(.3,1.4,.5,1)'});
+   const g=pl.querySelector('.gain');if(g)an(g,[{opacity:0,transform:'translateY(.6em) scale(.4)'},{opacity:1,transform:'translateY(-.15em) scale(1.25)',offset:.55},{opacity:1,transform:'none'}],{duration:600,delay:(g.closest('.rider')&&!g.classList.contains('ahead')?T.move+T.dur*.5:T.gain)+st,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'});
    // movers: from the old score to the new one
    pl.querySelectorAll('.mv').forEach(m=>{const f=+m.dataset.f,pf=+m.dataset.pf,ax=m.dataset.ax;if(Math.abs(f-pf)<.001)return;let kf;
     if(ax==='x'){const L=m.parentElement.clientWidth-m.offsetWidth;kf=[{transform:`translateX(${(pf-f)*L}px)`},{transform:'none'}]}
@@ -5577,7 +5781,7 @@ ${Spot.html()}`)}
    if(typeof m.k!=='string'||m.k!==S.key||typeof m.c!=='string')return;const now=Date.now(),ct=this.cmdT||(this.cmdT={});if(now-(ct[m.c]||0)<600)return;ct[m.c]=now;
    if(m.c==='hi'){if(now-(this.hiT||0)>8000){this.hiT=now;toast('Remote connected');this.closeRemote()}this.pub();return}
    if($('#modal')?.innerHTML)this.closeRemote();
-   if(m.c==='next')this.next();
+   if(m.c==='next'){if(!(S.phase==='reveal'&&now<(this.drumUntil||0)))this.next()}
    else if(m.c==='skip')this.act('skip',{dataset:{}});
    else if(m.c==='more')this.more();
    else if(m.c==='snd')this.act('snd',{dataset:{}});
@@ -5587,6 +5791,8 @@ ${Spot.html()}`)}
    else if((m.c==='allow'||m.c==='deny')&&typeof m.a==='string')this[m.c](m.a);
    else if(m.c==='kick'&&typeof m.a==='string')this.kick(m.a);
    else if(m.c==='undo')this.undo();
+   else if(m.c==='brk'&&(m.a==='1'||m.a==='0')){if(!!S.brk!==(m.a==='1'))this.brkSet(m.a==='1'?1:0)}
+   else if(m.c==='fv'&&['pod','cred','fam'].includes(m.a))this.act('fview',{dataset:{v:m.a}});
    return;
   }
   if(m.t==='join')this.join(m);
@@ -5840,6 +6046,7 @@ ${Spot.html()}`)}
   if(S.ko&&S.ko.length)st.ko=S.ko;
   // teams: the standings of every team with players (averages), and whether the TV has announced the team prize yet
   if(S.teams){st.ts=this.teamScores().map(x=>({i:x.i,s:x.s,c:x.c,pl:x.pl}));if(S.phase==='final'&&S.ftm)st.ft=1}
+  this.pubX(st,q);
   if(this.canUndo())st.undo=1;
   this.pubSig=this.onSig();this.pubAt=Date.now();
   this.cli.pub('s',st,true);
@@ -5884,11 +6091,15 @@ ${Spot.html()}`)}
   document.querySelectorAll('.tbars .tsc b[data-to]').forEach((el,k)=>{const a=+el.dataset.from,b=+el.dataset.to;if(a===b)return;el.textContent=fmt(a);setTimeout(()=>countUp(el,a,b,1800),500+k*150)});setTimeout(()=>Snd.bells&&Snd.bells(),500)},
  // "Team Rudolph 640 (avg of 5)" chips, for the scoreboard scene and the bar
  teamLine(cls){const t=this.teamScores();if(!t||t.length<2)return'';return`<div class="${cls}">${t.map(x=>`<span><i class="tsw" style="background:${TCOL[x.i]}"></i>${esc(x.n)}<b>${fmt(x.s)}</b><small>avg of ${x.c}</small></span>`).join('')}</div>`},
+ // Space / arrow keys and the remote: a held key, a double tap or a press during the drumroll must never skip past the answer
+ armed(a){const r=this.arm;return!!r&&r.a===a&&this.S&&r.qi===this.S.qi&&Date.now()-r.t<4000},
+ keyNext(){const now=Date.now();if(now-(this.kNextT||0)<700)return;if(this.S&&this.S.phase==='reveal'&&now<(this.drumUntil||0))return;this.kNextT=now;this.next()},
  next(){
   const S=this.S;Snd.init();
+  if(S.brk){this.brkSet(0);return}
   if(S.phase==='lobby'&&!Object.keys(S.players).length){toast('Wait for someone to join first');return}
   this.autoTeams();
-  if(S.phase==='lobby'){S.tbeat=0;S.ftm=0;S.tlead=null;S.qi=-1;S.lastR=null;S.leader=null;S.bn=0;S.lp=[];S.hu={};S.lastLine=null;for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.last=null}S.ps={};S.prev={};S.gold=this.pickGold();this.go();return}
+  if(S.phase==='lobby'){S.log={};S.cred=0;S.brk=0;S.tbeat=0;S.ftm=0;S.tlead=null;S.qi=-1;S.lastR=null;S.leader=null;S.bn=0;S.lp=[];S.hu={};S.lastLine=null;for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.last=null}S.ps={};S.prev={};S.gold=this.pickGold();this.ttlGo=FX.rm?0:Date.now();this.go();return}
   if(S.phase==='round'){if(this.curQ().w)this.wagerStart();else this.startQ();return}
   if(S.phase==='wager'){this.startQ();return}
   if(S.phase==='question'){if(S.hold)this.startClock();else this.reveal();return}
@@ -5924,7 +6135,7 @@ ${Spot.html()}`)}
  place(i){const S=this.S,fr=S.fr,sc=id=>S.players[id]?S.players[id].score:0;if(S.tbDone&&i<S.tbN)return i+1;return 1+fr.filter(id=>sc(id)>sc(fr[i])).length},
  topTie(){const S=this.S,fr=S.fr,sc=id=>S.players[id]?S.players[id].score:-1;if(fr.length<2||S.tbDone)return 0;const top=sc(fr[0]);const n=fr.filter(id=>sc(id)===top).length;return n>1?n:0},
  fnext(){
-  const S=this.S,n=S.fr.length;if(S.fstep>=n)return;
+  const S=this.S,n=S.fr.length;if(S.fstep>=n)return this.endNext();
   // teams: the team prize is announced first, then the individual chart counts down to the Christmas Number One
   if(!S.ftm&&this.teamsOn()){S.ftm=1;Snd.fanfare();this.render();this.pub();return}
   if(S.ftm===1)S.ftm=2;
@@ -5932,7 +6143,7 @@ ${Spot.html()}`)}
   if(tie&&pos<tie)return this.tbIntro(S.fr.slice(0,tie));
   S.fstep++;
   if(pos===1)S.ru=this.hype('runnerUp',{name:S.players[S.fr[1]]?.name||''});
-  if(pos===0){S.fo=this.hype('outro');S.fh=pick(HYPE.winner).replace('{name}',S.players[S.fr[0]]?.name||'');Snd.drum();S.fpub=S.fstep-1;this.render();this.pub();clearTimeout(this.fT);this.fT=setTimeout(()=>{S.fpub=null;Snd.fanfare();this.pub()},2300);return}
+  if(pos===0){S.fo=this.hype('outro');S.fh=pick(HYPE.winner).replace('{name}',S.players[S.fr[0]]?.name||'');Snd.drum();S.fpub=S.fstep-1;this.fwAt=Date.now();this.render();this.pub();clearTimeout(this.fT);this.fT=setTimeout(()=>{S.fpub=null;if(FX.rm)Snd.fanfare();else setTimeout(()=>{if(this.S&&this.S.phase==='final')Snd.fanfare()},950);this.pub()},2300);return}
   if(pos<3)Snd.reveal();else Snd.tone(660,.18,'triangle',.12);
   this.render();this.pub();
  },
@@ -5981,7 +6192,7 @@ ${Spot.html()}`)}
   return o},
  tbDone(){const S=this.S,tb=S.tb;S.fr=tb.order.concat(S.fr.slice(tb.ids.length));S.tbDone=true;S.tbN=tb.ids.length;S.phase='final';this.fnext()},
  go(){
-  const S=this.S;S.qi++;
+  const S=this.S;this.logX();S.qi++;
   if(S.qi>=this.quiz.length){this.final();return}
   if(!this.playable(this.curQ()))return this.go();
   if(this.curQ().type==='crk')return this.crkStart();
@@ -6011,11 +6222,12 @@ ${Spot.html()}`)}
  moveLine(){const S=this.S,rows=this.sceneRows();S.photo=false;if(rows.length<2||rows[0].s<=0)return'';const a=rows[0],b=rows[1];
   const was=Object.keys(S.prev||{}).find(id=>S.prev[id]===0);
   if(was&&was!==a.id&&a.s>b.s&&a.ps<a.s)return a.n+' takes the lead!';
-  if(b.s>0&&a.s-b.s<=Math.max(40,a.s*.03)){S.photo=true;return a.s===b.s?`Dead heat! ${a.n} and ${b.n} are level at the top`:`Photo finish! ${a.n} is just ${fmt(a.s-b.s)} ahead of ${b.n}`}
+  if(b.s>0&&a.s-b.s<=Math.max(40,a.s*.03)){S.photo=true;return a.s===b.s?`Dead heat! ${andList(rows.filter(r=>r.s===a.s).map(r=>r.n))} are level at the top`:`Photo finish! ${a.n} is just ${fmt(a.s-b.s)} ahead of ${b.n}`}
   const up=rows.filter(r=>r.pi>r.i).sort((x,y)=>(y.pi-y.i)-(x.pi-x.i)||x.i-y.i)[0];
   if(up){const k=up.pi-up.i,nx=rows[up.i+1];return k===1&&nx?`${up.n} overtakes ${nx.n}`:`${up.n} climbs ${k} places to ${ord(up.i+1)}`}
   return S.bline||a.n+' stays out in front'},
  undo(){const S=this.S,u=S.undo,now=Date.now();if(S.phase!=='reveal'||!u||now>u.until||u.qi!==S.qi)return;
+  if(S.log)delete S.log[S.qi];
   for(const[id,x]of Object.entries(u.pl)){const p=S.players[id];if(p){p.score=x.score;p.streak=x.streak;p.last=x.last}}
   S.ans=Object.fromEntries(Object.entries(u.ans).filter(([id])=>S.players[id]));
   // the clock carries on from where it stopped (at least 5 seconds, so nobody is cut off at once)
@@ -6087,6 +6299,7 @@ ${Spot.html()}`)}
   if(q.w){for(const[id,p]of Object.entries(S.players)){const l=p.last&&p.last.qi===S.qi?p.last:{qi:S.qi,pts:0,ok:false};p.score-=l.pts;
     const b=(S.bets||{})[id]||{p:0,amt:0},amt=Math.max(0,+b.amt||0),d=l.ok&&S.ans[id]?amt:-amt;const before=p.score;p.score=Math.max(0,p.score+d);
     p.last={...l,pts:p.score-before,bet:amt,bp:b.p}}}
+  this.logQ(q);
   S.hy=null;const act=this.active().map(([id])=>id),ansd=ents.map(([id])=>id);
   if(['mc','tf'].includes(q.type)||(q.type==='who'&&S.whoAns>=0)){
    const hot=Object.values(S.players).filter(p=>p.last&&p.last.ok&&p.streak>=3).sort((a,b)=>b.streak-a.streak)[0];
@@ -6102,8 +6315,92 @@ ${Spot.html()}`)}
   else{Snd.reveal();if(gold)setTimeout(()=>Snd.fanfare(),700)}
   this.render();this.pub();
  },
- final(){const S=this.S;S.phase='final';S.ftm=0;S.tbeat=0;S.fr=this.rankList().map(([id])=>id);S.fstep=0;S.fpub=null;S.tbDone=false;S.tbN=0;S.tb=null;Snd.start();this.render();this.pub()},
- act(a,b){
+ final(){const S=this.S;S.cred=0;S.brk=0;S.phase='final';S.ftm=0;S.tbeat=0;S.fr=this.rankList().map(([id])=>id);S.fstep=0;S.fpub=null;S.tbDone=false;S.tbN=0;S.tb=null;Snd.start();this.render();this.pub()},
+ // ----- the night's record, for the closing credits: one entry per question (written on the reveal, taken back by Oops), party game and cracker -----
+ logQ(q){const S=this.S;S.log=S.log||{};const p={};
+  for(const[id,pl]of Object.entries(S.players)){const l=pl.last&&pl.last.qi===S.qi?pl.last:null,a=S.ans[id];if(!a)continue;p[id]=[l&&l.ok?1:0,Math.round(a.ms),l?Math.max(0,l.pts):0,pl.streak||0,l&&l.ok&&l.bet>0?l.bet:0]}
+  S.log[S.qi]={t:q.type,n:this.qnum(S.qi).n,rt:q.r,mind:(q.type==='word'&&!Array.isArray(q.a))||(q.type==='who'&&S.whoAns<0)?1:0,p}},
+ logX(){const S=this.S;if(!S||S.qi<0)return;
+  if(S.phase==='game'&&S.gm&&S.gm.step===2&&Array.isArray(S.gm.rank)){S.log=S.log||{};S.log[S.qi]={gm:S.gm.g,win:S.gm.rank.filter(x=>x.pl===1&&x.ok).map(x=>x.id)}}
+  else if(S.phase==='crk'&&S.crk&&S.crk.win){S.log=S.log||{};S.log[S.qi]={crk:S.crk.win}}},
+ // one good thing about each player, from what really happened tonight; spread so everyone gets their own, never a booby prize
+ awards(){const S=this.S,L=Object.values(S.log||{}),st={},rt=r=>String(r||'').includes(':')?r.slice(r.indexOf(':')+1).trim():String(r||'');
+  for(const id of Object.keys(S.players))st[id]={right:0,fast:null,streak:0,bet:0,mind:0,spot:0,haul:0,gw:[],crk:0,rp:{},ans:0};
+  for(const e of L){
+   if(e.p)for(const[id,x]of Object.entries(e.p)){const s=st[id];if(!s||!Array.isArray(x))continue;const[ok,ms,pts,sk,bw]=x;s.ans++;s.streak=Math.max(s.streak,+sk||0);if(pts>s.haul)s.haul=pts;if(bw>s.bet)s.bet=bw;
+    const r=rt(e.rt);if(r&&pts>0)s.rp[r]=(s.rp[r]||0)+pts;
+    if(ok){s.right++;if(e.mind)s.mind++;else if(e.t==='num')s.spot++;if(!e.mind&&e.t!=='word'&&ms>=0&&(!s.fast||ms<s.fast.ms))s.fast={ms,n:e.n}}}
+   if(e.gm&&Array.isArray(e.win))for(const id of e.win)if(st[id]&&GAMES[e.gm]&&!st[id].gw.includes(GAMES[e.gm].t))st[id].gw.push(GAMES[e.gm].t);
+   if(e.crk&&st[e.crk])st[e.crk].crk++}
+  for(const[id,p]of Object.entries(S.players))if(p.hat&&!st[id].crk)st[id].crk=1;
+  const tbw=S.tb&&S.tbDone&&S.tb.win,tm=v=>v===1?'once':v===2?'twice':v+' times',sec=ms=>(ms/1000).toFixed(1);
+  // [key, value (bigger is better; null = nothing to say), title (when nobody beat it), otherwise, (unused), fixed rank]
+  const C=[
+   ['right',s=>s.right||null,v=>`Most right answers: ${v}`,v=>v>=3?`${v} right answers`:'',1],
+   ['fast',s=>s.fast?-s.fast.ms:null,(v,s)=>`Quickest right answer: ${sec(s.fast.ms)} seconds, on question ${s.fast.n}`,(v,s)=>`Quick on the draw: ${sec(s.fast.ms)} seconds, on question ${s.fast.n}`,1],
+   ['streak',s=>s.streak>=2?s.streak:null,v=>`Longest winning streak: ${v} right in a row`,v=>`A winning streak of ${v} right in a row`,1],
+   ['bet',s=>s.bet||null,v=>`Boldest bet: ${fmt(v)} points on All or nothing, and it paid off`,v=>`Bet ${fmt(v)} points on All or nothing, and won it`,1],
+   ['game',s=>s.gw.length||null,(v,s)=>`Winner of ${andList(s.gw)}`,null,0,1],
+   ['tb',(s,id)=>id===tbw?1:null,()=>'Won the sudden death showdown',null,0,1],
+   ['mind',s=>s.mind||null,v=>`Mind reader: matched the family's top pick ${tm(v)}`,v=>`Matched the family's top pick ${tm(v)}`,1],
+   ['spot',s=>s.spot||null,v=>`Spot on in Closest wins ${tm(v)}`,v=>`Spot on in Closest wins ${tm(v)}`,1],
+   ['haul',s=>s.haul||null,v=>`Biggest single score: ${fmt(v)} points on one question`,v=>`Best single question: ${fmt(v)} points`,1],
+   ['crk',s=>s.crk||null,v=>v>1?`Won ${v} Christmas crackers`:'Won a paper hat in the cracker pull',null,0,2],
+   ['round',s=>{const b=Object.entries(s.rp).sort((a,b)=>b[1]-a[1])[0];return b?b[1]:null},(v,s)=>{const b=Object.entries(s.rp).sort((a,b)=>b[1]-a[1])[0];return`Best round: ${b[0]} (${fmt(b[1])} points)`},null,0,4],
+   ['played',s=>s.ans||null,v=>`Played ${v} question${v>1?'s':''}`,null,0,6]];
+  const ids=Object.keys(st),cand=[];
+  C.forEach(([k,fv,T,O,,fix],pr)=>{const vals=ids.map(id=>[id,fv(st[id],id)]).filter(x=>x[1]!=null&&x[1]!==0);
+   for(const[id,v]of vals){const rank=fix||1+vals.filter(x=>x[1]>v).length,txt=(rank===1||!O?T:O)(Math.abs(v),st[id]);if(txt)cand.push({id,k,pr,rank,txt})}});
+  const out={},used={};
+  while(true){const left=cand.filter(c=>!out[c.id]);if(!left.length)break;
+   left.sort((a,b)=>a.rank-b.rank||(used[a.k]||0)-(used[b.k]||0)||a.pr-b.pr);const c=left[0];out[c.id]=c.txt;used[c.k]=(used[c.k]||0)+1}
+  return out},
+ credNums(){const L=Object.values(this.S.log||{}),qs=L.filter(e=>e.p),ok=qs.reduce((n,e)=>n+Object.values(e.p).filter(x=>x[0]).length,0),ck=L.filter(e=>e.crk).length,gm=L.filter(e=>e.gm).length;
+  return[[qs.length,'question','questions'],[ok,'right answer','right answers'],[gm,'party game','party games'],[ck,'cracker pulled','crackers pulled']].filter(x=>x[0]).map(([n,a,b])=>`<span><b>${fmt(n)}</b> ${n===1?a:b}</span>`).join('<i class="dot"></i>')},
+ credHtml(){const S=this.S,fr=S.fr||[],aw=this.awards(),nums=this.credNums();
+  const rows=fr.map((id,i)=>{const p=S.players[id];if(!p)return'';const pl=this.place(i);
+   return`<div class="crw ${pl===1?'no1':''}"><span class="crpl">${pl===1?'No.&thinsp;1':ord(pl)}</span><span class="crav">${Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},pl===1)}</span><div class="crt"><div class="crn"><b>${esc(p.name)}</b><span class="ldr"></span><span class="crs">${fmt(p.score)}</span></div>${aw[id]?`<p class="cra">${esc(aw[id])}</p>`:''}</div></div>`}).join('');
+  return`<div class="cred ${fr.length>6?'many':''}" id="cred"><div class="crroll" id="crroll">
+   <div class="crhd"><p class="kicker">That's the end of tonight's programme</p><h1>The Smiths' Christmas Quiz <b class="yr">2026</b></h1></div>
+   <div class="crsec"><h2 class="crh">Starring</h2><div class="crlist">${rows}</div></div>
+   ${nums?`<div class="crsec crnum"><h2 class="crh">Tonight in numbers</h2><p>${nums}</p></div>`:''}
+   <div class="crend" id="crend"><p class="crby"><span>Presented by</span><b>Lewis</b></p><div class="crrob">${ROBIN}</div><h1>Merry Christmas from all the Smiths</h1></div></div></div>`},
+ // the roll: from low on the screen up until the goodbye sits in the middle, then it stays. A redraw picks up where it was
+ credRoll(){const box=$('#cred'),roll=$('#crroll'),end=$('#crend');if(!box||!roll||!end)return;
+  if(FX.rm){box.classList.add('still');roll.style.fontSize='';for(let k=0;k<12&&roll.scrollHeight>box.clientHeight-8;k++)roll.style.fontSize=(parseFloat(getComputedStyle(roll).fontSize)*.92)+'px';return}
+  const H=box.clientHeight,from=Math.round(H*.62),to=Math.round(H/2-(end.offsetTop+end.offsetHeight/2)),dist=from-to;if(dist<=0||!H)return;
+  const v=H/13,e=Math.min(H*.22,dist*.3),lin=(dist-e)/v,slow=3*e/v,dur=Math.round((lin+slow)*1000);
+  if(!this.credT0)this.credT0=Date.now();
+  try{const an=roll.animate([{transform:`translateY(${from}px)`,easing:'linear'},{transform:`translateY(${Math.round(to+e)}px)`,offset:lin/(lin+slow),easing:'cubic-bezier(.2,.6,.3,1)'},{transform:`translateY(${to}px)`}],{duration:dur,fill:'both'});an.currentTime=Math.min(dur,Date.now()-this.credT0)}catch(x){roll.style.transform=`translateY(${to}px)`}},
+ // the end of the show: winners, then the credits, then the family photos (when unlocked)
+ endOk(){const S=this.S;return !!S&&S.phase==='final'&&Array.isArray(S.fr)&&S.fr.length>0&&S.fstep>=S.fr.length&&S.ftm!==1},
+ endNext(){const S=this.S;if(!this.endOk()||S.fpub!=null||Date.now()-(this.fwAt||0)<4000||this.famShow)return;
+  if(!S.cred)return this.act('fview',{dataset:{v:'cred'}});if(Fam.has())this.act('fview',{dataset:{v:'fam'}})},
+ // ----- a short break: a card over wherever the show is (never during a question); Next carries on from exactly there -----
+ brkOk(){const S=this.S;if(!S)return false;const p=S.phase;return p==='round'||p==='board'||p==='bets'||(p==='reveal'&&Date.now()>=(this.drumUntil||0))||(p==='game'&&!!S.gm&&S.gm.step!==1)||(p==='crk'&&!!S.crk&&S.crk.step===2)},
+ brkSet(on){const S=this.S;if(on&&(S.brk||!this.brkOk()))return;if(!on&&!S.brk)return;S.brk=on?1:0;if(on){S.undo=null;Snd.jingle()}else Snd.whoosh();this.saveS();this.render();this.pub()},
+ upNext(){const S=this.S,Q=this.quiz,cur=S.qi>=0?Q[S.qi]:null;let k=S.phase==='round'?S.qi:S.qi+1;while(k<Q.length&&!this.playable(Q[k]))k++;const x=Q[k];
+  if(!x)return'The final results';if(x.type==='crk')return'A Christmas cracker';if(x.type==='game')return(GAMES[x.g]||GAMES.blind).t;
+  const t=x.r.includes(':')?x.r.slice(x.r.indexOf(':')+1).trim():x.r;return cur&&!this.brk(cur)&&x.r===cur.r&&S.phase!=='round'?t+', continued':t},
+ brkHtml(){const rl=this.rankList(),top=rl.slice(0,3),fam=Fam.has(),up=this.upNext();
+  return`<div class="brk ${fam?'fam':''}"><div class="brkl"><p class="kicker">The Smiths' Christmas Quiz 2026</p><h1>Short break</h1><p class="brkb">Back after the pudding</p>
+   ${top.length?`<ol class="brkt" aria-label="Top of the table">${top.map(([,p])=>`<li><b>${1+rl.filter(([,x])=>x.score>p.score).length}</b><span class="av">${this.pf(p)}</span><span class="nm">${esc(p.name)}</span><span class="ldr"></span><i>${fmt(p.score)}</i></li>`).join('')}</ol>`:''}
+   ${up?`<p class="brku"><span>Coming up</span>${esc(up)}</p>`:''}</div>${fam?Fam.stack(Fam.cur,6000,'bfam'):`<div class="brkr" aria-hidden="true">${ROBIN}</div>`}</div>`},
+ // what the host's remote may show besides: only things the TV is already showing in this phase (never during a question)
+ pubX(st,q){const S=this.S;
+  // the remote's break button appears once the drumroll has landed
+  if(S.phase==='reveal'&&!S.brk&&Date.now()<(this.drumUntil||0)){clearTimeout(this.bkT);this.bkT=setTimeout(()=>{if(this.S&&this.S.phase==='reveal')this.pub()},this.drumUntil-Date.now()+60)}
+  const now=Date.now();st.off=Object.entries(S.players).filter(([,p])=>now-p.seen>=30000).map(([id])=>id);
+  if(S.brk)st.brk=1;else if(this.brkOk())st.bk=1;
+  if(S.phase==='round'&&S.rline)st.rl=S.rline;
+  if(S.phase==='reveal'&&q&&q.f&&st.q)st.q.f=q.f;
+  if(S.phase==='board'&&!S.tbeat&&(S.mvline||S.bline))st.bl=S.mvline||S.bline;
+  if(this.endOk()){st.fv=this.famShow&&Fam.has()?'fam':S.cred?'cred':'pod';if(Fam.has())st.fam=1}},
+ afterX(){const S=this.S;if(!S)return;
+  if(S.brk){$('.stage')?.classList.add('onbrk');return}
+  if(this.brkOk())$('.bar .menu')?.insertAdjacentHTML('afterbegin','<button class="btn ghost sm" data-a="brk">Take a short break</button>');
+  if(this.endOk()&&!(this.famShow&&Fam.has())){const m=$('.bar .bmain');if(S.cred){this.credRoll();m?.insertAdjacentHTML('beforeend','<button class="btn ghost" data-a="fview" data-v="pod">Back to the winners</button>')}else m?.insertAdjacentHTML('beforeend','<button class="btn rollc" data-a="fview" data-v="cred">Roll the credits</button>')}},
+ act(a,b,e){
   const S=this.S;
   if(a==='home'){landing();return}
   if(a==='edit')return this.editor(+b.dataset.i);
@@ -6132,7 +6429,9 @@ ${Spot.html()}`)}
    (this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf)).then(ok=>{Fam.busy=false;if(ok){toast(Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
    .catch(()=>{Fam.busy=false;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
   if(a==='famOff'){Fam.forget().then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
-  if(a==='famShow'){this.famShow=!this.famShow;this.render();return}
+  if(a==='famShow')return this.act('fview',{dataset:{v:this.famShow?'pod':'fam'}});
+  if(a==='fview'){const v=b.dataset.v;if(!this.endOk()||(v==='fam'&&!Fam.has()))return;if(v==='cred'&&(this.famShow||!S.cred))this.credT0=Date.now();this.famShow=v==='fam';if(v==='cred')S.cred=1;else if(v==='pod')S.cred=0;this.saveS();this.render();this.pub();return}
+  if(a==='brk'){this.brkSet(S.brk?0:1);return}
   if(a==='spLogin'){if(!/^[0-9a-f]{32}$/i.test(Spot.cfg.cid||'')){toast('Paste the Client ID first: 32 letters and numbers');return}Spot.login();return}
   if(a==='spDevs'){Spot.refreshDevs().then(()=>this.renderSetup());return}
   if(a==='spOut'){Spot.tok=null;ls.del('fq-spot-tok');Spot.devs=null;Spot.cfg.dev='';Spot.save();this.renderSetup();return}
@@ -6158,9 +6457,12 @@ ${Spot.html()}`)}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
   if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(a==='open'&&!Fam.has()&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;this.open();return}
   if(a==='resume'){this.open(this.resumeOffer);return}
-  if(a==='next')return this.next();
+  if(a==='next'){if(e&&e.detail>1)return;return this.next()}
   if(a==='undo')return this.undo();
   if(a==='allow'||a==='deny')return this[a](b.dataset.id);
+  // Skip question and Play again can't be undone: a tap on the TV bar arms them, a second tap within 4 seconds does it (the remote arms on the phone)
+  if((a==='skip'||a==='again')&&b&&b.tagName&&!this.armed(a)){const L={skip:['Skip question','Tap again to skip'],again:['Play again, same players','Tap again to start a new game']}[a];this.arm={a,t:Date.now(),qi:S.qi};b.textContent=L[1];clearTimeout(this.armT);this.armT=setTimeout(()=>{this.arm=null;const el=$(`.bar [data-a=${a}]`);if(el)el.textContent=L[0]},4000);return}
+  if(a==='skip'||a==='again')this.arm=null;
   if(a==='skip'){if(S.phase==='question'){S.phase='board';for(const p of Object.values(S.players))p.last=null;this.go()}return}
   if(a==='snd'){Snd.on=this.set.sound=!Snd.on;this.saveSet();this.music();const el=$('[data-a=snd]');if(el)el.textContent=Snd.on?'Sound on':'Sound off';this.pub();return}
   if(a==='calm'){this.set.calm=!this.set.calm;this.saveSet();FX.calm(this.set.calm);this.render();return}
@@ -6177,7 +6479,7 @@ ${Spot.html()}`)}
   if(a==='kick'){const id=b.dataset.id;if(b.dataset.sure||(this.kickId===id&&Date.now()-this.kickT<5000)){this.kickId=null;this.kick(id)}else{b.dataset.sure=1;this.kickId=id;this.kickT=Date.now();if(b.closest&&b.closest('.plist'))b.textContent='Tap again to remove';else toast('Tap ✕ again to remove '+(S.players[id]?.name||'player'))}return}
   if(a==='players')return this.players();
   if(a==='tmv')return this.tmove(b.dataset.id);
-  if(a==='again'){S.phase='lobby';S.ftm=0;S.tbeat=0;S.tlead=null;S.qi=-1;S.fr=null;S.tb=null;S.gm=null;S.tbDone=false;S.tbN=0;S.crk=null;S.bets={};S.x5050={};S.used5050={};S.ans={};for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.last=null;p.hat=false}this.render();this.pub();return}
+  if(a==='again'){S.log={};S.cred=0;S.brk=0;this.famShow=false;S.phase='lobby';S.ftm=0;S.tbeat=0;S.tlead=null;S.qi=-1;S.fr=null;S.tb=null;S.gm=null;S.tbDone=false;S.tbN=0;S.crk=null;S.bets={};S.x5050={};S.used5050={};S.ans={};for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.last=null;p.hat=false}this.render();this.pub();return}
   if(a==='end'){if(b.dataset.sure){Mus.stop();Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){}this.cli.pub('s',{v:2,hid:S.hid,closed:1},true);clearInterval(this.tk);this.cli.end();ls.del('fq-host');this.S=null;this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to close room'}return}
   if(a==='fs'){const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{});return}
  },
@@ -6191,7 +6493,34 @@ ${Spot.html()}`)}
  // the lobby's team key: each team, its colour and how many are in it
  tlegend(){const S=this.S,pl=Object.values(S.players),pk=pl.filter(p=>!this.okT(p.team)).length;return S.teams.map((n,i)=>{const c=pl.filter(p=>p.team===i).length;return`<span style="--tc:${TCOL[i]}"><i class="tsw"></i>${esc(n)}<b>${c}</b></span>`}).join('')+(pk?`<span class="tpk2">${pk} picking a team</span>`:'')+(pl.length?'<small>Tap a dot to move someone</small>':'')},
  waiting(){const S=this.S,ents=Object.values(S.players);const w=S.ros.filter((r,i)=>!S.away[i]&&!ents.some(p=>p.ri===i)).map(r=>r.n);
-  if(!S.ros.length)return'';if(!w.length)return`<span class="all">Everyone's here.</span>`;return`Still waiting for <b>${esc(andList(w))}</b>`},
+  if(!S.ros.length)return'';if(!w.length)return`<span class="all">Everyone's here.</span>`;return w.length>4?`Still waiting for <b>${w.length} more</b>`:`Still waiting for <b>${esc(andList(w))}</b>`},
+ // opening titles (TV only, plays once when the quiz starts): a red listings page with the title and the cast, over the Round 1 card.
+ // A pure overlay outside #app: nothing in the state changes, the host's buttons stay live, and any phase change or click removes it.
+ titles(bk){const S=this.S;this.ttlOff(true);
+  const ps=Object.values(S.players),n=ps.length,el=document.createElement('div');el.id='ttl';el.setAttribute('aria-hidden','true');el.dataset.qi=S.qi;
+  el.style.setProperty('--n',Math.max(n,1));if(n>9)el.classList.add('big');
+  el.innerHTML=`${bk?`<div class="tback">${bk}</div>`:''}<div class="tred"><div class="tbox"><i class="trob">${ROBIN}</i><div class="trule"></div><h1>${"The Smiths' Christmas Quiz".split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1><div class="tyr"><span>2026</span></div><p class="tstar">Starring</p><div class="tcast">${ps.map((p,k)=>`<div class="tc" style="--k:${k}">${Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},false)}<small>${esc(p.name)}</small></div>`).join('')}</div><div class="trule b"></div></div></div>`;el.querySelectorAll('.tback [id]').forEach(e=>e.removeAttribute('id'));
+  const fit=()=>{const m=$('.mast'),b=$('.bar'),st=$('.stage'),t=m?m.getBoundingClientRect().bottom:0;el.style.top=t+'px';el.style.bottom=(b?innerHeight-b.getBoundingClientRect().top:0)+'px';el.style.setProperty('--bt',((st?st.getBoundingClientRect().top:t)-t)+'px')};fit();
+  document.body.appendChild(el);document.body.classList.add('ttlon');this.ttlFit=fit;addEventListener('resize',fit);
+  this.ttlTs=[setTimeout(()=>{if(this.S&&$('#ttl')===el)Snd.tone(110,.3,'sine',.22)},1750),setTimeout(()=>{el.classList.add('out');if(this.S&&this.S.phase==='round'&&!document.querySelector('.bar details.bmore[open]'))this.render()},4300),setTimeout(()=>this.ttlOff(true),4800)]},
+ // take the titles away; unless quiet, play the Round 1 card fresh underneath
+ ttlOff(quiet){const el=$('#ttl');(this.ttlTs||[]).forEach(clearTimeout);this.ttlTs=[];if(this.ttlFit)removeEventListener('resize',this.ttlFit);this.ttlFit=null;document.body.classList.remove('ttlon');if(!el)return;el.remove();if(!quiet&&this.S&&this.S.phase==='round')this.render()},
+ // drumroll "roulette lamp": a heavy ink frame jumps between the answer tiles, slowing down, and lands on the right one as the reveal lands.
+ // Timing is fixed to drumUntil; the path is random and only the landing is forced, so nothing leaks early.
+ lampHops:[0,140,290,450,630,830,1060,1320,1610],
+ lampStart(right,n){const S=this.S,t0=this.drumUntil-DRUM,key=S.qi+':'+this.drumUntil;if(this.lampK===key)return;this.lampClear();this.lampK=key;this.lampRight=right;this.lampDone=0;
+  let c=Math.random()*n|0;this.lampPath=this.lampHops.map((_,j)=>{if(j){let x;do x=Math.random()*n|0;while(x===c&&n>1);c=x}return c});this.lampJ=-1;
+  this.lampTs=this.lampHops.map((t,j)=>setTimeout(()=>{if(!this.S||this.S.phase!=='reveal'||this.lampK!==key)return;this.lampJ=j;this.lampPlace();Snd.tone(1200,.03,'square',.03)},Math.max(0,t0+t-Date.now())))},
+ lampClear(){(this.lampTs||[]).forEach(clearTimeout);this.lampTs=[];this.lampK=null;document.querySelectorAll('.lamp').forEach(e=>e.remove())},
+ lampPlace(land){const ts=$('.qwrap .tiles');if(!ts)return;const i=land?this.lampRight:this.lampPath[this.lampJ];const t=ts.children[i];if(!t||!t.classList.contains('tile'))return;
+  let l=ts.querySelector(':scope>.lamp');if(!l){l=document.createElement('i');l.className='lamp';l.setAttribute('aria-hidden','true');ts.appendChild(l)}
+  if(!land)ts.classList.add('lamped');if(land)l.classList.add('lampin');const a=ts.getBoundingClientRect(),r=t.getBoundingClientRect();Object.assign(l.style,{left:(r.left-a.left-ts.clientLeft)+'px',top:(r.top-a.top-ts.clientTop)+'px',width:r.width+'px',height:r.height+'px'});
+  if(land)setTimeout(()=>l.remove(),700)},
+ // after each render: keep the lamp on its tile through re-renders, land it when the answer lands, and stop it on any other screen
+ lampAfter(drum,right,n){const S=this.S;
+  if(S.phase!=='reveal'||FX.rm){if(this.lampK)this.lampClear();return}
+  if(drum){if(right>=0&&n>1)this.lampStart(right,n);if(this.lampK&&this.lampJ>=0)this.lampPlace();return}
+  if(this.lampK===S.qi+':'+this.drumUntil&&!this.lampDone){this.lampDone=1;(this.lampTs||[]).forEach(clearTimeout);this.lampPlace(true)}},
  render(light){
   if(this.S&&this.S.phase!=='final')this.famShow=false;
   const S=this.S,q=S.qi>=0?this.curQ():null,N=this.quiz.length;
@@ -6201,6 +6530,7 @@ ${Spot.html()}`)}
   const ring=(left,total)=>`<div class="ring" style="--dz:${Math.round(left-5000)}ms"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#1d1a161f" stroke-width="5"/><circle id="rarc" cx="50" cy="50" r="45" fill="none" stroke="#1d1a16" stroke-width="5" stroke-dasharray="283" stroke-dashoffset="0"/></svg><div class="num" id="rnum">${total}</div></div>`;
   const top=`<header class="mast"><span class="brand">${ROBIN}<span>The Smiths' Christmas Quiz <b class="yr">2026</b></span>${this.reh?'<span class="rehb">Rehearsal</span>':''}</span><span class="dl">${inQ?`<span class="rn">${rlab}</span>${['round','board'].includes(S.phase)?'':`<span class="qn">Question ${rp.n} of ${rp.N}</span>`}<span class="sep"></span>`:''}${S.phase==='lobby'?'':`<span class="code">Room ${esc(S.room)}</span>`}${S.phase==='lobby'?'':'<span class="sep"></span>'}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${S.qi>=0&&S.phase!=='lobby'&&qn.N?`<span class="prog" role="img" aria-label="Question ${qn.n} of ${qn.N} in the whole quiz" style="--p:${(S.phase==='final'||S.phase==='tiebreak'?1:qn.n/qn.N).toFixed(3)}"></span>`:''}</header>`;
   let body='',nextL='Next';
+  this.lp=null;
   if(S.phase==='lobby'){
    FX.seen={};
    const qr=qrcode(0,'M');qr.addData(this.joinUrl());qr.make();
@@ -6211,11 +6541,11 @@ ${Spot.html()}`)}
     ${fam?'<div class="lside">'+Fam.stack(Fam.cur,7000,'lfam'):''}<aside class="qrbox"><div class="qr">${qr.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></aside>${fam?'</div>':''}</div>`;
    nextL='Start the quiz';
   }else if(S.phase==='round'){
-   const ci=q.r.indexOf(':'),rk=ci>0?q.r.slice(0,ci).trim():'',rt=ci>0?q.r.slice(ci+1).trim():q.r;
+   const ci=q.r.indexOf(':'),rk=ci>0?q.r.slice(0,ci).trim():'',rt=ci>0?q.r.slice(ci+1).trim().replace(/^./,c=>c.toUpperCase()):q.r;
    const rno=this.roundNo(S.qi),md=this.mod(q),cast=this.rankList(),sc=Scenes.pick(rno,cast.length);
    const pc=cast.length,pcols=pc<=1?1:pc<=4?2:pc<=9?3:4,prows=Math.max(1,Math.ceil(pc/pcols)),par=pc&&pc<=16;
    body=`<div class="roundc ident ${par?'withp':''} ${Fam.has()?'fam':''}"><div class="rleft"><div class="rtop"><div class="rnum"><small>Round</small><b>${rno}</b></div>${rk?`<div class="rk">${esc(rk)}</div>`:''}</div><div class="rcin"><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}<div class="k">${rp.N} question${rp.N===1?'':'s'}<span class="dot"></span>round ${rno} of ${rp.R}</div></div></div>
-    <div class="rprev" aria-label="What's coming in this round"><span class="pk">What's coming</span><ol>${this.rprev(S.qi).map((x,k)=>`<li style="--k:${k}"><span class="rpi rp-${x.c}" aria-hidden="true">${PREV_ICON[x.c]||''}</span><span class="rpt">${x.n>1?`<b>${x.n} ×</b> `:''}${esc(x.t)}</span></li>`).join('')}</ol>${Fam.stack(rno+9,0,'rfam')}</div></div>`;nextL='First question';
+    <div class="rprev" aria-label="What's coming in this round"><span class="pk">What's coming</span><ol>${(rpv=>rpv.map((x,k)=>`<li style="--k:${k}"><span class="rpi rp-${x.c}" aria-hidden="true">${PREV_ICON[x.c]||''}</span>${rpv.some(y=>y.n>1)?`<span class="rpn">${x.n>1?`<b>${x.n} ×</b> `:''}</span>`:''}<span class="rpt">${esc(x.t)}</span></li>`).join(''))(this.rprev(S.qi))}</ol>${Fam.stack(rno+9,0,'rfam')}</div></div>`;nextL='First question';
   }else if(S.phase==='question'||S.phase==='reveal'){
    const rv=S.phase==='reveal',long=q.q.length>90,short=q.q.length<=48;
    // every type has tiles to match the phones' buttons; family says swaps them for the word cloud on the reveal
@@ -6225,6 +6555,7 @@ ${Spot.html()}`)}
    const isRight=i=>q.type==='who'?(S.whoAns>=0?i===S.whoAns:(S.whoWin||[]).includes(i)):isNum?i===q.ai:q.type==='word'?false:i===q.a;
    const stampT=q.type==='who'&&S.whoAns<0?'Top pick':'Correct';
    const drum=rv&&Date.now()<(this.drumUntil||0);
+   if(rv&&opts&&!isNum&&q.type!=='word'){const rr=opts.map((_,i)=>i).filter(isRight);this.lp={drum,right:rr.length===1?rr[0]:-1,n:opts.length}}
    const tiles=opts&&!(isNum&&rv)?`<div class="tiles ${rv?(drum?'drum':'reveal'):'anim'} ${opts.length>4&&!isNum?'many':''} ${opts.length>6?'w8':''} ${q.type==='who'?'who':''} ${isNum?'nl':''}" style="--n:${opts.length}">${opts.map((o,i)=>`<div class="tile c${i%8} ${rv?(isRight(i)?'yes':near(i)?'no close':'no'):''}" style="--i:${i}">${q.type==='who'?`<span class="k av">${face(o,(S.who[i]||{}).m,'',this.tc(this.whoP(S.who[i])))}</span>`:`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span>`}<span class="tx">${esc(o)}</span>${rv?`${pk[i].length?`<span class="pk">${pk[i].slice(0,4).map(p=>this.pf(p)).join('')}${pk[i].length>4?`<i>+${pk[i].length-4}</i>`:''}</span>`:''}<span class="cnt">${cnt[i]}</span>${isRight(i)?`<span class="ok">${stampT}</span>`:near(i)?'<span class="ok cl">Close</span>':''}<span class="bar2" style="transform:scaleX(${cnt[i]/tot})"></span>`:''}</div>`).join('')}</div>`:'';
    let mid='';
    // any picture with answer tiles: picture on the left, answers on the right, so every answer fits above the bar
@@ -6236,7 +6567,7 @@ ${Spot.html()}`)}
    // drops onto the ruler, the spot-on number turns green and the ones either side go gold
    if(isNum&&rv){const n=opts.length,pos=i=>n>1?6+88*i/(n-1):50,who=l=>l.length?esc(andList(l.map(p=>p.name))):'';
     const sp=pk[q.ai]||[],cl=[...(pk[q.ai-1]||[]),...(pk[q.ai+1]||[])];
-    mid=`<div class="ruler ${drum?'drum':'done'}"><div class="rlw"><div class="rl-line"></div>${opts.map((o,i)=>`<div class="rl-t ${drum?'':i===q.ai?'yes':Math.abs(i-q.ai)===1?'close':'far'}" style="left:${pos(i)}%;--i:${i}"><div class="rl-ps">${pk[i].slice(0,9).map(p=>this.pf(p)).join('')}${pk[i].length>9?`<i>+${pk[i].length-9}</i>`:''}</div><i class="rl-k"></i><b class="rl-v">${esc(o)}</b></div>`).join('')}
+    mid=`<div class="ruler ${drum?'drum':'done'}"><div class="rlw"><div class="rl-line"></div>${opts.map((o,i)=>`<div class="rl-t ${drum?'':i===q.ai?'yes':Math.abs(i-q.ai)===1?'close':'far'}" style="left:${pos(i)}%;--i:${i}"><div class="rl-ps ${pk[i].length>4?'n9':pk[i].length>2?'n4':pk[i].length>1?'n2':''}">${pk[i].slice(0,9).map(p=>this.pf(p)).join('')}${pk[i].length>9?`<i>+${pk[i].length-9}</i>`:''}</div><i class="rl-k"></i><b class="rl-v">${esc(o)}</b></div>`).join('')}
      ${drum?'':`<div class="rl-ans" style="left:${pos(q.ai)}%"><span>${esc(fmtA(q.a,q.q))}</span></div>`}</div>
      ${drum?'<p class="rl-sum">And the answer is...</p>':`<p class="rl-sum">${sp.length?`<b>Spot on:</b> ${who(sp)}`:''}${sp.length&&cl.length?'<span class="dot"></span>':''}${cl.length?`<b>Close:</b> ${who(cl)}`:''}${sp.length+cl.length?'':Object.keys(S.ans).length?'Nobody was close this time':'No guesses'}</p>`}</div>`}
    if(isNum&&!rv&&!mid)mid=`<div class="emo typ">Pick the closest number on your phone</div>`;
@@ -6255,7 +6586,7 @@ ${Spot.html()}`)}
    const side=rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
    const hold=!rv&&S.hold?`<div class="hold"><b>Waiting for the music...</b><span>The clock starts when the host presses Start the clock</span></div>`:'';
-   body=`<div class="qwrap ${drum?'drumq':''} ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} qt-${q.type}"><div class="qhead"><div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">All or nothing</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${rv&&S.goldHit&&S.gold===S.qi?`<span class="golden">Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}${rv&&S.hy?`<span class="hy">${esc(S.hy)}</span>`:''}${!rv&&!this.moreQ()&&!q.w&&this.qnum(S.qi).N>3?`<span class="hy">${esc(S.lastLine||(S.lastLine=this.hype('finalCountdown')))}</span>`:''}</div><h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
+   body=`<div class="qwrap ${drum?'drumq':''} ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} ${rv&&!q.f&&!photo&&q.type!=='who'&&(!ansT||String(ansT).split(/\s+/).every(w=>w.length<=8))?'nofact':''} qt-${q.type}"><div class="qhead"><div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">All or nothing</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${rv&&S.goldHit&&S.gold===S.qi?`<span class="golden">Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}${rv&&S.hy?`<span class="hy">${esc(S.hy)}</span>`:''}${!rv&&!this.moreQ()&&!q.w&&this.qnum(S.qi).N>3?`<span class="hy">${esc(S.lastLine||(S.lastLine=this.hype('finalCountdown')))}</span>`:''}</div><h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
     <div class="media">${wide}${hold}</div>${tiles}</div>`;
    if(S.hold)nextL='Start the clock';else nextL=rv?(q.w?'Show the bets':!this.moreQ()?'Final results':this.boardDue()?'Leaderboard':'Next question'):'Reveal now';
   }else if(S.phase==='board'){
@@ -6277,8 +6608,9 @@ ${Spot.html()}`)}
     body=`<div class="tbeat tfin"><p class="kicker">The team prize</p><h1 class="twin" style="--tc:${TCOL[tw.w[0].i]}">${one?`${esc(tw.w[0].n)} wins!`:`${esc(andList(tw.w.map(x=>x.n)))} tie!`}</h1><p class="scl">${esc(this.teamMsg(t,true))}</p>${this.tbars(t,true)}<p class="tnote">Next, the individual chart: who is Christmas Number One?</p></div>`;
     nextL=this.fnextLabel()}
    else if(done&&n&&this.famShow&&Fam.has()){body=`<div class="famend"><div class="fetx"><p class="kicker">The Smiths' Christmas Quiz 2026</p><h1>Merry Christmas, everyone</h1></div>${Fam.stack(Fam.cur,5000,'efam')}</div>`;nextL=''}
+   else if(done&&n&&S.cred){body=this.credHtml();nextL=''}
    else if(done&&n){const dr=nw(0),hd=p=>Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},false);
-    const blk=i=>{const p=P(fr[i]),d=i===0?(dr?2.2:.6):i===1?.3:0;return`<div class="pst p${i+1}" style="--d:${d}s">${i===0?`<div class="rays" aria-hidden="true">${RAYS}</div>`:''}<div class="pm">${Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},i===0)}</div><div class="blk"><b>${this.place(i)}</b><span>${esc(p.name)}</span><i>${fmt(p.score)}</i></div></div>`};
+    const blk=i=>{const p=P(fr[i]),d=i===0?(dr?2:.6):i===1?.3:0;return`<div class="pst p${i+1}" style="--d:${d}s">${i===0?`<div class="rays" aria-hidden="true">${RAYS}</div>`:''}<div class="pm">${Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},i===0)}</div><div class="blk"><b>${this.place(i)}</b><span>${esc(p.name)}</span><i>${fmt(p.score)}</i></div></div>`};
     const rest=fr.slice(3,11).map((id,j)=>({p:P(id),i:j+3})),cm=x=>`<div class="cm" style="--k:${x.i}">${hd(x.p)}<span>${esc(x.p.name)}</span><small>${ord(this.place(x.i))} · ${fmt(x.p.score)}</small></div>`;
     body=`<div class="fin ${dr?'drum':''}"><div class="fhd"><p class="kicker">Christmas Number One</p><h1 class="win" data-t="${esc(w.name)}">${esc(w.name)}</h1><p class="fsub">${fmt(w.score)} points</p></div>
      <div class="pod"><div class="crowd">${rest.filter((_,j)=>j%2===0).reverse().map(cm).join('')}</div>${[1,0,2].filter(i=>i<n).map(blk).join('')}<div class="crowd">${rest.filter((_,j)=>j%2).map(cm).join('')}</div></div>
@@ -6329,29 +6661,34 @@ ${Spot.html()}`)}
     body=`<div class="gm gmp"><div class="gml"><p class="kicker">${esc(D.t)}</p><h1>${pre?`<span class="gcd" id="gcd">${this.gcdT(G)}</span>`:G.g==='blind'?'Shh... everyone is counting':'Hold it... hold it...'}</h1><p class="lead">${esc(D.ph(G.s))}</p><p class="gst">${k} of ${n} ${G.g==='blind'?'pressed':'let go'}</p></div><div class="gart" aria-hidden="true">${this.gmArt(G)}</div>${this.gmCast(G.ids,id=>got[id]?(G.g==='blind'?'Pressed':'Let go'):'')}</div>`;nextL='Reveal now'}
    else{body=isGS(G.g)?this.gsDone(G):G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
   }
-  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ${Fam.has()?'ghost':''}" data-a="again">Play again, same players</button>`}${S.phase==='question'?'<button class="btn ghost sm" data-a="skip">Skip question</button>':''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music (P)':'Pause the music (P)'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song (N)" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
+  if(S.brk){body=this.brkHtml();nextL='Back to the show'}
+  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music (P)':'Pause the music (P)'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song (N)" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
   const turned=this.lastPh!==S.phase;
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
   const keepModal=$('#modal')?.innerHTML||'';
   document.body.classList.add('tv');
+  const ttlBk=this.ttlGo&&S.phase==='round'?($('.stage')||{}).outerHTML||'':'';
   $('#app').innerHTML=top+`<div class="stage ${turned?'turn':''} ph-${S.phase}">${body}</div>`+bar+`<div id="asks" class="asks" aria-live="assertive">${this.asksHtml()}</div><div id="modal">${keepModal}</div>`;
     this.music();
   if(S.phase==='question'&&!S.hold)this.updGot();
-  this.fitPhoto();this.fitQ();this.fitCast();this.fitNames();this.gsAfter();
+  this.fitPhoto();this.fitQ();this.fitCast();this.fitNames();this.gsAfter();this.afterX();
+  {const lp=this.lp||{};this.lampAfter(!!lp.drum,lp.right??-1,lp.n||0)}
+  if($('#ttl')&&(FX.rm||S.phase!=='round'||String(S.qi)!==$('#ttl').dataset.qi))this.ttlOff(true);
+  if(this.ttlGo){const g=this.ttlGo;this.ttlGo=0;if(S.phase==='round'&&Date.now()-g<3000&&!FX.rm)this.titles(ttlBk)}
   // motion: scores tick up on the leaderboard, and one short burst of paper streamers for the winner
   const k=S.room+S.phase+S.qi;
   if((S.phase==='board'&&S.tbeat)||(S.phase==='final'&&S.ftm===1)){if(FX.once(k+'tb'+S.ftm))this.tplay()}
   else if(S.phase==='board'&&$('#scene')){const f=FX.once(k);if(f&&!FX.rm)Scenes.play($('#scene'),this.sceneRows(),{photo:S.photo});else Scenes.fit($('#scene'))}
   else if(S.phase==='board'){const f=FX.once(k);document.querySelectorAll('.lb .s[data-to]').forEach(el=>{if(f)setTimeout(()=>countUp(el,+el.dataset.from,+el.dataset.to,700),500);else el.textContent=fmt(+el.dataset.to)})}
-  if(S.phase==='final'&&S.fr&&FX.once(k+'f'+S.fstep)){const n=S.fr.length,pos=n-S.fstep;if(S.fstep&&pos===0)setTimeout(()=>FX.rain(1800),2400)}
-  if(S.phase==='round'&&this.mod(q)&&FX.once(k+'mod'))setTimeout(()=>{if(this.S&&this.S.phase==='round')Snd.bang()},1400);
+  if(S.phase==='final'&&S.fr&&FX.once(k+'f'+S.fstep)){const n=S.fr.length,pos=n-S.fstep;if(S.fstep&&pos===0)setTimeout(()=>FX.rain(1800),3300)}
+  if(S.phase==='round'&&this.mod(q)&&!$('#ttl')&&FX.once(k+'mod'))setTimeout(()=>{if(this.S&&this.S.phase==='round')Snd.bang()},1400);
   if(S.phase==='reveal'&&S.goldHit&&S.gold===S.qi&&FX.once(k+'gold'))setTimeout(()=>FX.at($('.gbau svg'),70,.8),900);
   if(S.phase==='bets'&&FX.once(k+'bets')){[...document.querySelectorAll('.wcard')].forEach((el,i)=>setTimeout(()=>{if(el.classList.contains('win')){Snd.tone(880,.15,'triangle',.12);Snd.tone(1318,.25,'triangle',.1,.08)}else if(el.classList.contains('lose'))Snd.tone(196,.35,'sawtooth',.06)},i*500+700))}
  }
 };
 document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Escape'&&$('#modal')?.innerHTML){e.preventDefault();Host.closeModal();return}},true);
-document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.innerHTML&&(e.code==='Space'||e.code==='ArrowRight')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();Host.next()}});
+document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.innerHTML&&(e.code==='Space'||e.code==='ArrowRight')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();if(e.repeat)return;Host.keyNext()}});
 
 // the More menu in the bottom bar closes on a tap anywhere else, or after picking something that opens a window
 document.addEventListener('click',e=>{if(mode!=='host')return;const m=document.querySelector('.bar details.bmore[open]');if(!m)return;const b=e.target.closest('[data-a]');if(!m.contains(e.target)||(b&&/remote|fs|howto|sndtest|players/.test(b.dataset.a)))m.open=false});
@@ -6363,6 +6700,8 @@ document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Escape'){cons
 addEventListener('resize',()=>{if(mode==='host'&&Host.S){Host.fitPhoto();Host.fitQ();Host.fitNames()}});
 // hide the pointer on the TV after 3 s without the mouse moving
 {let it;const wake=()=>{document.body.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>{if(document.body.classList.contains('tv'))document.body.classList.add('idle')},3000)};for(const ev of['mousemove','mousedown','pointerdown','keydown','wheel'])addEventListener(ev,wake,{passive:true});wake()}
+// the opening titles get out of the way on any click or tap that isn't on the bar, the masthead or a window
+document.addEventListener('pointerdown',e=>{if(mode==='host'&&$('#ttl')&&!e.target.closest('.bar,.mast,#modal,.modal,.edq'))Host.ttlOff()},true);
 // ================= PLAYER =================
 const Player={
  id:null,me:null,st:null,cli:null,conn:false,picked:{},deadline:0,lastQi:-2,timer:null,joinT:null,
@@ -6413,6 +6752,7 @@ const Player={
   // two phones picked the same mascot at the same moment: the TV gave it to the first, so the other one picks again
   if(m.ph==='lobby'&&this.me.pk===urlRoom&&okM(this.me.mc)&&!this.pickM){const me=(m.pl||[]).find(p=>p.id===this.id),who=(m.pl||[]).find(p=>p.id!==this.id&&p.m===this.me.mc);
    if(me&&who&&me.m!==this.me.mc){toast(`${who.n} just took ${theM(this.me.mc)}. Pick another one.`);this.me.mc=null;this.me.pk='';this.save();this.pickM=true;this.mcSel=null}}
+  this.tally(m);
   this.joinWatch();
   if(this.inRoom()&&!this.wantJoin){this.wantJoin=true}
   this.render();
@@ -6432,6 +6772,19 @@ const Player={
   if(why){this.wantJoin=false;clearTimeout(this.joinT);toast(why);if(timer)this.render();return}
   clearTimeout(this.joinT);this.joinT=setTimeout(()=>{if(!this.inRoom()&&this.wantJoin){this.join();this.joinT=setTimeout(()=>this.joinWatch(true),2000)}},1500);
  },
+ // the phone's own memory of the night, for the "Your Christmas quiz" card at the end (this phone only, per room, nothing sent anywhere)
+ tl(){const t=ls.get('fq-tally',null);return t&&t.r===urlRoom&&t.ok&&typeof t.ok==='object'?t:{r:urlRoom,ok:{},best:0,hat:0,w:[]}},
+ tally(m){try{const me=this.id;if(!me)return;let t=this.tl(),ch=false;
+  if(m.ph==='lobby'){if(Object.keys(t.ok).length||t.best||t.hat||(t.w||[]).length||t.r!==urlRoom){t={r:urlRoom,ok:{},best:0,hat:0,w:[]};ch=true}}
+  else if(m.ph==='reveal'&&m.q&&m.res&&m.res[me]&&!(m.q.type==='who'&&!m.q.k)&&!(m.q.type==='word'&&!m.wk)){const r=m.res[me];if(r.ok&&!t.ok[m.qi]){t.ok[m.qi]=1;ch=true}if(r.ok&&+r.st>(+t.best||0)){t.best=+r.st;ch=true}}
+  else if(m.ph==='crk'&&m.crk&&m.crk.w===me&&!t.hat){t.hat=1;ch=true}
+  else if(m.ph==='game'&&m.gm&&m.gm.st===2&&GAMES[m.gm.g]){const r=(m.gm.rank||[]).find(x=>x.id===me),n=GAMES[m.gm.g].t;t.w=Array.isArray(t.w)?t.w:[];if(r&&r.ok&&r.pl===1&&!t.w.includes(n)){t.w.push(n);ch=true}}
+  if(ch)ls.set('fq-tally',t)}catch(e){}},
+ // always positive, never compared with anyone: what this player did well tonight
+ tallyHtml(mp){const t=this.tl(),n=Object.keys(t.ok).length,L=[];
+  if(n)L.push(`<b>${n}</b> right answer${n===1?'':'s'}`);if(+t.best>=2)L.push(`Best run: <b>${+t.best}</b> in a row`);if(t.hat||(mp&&mp.hat))L.push('Won the paper hat');
+  for(const w of (Array.isArray(t.w)?t.w:[]))if(L.length<4)L.push('Won '+esc(String(w).replace(/^The /,'the ')));
+  return L.length?`<div class="tally"><p class="tyh">Your Christmas quiz</p><ul>${L.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''},
  okT(t){return !!this.st&&Array.isArray(this.st.teams)&&Number.isInteger(t)&&t>=0&&t<this.st.teams.length},
  // the team picker shows after the mascot: in the lobby, or for a late arrival at a quiet moment until they have picked (only the host moves people after that)
  teamPick(mp){const st=this.st;if(!st||!Array.isArray(st.teams)||st.teams.length<2||!mp)return false;if(this.me.tk===urlRoom&&!this.pickT)return false;
@@ -6473,7 +6826,7 @@ const Player={
   if(a==='sheetx'){this.sheet=false;this.render();return}
   if(a==='wchange'){this.wchange=true;this.render();return}
   if(a==='pull'){const c=this.st.crk;if(!c||c.st!==0||this.pulled===this.st.qi||Date.now()<this.crkGo)return;this.pulled=this.st.qi;this.send({t:'pull'});if(navigator.vibrate)try{navigator.vibrate([40,30,80])}catch(x){};b.classList.add('go');b.innerHTML='<span>Pulling...</span>';return}
-  if(a==='rx'){const e=+b.dataset.v,now=Date.now();if(now-(this.rxT||0)<400)return;this.rxT=now;this.send({t:'rx',e});if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}
+  if(a==='rx'){const e=+b.dataset.v,now=Date.now();if(now-(this.rxT||0)<400)return;this.rxT=now;this.send({t:'rx',e});if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}if(!ls.get('fq-rxt',0)){ls.set('fq-rxt',1);toast('Sent to the TV')}
    if(!FX.rm){const f=document.createElement('span');f.className='rxf';f.textContent=RX[e];const r=b.getBoundingClientRect();f.style.left=(r.left+r.width/2)+'px';f.style.top=r.top+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1200)}return}
   // mascot picker (in the lobby): a tap selects it, then "That's me" confirms; someone else's mascot can't be taken
   if(a==='mc'){const i=+b.dataset.v,who=(this.st.pl||[]).find(p=>p.id!==this.id&&p.m===i);if(!okM(i))return;if(who){toast(who.n+' is '+theM(i)+'. Pick another one.');return}
@@ -6517,7 +6870,7 @@ const Player={
    const now=performance.now(),left=g.go-now;
    // 3, 2, 1 on this phone's own clock, then Go!
    if(left>0){this.busy=true;this.timer=setInterval(()=>{const l=g.go-performance.now(),el=$('#pcd');if(l<=0){this.render();return}const t=l>3000?'Ready?':String(Math.ceil(l/1000));if(el&&el.textContent!==t){el.textContent=t;if(navigator.vibrate&&l<=3000)try{navigator.vibrate(20)}catch(x){}}},50);
-    return`<div class="pullcd gcdp" role="status"><span class="pk">${esc(title)}</span><span class="pw" id="pcd">${left>3000?'Ready?':Math.ceil(left/1000)}</span><span class="ps">${esc(what)}. No clocks!</span></div>`}
+    return`<div class="pullcd gcdp" role="status"><span class="pk">${esc(title)}</span><span class="pw" id="pcd">${left>3000?'Ready?':Math.ceil(left/1000)}</span><span class="ps">${G.g==='hilo'&&!tb?'Higher or lower? Get ready.':esc(what)+'. No clocks!'}</span></div>`}
    if(G.g==='hilo')return this.hiloHtml(G);
    if(g.done){const got=(G.got||[]).includes(me);if(!got&&!this.gmRs){this.gmRs=setTimeout(()=>{this.gmRs=0;const x=this.st&&(this.st.gm||this.st.tb);if(x&&x.st===1&&x.r===g.r&&!(x.got||[]).includes(this.id))this.send({t:'gm',r:g.r,ms:g.ms==null?-1:g.ms})},2500)}
     return`<div class="center locked"><div><div class="bav rb">${ROBIN}</div><h1>${g.ms==null?"Time's up":G.g==='hold'?'Let go!':'Pressed!'}</h1><p class="muted">${g.ms==null?'Watch the TV for everyone\'s times.':'Your time stays secret until the TV shows everyone\'s.'}</p><p class="seal ${got?'in':''}">${got?'The TV has it':'Sending...'}</p></div></div>`}
@@ -6529,17 +6882,17 @@ const Player={
   // the results: my place and how far off I was
   const r=(G.rank||[]).find(x=>x.id===me);
   if(!r)return`<div class="center"><div><h1>${tb&&G.w?esc(nm(G.w))+' wins the showdown':'Results on the TV'}</h1></div></div>`;
-  const res=r.tx!=null?String(r.tx):G.g==='hilo'?(r.n?`You called ${+r.n} in a row`:'Out on the first card'):r.ms==null?'No press this time':`You stopped at ${(r.ms/1000).toFixed(1)} s: ${r.d<50?'spot on!':(r.d/1000).toFixed(1)+' s '+(r.ms<s*1000?'early':'late')}`;
+  const res=r.tx!=null?(G.g==='pts'&&!tb?`Your total: ${r.tx} (lowest wins)`:String(r.tx)):G.g==='hilo'?(r.n?`You called ${+r.n} in a row`:'Out on the first card'):r.ms==null?'No press this time':`You stopped at ${(r.ms/1000).toFixed(1)} s: ${r.d<50?'spot on!':(r.d/1000).toFixed(1)+' s '+(r.ms<s*1000?'early':'late')}`;
   const win=tb?G.w===me:r.pl===1&&r.ok,h=tb?(win?'You win the showdown!':'So close!'):r.ok&&r.pl<=3?(r.pl===1?'You win!':ord(r.pl)+' place!'):r.ok?'Good effort':'Never mind';
-  return`<div class="res ${win||r.pts?'ok':'neu'}"><h1>${h}</h1><p>${esc(res)}</p>${tb?'':`<div class="big">+${fmt(r.pts||0)}</div><p>${ord(r.pl)} of ${(G.rank||[]).length}</p>`}</div>`},
+  return`<div class="res ${win||r.pts?'ok':'neu'}"><h1>${h}</h1><p>${esc(res)}</p>${tb?'':`<div class="big">+${fmt(r.pts||0)}</div>${r.ok||r.pts>0?`<p>${ord(r.pl)} of ${(G.rank||[]).length}</p>`:''}`}</div>`},
  // higher or lower on the phone: the card and two big buttons; then wait for the TV to turn the next one
  hiloHtml(G){const me=this.id,out=(G.out||{})[me],c=Array.isArray(G.c)?G.c:[],cur=c[G.k],sc=+((G.sc||{})[me]||0),n=+G.n||c.length;
-  if(out)return`<div class="center"><div><div class="kicker">Higher or lower</div><h1>${G.sub==='s'&&G.last&&G.last[me]===0?'Out!':"You're out"}</h1><p class="muted">You called ${sc} in a row. Watch the TV to see how the others do.</p></div></div>`;
+  if(out)return`<div class="center"><div><div class="kicker">Higher or lower</div><h1>${G.sub==='s'&&G.last&&G.last[me]===0?'Out!':"You're out"}</h1><p class="muted">${sc?`You called ${sc} in a row. `:'Unlucky! '}Watch the TV to see how the others do.</p></div></div>`;
   if(G.sub==='s')return`<div class="res ok"><h1>Right!</h1><p>${sc} in a row. You're still in.</p><div class="pcard up">${cardH(cur,G.k)}</div></div>`;
   const voted=(G.vt||[]).includes(me)||this.hv===G.r+'|'+G.k;
   if(voted){if(!(G.vt||[]).includes(me)&&!this.hlRs){this.hlRs=setTimeout(()=>{this.hlRs=0;const x=this.st&&this.st.gm;if(x&&x.st===1&&x.r===G.r&&x.k===G.k&&x.sub==='v'&&!(x.vt||[]).includes(this.id))this.send({t:'gm',r:G.r,c:G.k,v:this.hvv})},2500)}
    return`<div class="center locked"><div><div class="pcard up">${cardH(cur,G.k)}</div><h1>You said ${this.hvv==='h'?'higher':'lower'}</h1><p class="muted">Watch the TV: the next card turns over when everyone has called.</p></div></div>`}
-  this.busy=true;return`<div class="hlo"><div class="kicker">Higher or lower<span class="sep"></span>card ${Math.min(+G.k+1,n-1)} of ${n-1}</div><div class="pcard up big">${cardH(cur,G.k)}</div><h2>Will the next card be higher or lower than ${esc(CARD(cur))}?</h2><div class="hlb"><button class="c2" data-a="hl" data-v="h"><span class="ar" aria-hidden="true">▲</span>Higher</button><button class="c0" data-a="hl" data-v="l"><span class="ar" aria-hidden="true">▼</span>Lower</button></div></div>`},
+  this.busy=true;return`<div class="hlo"><div class="kicker">Higher or lower<span class="sep"></span>card ${Math.min(+G.k+1,n-1)} of ${n-1}</div><div class="pcard up big">${cardH(cur,G.k)}</div><h2>Will the next card be higher or lower than ${esc(CARD(cur))}?</h2><p class="hlh">${cur>=14?'Aces are high, so only lower is possible':cur<=2?'2 is the lowest, so only higher is possible':'Aces are high'}</p><div class="hlb"><button class="c2 ${cur>=14?'nope':''}" data-a="hl" data-v="h"><span class="ar" aria-hidden="true">▲</span>Higher</button><button class="c0 ${cur<=2?'nope':''}" data-a="hl" data-v="l"><span class="ar" aria-hidden="true">▼</span>Lower</button></div></div>`},
  timesUp(){return`<div class="center timesup"><div><div class="bav rb">${ROBIN}</div><h1>Time's up</h1><p class="muted">Watch the TV for the answer.</p></div></div>`},
  // place = 1 + how many have more points, so equal scores share a place ("Joint 2nd")
  myRank(){const pl=[...(this.st.pl||[])].sort((a,b)=>b.s-a.s||a.n.localeCompare(b.n));const i=pl.findIndex(p=>p.id===this.id),p=pl[i];
@@ -6565,7 +6918,10 @@ const Player={
   const cls=q.type==='tf'?'tf':`n${n} ${n>=5?'compact':''} ${n>=5&&short&&q.type!=='num'?'two':''} ${q.type==='num'?'nums':''}`;
   return`${can5050?`<button class="p5050 ${this.ask5050===this.st.qi?'wait':''}" data-a="5050">${this.ask5050===this.st.qi?'Removing two answers...':'Use your 50:50'}</button>`:''}<div class="pbtns ${cls}">${o.map((x,i)=>`<button class="c${i%8} ${cut.includes(i)?'cut':''}" data-a="pick" data-v="${i}" ${cut.includes(i)?'hidden aria-hidden="true"':''}><span class="k">${q.type==='tf'?'':`<b>${KEYS[i]}</b>`}${ico(i)}</span><span class="tx">${esc(x)}</span></button>`).join('')}</div>`},
  // answering screens: if the answers (or Send) would end up below the fold, switch to the tighter layout
- fit(){const ph=$('.ph.qmode');if(!ph)return;
+ fit(){const pd=$('.pdgrid');if(pd){const over=t=>t.scrollWidth>t.clientWidth+1,tx=[...pd.querySelectorAll('button .tx')];for(const t of tx){let f=parseFloat(getComputedStyle(t).fontSize);while(over(t)&&f>14){f--;t.style.fontSize=f+'px'}}
+   // Advent Doors: a word that still won't fit its half never splits: one column instead
+   if(tx.some(over)){pd.classList.add('one');tx.forEach(t=>t.style.fontSize='')}}
+  const ph=$('.ph.qmode');if(!ph)return;
   // two columns: a word too long for its block gets smaller text (down to 14px), never split; if it still won't fit, back to one column
   const two=ph.querySelector('.pbtns.two');if(two){const over=t=>t.scrollWidth>t.clientWidth+1;for(const t of two.querySelectorAll('button:not([hidden]) .tx')){let f=parseFloat(getComputedStyle(t).fontSize);while(over(t)&&f>14){f--;t.style.fontSize=f+'px'}}
    if([...two.querySelectorAll('button:not([hidden]) .tx')].some(over)){two.classList.remove('two');two.querySelectorAll('.tx').forEach(t=>t.style.fontSize='')}}const els=[...ph.querySelectorAll('.pbtns button:not([hidden]),.send,#pv,.wbtns button,.names.wq button')];if(!els.length)return;
@@ -6574,7 +6930,7 @@ const Player={
  // the reaction bar must not cover the last words: measure, and switch to the compact version if it would
  fitRx(){const ph=$('.ph.hasrx'),bar=$('.rxbar');if(!ph||!bar)return;const top=bar.getBoundingClientRect().top,
   low=()=>Math.max(0,...[...ph.children].filter(e=>!e.classList.contains('note')&&!e.classList.contains('shb')&&e.offsetParent).map(e=>{let m=0;for(const x of e.querySelectorAll('h1,h2,p,div'))if(x.offsetParent&&x.textContent.trim())m=Math.max(m,x.getBoundingClientRect().bottom);return m}));
-  if(low()>top)ph.classList.add('rxtight')},
+  if(low()>top)ph.classList.add('rxtight');const ty=ph.querySelector('.tally');if(ty&&low()>top){ty.hidden=true;ty.closest('.hasty')?.classList.remove('hasty')}},
  // screen readers: one short sentence in the live region when the screen changes, and focus moves to the main heading
  announce(q){const ph=$('.ph');if(!ph)return;const h=[...ph.querySelectorAll('h1,h2,.pullcd .pw,.pull .pw')].find(e=>!e.closest('.hd'));let t;
   if(q){const n=[...ph.querySelectorAll('.pbtns button:not([hidden]),.names.wq button')].length;t=`Question: ${q.q} ${q.type==='num'?n+' numbers to choose from.':n+' answers to choose from.'}`}
@@ -6585,7 +6941,7 @@ const Player={
   // never redraw under a finger that is holding the button down (the release must land on the same button)
   if(this.holding)return;
   clearInterval(this.timer);this.busy=false;
-  const st=this.st,me=this.me,mp=st&&st.pl&&st.pl.find(p=>p.id===this.id),big=this.bigOn(mp),hd=`<div class="hd"><span>Room <b>${esc(urlRoom)}</b></span><span class="${this.conn?'':'off'}">${this.conn?(mp?`${face(mp.n,mp.m,'hm',st.teams&&this.okT(mp.tm)?TCOL[mp.tm]:undefined)}${esc(mp.n)}${mp.hat?' <i>in a paper hat</i>':''}`:''):'Connecting...'}</span><button class="aa" data-a="big" aria-pressed="${big}" aria-label="Bigger text">Aa</button></div>`;
+  const st=this.st,me=this.me,mp=st&&st.pl&&st.pl.find(p=>p.id===this.id),big=this.bigOn(mp),hd=`<div class="hd"><span>Room <b>${esc(urlRoom)}</b></span><span class="${this.conn?'':'off'}">${this.conn?(mp?`${mp.hat?'<span class="hmw">':''}${face(mp.n,mp.m,'hm',st.teams&&this.okT(mp.tm)?TCOL[mp.tm]:undefined)}${mp.hat?'<i class="hat" role="img" aria-label="in a paper hat"></i></span>':''}${esc(mp.n)}`:''):'Connecting...'}</span><button class="aa" data-a="big" aria-pressed="${big}" aria-label="Bigger text">Aa</button></div>`;
   // view key: entrance animations only play when the screen actually changes, not on every state update
   const vk=[!!st,st&&st.ph,Date.now()<(this.drumUntil||0),st&&st.qi,st&&st.crk&&st.crk.st,st&&st.tb&&st.tb.st,st&&st.gm&&[st.gm.st,st.gm.k,st.gm.sub].join(),this.gr&&[this.gr.r,this.gr.done,performance.now()>=this.gr.go].join(),st&&st.fr&&st.fr.some(x=>x[0]===this.id),this.inRoom(),this.editing,this.other,st&&this.picked[st.qi]!=null,this.wantJoin,this.me.pk===urlRoom,this.pickM,this.sheet,this.wchange,this.pickT,this.me.tk===urlRoom,this.stab].join('|'),fresh=vk!==this._vk;this._vk=vk;
   // tap guard: a tap in the first 400 ms after the screen changes is ignored (a shaky double tap must not land on the next screen)
@@ -6622,13 +6978,16 @@ const Player={
    else if(st.ph==='lobby'){FX.seen={};const mp=r.p||{};
     b=`<div class="center inn"><div><div class="bav">${face(mp.n||me.n,mp.m)}</div><h1>You're in, ${esc(mp.n||me.n)}</h1><p class="muted">Eyes on the TV.<br>The quiz starts soon.</p>${mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}
     ${st.teams&&this.okT(mp.tm)?`<p class="myteam" style="--tc:${TCOL[mp.tm]};--tk:${TINK[mp.tm]}">${esc(st.teams[mp.tm])}</p>`:''}
-    <div class="innb"><button class="btn ghost" data-a="mcx">Change my mascot</button>${st.teams?'<button class="btn ghost" data-a="tchg">Change my team</button>':''}<button class="btn ghost" data-a="change">Not ${esc(mp.n||me.n)}? Pick again</button></div></div></div>`}
+    <div class="innb"><button class="btn ghost bigb" data-a="big" aria-pressed="${big}">${big?'Make the writing smaller':'Make the writing bigger'}</button><button class="btn ghost" data-a="mcx">Change my mascot</button>${st.teams?'<button class="btn ghost" data-a="tchg">Change my team</button>':''}<button class="btn ghost" data-a="change">Not ${esc(mp.n||me.n)}? Pick again</button></div></div></div>`}
    else if(st.ph==='round'){b=`<div class="center"><div><div class="kicker">Get ready</div><h1 style="margin-top:10px">${esc(q?.r||'')}</h1>${q&&q.rn?`<p class="qno">Round ${+q.rn} · ${+q.rQ} question${+q.rQ===1?'':'s'}</p>`:''}${Array.isArray(st.rp)&&st.rp.length?`<div class="prev"><p class="pvh">What's coming</p><ol>${st.rp.slice(0,8).map(x=>Array.isArray(x)?`<li><span class="rpi rp-${esc(String(x[0]))}" aria-hidden="true">${PREV_ICON[x[0]]||''}</span><span>${+x[1]>1?`<b>${+x[1]} ×</b> `:''}${esc(String(x[2]||''))}</span></li>`:'').join('')}</ol></div>`:''}${mp&&mp.h?'<p class="xh">Extra help is on: +10 seconds and a 50:50 each round</p>':''}</div></div>`}
    else if(st.ph==='question'&&q){
     const mine=this.picked[st.qi]??null,got=(st.got||[]).includes(this.id);
     if(mine!=null||got){
      const tile=mine==null?'':q.type==='who'?`<div class="lt c${mine%8}"><span class="k av">${face((q.o||[])[mine]||'?',(q.mm||[])[mine])}</span><span class="tx">${esc((q.o||[])[mine]||'')}</span></div>`:`<div class="lt c${mine%8}"><span class="k">${q.type==='tf'?'':`<b>${KEYS[mine]}</b>`}${ico(mine)}</span><span class="tx">${esc((q.o||[])[mine]||'')}</span></div>`;
-     b=`<div class="center locked"><div>${tile?`<p class="lkl">Your answer</p>${tile}`:''}<div class="lks ${got?'in':''}"><h1>Locked in</h1><p class="seal ${got?'in':''}">${!got?'Sending to the TV...':q.type==='word'?'Now watch the word cloud on the TV':'Now watch the TV'}</p></div></div></div>`;
+     // the TV has it: a soft second buzz the first time the TV confirms this phone's answer, and a small stamp on the rule
+     const gk=urlRoom+'|'+st.qi;if(!got&&mine!=null)this.gotW=gk;else if(got&&this.gotW===gk){this.gotW=null;this.gotAt=Date.now();this.gotK=gk;if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
+     const ga=got&&this.gotK===gk?Date.now()-(this.gotAt||0):1e9,tvh=got?`<span class="tvhas ${ga<500?'go':''}" ${ga<500?`style="animation-delay:-${ga}ms"`:''} aria-hidden="true">The TV has it ✓</span>`:'';
+     b=`<div class="center locked"><div>${tile?`<p class="lkl">Your answer</p>${tile}`:''}<div class="lks ${got?'in':''}">${tvh}<h1>Locked in</h1><p class="seal ${got?'in':''}">${!got?'Sending to the TV...':q.type==='word'?'Now watch the word cloud on the TV':'Now watch the TV'}</p></div></div></div>`;
      if(!got&&mine!=null){clearTimeout(this.rs);this.rs=setTimeout(()=>{if(this.st.ph==='question'&&this.st.qi===st.qi&&!(this.st.got||[]).includes(this.id))this.send({t:'ans',q:st.qi,a:mine})},2500)}}
     else if(st.hold)b=`<div class="center hold"><div><div class="kicker">Get ready</div><h2 class="qh">${esc(q.q)}</h2><p class="muted">Listen to the music. The answers appear when the host starts the clock.</p></div></div>`;
     else if(this.late())b=this.timesUp();
@@ -6654,15 +7013,16 @@ const Player={
      else if(q.type==='num'){msg=(ok?'':yp)+'The answer was '+esc(fmtA(st.ans,q.q));cls=ok?'ok':pts?'neu':'bad'}
      else{msg=ok?'':yp+'It was '+esc(q.o[st.ans]||'');cls=ok?'ok':'bad'}
     }
-    const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(this.picked[st.qi]!=null?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':this.picked[st.qi]!=null?'Not this time':"Time's up"):(ok?'Correct!':(this.picked[st.qi]!=null?'Not this time':"Time's up"));
-    if(st.ph==='reveal'&&cls==='ok')fx='ok';
-    b=`<div class="resw ${st.ph==='board'?'onb':''}">${st.ph==='board'?'<p class="kicker">After this round</p>':''}<div class="res ${cls}"><h1>${st.ph==='board'?'Leaderboard':st.ph==='bets'?(pts>0?'Your bet paid off!':pts<0?'Ouch!':'Safe and sound'):head}</h1>${st.w&&res?`<p>${res.bet?`You bet ${fmt(res.bet)}`:'You played safe'}</p>`:''}${st.ph==='reveal'&&msg?`<p>${msg}</p>`:''}${st.gold&&st.ph==='reveal'?`<p><span class="golden">Golden bauble! Triple points</span></p>`:''}${pts||st.ph!=='reveal'?`<div class="big">${pts<0?'−':'+'}${fmt(Math.abs(pts||0))}</div>`:''}${res&&res.st>1&&ok&&q&&(q.type==='mc'||q.type==='tf')?`<p><span class="streak">${+res.st} in a row</span></p>`:''}</div>
+    const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(this.picked[st.qi]!=null?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':this.picked[st.qi]==null?'No vote this time':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':this.picked[st.qi]!=null?'Not this time':"Time's up"):(ok?'Correct!':(this.picked[st.qi]!=null?'Not this time':"Time's up"));
+    if(st.ph==='reveal'&&cls==='ok'){fx='ok';this.fxSt=res&&ok?+res.st||0:0}
+    const fn=String(mp&&mp.n||me.n||'').trim().split(/\s+/)[0],praise=st.ph==='reveal'&&ok&&fn?`<p class="praise">${['Well done','Lovely stuff','Nice one','Brilliant','Good going'][(+st.qi||0)%5]}, ${esc(fn)}!</p>`:'';
+    b=`<div class="resw ${st.ph==='board'?'onb':''}">${st.ph==='board'?'<p class="kicker">After this round</p>':''}<div class="res ${cls}">${praise}<h1>${st.ph==='board'?'Leaderboard':st.ph==='bets'?(pts>0?'Your bet paid off!':pts<0?'Ouch!':'Safe and sound'):head}</h1>${st.w&&res?`<p>${res.bet?`You bet ${fmt(res.bet)}`:'You played safe'}</p>`:''}${st.ph==='reveal'&&msg?`<p>${msg}</p>`:''}${st.gold&&st.ph==='reveal'?`<p><span class="golden">Golden bauble! Triple points</span></p>`:''}${pts||st.ph!=='reveal'?`<div class="big">${pts<0?'−':'+'}${fmt(Math.abs(pts||0))}</div>`:''}${res&&res.st>1&&ok&&q&&(q.type==='mc'||q.type==='tf')?`<p><span class="streak">${+res.st} in a row</span></p>`:''}</div>
      <div class="rank"><div class="rk"><span class="pos">${r.joint?'<small>Joint</small> ':''}${ord(r.place)}</span><span class="ldr"></span><span class="pts">${fmt(r.p?.s||0)} points</span></div><div class="sub">${this.rankLine(r)}</div>${this.teamSub(mp)}</div></div>`;
    }else if(st.ph==='final'){
     const fr=st.fr||[],mine=fr.find(x=>x[0]===this.id);
     if(!mine){b=`<div class="center"><div><div class="bav">${face(mp?mp.n:me.n,mp?mp.m:null)}</div><div class="kicker">The final countdown</div><h1 style="margin-top:8px">Waiting for your place...</h1><p class="muted">${fr.length>=(+st.fn||0)&&fr.length?'The scores were counted before you joined. Watch the TV!':fr.length?`${fr.length} of ${+st.fn||0} revealed on the TV. Fingers crossed.`:'Eyes on the TV. Places are revealed from the bottom up.'}</p>${this.teamFinal(mp)}</div></div>`}
     else{const pl=mine[1],jn=mine[2]?'joint ':'';if(pl===1)fx='win';
-    b=`<div class="center"><div>${mp&&okM(mp.m)?`<div class="fmc">${mcs(mp.m)}${pl===1?Scenes.CROWN:''}</div>`:''}<div class="medal m${Math.min(pl,4)}"><span>${pl}<small>${ord(pl).slice(-2)}</small></span></div><h1>You came ${jn}${ord(pl)}</h1><p class="fpts">${fmt(r.p?.s||0)} points</p>${this.teamFinal(mp)}<p class="muted">${pl===1?'Christmas Number One.':'Merry Christmas.'}</p></div></div>`}
+    const ty=this.tallyHtml(mp);b=`<div class="center ${ty?'hasty':''}"><div>${mp&&okM(mp.m)?`<div class="fmc">${mcs(mp.m)}${pl===1?Scenes.CROWN:''}</div>`:''}<div class="medal m${Math.min(pl,4)}"><span>${pl}<small>${ord(pl).slice(-2)}</small></span></div><h1>You came ${jn}${ord(pl)}</h1><p class="fpts">${fmt(r.p?.s||0)} points</p>${this.teamFinal(mp)}${ty}<p class="muted">${pl===1?'Christmas Number One.':'Merry Christmas.'}</p></div></div>`}
    }else if(st.ph==='wager'){
     // stakes are a share of the leader's score, shown as points
     const sc=r.p?r.p.s:0,top=Math.max(0,...(st.pl||[]).map(p=>+p.s||0)),amt=p=>Math.round(top*p/100),placed=(st.bet||[]).includes(this.id)&&this.betQ===st.qi&&!this.wchange;
@@ -6688,7 +7048,8 @@ const Player={
   }
   if(st&&this.inRoom()&&!this.editing&&!this.other&&!this.busy)rx=true;
   const sheetOk=!!st&&this.inRoom()&&['lobby','reveal','board','bets'].includes(st.ph)&&!this.busy;if(!sheetOk)this.sheet=false;
-  const bar=rx?`<div class="rxbar" role="group" aria-label="Send a reaction to the TV">${RX.map((r,i)=>`<button data-a="rx" data-v="${i}" aria-label="React ${r}">${r}</button>`).join('')}</div>`:'';
+  let cap=false;if(rx){const c=ls.get('fq-rxcap',null),n=c&&c.r===urlRoom?+c.n||0:0;if(fresh&&this.capVk!==vk&&n<3){this.capVk=vk;ls.set('fq-rxcap',{r:urlRoom,n:n+1})}cap=n<3||this.capVk===vk}
+  const bar=rx?`<div class="rxbar ${cap?'cap':''}" role="group" aria-label="Send a reaction to the TV">${cap?'<p class="rxcap" aria-hidden="true">Cheer on the TV</p>':''}${RX.map((r,i)=>`<button data-a="rx" data-v="${i}" aria-label="React ${r}">${r}</button>`).join('')}</div>`:'';
   // keep anything half-typed (and the cursor) when a state update redraws the screen
   const keep={},ae=document.activeElement;for(const id of ['pw','pv','pn','rc']){const el=document.getElementById(id);if(el&&el.value)keep[id]=el.value}
   const foc=ae&&['pw','pv','pn','rc'].includes(ae.id)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
@@ -6700,6 +7061,9 @@ const Player={
   if(fresh)this.announce(st&&st.ph==='question'&&qm&&st.q?st.q:null);
   const qh=$('.ph .qh[data-a=qx]');if(qh&&qh.scrollHeight>qh.clientHeight+2)qh.classList.add('clamped');
   if(fx==='win'&&FX.once(urlRoom+st.ph+st.qi+'win'))setTimeout(()=>FX.rain(1800),400)
+  // a right answer: a gentle "ta-da" buzz, the box stamps down, and a little burst of the three inks on a run of 3 or more. Once per answer; nothing on a wrong one.
+  if(fx==='ok'){const k=urlRoom+st.ph+st.qi+((st.gm||st.tb||{}).r||'')+'ok';if(FX.once(k)){this.okAt=Date.now();this.okK=k;if(navigator.vibrate)try{navigator.vibrate([25,60,25,60,90])}catch(e){}if(st.ph==='reveal'&&this.fxSt>=3)setTimeout(()=>{if(this.okK===k)FX.at($('.res.ok .big')||$('.res.ok'),18,.7)},420)}
+   const el=$('.res.ok'),a=this.okK===k?Date.now()-(this.okAt||0):1e9;if(el&&a<450){el.classList.add('stamp');el.style.animationDelay=-a+'ms'}}
  }
 };
 
@@ -6877,7 +7241,7 @@ Object.assign(Host,{
   else if(G.g==='pic')h=`${esc(names)} ${many?'have':'has'} the sharpest eyes!`;
   else if(G.g==='seat'){const ws=Object.entries(G.wins||{}).filter(([id])=>S.players[id]);h=ws.length===1?`${esc(S.players[ws[0][0]].name)} leaves the chair with ${fmt(ws[0][1])}`:`${esc(names)} ${many?'top':'tops'} the Fireside Chair`}
   else h=`${esc(names)} ${many?'find':'finds'} the best present: ${fmt(top[0].pts)}`;
-  return`<div class="gm gmh done gsd"><div class="ghead"><p class="kicker">${esc(D.t)}: the results</p><h1>${h}</h1></div>${this.gmPod(G)}</div>`},
+  return`<div class="gm gmh done gsd"><div class="ghead"><p class="kicker">${esc(D.t)}: the results</p><h1>${h}</h1></div>${!top.length&&r.every(x=>!x.pts)?'<p class="gnone">Everyone keeps their points.</p>':this.gmPod(G)}</div>`},
  gsAfter(){const G=this.S&&this.S.gm;if(!G||this.S.phase!=='game'||G.step!==1)return;
   // the Lonely Sprout reveal: each column's number counts down from 100 as its bar drains
   if(G.g==='pts'&&G.sub==='r'){const still=!!$('.sprows.still');document.querySelectorAll('.sprow .cn[data-to]').forEach(el=>{const to=+el.dataset.to;if(still||FX.rm){el.textContent=to;return}setTimeout(()=>countUp(el,100,to,1400),+el.dataset.d||0)})}},
@@ -7095,12 +7459,26 @@ const Remote={
   this.st=m;this.render();
  },
  act(a,b){
+  // Skip question can't be undone: the first tap arms it, a second tap within 4 seconds sends it
+  if(a==='cmd'&&b.dataset.c==='skip'){const st=this.st;if(!(this.sx&&st&&this.sxq===st.qi&&Date.now()-this.sx<4000)){this.sx=Date.now();this.sxq=st&&st.qi;this.render();clearTimeout(this.sxT);this.sxT=setTimeout(()=>this.render(),4100);return}this.sx=0}
   if(a==='cmd'){const now=Date.now();if(now-this.last<650)return;this.last=now;this.cmd(b.dataset.c,b.dataset.v);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){};b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');return}
   if(a==='tunes'){this.tunes=!this.tunes;this.render();return}
   if(a==='pls'){this.pls=!this.pls;this.kx=null;this.render();return}
   // remove a player: first tap arms it, the second sends it
   if(a==='kx'){const id=b.dataset.v;if(this.kx===id){this.kx=null;this.cmd('kick',id)}else this.kx=id;this.render();return}
  },
+ // the presenter's cue card: what the TV is showing now, to read out in your own words
+ cue(st,ph){const q=st.q,pl=st.pl||[],nm=id=>(pl.find(p=>p.id===id)||{}).n,res=st.res||{},L=[];
+  if(ph==='round'&&q){if(st.rl)L.push(`<p class="rcl">${esc(st.rl)}</p>`);if(q.m&&MODS[q.m])L.push(`<p class="rtw"><b>${esc(MODS[q.m].t)}</b> ${esc(MODS[q.m].d)}</p>`)}
+  if(ph==='reveal'&&q&&st.ans!=null){const o=Array.isArray(q.o)?q.o:[],a=st.ans,top=(q.type==='word'&&!st.wk)||(q.type==='who'&&!q.k);
+   const t=q.type==='num'?(typeof a==='number'?fmtA(a,q.q):''):q.type==='word'?(Array.isArray(a)?a.join(', '):''):q.type==='who'?(Array.isArray(a)?a.map(i=>o[i]).filter(x=>x!=null).join(', '):''):o[a]!=null?String(o[a]):'';
+   const ok=Object.keys(res).filter(id=>res[id]&&res[id].ok).map(nm).filter(Boolean),cl=Object.keys(res).filter(id=>res[id]&&res[id].cl).map(nm).filter(Boolean);
+   if(t)L.push(`<div class="rans"><span>${top?'Top pick':'Answer'}</span><b>${esc(t)}</b></div>`);
+   L.push(`<p class="rgot"><b>${top?'Matched it':'Got it'}:</b> ${ok.length?esc(andList(ok)):'nobody this time'}${cl.length?` <span class="sep"></span><b>Close:</b> ${esc(andList(cl))}`:''}</p>`);
+   if(typeof q.f==='string'&&q.f)L.push(`<p class="rfact">${esc(q.f)}</p>`)}
+  if(ph==='bets'){const b=Object.keys(res).filter(id=>res[id]&&res[id].bet>0).sort((x,y)=>res[y].bet-res[x].bet);if(b.length)L.push(`<p class="rgot"><b>Biggest bet:</b> ${esc(nm(b[0])||'')} (${fmt(+res[b[0]].bet||0)})${res[b[0]].ok?', and it paid off':''}</p>`)}
+  if(ph==='board'&&st.bl)L.push(`<p class="rcl">${esc(st.bl)}</p>`);
+  return L.length?`<div class="rcue" aria-label="Cue card">${L.join('')}</div>`:''},
  names(ids){const pl=this.st.pl||[];return ids.map(id=>pl.find(p=>p.id===id)).filter(Boolean)},
  render(){
   const st=this.st,ph=st&&st.ph;
@@ -7113,7 +7491,7 @@ const Remote={
    if(ph==='question'){const got=new Set(st.got||[]),left=pl.filter(p=>!got.has(p.id));
     info=`<div class="rq"><div class="rmeta">${q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:`Question ${+q.qn} of ${+q.qN}`}<span class="sep"></span>${st.hold?'<b>Clock stopped</b>':`<b id="rt">${Math.max(0,Math.ceil((this.deadline-Date.now())/1000))}</b>s`}</div><div class="rqt">${esc(q.q)}</div>${q.cue?`<div class="cue">${esc(q.cue)}</div>`:''}</div>`;
     waitL=left.length?`<h3>Still to answer (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}${p.h?' <i>extra help</i>':''}</span>`).join('')}</div>`:'<h3>Everyone has answered</h3>';
-    extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="more">+10 seconds</button><button class="btn ghost" data-a="cmd" data-c="skip">Skip question</button></div>`}
+    extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="more">+10 seconds</button><button class="btn ghost" data-a="cmd" data-c="skip">${this.sx&&this.sxq===st.qi&&Date.now()-this.sx<4000?'Tap again to skip':'Skip question'}</button></div>`}
    else if(ph==='lobby'){const w=(st.ros||[]).filter(r=>!r.c).map(r=>r.n);info=`<div class="rq"><div class="rqt">${+pl.length} in the room</div></div>`;waitL=w.length?`<h3>Waiting for</h3><div class="rchips">${w.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:'<h3>Everyone is here</h3>'}
    else if(ph==='wager'){const bet=new Set(st.bet||[]),left=pl.filter(p=>!bet.has(p.id));waitL=left.length?`<h3>Still to bet (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}</span>`).join('')}</div>`:'<h3>All bets are in</h3>'}
    else if(ph==='crk'&&st.crk){info=`<div class="rq"><div class="rqt">${esc(this.names(st.crk.ids).map(p=>p.n).join(' vs '))}</div></div>`}
@@ -7122,17 +7500,21 @@ const Remote={
     info=`<div class="rq"><div class="rqt">${esc(GAMES[G.g].t)}</div></div>`;if(G.st===1)waitL=left.length?`<h3>${G.g==='hilo'?'Still to call':isGS(G.g)?'Still to answer':'Still to press'} (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}</span>`).join('')}</div>`:'<h3>Everyone is done</h3>'}
    if(ph==='reveal'&&st.undo)extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="undo">Oops, go back</button></div>`;
    if(q&&(ph==='round'||ph==='reveal'||ph==='bets')){info=`<div class="rq"><div class="rmeta">${ph==='round'?(q.rn?`Round ${+q.rn}: `:'')+esc(q.r)+(q.rQ?` <span class="sep"></span>${+q.rQ} question${+q.rQ===1?'':'s'}`:''):q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:'Question '+(+q.qn)+' of '+(+q.qN)}</div>${ph!=='round'?`<div class="rqt">${esc(q.q)}</div>`:''}</div>`}
+   info+=this.cue(st,ph);
+   if(st.brk)extra=`<div class="card rbrk"><b>Short break</b><p>The TV is showing the break card. Press the big button when everyone is back.</p></div>`;
+   else if(st.bk)extra+=`<div class="rend"><button class="btn ghost" data-a="cmd" data-c="brk" data-v="1">Take a short break</button></div>`;
+   if(st.fv){const fb=(v,t,main)=>`<button class="btn ${main?'':'ghost'}" data-a="cmd" data-c="fv" data-v="${v}">${t}</button>`;extra+=`<div class="rend">${st.fv==='pod'?fb('cred','Roll the credits',1):''}${st.fam&&st.fv!=='fam'?fb('fam','Family photos',st.fv==='cred'):''}${st.fv!=='pod'?fb('pod','Back to the winners'):''}${st.fv==='fam'?fb('cred','Roll the credits again'):''}</div>`}
    const tuneCue=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue),cur=tuneCue?+tuneCue[1]:0;
    if(cur&&!this.tunes&&['round','question','reveal'].includes(ph))this.tunes=true;
    const asks=(st.ask||[]).filter(x=>x&&typeof x.id==='string').map(x=>`<div class="card rask"><p>A new phone wants to be <b>${esc(x.n)}</b>. Allow?</p><div class="rrow"><button class="btn" data-a="cmd" data-c="allow" data-v="${esc(x.id)}">Allow</button><button class="btn ghost" data-a="cmd" data-c="deny" data-v="${esc(x.id)}">No</button></div></div>`).join('');
    // teams: one line of standings (each team's average), best first
    const okT=t=>Array.isArray(st.teams)&&Number.isInteger(t)&&t>=0&&t<st.teams.length,ts=Array.isArray(st.ts)?st.ts.filter(x=>okT(x.i)):[];
    const tline=ts.length>1?`<div class="rteams" aria-label="Team standings">${ts.map(x=>`<span><i class="tsw" style="background:${TCOL[x.i]}"></i>${esc(st.teams[x.i])} <b>${fmt(+x.s||0)}</b> <small>avg of ${+x.c}</small></span>`).join('')}</div>`:'';
-   body=`${asks}<div class="rph">${PH[ph]||esc(ph)}</div>${tline}${info}
+   body=`${asks}<div class="rph">${ph==='final'&&!st.nl?'That\'s a wrap':PH[ph]||esc(ph)}</div>${tline}${info}
     ${st.nl?`<button class="rnext" data-a="cmd" data-c="next">${esc(st.nl)}</button>`:'<div class="rdone">That\'s the end. Merry Christmas!</div>'}
     ${extra}${waitL}
     <div class="card tunes"><button class="btn ghost sm" data-a="pls" style="width:100%">${this.pls?'Hide players':`Players (${(st.pl||[]).length})`}</button>
-    ${this.pls?`<div class="rpl">${(st.pl||[]).map(p=>`<div><span>${okT(p.tm)?`<i class="tsw" style="background:${TCOL[p.tm]}"></i>`:''}${esc(p.n)}</span><b>${fmt(+p.s||0)}</b><button class="btn ghost sm" data-a="kx" data-v="${esc(p.id)}">${this.kx===p.id?'Tap again to remove':'Remove'}</button></div>`).join('')}</div>`:''}</div>
+    ${this.pls?`<div class="rpl">${(st.pl||[]).map(p=>`<div><span>${okT(p.tm)?`<i class="tsw" style="background:${TCOL[p.tm]}"></i>`:''}${esc(p.n)}${Array.isArray(st.off)?(st.off.includes(p.id)?' <i class="roff">Phone off</i>':' <i class="ron">Online</i>'):''}</span><b>${fmt(+p.s||0)}</b><button class="btn ghost sm" data-a="kx" data-v="${esc(p.id)}">${this.kx===p.id?'Tap again to remove':'Remove'}</button></div>`).join('')}</div>`:''}</div>
     <div class="card tunes"><button class="btn ghost sm" data-a="tunes" style="width:100%">${this.tunes?'Hide':'Show'} the Name that tune cue sheet</button>
     ${this.tunes?`<ol>${NAME_THAT_TUNE.map(t=>`<li class="${t.clip===cur?'on':''}"><b>Clip ${t.clip}</b><span>${esc(t.song)} <span class="muted">${esc(t.artist)}</span></span></li>`).join('')}</ol><p class="note">Only on this phone, never on the TV.</p>`:''}</div>
     <div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="snd">Sound ${st.so===0?'off':'on'}</button>${'mu' in st?`<button class="btn ghost sm" data-a="cmd" data-c="mus">Music ${st.mu?'on':'off'}</button>`:''}</div>${st.mu||st.sk?`<div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="mpause">${st.mp?'Play the music':'Pause the music'}</button>${st.sk?'<button class="btn ghost sm" data-a="cmd" data-c="mskip">Next song</button>':''}</div>`:''}`;
