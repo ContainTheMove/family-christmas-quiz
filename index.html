@@ -4629,7 +4629,9 @@ function connect(b,code,subs,onMsg,onStatus){
   // encrypt and publish in the order called (WebCrypto is async)
   pub(sub,o,retain){if(this.dead)return;this.q=this.q.then(async()=>{const r=await Sec.room(code),s=await Sec.seal(r.key,o);this.c&&this.c.publish(r.topic+sub,s,{qos:1,retain:!!retain})}).catch(()=>{})},
   // stop receiving now; anything already queued to send still goes out first
-  end(force){this.dead=true;this.q=this.q.then(()=>{try{this.c&&this.c.end(force)}catch(e){}})}};
+  end(force){this.dead=true;this.q=this.q.then(()=>{try{this.c&&this.c.end(force)}catch(e){}})},
+  // a socket that looks open but carries nothing (wifi gone quiet): drop it, so the client reconnects by itself 2 seconds later
+  kick(){try{const c=this.c;if(!this.dead&&c&&c.connected&&c.stream)c.stream.destroy()}catch(e){}}};
  Sec.room(code).then(r=>{if(net.dead)return;
   const c=net.c=MQTT.connect(BROKERS[b].u,{clientId:'fq_'+rid(10),clean:true,reconnectPeriod:2000,keepalive:30,connectTimeout:10000});
   c.on('connect',()=>{c.subscribe(subs.map(s=>r.topic+s),{qos:1});onStatus&&onStatus(true)});
@@ -5755,7 +5757,8 @@ ${Spot.html()}`)}
   if(!this.S.hid)this.S.hid=rid(8);
   this.resumeOffer=null;this.saveS();
   if(this.cli)try{this.cli.end(true)}catch(e){}
-  const c=this.cli=connect(this.S.b,this.S.room,['p'],(t,m)=>{if(this.cli===c&&this.S)return this.recv(m)},ok=>{if(this.cli!==c)return;this.conn=ok;const el=$('#cst');if(el){el.textContent=ok?'Connected':'Reconnecting...';el.classList.toggle('bad',!ok)}if(ok){this.pub();this.upAt=Date.now()}});this.openAt=Date.now();this.upAt=0;
+  // the TV also hears its own state come back (s): proof the link still carries something, even with no phones in the room
+  const c=this.cli=connect(this.S.b,this.S.room,['p','s'],(t,m)=>{if(this.cli===c&&this.S){this.rxAt=Date.now();if(t==='s')return;return this.recv(m)}},ok=>{if(this.cli!==c)return;this.conn=ok;if(!ok&&!this.downAt)this.downAt=Date.now();const el=$('#cst');if(el){el.textContent=ok?'Connected':Date.now()-(this.downAt||this.openAt)>15000?'Not connected: check the internet':'Reconnecting...';el.classList.toggle('bad',!ok)}if(ok){this.downAt=0;this.pub();this.upAt=this.rxAt=Date.now()}});this.openAt=Date.now();this.upAt=0;this.downAt=0;
   clearInterval(this.tk);this.tk=setInterval(()=>this.tick(),250);
   // keep the TV awake for the whole quiz, and reconnect cleanly if the laptop slept
   Wake.on();if(!this.wakeHooked){this.wakeHooked=true;onWake(()=>{if(this.S&&this.cli){try{this.cli.end(true)}catch(e){}this.open(this.S)}})}
@@ -5822,7 +5825,7 @@ ${Spot.html()}`)}
    else{if(G.res[m.id])return;const ms=m.ms===-1?null:m.ms;if(ms!==null&&!(typeof ms==='number'&&Number.isFinite(ms)&&ms>=0&&ms<=G.cap+1000))return;G.res[m.id]={ms:ms===null?null:Math.round(ms)};Snd.tone(1046,.1,'triangle',.08)}
    this.saveS();this.render();this.pub()}
   else if(m.t==='ans'){
-   if(!p||S.phase!=='question'||S.hold||m.q!==S.qi||S.ans[m.id])return;p.seen=Date.now();
+   if(!p||S.phase!=='question'||S.hold||m.q!==S.qi||S.ans[m.id])return;p.seen=Date.now();this.clk();
    const q=this.curQ(),ms=Date.now()-S.qStart;if(ms>S.qEnd-S.qStart+(p.help?10000:0)+GRACE)return;
    let a=m.a;
    // every question is a tap: the answer is the index of a button (closest wins and family says too)
@@ -5968,8 +5971,16 @@ ${Spot.html()}`)}
   const acc=Array.isArray(q.a)?q.a:[];acc.forEach(add);(WORDSETS.find(x=>x.rx.test(q.q||''))||{w:WORDS_ANY}).w.forEach(add);
   return out},
  active(){const now=Date.now();return Object.entries(this.S.players).filter(([,p])=>now-p.seen<30000)},
+ // the question clock stands still while the TV is offline or asleep (no answer can reach it then), and carries on from where it was
+ clk(){const S=this.S,now=Date.now(),dt=now-(this.tkAt||now);this.tkAt=now;
+  if(!S||S.phase!=='question'||S.hold||!S.qEnd||!(dt>0)||(this.conn&&dt<=2000))return;
+  S.qStart+=dt;S.qEnd+=dt;if(S.allAt)S.allAt+=dt;
+  document.querySelectorAll('.rvw[data-t0],.rvclue[data-t0]').forEach(e=>{e.dataset.t0=S.qStart});
+  const r=$('.ring'),v=Math.round(S.qEnd-now-5000)+'ms';if(r&&r.style.getPropertyValue('--dz')!==v)r.style.setProperty('--dz',v);
+  if(this.conn)this.pub()},
  tick(){
   const S=this.S;if(!S)return;
+  this.clk();
   if(S.phase==='question'&&!S.hold){
    const rem=Math.max(0,S.qEnd-Date.now()),sec=Math.ceil(rem/1000),q=this.curQ();
    const n=$('#rnum');if(n&&n.textContent!=String(sec)){n.textContent=sec;if(sec<=5&&sec>0)Snd.tick()}
@@ -6000,8 +6011,12 @@ ${Spot.html()}`)}
    // and republish every 8 seconds whatever the phase, so a phone never depends on the broker keeping the retained copy
    else if(Date.now()-(this.pubAt||0)>8000)this.pub()}
   // the relay can't be reached from this device after 12 seconds: switch to the other one (the QR code follows, so phones do too)
-  if(!this.conn&&!this.upAt&&this.openAt&&Date.now()-this.openAt>12000&&BROKERS.length>1&&this.S){this.S.b=((+this.S.b||0)+1)%BROKERS.length;toast('Trying the backup connection...');this.open(this.S);return}
-  if(!this.conn&&this.openAt&&Date.now()-this.openAt>15000){const el=$('#cst');const t='Not connected: check the internet';if(el&&el.textContent!==t){el.textContent=t;el.classList.add('bad')}}
+  // only while nobody has joined: once phones are in, the TV stays on their relay whatever happens (they wait for it there)
+  if(!this.conn&&!this.upAt&&this.openAt&&Date.now()-this.openAt>12000&&BROKERS.length>1&&this.S&&!Object.keys(this.S.players||{}).length){this.S.b=((+this.S.b||0)+1)%BROKERS.length;toast('Trying the backup connection...');this.open(this.S);return}
+  // a link that looks up but has carried nothing for 20 seconds (the TV hears its own state at least every 8): drop it and redial
+  if(this.conn&&this.cli&&Date.now()-Math.max(this.rxAt||0,this.upAt||0)>20000){this.rxAt=Date.now();this.cli.kick()}
+  // "check the internet" only after 15 seconds without a link, counted from when it dropped (or from opening the room)
+  if(!this.conn&&this.openAt&&Date.now()-(this.downAt||this.openAt)>15000){const el=$('#cst');const t='Not connected: check the internet';if(el&&el.textContent!==t){el.textContent=t;el.classList.add('bad')}}
  },
  // a picture beside answer tiles gets whatever height is left between the question and the button bar (less any fun fact)
  // long questions with a picture-emoji, a clue or the ruler can push the answers under the bar: shrink the question and
@@ -6032,7 +6047,7 @@ ${Spot.html()}`)}
   if(S.phase==='round'&&q)st.rp=this.rprev(S.qi).map(x=>[x.c,x.n,x.t]);
   if(S.phase==='question'&&S.hold){st.hold=1;st.rem=q.t*1000;st.got=[]}
   else if(S.phase==='question'){st.rem=Math.max(0,S.qEnd-Date.now());st.got=Object.keys(S.ans);if(S.lc)st.lc=1}
-  if(['reveal','bets','board','final'].includes(S.phase)){st.res={};for(const[id,p]of Object.entries(S.players))if(p.last&&p.last.qi===S.qi){st.res[id]={p:p.last.pts,ok:p.last.ok,st:p.streak,...(p.last.cl?{cl:1}:{})};if(p.last.w!=null){st.res[id].w=p.last.w;st.res[id].m=p.last.m}}}
+  if(['reveal','bets','board','final'].includes(S.phase)){st.res={};for(const[id,p]of Object.entries(S.players))if(p.last&&p.last.qi===S.qi){st.res[id]={p:p.last.pts,ok:p.last.ok,st:p.streak,...(p.last.cl?{cl:1}:{}),...(S.ans&&S.ans[id]?{a:1}:{})};if(p.last.w!=null){st.res[id].w=p.last.w;st.res[id].m=p.last.m}}}
   if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fpub??S.fstep;st.fstep=k;st.fn=n;const pls=S.fr.map((_,i)=>this.place(i));st.fr=S.fr.map((id,i)=>i>=n-k?[id,pls[i],pls.filter(x=>x===pls[i]).length>1?1:0]:null).filter(Boolean)}
   if(S.phase==='wager'){st.bet=Object.keys(S.bets||{});st.wr=q?q.r:''}
   if((S.phase==='reveal'||S.phase==='bets')&&q&&q.w){st.w=1;for(const[id,p]of Object.entries(S.players))if(st.res[id]&&p.last)st.res[id].bet=p.last.bet||0}
@@ -6706,7 +6721,7 @@ document.addEventListener('pointerdown',e=>{if(mode==='host'&&$('#ttl')&&!e.targ
 const Player={
  id:null,me:null,st:null,cli:null,conn:false,picked:{},deadline:0,lastQi:-2,timer:null,joinT:null,
  init(){
-  mode='player';this.st=null;this.conn=false;this.picked={};this.cuts=null;this.pulled=null;this.ask5050=null;this.used5050={};this.betQ=null;this.myBet=null;this.wsel=null;this._vk=undefined;this._vk0=undefined;this.left=false;this.t0=Date.now();
+  mode='player';this.st=null;this.conn=false;this.picked={};this.cuts=null;this.pulled=null;this.ask5050=null;this.used5050={};this.betQ=null;this.myBet=null;this.wsel=null;this._vk=undefined;this._vk0=undefined;this.left=false;this.t0=Date.now();this.newAt=0;this.wdN=0;this.moved=false;
   clearTimeout(this.lookT);this.lookT=setTimeout(()=>{if(mode==='player'&&!this.st)this.render()},8100);
   // private per-phone secret, sent with every message; never shown to anyone. The public id is derived from it.
   this.sk=ls.get('fq-sk',null);if(typeof this.sk!=='string'||!/^[0-9a-f]{32}$/.test(this.sk)){this.sk=Sec.hex(crypto.getRandomValues(new Uint8Array(16)));ls.set('fq-sk',this.sk)}
@@ -6716,14 +6731,23 @@ const Player={
   this.wantJoin=this.me.room===urlRoom&&(this.me.r!=null||!!this.me.n);
   this.render();
   Sec.pid(this.sk).then(id=>{if(this.left)return;this.id=id;this.dial();if(!this.woke){this.woke=true;onWake(()=>{if(mode!=='player'||this.left)return;try{this.cli.end(true)}catch(e){}this.dial()})}
-   clearInterval(this.hbT);this.hbT=setInterval(()=>{if(this.conn&&this.inRoom())this.send({t:'hb'})},8000)});
+   clearInterval(this.hbT);this.hbT=setInterval(()=>{if(this.conn&&this.inRoom())this.send({t:'hb'})},8000);clearInterval(this.wdT);this.wdT=setInterval(()=>this.wd(),4000)});
  },
  // leave this room (Back to the landing page, or a different code): stop listening and every timer
- leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT','lookQ','swT'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
- dial(){clearTimeout(this.swT);this.swT=setTimeout(()=>this.swap(),14000);const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c)t==='d'?this.onDirect(m):this.onState(m)},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}if(ok)this.look();this.render()})},
+ leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer','wdT'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT','lookQ','swT'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
+ dial(){clearTimeout(this.swT);this.dialAt=Date.now();this.swT=setTimeout(()=>this.swap(),14000);const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c)t==='d'?this.onDirect(m):this.onState(m)},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok)this.upAt=Date.now();if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}if(ok)this.look();this.render()})},
  // until the room's state arrives, ask the host for it every 2 seconds
  // no room heard on this relay after 14 seconds (unreachable, or the host is on the other one): try the other relay, and keep alternating
  swap(){if(this.left||mode!=='player'||this.st||BROKERS.length<2)return;urlB=(urlB+1)%BROKERS.length;goUrl('?r='+urlRoom+(urlB?'&b='+urlB:'')+(P.has('dev')?'&dev':''));try{this.cli&&this.cli.end(true)}catch(e){}this.conn=false;this.dial()},
+ // connected, but nothing new from the TV for 22 seconds (it sends at least every 8): redial. A phone that is in the game stays
+ // on this relay (the TV never moves once people have joined, so it will be back here). One still on the names, whose TV may
+ // have moved to the other relay before anyone joined, tries that one next, and keeps alternating until the TV is heard
+ wd(){if(this.left||mode!=='player'||!this.st||this.st.ph==='closed'||!this.cli)return;const now=Date.now(),mv=!this.inRoom()&&BROKERS.length>1;
+  if(now-(this.newAt||now)<22000)return;
+  if(this.conn?now-(this.upAt||0)<22000:!(mv&&this.wdN>=1&&now-(this.dialAt||0)>=22000))return;
+  this.wdN=(this.wdN||0)+1;
+  if(mv&&this.wdN>=2){this.moved=true;urlB=(urlB+1)%BROKERS.length;goUrl('?r='+urlRoom+(urlB?'&b='+urlB:'')+(P.has('dev')?'&dev':''))}
+  try{this.cli.end(true)}catch(e){}this.conn=false;this.dial();this.render()},
  look(){clearTimeout(this.lookQ);if(this.left||mode!=='player'||this.st||!this.conn||!this.cli)return;this.send({t:'look'});this.lookQ=setTimeout(()=>this.look(),2000)},
  join(){Wake.on();const m=this.me,o={t:'join'};
   // the team goes with the join only once it was picked on this phone in this room (the host keeps it after that)
@@ -6734,7 +6758,10 @@ const Player={
  onState(m){
   if(m.closed){if(this.sv.hid&&m.hid!==this.sv.hid)return;this.st={ph:'closed'};this.render();return}
   if(m.v!==2||typeof m.ph!=='string'||!Array.isArray(m.pl)||typeof m.hid!=='string'||!Number.isFinite(m.seq))return;if(this.st&&this.st.seq>m.seq&&this.st.qi===m.qi&&this.st.ph!=='closed')return;
+  // on the other relay after a long silence: an old copy left there must never take the phone backwards
+  if(this.moved&&this.st&&this.st.hid===m.hid&&m.seq<this.st.seq)return;
   if(!stateOk(this.sv,m))return;if(this.me.hid!==m.hid){this.me.hid=m.hid;this.save()}
+  const fresh=!this.st||this.st.hid!==m.hid||!(m.seq<=this.st.seq);if(fresh){this.newAt=Date.now();this.wdN=0;this.moved=false}
   const prevPh=this.st?.ph,prevQ=this.st?.qi,prevHold=!!this.st?.hold;this.st=m;
   // the TV has a short drumroll before the answer lands: the phone waits for it too, so it never gives the answer away first
   if(m.ph==='reveal'&&prevPh==='question'&&m.q&&m.q.type!=='word'){this.drumUntil=Date.now()+1900;clearTimeout(this.drumT);this.drumT=setTimeout(()=>this.render(),1950)}
@@ -6742,7 +6769,8 @@ const Player={
   if(m.ph==='lobby'){this.picked={};this.cuts=null;this.pulled=null;this.ask5050=null;this.used5050={};this.betQ=null;this.myBet=null;this.wsel=null}
   const mp=(m.pl||[]).find(p=>p.id===this.id),hx=mp&&mp.h?10000:0;
   // while the host holds the clock ("Waiting for the music") nobody's time runs
-  if(m.ph==='question'){const dl=m.hold?Date.now()+864e5:Date.now()+(+m.rem||0)+hx;if(m.hold||prevHold||prevQ!==m.qi||prevPh!=='question'||hx!==this.hx||Math.abs(dl-this.deadline)>1500)this.deadline=dl}
+  // (a copy heard again after a redial is not news: its time left is old, so the countdown keeps going as it was)
+  if(m.ph==='question'&&(fresh||prevQ!==m.qi||prevPh!=='question')){const dl=m.hold?Date.now()+864e5:Date.now()+(+m.rem||0)+hx;if(m.hold||prevHold||prevQ!==m.qi||prevPh!=='question'||hx!==this.hx||Math.abs(dl-this.deadline)>1500)this.deadline=dl}
   this.hx=hx;
   // a party game (or the sudden death) has started: this phone's own Go! is a few seconds from when it hears about it, on its own clock.
   // Set once per game: later messages never move it, so a slow or bumpy connection cannot change anyone's time.
@@ -7003,6 +7031,9 @@ const Player={
    }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){b=`<div class="center drumw"><div><p class="kicker">Time's up</p><h1>And the answer is...</h1><p class="muted">Watch the TV</p></div></div>`
    }else if(st.ph==='reveal'||st.ph==='board'||st.ph==='bets'){
     const ok=res&&res.ok,pts=res?res.p:0;let msg='',cls='neu';
+    // tapped here but the TV never got it (a dropped connection): say so kindly, not as a wrong answer. Answered but forgotten
+    // after a refresh: the TV's word (a) counts as having played
+    const tapped=this.picked[st.qi]!=null,lost=st.ph==='reveal'&&tapped&&!!res&&!res.a&&!ok,played=tapped||!!(res&&res.a);
     if(q&&st.ph==='reveal'){
      // what this phone picked, so a wrong answer reads "You picked X. It was Y"
      const pk=this.picked[st.qi],yp=pk!=null&&Array.isArray(q.o)&&q.o[pk]!=null?'You picked '+esc(String(q.o[pk]))+'. ':'';
@@ -7012,11 +7043,12 @@ const Player={
      else if(q.type==='who'){const w=(st.ans||[]).map(i=>q.o[i]).filter(Boolean);msg=w.length?'The family picked '+esc(andList(w)):'No votes';cls=ok?'ok':'neu'}
      else if(q.type==='num'){msg=(ok?'':yp)+'The answer was '+esc(fmtA(st.ans,q.q));cls=ok?'ok':pts?'neu':'bad'}
      else{msg=ok?'':yp+'It was '+esc(q.o[st.ans]||'');cls=ok?'ok':'bad'}
+     if(lost){cls='neu';if(!['word','who'].includes(q.type)||q.k)msg=msg.replace(yp,'')}
     }
-    const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(this.picked[st.qi]!=null?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':this.picked[st.qi]==null?'No vote this time':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':this.picked[st.qi]!=null?'Not this time':"Time's up"):(ok?'Correct!':(this.picked[st.qi]!=null?'Not this time':"Time's up"));
+    const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(played?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':!played?'No vote this time':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':played?'Not this time':"Time's up"):(ok?'Correct!':(played?'Not this time':"Time's up"));
     if(st.ph==='reveal'&&cls==='ok'){fx='ok';this.fxSt=res&&ok?+res.st||0:0}
     const fn=String(mp&&mp.n||me.n||'').trim().split(/\s+/)[0],praise=st.ph==='reveal'&&ok&&fn?`<p class="praise">${['Well done','Lovely stuff','Nice one','Brilliant','Good going'][(+st.qi||0)%5]}, ${esc(fn)}!</p>`:'';
-    b=`<div class="resw ${st.ph==='board'?'onb':''}">${st.ph==='board'?'<p class="kicker">After this round</p>':''}<div class="res ${cls}">${praise}<h1>${st.ph==='board'?'Leaderboard':st.ph==='bets'?(pts>0?'Your bet paid off!':pts<0?'Ouch!':'Safe and sound'):head}</h1>${st.w&&res?`<p>${res.bet?`You bet ${fmt(res.bet)}`:'You played safe'}</p>`:''}${st.ph==='reveal'&&msg?`<p>${msg}</p>`:''}${st.gold&&st.ph==='reveal'?`<p><span class="golden">Golden bauble! Triple points</span></p>`:''}${pts||st.ph!=='reveal'?`<div class="big">${pts<0?'−':'+'}${fmt(Math.abs(pts||0))}</div>`:''}${res&&res.st>1&&ok&&q&&(q.type==='mc'||q.type==='tf')?`<p><span class="streak">${+res.st} in a row</span></p>`:''}</div>
+    b=`<div class="resw ${st.ph==='board'?'onb':''}">${st.ph==='board'?'<p class="kicker">After this round</p>':''}<div class="res ${cls}">${praise}<h1>${st.ph==='board'?'Leaderboard':st.ph==='bets'?(pts>0?'Your bet paid off!':pts<0?'Ouch!':'Safe and sound'):lost?"The TV didn't get your answer":head}</h1>${lost?'<p>Not your fault: the connection dropped.</p>':''}${st.w&&res?`<p>${res.bet?`You bet ${fmt(res.bet)}`:'You played safe'}</p>`:''}${st.ph==='reveal'&&msg?`<p>${msg}</p>`:''}${st.gold&&st.ph==='reveal'?`<p><span class="golden">Golden bauble! Triple points</span></p>`:''}${pts||st.ph!=='reveal'?`<div class="big">${pts<0?'−':'+'}${fmt(Math.abs(pts||0))}</div>`:''}${res&&res.st>1&&ok&&q&&(q.type==='mc'||q.type==='tf')?`<p><span class="streak">${+res.st} in a row</span></p>`:''}</div>
      <div class="rank"><div class="rk"><span class="pos">${r.joint?'<small>Joint</small> ':''}${ord(r.place)}</span><span class="ldr"></span><span class="pts">${fmt(r.p?.s||0)} points</span></div><div class="sub">${this.rankLine(r)}</div>${this.teamSub(mp)}</div></div>`;
    }else if(st.ph==='final'){
     const fr=st.fr||[],mine=fr.find(x=>x[0]===this.id);
