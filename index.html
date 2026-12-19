@@ -1277,6 +1277,8 @@ body.ttlon #app{z-index:auto}
 .brkr{justify-self:center;width:min(22vw,36vh)}.brkr .robin{width:100%;height:auto;display:block}
 .stage.onbrk~.bar .stand,.stage.onbrk~.bar .standw{display:none}
 .rm .brk{animation:none}
+/* the finale with Extra time: four buttons in the bar, so on a smaller TV they size to their words instead of wrapping */
+@media (max-width:1600px){.bar .bmain:has(.xtb){gap:14px}.bar .bmain:has(.xtb) .btn:not(.sm){min-width:0;white-space:nowrap;padding-left:24px;padding-right:24px}}
 /* ===== mascots ===== */
 .mc{display:inline-block;width:2.15em;height:2.15em;flex:none;vertical-align:middle;overflow:visible}
 .av .mc,.chip .mc{margin:-.08em 0}
@@ -5224,10 +5226,42 @@ const Fam={list:[],order:[],cur:0,last:{},err:'',busy:false,
  tick(){const now=Date.now();document.querySelectorAll('.famstack[data-ms]').forEach(el=>{const ms=+el.dataset.ms,id=el.dataset.id||(el.dataset.id=Math.random().toString(36).slice(2));
   if(!this.last[id]){this.last[id]=now;return}if(now-this.last[id]<ms)return;this.last[id]=now;
   this.cur++;el.insertAdjacentHTML('beforeend',this.pol(this.cur,true));const ps=el.querySelectorAll('.pol');for(let i=0;i<ps.length-3;i++)ps[i].remove()})},
- html(){const n=this.list.length;return`<div class="famset"><h3>Family photos</h3>${n?`<p class="note">${n} family photos are unlocked on this computer. They show on the TV in the lobby, on each round card and in a slideshow at the end. They are never sent to phones.</p><div class="row"><button class="btn ghost sm" data-a="famOff">Remove them from this computer</button></div>`
+ html(){const n=this.list.length;return`<div class="famset"><h3>Family photos</h3>${n?`<p class="note">${n} family photos are unlocked on this computer. They show on the TV in the lobby, on each round card and in a slideshow at the end. They are never sent to phones.</p>${Round.has()?`<p class="note sealn">${esc(Round.title())}: ${Round.main().length} sealed questions${Round.from()?`, from ${Round.from()} people`:''}. They are added just before the final when you open the room, and you won't see them before then.</p>`:Round.locked()&&!Host.reh?`<p class="note warn">The ${esc(Round.title())} round is still locked. Type the family password to add it.</p><div class="row"><input id="famPw" type="password" autocomplete="off" placeholder="Family password" style="flex:1"><button class="btn sm" data-a="famOn" ${this.busy?'disabled':''}>${this.busy?'Unlocking...':'Unlock the round'}</button></div>${this.err?`<p class="note warn">${esc(this.err)}</p>`:''}`:''}<div class="row"><button class="btn ghost sm" data-a="famOff">Remove them from this computer</button></div>`
   :`<p class="note">Type the family password to show your family photos on the TV. You only need to do this once on this computer.</p><div class="row"><input id="famPw" type="password" autocomplete="off" placeholder="Family password" style="flex:1"><button class="btn sm" data-a="famOn" ${this.busy?'disabled':''}>${this.busy?'Unlocking...':'Unlock photos'}</button></div>${this.err?`<p class="note warn">${esc(this.err)}</p>`:''}<details class="famfile"><summary>Opening the quiz from a saved file?</summary><p class="note">Choose the family.pack file, then type the password above and press Unlock.</p><input id="famFile" type="file" accept=".pack,application/octet-stream"></details>`}</div>`}
 };
 setInterval(()=>Fam.tick(),500);
+// The sealed family round ("Our 2026"): round.pack sits beside the page, locked with the same family password as the photos.
+// Once unlocked it is kept in this browser (IndexedDB, never localStorage). Setup never shows its questions, only a count; the host
+// slots its main rounds in just before the wager final when the room opens (never saved into the quiz), and its bonus rounds wait for Extra time.
+const Round={d:null,buf:null,ready:null,its:null,
+ async get(){try{const d=await Fam.db();return await new Promise(res=>{const t=d.transaction('kv').objectStore('kv').get('round');t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)})}catch(e){return null}},
+ async put(v){const d=await Fam.db();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite'),s=tx.objectStore('kv');if(v==null)s.delete('round');else s.put(v,'round');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
+ ok(d){return !!d&&typeof d==='object'&&Array.isArray(d.main)},
+ load(){return this.ready=this.get().then(d=>{this.use(this.ok(d)?d:null);return this.has()})},
+ use(d){this.d=d;this.its=null},
+ has(){return this.ok(this.d)&&this.main().length>0},
+ // a round.pack is on the server but not unlocked here (photos may already be on)
+ locked(){return !!this.buf&&!this.has()},
+ title(){return String((this.d&&this.d.title)||'Our 2026').slice(0,40)},
+ from(){const f=parseInt(this.d&&this.d.from,10);return f>0?f:0},
+ // the playable items, checked like any pasted quiz (Host.clean); the same objects every time, so a game rebuilds identically
+ items(){if(!this.its){const c=k=>{try{return(typeof Host!=='undefined'&&Host.clean(Array.isArray(this.d&&this.d[k])?this.d[k]:[]))||[]}catch(e){return[]}};
+  const b=c('bonus');b.forEach(x=>{delete x.w});this.its={main:c('main'),bonus:b}}return this.its},
+ main(){return this.d?this.items().main:[]},
+ bonus(){return this.d?this.items().bonus:[]},
+ // the file on the server, or null (no file is fine: most years there isn't one)
+ async fetchPack(){try{const r=await fetch('round.pack',{cache:'no-store'});if(!r.ok)return null;const b=await r.arrayBuffer();return b.byteLength>40?b:null}catch(e){return null}},
+ async probe(){if(this.has())return false;this.buf=await this.fetchPack();return this.locked()},
+ async decrypt(pass,buf){const u=new Uint8Array(buf);if(u.length<40||String.fromCharCode(...u.subarray(0,4))!=='FQR1')return false;
+  const it=new DataView(buf).getUint32(4),salt=u.subarray(8,24),iv=u.subarray(24,36);
+  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,u.subarray(36))));return this.ok(d)?d:false}catch(e){return false}},
+ // true: unlocked and stored; false: wrong password or a damaged file; null: no round.pack on the server (silent)
+ async unlock(pass){const b=this.buf||await this.fetchPack();if(!b)return null;const d=await this.decrypt(pass,b);if(!d)return false;
+  await this.put(d).catch(()=>{});this.use(d);this.buf=null;return true},
+ async forget(){await this.put(null).catch(()=>{});this.use(null);this.buf=null}
+};
 // Photo reveals: a question's picture starts hidden on the TV and shows itself over the answer time, so knowing it
 // early pays (see the scoring in Host.reveal). Five styles; a question's "rv" picks one, "none" shows it straight away,
 // and without "rv" each photo question gets one of the five (never the same as the photo question before it).
@@ -5476,7 +5510,8 @@ const DRUM=1900; // ms of drumroll between time up and the answer landing on the
 const Host={
  quiz:null,set:null,S:null,cli:null,conn:false,edit:-1,tk:null,pubT:null,
  init(){
-  mode='host';Snd.init();Spot.load();Fam.load().then(n=>{if(n&&this.S&&['lobby','round','final'].includes(this.S.phase))this.render();else if(n&&!this.S&&$('.famset'))this.renderSetup()});goUrl('?host'+(P.has('dev')?'&dev':''));
+  mode='host';Snd.init();Spot.load();Fam.load().then(n=>{if(n&&this.S&&['lobby','round','final'].includes(this.S.phase))this.render();else if(n&&!this.S&&$('.famset'))this.renderSetup()});
+  Round.load().then(h=>h||Fam.get().then(p=>p&&Array.isArray(p.photos)&&p.photos.length?Round.probe():false)).then(()=>{if(!this.S&&$('.setup2')&&(Round.has()||Round.locked()))this.renderSetup()});goUrl('?host'+(P.has('dev')?'&dev':''));
   // rehearsal: a practice quiz in every format, so the host can test everything without seeing the real answers
   this.reh=!!ls.get('fq-reh',0);this.showQ=P.has('dev');
   this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));
@@ -5575,9 +5610,9 @@ const Host={
        ${this.resumeOffer?`<div class="card resume"><b>A quiz is in progress (room ${esc(this.resumeOffer.room)}).</b><p class="muted" style="margin:6px 0 10px">Resume it and phones reconnect automatically.</p><button class="btn red" data-a="resume">Resume quiz</button></div>`:''}
    <section class="hero">
     <p class="kicker">${this.reh?'Rehearsal quiz (practice questions)':'Ready when you are'}</p>
-    <h1>${q.filter(x=>this.isQ(x)).length} questions, ${st.roster.length} players</h1>
-    <ul class="chk">${[[own?2:1,'qs',this.reh?'Practice questions loaded':own?'Your own saved questions loaded (not the built-in set)':'Real questions loaded'],[Fam.has()?1:0,'photos',Fam.has()?'Family photos on':'Family photos locked: type the password'],[Spot.on?1:0,'music',Spot.on?'Spotify connected':'Spotify not connected: built-in music instead'],[2,'players',st.roster.length+' players: check the names'],[2,'game',(st.teams?st.teamNames.length+' teams':'No teams')+(st.gold?', golden bauble on':'')]].map(([ok,k,t])=>`<li class="${ok===1?'ok':ok===0?'warn':'info'}"><button class="lnk" data-a="sec" data-k="${k}">${t}</button></li>`).join('')}</ul>
-    ${this.famGate&&!Fam.has()?`<div class="famgate"><b>The family photos are still locked.</b><p class="note">Type the family password once and this computer remembers it for good.</p><div class="row"><input id="famPw2" type="password" autocomplete="off" placeholder="Family password"><button class="btn red" data-a="famOn" ${Fam.busy?'disabled':''}>${Fam.busy?'Unlocking...':'Unlock and open the room'}</button></div>${Fam.err?`<p class="note warn">${esc(Fam.err)}</p>`:''}<button class="lnk" data-a="openNoFam">Open without photos</button></div>`:`<button class="btn red big" data-a="open">Open the room</button>`}
+    <h1>${q.filter(x=>this.isQ(x)).length+(!this.reh&&Round.has()?Round.main().filter(x=>this.isQ(x)).length:0)} questions, ${st.roster.length} players</h1>
+    <ul class="chk">${[[own?2:1,'qs',this.reh?'Practice questions loaded':own?'Your own saved questions loaded (not the built-in set)':'Real questions loaded'],[Fam.has()?1:0,'photos',Fam.has()?'Family photos on':'Family photos locked: type the password'],...(this.reh?[]:Round.has()?[[1,'photos',Round.title()+': '+Round.main().length+' questions'+(Round.from()?', from '+Round.from()+' people':'')]]:Fam.has()&&Round.locked()?[[0,'photos',Round.title()+' round locked: type the password']]:[]),[Spot.on?1:0,'music',Spot.on?'Spotify connected':'Spotify not connected: built-in music instead'],[2,'players',st.roster.length+' players: check the names'],[2,'game',(st.teams?st.teamNames.length+' teams':'No teams')+(st.gold?', golden bauble on':'')]].map(([ok,k,t])=>`<li class="${ok===1?'ok':ok===0?'warn':'info'}"><button class="lnk" data-a="sec" data-k="${k}">${t}</button></li>`).join('')}</ul>
+    ${this.famGate&&(!Fam.has()||Round.locked())?`<div class="famgate"><b>${Fam.has()?`The ${esc(Round.title())} round is still locked.`:'The family photos are still locked.'}</b><p class="note">Type the family password once and this computer remembers it for good.</p><div class="row"><input id="famPw2" type="password" autocomplete="off" placeholder="Family password"><button class="btn red" data-a="famOn" ${Fam.busy?'disabled':''}>${Fam.busy?'Unlocking...':'Unlock and open the room'}</button></div>${Fam.err?`<p class="note warn">${esc(Fam.err)}</p>`:''}<button class="lnk" data-a="openNoFam">${Fam.has()?'Open without it':'Open without photos'}</button></div>`:`<button class="btn red big" data-a="open">Open the room</button>`}
     <p class="hnote">Put this screen on the TV, then everyone scans the code. <button class="lnk" data-a="howto">How it works</button></p>
     <p class="hreh">${this.reh?'<b>Rehearsal is on.</b> Your real quiz is safe and hidden. <button class="lnk" data-a="reh">Back to the real quiz</button>':'Just testing? <button class="lnk" data-a="reh">Use the rehearsal quiz</button> so you never see the real answers.'}</p>
    </section>
@@ -5598,7 +5633,7 @@ ${Spot.html()}`)}
     <label><input type="checkbox" id="sGold" ${st.gold?'checked':''} style="width:auto;margin-right:8px">Golden bauble: one secret question is worth triple</label>
 <h3>Sudden death</h3>    <p class="note">If two people tie for first, they face off with no typing: a blind stopwatch. Each presses the big button on their phone when they think ${TB_S} seconds have passed, with no clock to see. Closest wins. Phones time it themselves, so a slow connection makes no difference.</p>
 `)}
-    ${sec('qs','Questions',this.reh?'Practice questions':'Hidden, so you are not spoiled',`<div class="row" style="justify-content:space-between;align-items:center"><p class="note">Tip: add your own family questions. "Family vote" questions use everyone's names as the answers automatically.</p><div class="row"><button class="btn ghost sm" data-a="new">Add question</button><button class="btn ghost sm" data-a="io">Save / load</button><button class="btn ghost sm" data-a="reset">Reset to sample</button></div></div>${!this.reh&&!this.showQ?`<div class="qhide"><p class="muted">The questions are hidden so you don't spoil the answers for yourself.</p><button class="btn ghost sm" data-a="showq">Show the questions (spoilers)</button></div>`:`<div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}</div>`}${this.reh||this.showQ?`<div class="cues"><h3>Name that tune cue sheet</h3>    <p class="note">For your eyes only: queue these up on your phone or speaker. The TV just says "Host: play clip 1" and so on. This list is also on your remote, never on the TV.</p>
+    ${sec('qs','Questions',this.reh?'Practice questions':'Hidden, so you are not spoiled',`<div class="row" style="justify-content:space-between;align-items:center"><p class="note">Tip: add your own family questions. "Family vote" questions use everyone's names as the answers automatically.</p><div class="row"><button class="btn ghost sm" data-a="new">Add question</button><button class="btn ghost sm" data-a="io">Save / load</button><button class="btn ghost sm" data-a="reset">Reset to sample</button></div></div>${!this.reh&&!this.showQ?`<div class="qhide"><p class="muted">The questions are hidden so you don't spoil the answers for yourself.</p><button class="btn ghost sm" data-a="showq">Show the questions (spoilers)</button></div>`:`<div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}${!this.reh&&Round.has()?`<div class="rhead">${esc(Round.title())} <span class="tag g">Sealed</span></div><div class="qrow sealq"><span class="n" aria-hidden="true"></span><span class="t">${Round.main().length} sealed questions${Round.from()?` from ${Round.from()} people`:''}, added just before the final</span><span class="tag">Sealed</span></div>`:''}</div>`}${this.reh||this.showQ?`<div class="cues"><h3>Name that tune cue sheet</h3>    <p class="note">For your eyes only: queue these up on your phone or speaker. The TV just says "Host: play clip 1" and so on. This list is also on your remote, never on the TV.</p>
     <ol class="tl">${NAME_THAT_TUNE.map(t=>`<li><b>Clip ${t.clip}</b><span>${esc(t.song)}<small>${esc(t.artist)}</small></span></li>`).join('')}</ol>
 </div>`:''}`)}
     ${sec('adv','Connection','Only if phones cannot connect',`    
@@ -5763,6 +5798,7 @@ ${Spot.html()}`)}
    // every name gets its own default mascot (their last pick, else the family default, else the first one free)
    const used=new Set();for(const r of this.S.ros){let m=okM(r.m)?r.m:(FAMILY.find(f=>f.n.toLowerCase()===r.n.toLowerCase())||{}).m;if(!okM(m)||used.has(m))m=MASCOTS.findIndex((_,i)=>!used.has(i));r.m=m<0?null:m;if(okM(r.m))used.add(r.m)}}
   if(!this.S.ros)this.S.ros=[];if(!this.S.away)this.S.away={};if(!this.S.key)this.S.key=rid(8);
+  this.seal(!resume);
   // this room session's host id: phones stick to it, so a forged state with another id is ignored (kept across a refresh)
   if(!this.S.hid)this.S.hid=rid(8);
   this.resumeOffer=null;this.saveS();
@@ -5774,6 +5810,18 @@ ${Spot.html()}`)}
   Wake.on();if(!this.wakeHooked){this.wakeHooked=true;onWake(()=>{if(this.S&&this.cli){try{this.cli.end(true)}catch(e){}this.open(this.S)}})}
   this.render();
  },
+ // the sealed family round, in this game only (the saved quiz never changes): its main rounds just before the first wager question
+ // (or at the end), and its bonus rounds at the very end once Extra time is pressed. S.pk keeps where, so a refresh rebuilds the same order.
+ seal(fresh){const S=this.S,b=this.quiz0||(this.quiz0=this.quiz);
+  if(fresh||S.pk===undefined){S.pk=null;if(fresh&&!this.reh&&Round.has()){let at=b.findIndex(x=>this.isQ(x)&&x.w);if(at<0)at=b.length;S.pk={at:Math.max(0,at),n:Round.main().length,x:0}}}
+  const pk=S.pk;if(!pk||this.reh){this.quiz=b;return}
+  const m=Round.main();if(m.length!==pk.n)toast('The '+Round.title()+' round is missing on this computer. Unlock it again in Setup.');
+  this.quiz=[...b.slice(0,pk.at),...m,...b.slice(pk.at),...(pk.x?Round.bonus():[])]},
+ // Extra time: after the finale, the bonus rounds from the sealed pack (once), scores carried over, then a new final
+ xtOk(){const S=this.S;return this.endOk()&&!this.reh&&!!S.pk&&!S.pk.x&&Round.bonus().length>0},
+ xtime(){const S=this.S;if(!this.xtOk())return;const n=this.quiz.length;S.pk.x=1;this.seal();if(this.quiz.length<=n){S.pk.x=0;return}
+  this.famShow=false;S.cred=0;S.brk=0;S.fr=null;S.fpub=null;S.tb=null;S.tbDone=false;S.tbN=0;S.ftm=0;S.tbeat=0;S.undo=null;S.lastR=null;S.qi=n-1;
+  toast('Extra time!');this.go();this.saveS()},
  remoteUrl(){return location.origin+location.pathname+'?r='+this.S.room+'&k='+this.S.key+(this.S.b?'&b='+this.S.b:'')},
  // the short address to type on a phone: the site itself (its landing page takes the code), unless a backup server is in use
  siteUrl(){return this.S.b?this.joinUrl().replace(/^https?:\/\//,''):(location.host+location.pathname).replace(/\/index\.html$/,'/').replace(/\/$/,'')},
@@ -5806,6 +5854,7 @@ ${Spot.html()}`)}
    else if(m.c==='undo')this.undo();
    else if(m.c==='brk'&&(m.a==='1'||m.a==='0')){if(!!S.brk!==(m.a==='1'))this.brkSet(m.a==='1'?1:0)}
    else if(m.c==='fv'&&['pod','cred','fam'].includes(m.a))this.act('fview',{dataset:{v:m.a}});
+   else if(m.c==='xt')this.act('xtime',{dataset:{}});
    return;
   }
   if(m.t==='join')this.join(m);
@@ -6420,7 +6469,7 @@ ${Spot.html()}`)}
   if(S.phase==='round'&&S.rline)st.rl=S.rline;
   if(S.phase==='reveal'&&q&&q.f&&st.q)st.q.f=q.f;
   if(S.phase==='board'&&!S.tbeat&&(S.mvline||S.bline))st.bl=S.mvline||S.bline;
-  if(this.endOk()){st.fv=this.famShow&&Fam.has()?'fam':S.cred?'cred':'pod';if(Fam.has())st.fam=1}},
+  if(this.endOk()){st.fv=this.famShow&&Fam.has()?'fam':S.cred?'cred':'pod';if(Fam.has())st.fam=1;if(this.xtOk())st.xt=1}},
  afterX(){const S=this.S;if(!S)return;
   if(S.brk){$('.stage')?.classList.add('onbrk');return}
   if(this.brkOk())$('.bar .menu')?.insertAdjacentHTML('afterbegin','<button class="btn ghost sm" data-a="brk">Take a short break</button>');
@@ -6451,9 +6500,10 @@ ${Spot.html()}`)}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
   if(a==='rdel'){this.set.roster.splice(+b.dataset.i,1);this.saveSet();this.renderSetup();return}
   if(a==='famOn'){const gate=!!b.closest('.famgate'),pw=((gate?$('#famPw2'):$('#famPw'))||{}).value||'';if(!pw.trim()){toast('Type the family password first');return}Fam.busy=true;Fam.err='';this.renderSetup();
-   (this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf)).then(ok=>{Fam.busy=false;if(ok){toast(Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
+   (Fam.has()?Promise.resolve(true):(this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf))).then(async ok=>{const had=Round.has(),rk=ok&&!had?await Round.unlock(pw.trim()).catch(()=>null):null;Fam.busy=false;
+    if(ok&&rk!==false){toast(rk?(Fam.list.length?Fam.list.length+' family photos and the '+Round.title()+' round unlocked':'The '+Round.title()+' round is unlocked'):Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
    .catch(()=>{Fam.busy=false;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
-  if(a==='famOff'){Fam.forget().then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
+  if(a==='famOff'){Promise.all([Fam.forget(),Round.forget()]).then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
   if(a==='famShow')return this.act('fview',{dataset:{v:this.famShow?'pod':'fam'}});
   if(a==='fview'){const v=b.dataset.v;if(!this.endOk()||(v==='fam'&&!Fam.has()))return;if(v==='cred'&&(this.famShow||!S.cred))this.credT0=Date.now();this.famShow=v==='fam';if(v==='cred')S.cred=1;else if(v==='pod')S.cred=0;this.saveS();this.render();this.pub();return}
   if(a==='brk'){this.brkSet(S.brk?0:1);return}
@@ -6480,8 +6530,8 @@ ${Spot.html()}`)}
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="iocopy">Copy</button><button class="btn" data-a="ioload">Load pasted quiz</button></div></div></div>`;return}
   if(a==='iocopy'){navigator.clipboard?.writeText($('#ioT').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'));return}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
-  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(a==='open'&&!Fam.has()&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;this.open();return}
-  if(a==='resume'){this.open(this.resumeOffer);return}
+  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Round.ready.then(()=>{if(!this.S)this.open()});return}
+  if(a==='resume'){const r=this.resumeOffer;Round.ready.then(()=>{if(!this.S&&r)this.open(r)});return}
   // last resort mid-quiz, when the relay itself has gone: move the same game (players, scores, place in the quiz) to the other relay.
   // Never automatic once people have joined: the host decides. Phones that hear nothing for a while look on the other relay themselves.
   if(a==='relay'){if(!S||BROKERS.length<2)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to switch';return}
@@ -6490,8 +6540,9 @@ ${Spot.html()}`)}
   if(a==='undo')return this.undo();
   if(a==='allow'||a==='deny')return this[a](b.dataset.id);
   // Skip question and Play again can't be undone: a tap on the TV bar arms them, a second tap within 4 seconds does it (the remote arms on the phone)
-  if((a==='skip'||a==='again')&&b&&b.tagName&&!this.armed(a)){const L={skip:['Skip question','Tap again to skip'],again:['Play again, same players','Tap again to start a new game']}[a];this.arm={a,t:Date.now(),qi:S.qi};b.textContent=L[1];clearTimeout(this.armT);this.armT=setTimeout(()=>{this.arm=null;const el=$(`.bar [data-a=${a}]`);if(el)el.textContent=L[0]},4000);return}
-  if(a==='skip'||a==='again')this.arm=null;
+  if((a==='skip'||a==='again'||a==='xtime')&&b&&b.tagName&&!this.armed(a)){const L={skip:['Skip question','Tap again to skip'],again:['Play again, same players','Tap again to start a new game'],xtime:['Extra time','Tap again for extra time']}[a];this.arm={a,t:Date.now(),qi:S.qi};b.textContent=L[1];clearTimeout(this.armT);this.armT=setTimeout(()=>{this.arm=null;const el=$(`.bar [data-a=${a}]`);if(el)el.textContent=L[0]},4000);return}
+  if(a==='skip'||a==='again'||a==='xtime')this.arm=null;
+  if(a==='xtime')return this.xtime();
   if(a==='skip'){if(S.phase==='question'){S.phase='board';for(const p of Object.values(S.players))p.last=null;this.go()}return}
   if(a==='snd'){Snd.on=this.set.sound=!Snd.on;this.saveSet();this.music();const el=$('[data-a=snd]');if(el)el.textContent=Snd.on?'Sound on':'Sound off';this.pub();return}
   if(a==='calm'){this.set.calm=!this.set.calm;this.saveSet();FX.calm(this.set.calm);this.render();return}
@@ -6508,8 +6559,8 @@ ${Spot.html()}`)}
   if(a==='kick'){const id=b.dataset.id;if(b.dataset.sure||(this.kickId===id&&Date.now()-this.kickT<5000)){this.kickId=null;this.kick(id)}else{b.dataset.sure=1;this.kickId=id;this.kickT=Date.now();if(b.closest&&b.closest('.plist'))b.textContent='Tap again to remove';else toast('Tap ✕ again to remove '+(S.players[id]?.name||'player'))}return}
   if(a==='players')return this.players();
   if(a==='tmv')return this.tmove(b.dataset.id);
-  if(a==='again'){S.log={};S.cred=0;S.brk=0;this.famShow=false;S.phase='lobby';S.ftm=0;S.tbeat=0;S.tlead=null;S.qi=-1;S.fr=null;S.tb=null;S.gm=null;S.tbDone=false;S.tbN=0;S.crk=null;S.bets={};S.x5050={};S.used5050={};S.ans={};for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.last=null;p.hat=false}this.render();this.pub();return}
-  if(a==='end'){if(b.dataset.sure){Mus.stop();Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){}this.cli.pub('s',{v:2,hid:S.hid,closed:1},true);clearInterval(this.tk);this.cli.end();ls.del('fq-host');this.S=null;this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to close room'}return}
+  if(a==='again'){if(S.pk&&S.pk.x){S.pk.x=0;this.seal()}S.log={};S.cred=0;S.brk=0;this.famShow=false;S.phase='lobby';S.ftm=0;S.tbeat=0;S.tlead=null;S.qi=-1;S.fr=null;S.tb=null;S.gm=null;S.tbDone=false;S.tbN=0;S.crk=null;S.bets={};S.x5050={};S.used5050={};S.ans={};for(const p of Object.values(S.players)){p.score=0;p.streak=0;p.last=null;p.hat=false}this.render();this.pub();return}
+  if(a==='end'){if(b.dataset.sure){Mus.stop();Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){}this.cli.pub('s',{v:2,hid:S.hid,closed:1},true);clearInterval(this.tk);this.cli.end();ls.del('fq-host');this.S=null;if(this.quiz0){this.quiz=this.quiz0;this.quiz0=null}this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to close room'}return}
   if(a==='fs'){const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{});return}
  },
  updGot(){const el=$('#got');if(el){const n=Object.keys(this.S.ans).length,t=this.active().length||Object.keys(this.S.players).length;el.textContent=`${n} of ${t} answered`}
@@ -6691,7 +6742,7 @@ ${Spot.html()}`)}
    else{body=isGS(G.g)?this.gsDone(G):G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
   }
   if(S.brk){body=this.brkHtml();nextL='Back to the show'}
-  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music (P)':'Pause the music (P)'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song (N)" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
+  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+(this.xtOk()?`<button class="btn ghost xtb" data-a="xtime">${this.armed('xtime')?'Tap again for extra time':'Extra time'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music (P)':'Pause the music (P)'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song (N)" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
   const turned=this.lastPh!==S.phase;
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
@@ -7510,6 +7561,8 @@ const Remote={
  act(a,b){
   // Skip question can't be undone: the first tap arms it, a second tap within 4 seconds sends it
   if(a==='cmd'&&b.dataset.c==='skip'){const st=this.st;if(!(this.sx&&st&&this.sxq===st.qi&&Date.now()-this.sx<4000)){this.sx=Date.now();this.sxq=st&&st.qi;this.render();clearTimeout(this.sxT);this.sxT=setTimeout(()=>this.render(),4100);return}this.sx=0}
+  // Extra time can't be undone either: first tap arms it, a second within 4 seconds sends it
+  if(a==='cmd'&&b.dataset.c==='xt'){if(!(this.xa&&Date.now()-this.xa<4000)){this.xa=Date.now();this.render();clearTimeout(this.xaT);this.xaT=setTimeout(()=>this.render(),4100);return}this.xa=0}
   if(a==='cmd'){const now=Date.now();if(now-this.last<650)return;this.last=now;this.cmd(b.dataset.c,b.dataset.v);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){};b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');return}
   if(a==='tunes'){this.tunes=!this.tunes;this.render();return}
   if(a==='pls'){this.pls=!this.pls;this.kx=null;this.render();return}
@@ -7552,7 +7605,7 @@ const Remote={
    info+=this.cue(st,ph);
    if(st.brk)extra=`<div class="card rbrk"><b>Short break</b><p>The TV is showing the break card. Press the big button when everyone is back.</p></div>`;
    else if(st.bk)extra+=`<div class="rend"><button class="btn ghost" data-a="cmd" data-c="brk" data-v="1">Take a short break</button></div>`;
-   if(st.fv){const fb=(v,t,main)=>`<button class="btn ${main?'':'ghost'}" data-a="cmd" data-c="fv" data-v="${v}">${t}</button>`;extra+=`<div class="rend">${st.fv==='pod'?fb('cred','Roll the credits',1):''}${st.fam&&st.fv!=='fam'?fb('fam','Family photos',st.fv==='cred'):''}${st.fv!=='pod'?fb('pod','Back to the winners'):''}${st.fv==='fam'?fb('cred','Roll the credits again'):''}</div>`}
+   if(st.fv){const fb=(v,t,main)=>`<button class="btn ${main?'':'ghost'}" data-a="cmd" data-c="fv" data-v="${v}">${t}</button>`;extra+=`<div class="rend">${st.fv==='pod'?fb('cred','Roll the credits',1):''}${st.fam&&st.fv!=='fam'?fb('fam','Family photos',st.fv==='cred'):''}${st.fv!=='pod'?fb('pod','Back to the winners'):''}${st.fv==='fam'?fb('cred','Roll the credits again'):''}${st.xt?`<button class="btn ghost" data-a="cmd" data-c="xt">${this.xa&&Date.now()-this.xa<4000?'Tap again for extra time':'Extra time'}</button>`:''}</div>`}
    const tuneCue=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue),cur=tuneCue?+tuneCue[1]:0;
    if(cur&&!this.tunes&&['round','question','reveal'].includes(ph))this.tunes=true;
    const asks=(st.ask||[]).filter(x=>x&&typeof x.id==='string').map(x=>`<div class="card rask"><p>A new phone wants to be <b>${esc(x.n)}</b>. Allow?</p><div class="rrow"><button class="btn" data-a="cmd" data-c="allow" data-v="${esc(x.id)}">Allow</button><button class="btn ghost" data-a="cmd" data-c="deny" data-v="${esc(x.id)}">No</button></div></div>`).join('');
@@ -7582,10 +7635,15 @@ else if(P.get('state')==='fqspot'&&(P.get('code')||P.get('error'))){const code=P
  (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.sec='music';Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
 else if(urlRoom&&P.get('k'))Remote.init();
 else if(urlRoom)Player.init();
-else if(P.has('host')||famKey){Host.init();if(famKey)Fam.load().then(()=>{if(Fam.has())return;Fam.busy=true;return Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).then(ok=>{Fam.busy=false;toast(ok?Fam.list.length+' family photos unlocked':'That photo link did not work. Type the password in Setup instead.');if(!Host.S)Host.renderSetup()}).catch(()=>{Fam.busy=false})})}
+else if(P.has('host')||famKey){Host.init();if(famKey)Promise.all([Fam.load(),Round.ready]).then(async()=>{const nf=!Fam.has(),nr=!Round.has();if(!nf&&!nr)return;Fam.busy=true;
+  // the photos, then the sealed family round (round.pack, if there is one) with the same password
+  const ok=nf?await Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).catch(()=>null):true,rk=ok!==false&&nr?await Round.unlock(famKey).catch(()=>null):null;Fam.busy=false;
+  const parts=[nf&&ok?Fam.list.length+' family photos':'',rk?'the '+Round.title()+' round':''].filter(Boolean).join(' and ');
+  if(ok===false||rk===false)toast('That photo link did not work. Type the password in Setup instead.');else if(parts)toast(parts[0].toUpperCase()+parts.slice(1)+' unlocked');
+  if(!Host.S&&(nf||rk!=null))Host.renderSetup()})}
 else landing();
 // test hook (localhost dev mode only)
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={Host,Fam,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
