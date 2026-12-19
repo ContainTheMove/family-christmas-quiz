@@ -5649,7 +5649,8 @@ const Spot={
  want(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
  async go(m){if(m!==this.mode)return;
   if(m==='quiet'){await this.pause();this.cur='paused';return}
-  if(m==='duck'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(!(await this.vol(32))){await this.pause();this.cur='paused'}return}
+  // hush = Santa is speaking: music stays on but well under his voice (a device that cannot change volume is paused instead)
+  if(m==='duck'||m==='hush'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(!(await this.vol(m==='hush'?14:32))){await this.pause();this.cur='paused'}return}
   if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
    if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.cur='tune';return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
@@ -6762,7 +6763,7 @@ ${Spot.html()}`)}
    S.phase='round';Snd.jingle();this.render();this.pub()}else if(q.w)this.wagerStart();else this.startQ();
  },
  // background music only while people are answering (and never over a host's audio clip)
- music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;if(S&&this.mpaused){if(Spot.on)Spot.want('quiet');Mus.stop();return}if(S&&Spot.on){Mus.stop();const cl=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(!this.set.music?'quiet':this.santaOn?'duck':S.phase==='question'&&cl?'tune:'+cl[1]:S.phase==='question'?'duck':'bg');return}if(!S&&Spot.on&&Spot.mode&&Spot.mode!=='quiet')Spot.want('quiet');const want=!!(S&&this.set.music&&Snd.on&&S.phase==='question'&&!S.hold&&q&&!(q.cue&&/clip/i.test(q.cue)));if(want)Mus.start();else Mus.stop()},
+ music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;if(S&&this.mpaused){if(Spot.on)Spot.want('quiet');Mus.stop();return}if(S&&Spot.on){Mus.stop();const cl=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(!this.set.music?'quiet':this.santaOn?'hush':S.phase==='question'&&cl?'tune:'+cl[1]:S.phase==='question'?'duck':'bg');return}if(!S&&Spot.on&&Spot.mode&&Spot.mode!=='quiet')Spot.want('quiet');const want=!!(S&&this.set.music&&Snd.on&&S.phase==='question'&&!S.hold&&q&&!(q.cue&&/clip/i.test(q.cue)));if(want)Mus.start();else Mus.stop()},
  // is the scoreboard due after this reveal? At a round end (the next thing is a cracker or a new round) or after the golden bauble
  boardDue(){const S=this.S;if(S.goldHit&&S.gold===S.qi)return true;const q=this.quiz[S.qi];let k=S.qi+1;while(k<this.quiz.length&&!this.playable(this.quiz[k]))k++;const nx=this.quiz[k];return !nx||this.brk(nx)||!q||nx.r!==q.r},
  // standings in one line, for reveals that are not followed by the scoreboard
