@@ -1985,8 +1985,9 @@ body:has(.center.watch){background:#14233a!important}body:has(.center.watch) .hd
 .pgo .pchg{text-align:center;color:var(--ink2);font-size:17px;margin:0}
 .pgo.has [data-a=pick]{opacity:.38}
 .pgo.has[data-pk="0"] [data-a=pick][data-v="0"],.pgo.has[data-pk="1"] [data-a=pick][data-v="1"],.pgo.has[data-pk="2"] [data-a=pick][data-v="2"],.pgo.has[data-pk="3"] [data-a=pick][data-v="3"],.pgo.has[data-pk="4"] [data-a=pick][data-v="4"],.pgo.has[data-pk="5"] [data-a=pick][data-v="5"],.pgo.has[data-pk="6"] [data-a=pick][data-v="6"],.pgo.has[data-pk="7"] [data-a=pick][data-v="7"],.pgo.has[data-pk="8"] [data-a=pick][data-v="8"]{opacity:1;outline:5px solid var(--ink);outline-offset:2px}
-.pgo.golive::before{content:"";position:fixed;inset:0;background:#f0b93a;z-index:9;pointer-events:none;animation:pgof .9s ease-out forwards}
-@keyframes pgof{0%{opacity:1}35%{opacity:.15}55%{opacity:.8}100%{opacity:0}}
+/* the flash is invisible unless its animation really runs: with iPhone Reduce Motion on, animations are off and it used to sit as a solid gold screen over the answers (Tsering's phone, 20 Dec) */
+.pgo.golive::before{content:"";position:fixed;inset:0;background:#f0b93a;z-index:9;pointer-events:none;opacity:0;animation:pgof .9s ease-out}
+@keyframes pgof{0%{opacity:.9}35%{opacity:.15}55%{opacity:.6}100%{opacity:0}}
 .pgo .qh.pq{font-size:clamp(25px,7vw,34px);line-height:1.15;text-align:center;margin:0;font-weight:700}
 .center.watch{width:100%;align-self:stretch;box-sizing:border-box;padding:0 22px}
 .center.watch>div{width:100%;max-width:none}
@@ -2690,6 +2691,39 @@ body.tv .lobby2 .qrbox .qr{width:calc(12.5*var(--u));height:calc(12.5*var(--u))}
 .fact .dyk .fwhy{margin:0;color:var(--ink)}
 @keyframes dykin{from{opacity:0;transform:translateY(1.6vh)}to{opacity:1;transform:none}}
 .pbtns.two button.c4 .k,.pbtns.two button.c5 .k,.pbtns.two button.c6 .k,.pbtns.two button.c7 .k{box-shadow:none}
+
+/* Santa tells the fact: only a small sign on the TV while he does */
+.fact.said{border:0;padding:0;animation:none;max-width:none}
+.fact .dykb{display:inline-flex;align-items:center;gap:.5em;padding:.5em 1em .55em;background:var(--tm);border-left:.7vh solid #d9a12b;font:800 min(2vw,3.4vh)/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--red);animation:dykin .5s cubic-bezier(.2,1.2,.4,1) both}
+.fact .dykb span{font-size:1.5em;letter-spacing:0}
+.fact .dykb{white-space:nowrap;font-size:min(1.5vw,2.6vh)}
+.fact .dykb.wait{visibility:hidden;animation:none}
+
+/* 20 Dec: the list names are written on the scroll by hand (Great Vibes, OFL, letters of the nine names only) and leave with Santa */
+@font-face{font-family:"QuillHand";src:url(data:font/woff2;base64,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) format("woff2");font-display:block}
+#svid .svcap{font-family:"QuillHand",var(--disp);font-weight:400;font-size:calc(12.5*var(--u));letter-spacing:0;color:#2b1608;top:6.2%;height:15.6%;overflow:visible;transition:none;animation:none;opacity:0;
+ -webkit-mask-image:linear-gradient(90deg,#000 0 50%,transparent 56%);mask-image:linear-gradient(90deg,#000 0 50%,transparent 56%);-webkit-mask-size:230% 100%;mask-size:230% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#svid .svcap.on{opacity:1;animation:quillw 1.55s cubic-bezier(.45,.05,.55,.95) .15s both}
+#svid .svcap.off{-webkit-mask-position:0 0;mask-position:0 0;animation:quillout .5s ease both}
+@keyframes quillw{0%{-webkit-mask-position:100% 0;mask-position:100% 0}100%{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes quillout{0%{opacity:1}100%{opacity:0}}
+#svid .svstamp{transition:opacity .45s}
+#svid .svstamp.on{animation:stampin .45s cubic-bezier(.2,1.6,.4,1) 1.75s both}
+#svid .svcap{font-size:calc(14*var(--u));-webkit-text-stroke:.018em #2b1608}
+@media (prefers-reduced-motion:reduce){#svid .svcap.on{-webkit-mask-image:none;mask-image:none}}
+
+/* 20 Dec opener: the sleigh is its own layer (it used to be painted into the backdrop), so it can fly; the scroll unrolls from rendered frames */
+body.tv::before,#svid::before{content:"";position:fixed;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);background:url(art/sleigh.webp) 1.28% 8.57%/10.42% auto no-repeat;pointer-events:none}
+body.tv::before{z-index:-1}
+body.tv.sgone::before,body.tv.sgone #svid::before{background-image:none}
+#svid.fly::before{animation:sleighfly 4.1s cubic-bezier(.42,0,.7,.9) both}
+@keyframes sleighfly{0%{background-position:1.28% 8.57%;background-size:10.42% auto}100%{background-position:128% 1.5%;background-size:15.5% auto}}
+#svid .svun{position:absolute;inset:0;width:100%;height:100%;display:block}
+#svid.op .svarm{background-image:none;transform:none}
+#svid.op .svf,#svid.op .svcap,#svid.op .svstamp{visibility:hidden}
+/* the handwritten name gets its own band on the scroll: clear of the top rod and clear of Santa's picture (Lewis, 20 Dec) */
+#svid .svf{top:28.5%;bottom:19.5%}
+#svid .svcap{top:11.2%;height:16.3%;font-size:calc(10.4*var(--u));line-height:1;padding-top:.5%}
 
 </style>
 </head>
@@ -5155,7 +5189,7 @@ function stateOk(v,m){
 
 // Phones lock and laptops sleep: after the page has been hidden for a while (or the link dropped), start a fresh connection when it comes back,
 // and keep the screen awake while the quiz is on (where the browser allows it).
-function onWake(redial){let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>15000)redial();hid=0;Wake.again()})}
+function onWake(redial){let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>15000)redial();else if(hid&&mode==='player'&&typeof Player!=='undefined'&&Player.conn&&Player.inRoom&&Player.inRoom()){try{Player.send({t:'look'})}catch(e){}}hid=0;Wake.again()})}
 const Wake={l:null,want:false,
  async on(){this.want=true;try{if(navigator.wakeLock&&!this.l){this.l=await navigator.wakeLock.request('screen');this.l.addEventListener('release',()=>{this.l=null})}}catch(e){}},
  again(){if(this.want&&!document.hidden)this.on()}};
@@ -5291,6 +5325,10 @@ const Fuzz={raf:0,src:null,g:null,t0:0,
    x.putImageData(im,0,0)};
   this.raf=requestAnimationFrame(draw);this.hiss(true)},
  off(){const w=document.getElementById('svid');if(w)w.classList.remove('fz');if(this.raf){cancelAnimationFrame(this.raf);this.raf=0}this.hiss(false)},
+ scratch(){try{const c=Snd.ctx;if(!c||!Snd.on)return;const t=c.currentTime+.15,s=c.createBufferSource();s.buffer=Snd.nbuf();s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3400;bp.Q.value=.9;const g=c.createGain();g.gain.setValueAtTime(.0001,t);
+   // seven uneven strokes over about 1.4 seconds
+   let x=t;[.16,.2,.13,.24,.17,.21,.19].forEach((d,i)=>{g.gain.linearRampToValueAtTime(.045+.02*(i%3),x+.03);bp.frequency.setValueAtTime(2800+((i*977)%1500),x);g.gain.linearRampToValueAtTime(.004,x+d);x+=d+.03});
+   g.gain.linearRampToValueAtTime(.0001,x+.05);s.connect(bp).connect(g).connect(c.destination);s.start(t);s.stop(x+.1)}catch(e){}},
  hiss(on){try{const c=Snd.ctx;if(!c||!Snd.on)return;const t=c.currentTime;
    if(on){if(this.src)return;const s=c.createBufferSource();s.buffer=Snd.nbuf();s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=420;
     const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.25);
@@ -5299,7 +5337,7 @@ const Fuzz={raf:0,src:null,g:null,t0:0,
     s.connect(hp).connect(lp).connect(g).connect(c.destination);s.start();this.src=s;this.g=g;this.lfo=lfo}
    else if(this.src){const s=this.src,g=this.g,l=this.lfo;this.src=this.g=this.lfo=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.06);setTimeout(()=>{try{s.stop();l.stop()}catch(e){}},400)}}catch(e){}}};
 const SQ0=location.search; // as the page was opened: the address bar is rewritten once a room is open
-const Santa={cur:null,tok:0,qt:0,
+const Santa={cur:null,tok:0,qt:0,beat:550,
  // a question's clip is named after its words, so questions can move about or be edited without re-recording the rest
  qid(t){let h=5381;const s=String(t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)},
  nid(n){return String(n||'').toLowerCase().replace(/[^a-z]/g,'')},
@@ -5308,21 +5346,24 @@ const Santa={cur:null,tok:0,qt:0,
  say(ids,done){this.stop();const tok=this.tok;
   // "~5" in a list is a five second pause (room for laughter): kept only between two clips that exist
   let list=(Array.isArray(ids)?ids:[ids]).filter(id=>id&&(id[0]==='~'||this.has(id)));
-  list=list.filter((id,i)=>id[0]!=='~'||(i>0&&list[i-1][0]!=='~'&&list.slice(i+1).some(x=>x[0]!=='~')));
+  list=list.filter((id,i)=>id[0]!=='~'||((i>0?list[i-1][0]!=='~':!!Clips.vid(list[1]||''))&&list.slice(i+1).some(x=>x[0]!=='~')));
   if(!Snd.on||!list.length){if(done)done(false);return false}
   Host.santaOn=true;if(Host.S)Host.music();document.body.classList.add('santa');
   const end=()=>{this.cur=null;Fuzz.off();this.vidOff();Host.santaOn=false;if(Host.S)Host.music();document.body.classList.remove('santa')};
   const nextVid=i=>{let k=i;while(list[k]&&list[k][0]==='~')k++;return !!Clips.vid(list[k]||'')};
-  const aud=i=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;a.src='audio/v-'+list[i]+'.mp3';this.cur=a;if(this.onClip)try{this.onClip(list[i])}catch(e){}a.onended=()=>step(i+1);a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))};
+  const aud=i=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;a.src='audio/v-'+list[i]+'.mp3';this.cur=a;if(this.onClip)try{this.onClip(list[i])}catch(e){}a.onended=()=>{const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bt=setTimeout(()=>step(i+1),b)};a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))};
   const step=i=>{if(tok!==this.tok)return;
    // if a clip sticks, the watchdog calls alt: a video falls back to his voice alone, a voice clip is skipped
    this.seq={list,i,done,alt:()=>{if(tok!==this.tok)return;const c=this.cur;if(c){c.onended=c.onerror=c.onplaying=null;try{c.pause()}catch(e){}}const wasV=c&&c.tagName==='VIDEO';if(wasV){Fuzz.off();this.vidOff()}if(wasV&&Clips.has('v-'+list[i]))aud(i);else step(i+1)}};
    if(i>=list.length){this.seq=null;end();if(done)done(true);return}
-   if(list[i][0]==='~'){this.cur=null;const w=document.getElementById('svid'),ms=(+list[i].slice(1)||4)*1000,nxt=list.slice(i+1).find(x=>x[0]!=='~');
-    // end of a turn: Santa fades off the scroll while the room laughs; just before he comes back the next name and stamp slam down
-    if(w){w.classList.add('away');Fuzz.on()}const pre=()=>{if(nxt&&Clips.vid(nxt))this.capSet(nxt)};
+   if(list[i][0]==='~'){this.cur=null;let w=document.getElementById('svid');const ms=(+list[i].slice(1)||4)*1000,nxt=list.slice(i+1).find(x=>x[0]!=='~');
+    // before his first appearance: the scroll comes up showing old-tape static, then he tunes in
+    if(!w&&nextVid(i+1)){w=this.frame();void w.offsetWidth;w.classList.add('on')}
+    // end of a turn: Santa and the name leave the scroll together while the room laughs (static in the frame);
+    // just before he comes back the next name is written on the scroll by hand, then the stamp lands
+    if(w){w.classList.add('away');Fuzz.on();this.capClear()}const pre=()=>{if(nxt&&Clips.vid(nxt))this.capSet(nxt)};
     const go=()=>{if(this.gap)clearTimeout(this.gap.p);this.gap=null;pre();if(w)w.classList.remove('away');if(!nextVid(i+1))Fuzz.off();step(i+1)};
-    this.gap={go,t:setTimeout(go,ms),p:setTimeout(pre,Math.max(0,ms-1200))};return}
+    this.gap={go,t:setTimeout(go,ms),p:setTimeout(pre,Math.max(0,ms-2100))};return}
    // a set piece with Santa on video: he appears in a frame over the screen and speaks; otherwise it is his voice alone
    const src=Clips.vid(list[i]);if(src){const v=this.vidOn(src);this.capSet(list[i]);this.cur=v;const my=this.vtok=(this.vtok||0)+1,mine=()=>this.cur===v&&this.vtok===my&&tok===this.tok;
     // the fuzz stays up until the picture is really moving, so a slow start is never a frozen or empty frame
@@ -5333,19 +5374,38 @@ const Santa={cur:null,tok:0,qt:0,
     v.onended=()=>{clearTimeout(slow);clearTimeout(late);if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=bad;v.play().catch(bad);return}
    aud(i)};
   step(0);return true},
- vidOn(src){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><canvas class="svfz" width="225" height="176"></canvas></div><div class="svstamp"></div></div>';document.body.appendChild(w)}const v=Clips.video(),f=w.querySelector('.svf');if(v.parentNode!==f)f.insertBefore(v,f.firstChild);v.muted=false;v.src=src;return v},
+ frame(){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><canvas class="svfz" width="225" height="176"></canvas></div><div class="svstamp"></div></div>';document.body.appendChild(w)}return w},
+ vidOn(src){const w=this.frame(),v=Clips.video(),f=w.querySelector('.svf');if(v.parentNode!==f)f.insertBefore(v,f.firstChild);v.muted=false;v.src=src;return v},
+ // the opening, before Santa is first seen (Lewis, 20 Dec): the sleigh leaves the moon and crosses the sky with bells,
+ // the scroll unrolls from the rod in Santa's hand (52 frames rendered in Blender), then the static tunes in and he appears.
+ UN:52,unI:null,
+ unLoad(){if(this.unI)return;this.unI=[];for(let i=0;i<this.UN;i++){const im=new Image();im.decoding='async';im.src='art/un/'+String(i).padStart(2,'0')+'.webp';this.unI.push(im)}},
+ unReady(){return !!this.unI&&this.unI.every(im=>im.complete&&im.naturalWidth>0)},
+ opener(done){this.unLoad();const tok=this.tok,T=[],at=(ms,f)=>T.push(setTimeout(()=>{if(tok===this.tok)f()},ms));
+  const w=this.frame(),arm=w.querySelector('.svarm'),ok=this.unReady();let cv=null,raf=0,over=false;
+  const fin=x=>{if(over)return;over=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);this.opx=null;w.classList.remove('op','fly');document.body.classList.add('sgone');if(cv)cv.remove();if(x!==false){this.keepV=1;done();this.keepV=0}else this.vidOff()};
+  // Next or Hold during the opening: it stops cleanly and the scroll is simply there
+  this.opx=()=>fin(false);
+  if(ok){cv=document.createElement('canvas');cv.className='svun';cv.width=this.unI[0].naturalWidth;cv.height=this.unI[0].naturalHeight;arm.appendChild(cv);cv.getContext('2d').drawImage(this.unI[0],0,0);w.classList.add('op')}
+  void w.offsetWidth;w.classList.add('on');
+  at(700,()=>{w.classList.add('fly');Sfx.play('bells',.5)});
+  at(ok?4700:4300,()=>{if(!ok)return fin();Sfx.play('whoosh',.35);const x=cv.getContext('2d'),t0=performance.now(),n=this.UN;let last=0;
+   const draw=t=>{if(tok!==this.tok||over)return;const k=Math.max(0,Math.min(n-1,Math.floor((t-t0)/1000*24)));if(k!==last){last=k;x.clearRect(0,0,cv.width,cv.height);x.drawImage(this.unI[k],0,0)}if(k<n-1)raf=requestAnimationFrame(draw);else at(350,()=>fin())};raf=requestAnimationFrame(draw)});
+  // if anything sticks, the opening can never hang the quiz
+  at(9500,()=>fin())},
+ capClear(){const w=document.getElementById('svid');if(!w)return;const c=w.querySelector('.svcap'),st=w.querySelector('.svstamp');c.dataset.k='';c.classList.remove('on');c.classList.add('off');st.classList.remove('on')},
  // the naughty and nice list: the scroll names the person Santa is talking about, with a stamp for which list they are on
  LISTED:{graham:0,jamie:0,keith:0,lewis:0,natalie:1,carol:1,kerry:1,kirstie:1,tsering:1},
  capSet(id){const w=document.getElementById('svid');if(!w)return;const m=/^list-([a-z]+?)\d?$/.exec(id),k=m&&m[1],c=w.querySelector('.svcap'),st=w.querySelector('.svstamp');
-  if(!k||!(k in this.LISTED)){if(c.dataset.k){c.dataset.k='';c.classList.remove('on');st.classList.remove('on')}return}
+  if(!k||!(k in this.LISTED)){if(c.dataset.k)this.capClear();return}
   if(c.dataset.k===k)return;c.dataset.k=k;const nice=this.LISTED[k];c.textContent=k[0].toUpperCase()+k.slice(1);st.innerHTML='<span>'+(nice?'Nice list':'Naughty list')+'</span>';st.className='svstamp '+(nice?'nice':'naughty');
-  c.classList.remove('on');void c.offsetWidth;c.classList.add('on');st.classList.add('on')},
+  c.classList.remove('on','off');void c.offsetWidth;c.classList.add('on');st.classList.add('on');Fuzz.scratch()},
  vidOff(){const w=document.getElementById('svid');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve){w.remove()}},500)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
  skipGap(){const g=this.gap;if(!g)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
- holdSeq(){const q=this.seq;this.held=null;if(q&&q.list.some(x=>x[0]==='~')){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
+ holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&q.list.some(x=>x[0]==='~')){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
  resume(){const h=this.held;this.held=null;if(!h)return false;return this.say(h.list,h.done)},
- stop(){this.tok++;clearTimeout(this.qt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
+ stop(){if(this.opx)this.opx();this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();if(this.keepV)this.keepV=0;else this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
  fast(){return navigator.webdriver&&!/[?&]santa/.test(SQ0)},
 };
 
@@ -5771,18 +5831,24 @@ const Spot={
  // a playlist link or URI pasted in setup
  plUri(){const m=String(this.cfg.pl||'').match(/playlist[/:]([A-Za-z0-9]{10,40})/);return m?'spotify:playlist:'+m[1]:''},
  // the host's screen asks for one of: bg (full), duck (quiet while answering), quiet (paused), tune:<n> (the real song for Name that tune)
- want(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
+ // (Lewis, 20 Dec) the music stays LOW in the background all the way through and dips a little further under Santa.
+ // Coming back up after he stops waits 2.5 s, so it does not pump up and down between his lines.
+ want(m){if(!this.on)return;clearTimeout(this.upT);if(m===this.mode)return;
+  if(this.mode==='hush'&&(m==='bg'||m==='duck')){this.upT=setTimeout(()=>this.want2(m),2500);return}this.want2(m)},
+ want2(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
  async go(m){if(m!==this.mode)return;
   if(m==='quiet'){await this.pause();this.cur='paused';return}
   // hush = Santa is speaking: music stays on but well under his voice (a device that cannot change volume is paused instead)
-  if(m==='duck'||m==='hush'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(!(await this.vol(m==='hush'?14:32))){await this.pause();this.cur='paused'}return}
+  // (Lewis, 20 Dec, second note) no cutting in and out: the music is never paused or dipped for Santa or for a question.
+  // It plays at one steady low level; if this device will not take a volume from here it simply keeps playing.
+  if(m==='duck'||m==='hush'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(this.cur==='tune'||this.lv!==22){if(await this.vol(22))this.lv=22}return}
   if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
-   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.cur='tune';return}}
+   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.lv=85;this.cur='tune';return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
   if(m==='bg'){let r;if(this.cur==='bg-paused'||(this.cur==='paused'&&this.last==='bg'))r=await this.resume();
    else if(this.cur!=='bg')r=await this.playBg();
    if(r&&!r.ok&&r.status===404)this.err='Spotify has no active device: open Spotify on the '+(this.cfg.devName||'device')+' and press play once';
-   await this.vol(70);this.cur='bg';this.last='bg';return}},
+   if(await this.vol(22))this.lv=22;this.cur='bg';this.last='bg';return}},
  // the setup box: Client ID, connect, pick the device, optional playlist link
  html(){const c=this.cfg;return`<div class="spot"><h3>Spotify <small>(optional, needs Premium)</small></h3>
    ${!c.cid||!this.tok?`<label for="spCid">Client ID from your Spotify app</label><input id="spCid" value="${esc(c.cid)}" autocomplete="off" spellcheck="false" placeholder="32 letters and numbers">
@@ -6163,7 +6229,9 @@ const Host={
  tkey(q){if(!q)return'mc';if(q.img&&q.type!=='who'){const k=RV.kind(q,this.S.qi,this.quiz);return'pic-'+(k||'none')}if(q.type==='who')return'who';if(q.e&&q.big)return'emoji';if(q.clue)return'clue';if(/\bclip\b/i.test(q.cue||'')||/tune/i.test(q.r||''))return'tune';return q.type==='tf'?'tf':q.type==='num'?'num':q.type==='word'?'word':'mc'},
  tlabel(q){const k=this.tkey(q);return k.startsWith('pic-')?'Picture':{who:'About the family',emoji:'Emoji film',clue:'Clues',tune:'Name that tune',tf:'True or false',num:'Closest wins',word:'Family says',mc:'Multiple choice'}[k]},
  isHold(q){return !!q&&!this.brk(q)&&(q.hold===1||(q.hold!==0&&/\bclip\b/i.test(q.cue||'')))},
- startClock(){$('#gbx')?.remove();const S=this.S,q=this.curQ();if(S.phase!=='question'||!S.hold)return;if(S.hold===2){Santa.stop();S.hold=this.isHold(q)?1:0;if(S.hold){this.render();this.pub();return}}S.hold=0;S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;Snd.start();this.render();this.pub()},
+ startClock(){$('#gbx')?.remove();const S=this.S,q=this.curQ();if(S.phase!=='question'||!S.hold)return;if(S.hold===2){Santa.stop();S.hold=this.isHold(q)?1:0;if(S.hold){this.render();this.pub();return}}S.hold=0;S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;Snd.start();this.render();this.pub();
+  // the moment the answers open is said three times: a phone that misses one message must not sit on Listen while others tap
+  {const qi=S.qi;[700,1700].forEach(d=>setTimeout(()=>{const Z=this.S;if(Z&&Z.phase==='question'&&!Z.hold&&Z.qi===qi)this.pub()},d))}},
  // round twists (set per round in the editor): double, speed or catch-up. Never on a wager question.
  mod(q){return q&&!q.w&&!this.brk(q)&&MODS[q.m]?q.m:''},
  // a break between rounds: a cracker or a party game (not a question)
@@ -6672,7 +6740,7 @@ ${Spot.html()}`)}
    // a phone went quiet (or came back): republish so its name is free to claim on another phone
    if(this.onSig()!==this.pubSig)this.pub();
    // during a question, refresh the published time left every few seconds (late joiners, refreshed phones, +10 seconds)
-   else if((S.phase==='question'||(S.phase==='tiebreak'&&S.tb&&S.tb.step===1)||(S.phase==='game'&&S.gm&&S.gm.step===1))&&Date.now()-(this.pubAt||0)>4000)this.pub()
+   else if((S.phase==='question'||(S.phase==='tiebreak'&&S.tb&&S.tb.step===1)||(S.phase==='game'&&S.gm&&S.gm.step===1))&&Date.now()-(this.pubAt||0)>2000)this.pub()
    // and republish every 8 seconds whatever the phase, so a phone never depends on the broker keeping the retained copy
    else if(Date.now()-(this.pubAt||0)>8000)this.pub()}
   // the relay can't be reached from this device after 12 seconds: switch to the other one (the QR code follows, so phones do too)
@@ -7279,7 +7347,10 @@ ${Spot.html()}`)}
    // widescreen: the question on the left; the clock and answered count (or, on the reveal, the fun fact) in a ruled column on the right; answers across the full width
    const gb='';
    const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
-   const factH=rv&&(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
+   // when Santa reads the fact himself the TV shows no fact text and no second copy of the answer: just a small "Did you know?" sign
+   // while he tells it. With no voice (sound off, clip missing) the answer and the fact are written out as before.
+   const factH=!rv?'':S.dyv?`<div class="fact said">${q.f?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>`:''}</div>`
+    :(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
    const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
    const hold=!rv&&S.hold===1?`<div class="hold"><b>Listen...</b><span>The clock starts in a moment</span></div>`:'';
@@ -7417,7 +7488,7 @@ const Player={
   this.wantJoin=this.me.room===urlRoom&&(this.me.r!=null||!!this.me.n);
   this.render();
   Sec.pid(this.sk).then(id=>{if(this.left)return;this.id=id;this.dial();if(!this.woke){this.woke=true;onWake(()=>{if(mode!=='player'||this.left)return;try{this.cli.end(true)}catch(e){}this.dial()})}
-   clearInterval(this.hbT);this.hbT=setInterval(()=>{if(this.conn&&this.inRoom())this.send({t:'hb'})},8000);clearInterval(this.wdT);this.wdT=setInterval(()=>this.wd(),4000)});
+   clearInterval(this.hbT);this.hbT=setInterval(()=>{if(this.conn&&this.inRoom())this.send({t:'hb'})},8000);clearInterval(this.wdT);this.wdT=setInterval(()=>this.wd(),2000)});
  },
  // leave this room (Back to the landing page, or a different code): stop listening and every timer
  leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer','wdT'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT','lookQ','swT'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
@@ -7432,8 +7503,12 @@ const Player={
  wd(){if(this.left||mode!=='player'||!this.st||this.st.ph==='closed'||!this.cli)return;const now=Date.now(),quiet=now-(this.newAt||now),
   // a phone in the game only looks elsewhere after 75 seconds of silence: by then the host may have moved the game to the other relay
   far=this.inRoom()&&quiet>75000,mv=BROKERS.length>1&&(!this.inRoom()||far);
-  if(quiet<22000)return;
-  if(this.conn?now-(this.upAt||0)<22000:!(mv&&(this.wdN>=1||far)&&now-(this.dialAt||0)>=22000))return;
+  // nothing heard from the TV for 5 seconds while in the game: ask it to say where we are (it answers at once)
+  if(this.conn&&this.inRoom()&&quiet>5000&&now-(this.nudAt||0)>2900){this.nudAt=now;this.send({t:'look'})}
+  // the TV speaks at least every 8 seconds, so 11 silent seconds with two unanswered asks means this phone's line is dead: redial
+  const lim=this.inRoom()?11000:22000;
+  if(quiet<lim)return;
+  if(this.conn?now-(this.upAt||0)<lim:!(mv&&(this.wdN>=1||far)&&now-(this.dialAt||0)>=22000))return;
   this.wdN=(this.wdN||0)+1;
   if(mv&&(this.wdN>=2||far)){this.moved=true;urlB=(urlB+1)%BROKERS.length;goUrl('?r='+urlRoom+(urlB?'&b='+urlB:'')+(P.has('dev')?'&dev':''))}
   try{this.cli.end(true)}catch(e){}this.conn=false;this.dial();this.render()},
@@ -8178,7 +8253,7 @@ Object.assign(Player,{
 //  crk-intro, j-<h> a cracker joke with its punchline (h = qid(joke)), hat-<name>
 //  hilo-intro, hilo-go, hilo-end
 //  fin-open, fin3-<name>, fin-two, fin2-<name>, fin1-<name>, fin-thanks, hi-<name> lobby greeting
-Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jamie','list-jamie2','~5','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie','~5','list-carol','list-carol2','~5','list-kerry','list-kerry2','~5','list-kirstie','list-kirstie2','~5','list-tsering','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
+Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','list-jamie','list-jamie2','~5','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie','~5','list-carol','list-carol2','~5','list-kerry','list-kerry2','~5','list-kirstie','list-kirstie2','~5','list-tsering','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
  // one of a numbered pool, never the same one twice running
  pool(base,n){const have=[];for(let i=1;i<=n;i++)if(this.has(base+'-'+i))have.push(base+'-'+i);if(!have.length)return null;
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
@@ -8193,12 +8268,14 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
  autoStop(){clearTimeout(this.autoT);clearInterval(this.autoI);this.auto=0;const b=document.querySelector('.bar [data-a=next]');if(b&&b.dataset.l){b.textContent=b.dataset.l;delete b.dataset.l}},
  autoOn(){return !navigator.webdriver||/[?&]auto\b/.test(SQ0)},
  // after a reveal he moves on by himself: a 4 second countdown on the button, cancelled by Hold or any other press
- autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk||!H.moreQ())return;
+ autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk)return;
   const ok=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
-  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},700)};this.autoT=setTimeout(()=>{if(!ok())return;if(!this.tell([this.pool('tob',5)],go))go()},1200);return}
-  this.auto=Date.now()+3000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
+  // the last question of all: he says so, tells everyone to put their phones down, and takes us to the results himself
+  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},1500)};if(!this.tell(['nxt-final-1'],go))go()},1500);return}
+  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},700)};this.autoT=setTimeout(()=>{if(!ok())return;const nb=!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},1500);return}
+  this.auto=Date.now()+4000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
-  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},3000)},
+  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},4000)},
  // the question: he reads it, then the answers appear one by one as he reads them, then the phones light up and the clock starts
  question(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),live=()=>H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===2&&!S.brk;
   const n=q.type==='who'?(S.who||[]).length:(q.o||[]).length,fast=this.fast();
@@ -8206,17 +8283,26 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
   const go=()=>{if(!live())return;H.startClock();if(S.hold===1&&this.autoOn())this.qt=setTimeout(()=>{if(H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)H.startClock()},6000)};
   const answers=()=>{if(!live())return;S.rdA=1;const a=Clips.get('v-o-'+this.qid2(q)),d=a&&isFinite(a.duration)&&a.duration>1?a.duration:Math.max(2.4,n*.9);
    document.documentElement.style.setProperty('--said',(fast?.05:Math.max(.25,(d-.6)/Math.max(1,n))).toFixed(2)+'s');H.render();H.pub();
-   if(!this.tell(['o-'+this.qid2(q),this.pool('phones',4)],()=>{this.qt=setTimeout(go,300)}))this.qt=setTimeout(go,fast?200:Math.round(d*1000))};
+   if(!this.tell(['o-'+this.qid2(q),Math.random()<.6?(this.pool('tap',4)||this.pool('phones',4)):this.pool('phones',4)],()=>{this.qt=setTimeout(go,300)}))this.qt=setTimeout(go,fast?200:Math.round(d*1000))};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
   const tk=H.tkey(q),tb=tk.startsWith('pic-')?'pic':tk;S.tys=S.tys||{};let pre=null;
   const prev=(()=>{for(let k=qi-1;k>=0;k--){const x=H.quiz[k];if(H.isQ(x))return x.r===q.r?H.tkey(x):null;}return null})();
   if(!S.tys[tk]&&this.has('ty-'+tk+'-0')){pre='ty-'+tk+'-0'}else if(prev!==tk)pre=this.pool('ty-'+tb,4)||this.pool('nq',10);else pre=this.pool('nq',10);
   S.tys[tk]=1;const card=!!pre&&pre.startsWith('ty-')&&!fast;
+  // a longer, warmer link than "next question" when nothing new needs explaining
+  if(pre&&pre.startsWith('nq-')&&Math.random()<.7)pre=this.pool('ready',6)||pre;
+  // talking to the room (Lewis, 20 Dec): on about every other question that does not open a round he stops first to check
+  // everyone is with him: a word to the room, a check-in with one person by name (once each), or a reminder of how it works.
+  // Then a pause, so people are settled before the question.
+  let room=null;S.rmN=(S.rmN||0)+(prev===null?0:1);
+  if(prev!==null&&!fast&&S.rmN%2===1){S.rmU=S.rmU||{};const here=H.active().map(([id])=>this.nm(S.players[id])).filter(n=>n&&!S.rmU[n]&&this.has('chk-'+n)),r=Math.random();
+   if(here.length&&r<.4){const n=here[Math.random()*here.length|0];S.rmU[n]=1;room='chk-'+n}
+   else if(r<.6&&(S.howN||0)<3){S.howN=(S.howN||0)+1;room=this.pool('how',5)}
+   else room=this.pool('room',14)}
   const ask=()=>{if(!live())return;
-   if(card){S.tyc=1;H.render()}
-   this.onClip=id=>{if(id==='q-'+h){this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}}};
-   const said=this.tell([pre,'q-'+h],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,350)});
+   this.onClip=id=>{if(id===pre&&card){S.tyc=1;if(live())H.render()}else if(id==='q-'+h){this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}}};
+   const said=this.tell(room?[room,'~1.6',pre,'q-'+h]:[pre,'q-'+h],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,900)});
    if(!said){this.onClip=null;S.tyc=0;if(card)H.render();this.qt=setTimeout(answers,fast?150:Math.min(9000,Math.max(3000,1500+q.q.length*55)))}};
   for(let k=qi+1;k<H.quiz.length;k++){const x=H.quiz[k];if(H.isQ(x)){const g=this.qid(x.q);Clips.warm(['v-q-'+g,'v-o-'+this.qid2(x)]);break}}
   Clips.warm(['v-r-'+this.qid2(q)]);clearTimeout(this.qt);this.autoStop();ask()},
@@ -8226,7 +8312,7 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
    // if the only one still thinking is Graham, he gets his own hurry-up
    const g=left.length===1&&act.length>=3&&this.nm(left[0][1])==='graham'&&this.has('nudge-graham');this.tell([g?this.v('nudge-graham'):this.pool('nudge',6)])},Math.max(4000,(S.qEnd-S.qStart)*.55))},
  // the reveal: a beat of suspense under the drumroll, then the answer and the did-you-know over the reveal screen, then on we go
- reveal(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q);clearTimeout(this.nudT);
+ reveal(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),fast=this.fast();clearTimeout(this.nudT);
   const after=()=>this.autoGo(H,qi),live=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   const none=()=>{if(this.autoOn())this.autoT=setTimeout(after,q.f?6500:3500)};
   // the suspense line runs under the drumroll (which was set to its length), and he says the answer at the very moment it lands on the screen
@@ -8236,7 +8322,7 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
    if(!this.tell([this.pool('dyk',12),'f-'+h2,Math.random()<.34?this.pool('aft',6):null],after))after()};
   const answer=()=>{if(!live())return;
    if(!split){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell(['r-'+h2],after))none();return}
-   if(!this.tell(['a-'+h2,...this.react(H,q)],fact))fact()};
+   if(!this.tell(['a-'+h2,...this.react(H,q)],()=>{this.ansT=setTimeout(fact,fast?0:900)}))fact()};
   const wait=Math.max(0,(H.drumUntil||0)-Date.now());clearTimeout(this.ansT);
   if(!wait){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell([this.susId,'r-'+this.qid2(q)],after))none();return}
   this.tell([this.susId]);this.ansT=setTimeout(answer,wait)},
@@ -8254,14 +8340,16 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
   if(st.length&&Math.random()<.7)out.push('streak-'+nm(st[Math.random()*st.length|0]));
   else if(r>=3&&r<n&&Math.random()<.3){const f=ok.slice().sort((a,b)=>(S.ans[a]?S.ans[a].ms:9e9)-(S.ans[b]?S.ans[b].ms:9e9))[0];if(this.has('fast-'+nm(f)))out.push(this.v('fast-'+nm(f)))}
   return out},
- preReveal(H){const q=H.curQ(),S=H.S;this.susId=this.pool('sus',6);DRUM=1900;S.dyk=1;if(!q||!Snd.on||!this.susId||!(this.has('r-'+this.qid2(q))||this.has('a-'+this.qid2(q))))return;
+ preReveal(H){const q=H.curQ(),S=H.S;this.susId=this.pool('sus',6);DRUM=1900;S.dyk=1;S.dyv=0;if(!q||!Snd.on||!this.susId||!(this.has('r-'+this.qid2(q))||this.has('a-'+this.qid2(q))))return;
   // the did-you-know card waits for him when it has its own clip
   if(q.f&&this.has('a-'+this.qid2(q))&&this.has('f-'+this.qid2(q)))S.dyk=0;
+  // he will say the answer (and the fact) himself, so the TV need not write them out
+  S.dyv=1;
   const a=Clips.get('v-'+this.susId),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:0;if(d)DRUM=Math.round(Math.min(5000,Math.max(1500,d*1000+250)))},
  // everything else, from the state the TV has just published
  watch(H){const S=H.S;if(!S)return;const c=S.crk,G=S.gm;
   if(S.phase!=='reveal')clearTimeout(this.ansT);const key=[S.phase,S.qi,c?c.step:'',G?G.g+G.step+(G.sub||'')+(G.step===2?'':G.k||''):'',S.phase==='final'?S.fstep:'',S.brk?1:0].join('|');
-  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6].map(i=>'v-sus-'+i));Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
+  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6].map(i=>'v-sus-'+i));this.unLoad();Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
   if(key===this.key)return;const was=this.key.split('|')[0];this.key=key;if(S.brk)return;
   const P=id=>S.players[id],q=H.quiz[S.qi];
   if(S.phase!=='reveal')this.autoStop();
@@ -8271,11 +8359,13 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
     if(++n%9===0&&n<=45)this.say([this.pool('lob',4)])},5000)}
   if(S.phase==='round'&&q){const first=!H.quiz.slice(0,S.qi).some(x=>H.isQ(x));const qi=S.qi,still=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;
    // once he has introduced the round he moves on to its first question himself (Hold stops that)
-   this.tell(first?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],spoke=>{if(spoke&&this.autoOn()&&still())setTimeout(()=>{if(still())H.next()},1200)})}
+   const after=spoke=>{if(spoke&&this.autoOn()&&still())setTimeout(()=>{if(still())H.next()},1200)},intro=()=>this.tell(first?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
+   // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
+   if(first&&Snd.on&&!this.fast()&&Clips.vid('list-open')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
    // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
    const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
-   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};if(!this.tell([this.pool('brdout',4)],go))go()},spoke?5000:11000)};
+   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?'nxt-game-1':kind==='round'&&Math.random()<.6?(this.pool('nxt-round',2)||this.pool('brdout',4)):this.pool('brdout',4);if(!this.tell([out],go))go()},spoke?5000:11000)};
    // who leads (or who has just taken the lead), and how tight it is
    const rl=H.rankList(),a=rl[0],b=rl[1],ln=a?this.nm(a[1]):'',was=S.sl||'',gap=a&&b?a[1].score-b[1].score:null;S.sl=ln;
    const lead=!a||a[1].score<=0?null:gap===0?this.pool('tie',2):this.v(was&&was!==ln&&this.has('newlead-'+ln)?'newlead-'+ln:'lead-'+ln);
@@ -8287,7 +8377,10 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
    // the cracker runs itself: he names the winner and reads the joke, leaves a beat, reads the punchline, leaves room to groan, moves on (Hold stops it)
    const st=c.step,on=ms=>spoke=>{if(!this.autoOn())return;clearTimeout(this.crkT);this.crkT=setTimeout(()=>{const T=H.S;if(T===S&&S.phase==='crk'&&S.crk===c&&c.step===st&&!S.brk&&!this.cur)H.next()},spoke?ms:ms+3500)};
    clearTimeout(this.crkT);
-   if(c.step===0&&was!=='crk')this.tell(['crk-intro']);
+   if(c.step===0&&was!=='crk'){
+    // the 3-2-1 waits for him: "Get ready" stays up while he explains, and the countdown starts when he has finished
+    const fire=()=>{if(H.S===S&&S.phase==='crk'&&S.crk===c&&c.step===0&&!c.first){c.go=Date.now()+CRK_CD;H.render();H.pub()}};
+    if(Snd.on&&this.has('crk-intro')&&!this.fast()){c.go=Date.now()+45000;H.pub();if(!this.tell(['crk-intro'],fire))fire()}else this.tell(['crk-intro'])}
    else if(c.step===1){const f=on(2200);if(!this.tell(['hat-'+this.nm(P(c.win)),c.j?'j-'+this.qid(c.j):null],f))f(false)}
    else if(c.step===2){const f=on(5000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
   else if(S.phase==='game'&&G&&G.g==='hilo'){const okG=st=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===st&&!S.brk,auto=(st,ms)=>spoke=>{if(!this.autoOn())return;clearTimeout(this.gmT);this.gmT=setTimeout(()=>{if(okG(st)&&!this.cur)H.next()},spoke?ms:ms+6000)};
