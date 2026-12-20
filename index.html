@@ -2645,6 +2645,52 @@ body.tv .lobby2 .l2join{gap:.8vw}
 #svid .svcap.on{animation:nameslam .42s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes nameslam{from{transform:translateY(-6vh) scale(1.5);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 
+/* ---------- any screen shape (19 Dec, Lewis: names clipped on a 16:10 laptop): the scroll shrinks with the width so the left column keeps its room ---------- */
+:root{--u:min(1vh,.5625vw)}
+body.tv .lobby2 .l2arm{height:calc(100*var(--u));right:calc(-5*var(--u))}
+body.tv .lobby2 .l2main{width:calc(100vw - 114.5*var(--u) - 2.4vw)}
+#svid .svarm{height:calc(100*var(--u));right:calc(-5*var(--u))}
+#svid .svt{width:calc(100vw - 114.5*var(--u) - 2.4vw)}
+#svid .svcap{font-size:calc(8.2*var(--u))}
+body.tv .lobby2 .cast{min-width:0;flex:1 1 0}
+#svid .svarm{top:calc(50vh - 50*var(--u))}
+#svid .svstamp{font-size:calc(4.6*var(--u))}
+body.tv .lobby2 .cast{container-type:inline-size;padding:calc(1.4*var(--u)) calc(1.6*var(--u))}
+body.tv .lobby2 .chips{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:2cqw;row-gap:calc(.9*var(--u));justify-content:normal}
+body.tv .lobby2 .chip{font-size:min(4.2cqw,3vh)!important;gap:.3em;min-width:0}
+body.tv .lobby2 .chips:has(.chip:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.tv .lobby2 .chips:has(.chip:nth-child(10)) .chip{font-size:min(3.1cqw,2.4vh)!important}
+body.tv .lobby2 .chips:has(.tdot){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.tv .lobby2 .casth .inroom{font-size:min(8cqw,5vh)}
+body.tv .lobby2 .casth .wait{font-size:min(4.6cqw,3vh)}
+body.tv .lobby2 .qrbox{padding:calc(1*var(--u))}
+body.tv .lobby2 .qrbox .qr{width:calc(12.5*var(--u));height:calc(12.5*var(--u))}
+
+/* old tape between Santa's turns: the frame stays, the picture turns to snow */
+#svid.away .svf{opacity:1;transform:none}
+#svid .svfz{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s;image-rendering:pixelated;pointer-events:none}
+#svid.fz .svfz{opacity:1}
+#svid.away video{opacity:0}
+
+/* fifth to eighth answers get real colours of their own (19 Dec, Lewis: E looked like a different kind of box) */
+.c4{--c:#2c4f7c;--t:#d3dbe6;--kf:var(--paper)}
+.c5{--c:#7a3b69;--t:#e6d5e0;--kf:var(--paper)}
+.c6{--c:#1f6f78;--t:#cfe1e2;--kf:var(--paper)}
+.c7{--c:#b85a1c;--t:#f1dcc8;--kf:var(--paper)}
+.tile.c4,.tile.c5,.tile.c6,.tile.c7,.tile.c4 .k,.tile.c5 .k,.tile.c6 .k,.tile.c7 .k,.pbtns button.c4,.pbtns button.c5,.pbtns button.c6,.pbtns button.c7,.pbtns button.c4 .k,.pbtns button.c5 .k,.pbtns button.c6 .k,.pbtns button.c7 .k,.locked .lt.c4,.locked .lt.c5,.locked .lt.c6,.locked .lt.c7{box-shadow:none}
+
+/* what kind of question is coming: a card of its own while Santa announces it, then a small heading above the question */
+.qread.tycard{display:grid;place-content:center;justify-items:center;text-align:center;gap:2vh}
+.qread .tyk{font:700 min(2.2vw,3.8vh)/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--ink2);margin:0}
+.qread .tyt{font-family:var(--disp);font-weight:900;font-size:min(9vw,16vh);line-height:1;margin:0;color:var(--red);animation:nameslam .55s cubic-bezier(.2,1.4,.4,1) both}
+.qread .tyq{font:800 min(1.9vw,3.3vh)/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin:0 0 2.2vh}
+/* did you know: its own card, arriving as Santa gets to it */
+.fact .dyk{margin-top:1.6vh;padding:1.6vh 1.2vw 1.8vh;background:var(--tm);border-left:.7vh solid var(--mus,#d9a12b);animation:dykin .5s cubic-bezier(.2,1.2,.4,1) both}
+.fact .dykh{display:block;font:800 min(1.5vw,2.7vh)/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:1vh}
+.fact .dyk .fwhy{margin:0;color:var(--ink)}
+@keyframes dykin{from{opacity:0;transform:translateY(1.6vh)}to{opacity:1;transform:none}}
+.pbtns.two button.c4 .k,.pbtns.two button.c5 .k,.pbtns.two button.c6 .k,.pbtns.two button.c7 .k{box-shadow:none}
+
 </style>
 </head>
 <body>
@@ -5205,14 +5251,53 @@ const MODS={}; // round twists were cut on 19 Dec: one way to score, the same al
 // ---------- recorded audio: Santa's voice (audio/v-*.mp3) and sound effects (audio/sfx-*.mp3) ----------
 // Plain files beside the page, listed in audio/index.json. All optional: with no files the quiz runs silently on timers.
 const Clips={man:null,cache:{},
- async load(){if(this.man)return;this.man={};try{const r=await fetch('audio/index.json',{cache:'no-cache'});if(r.ok){this.man=await r.json();Sfx.have=Object.keys(this.man).some(k=>k.startsWith('sfx-'))}}catch(e){}},
+ async load(){if(this.man)return;this.man={};try{const r=await fetch('audio/index.json',{cache:'no-cache'});if(r.ok){this.man=await r.json();Sfx.have=Object.keys(this.man).some(k=>k.startsWith('sfx-'));Sfx.prepAll()}}catch(e){}},
  has(id){return !!(this.man&&this.man[id])},
  get(id){if(!this.has(id))return null;let a=this.cache[id];if(!a){a=this.cache[id]=new Audio('audio/'+id+'.mp3');a.preload='auto'}return a},
- vid(id){return this.has('m-'+id)?'video/'+id+'.mp4':''},
- warm(ids){for(const id of ids)this.get(id)}
+ vb:{},vq:[],vbusy:false,
+ vid(id){return this.has('m-'+id)?(this.vb[id]||'video/'+id+'.mp4'):''},
+ // fetch Santa's video clips one after another, in the order given, and keep them in memory
+ prefetch(ids){for(const id of ids)if(this.has('m-'+id)&&!this.vb[id]&&!this.vq.includes(id))this.vq.push(id);this.pump()},
+ async pump(){if(this.vbusy)return;this.vbusy=true;while(this.vq.length){const id=this.vq.shift();if(this.vb[id])continue;
+   for(let k=0;k<3&&!this.vb[id];k++){try{const r=await fetch('video/'+id+'.mp4');if(r.ok){const b=await r.blob();this.vb[id]=URL.createObjectURL(b)}else break}catch(e){await new Promise(z=>setTimeout(z,1500))}}}
+  this.vbusy=false},
+ vready(ids){return ids.filter(id=>this.has('m-'+id)).every(id=>this.vb[id])},
+ warm(ids){for(const id of ids)this.get(id)},
+ // Safari only lets a sound start by itself on an element the user has already started once with a click or key press.
+ // So Santa's voice always plays on ONE element, his video on ONE element, and every click or key press on the TV page unlocks them.
+ SIL:'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=',
+ voice(){if(!this.vo){this.vo=new Audio();this.vo.preload='auto'}return this.vo},
+ video(){if(!this.ve){const v=this.ve=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto'}return this.ve},
+ bless(){try{if(Snd.ctx&&Snd.ctx.state==='suspended')Snd.ctx.resume().catch(()=>{})}catch(e){}
+  const one=(a,src)=>{if(!a||a.blessed||a.blessing)return;if(Santa.cur===a||!a.paused){a.blessed=1;return}a.blessing=1;const m=a.muted;a.muted=true;if(src)a.src=src;
+   let p;try{p=a.play()}catch(e){}Promise.resolve(p).then(()=>{if(Santa.cur!==a){a.pause();try{a.currentTime=0}catch(e){}}a.blessed=1}).catch(()=>{}).then(()=>{a.blessing=0;if(Santa.cur!==a)a.muted=m;else a.muted=false})};
+  one(this.voice(),this.SIL);if(this.has('music-think')&&!(Mus.rec))one(this.get('music-think'));
+  const first=Object.keys(this.man||{}).find(k=>k.startsWith('m-'));if(first)one(this.video(),this.vid(first.slice(2)))}
 };
-const Sfx={vol:.7,have:false,
- play(id,v){if(!Snd.on)return false;const a=Clips.get('sfx-'+id);if(!a)return false;try{const b=a.cloneNode();b.volume=Math.min(1,(v||1)*this.vol);b.play().catch(()=>{})}catch(e){}return true}};
+if(typeof document!=='undefined')for(const ev of ['pointerdown','keydown','click','touchend'])document.addEventListener(ev,()=>{if(typeof mode!=='undefined'&&mode==='host'&&Clips.man)Clips.bless()},true);
+const Sfx={vol:.7,have:false,buf:{},
+ async prep(id){if(this.buf[id]!==undefined||!Snd.ctx)return;this.buf[id]=null;try{const r=await fetch('audio/sfx-'+id+'.mp3');const ab=await r.arrayBuffer();this.buf[id]=await new Promise((ok,no)=>Snd.ctx.decodeAudioData(ab,ok,no))}catch(e){delete this.buf[id]}},
+ prepAll(){for(const k of Object.keys(Clips.man||{}))if(k.startsWith('sfx-'))this.prep(k.slice(4))},
+ play(id,v){if(!Snd.on)return false;if(!Clips.has('sfx-'+id))return false;
+  const b=this.buf[id],c=Snd.ctx;if(b&&c&&c.state==='running'){try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=Math.min(1,(v||1)*this.vol);s.connect(g).connect(c.destination);s.start();return true}catch(e){}}
+  this.prep(id);const a=Clips.get('sfx-'+id);if(!a)return false;try{const b=a.cloneNode();b.volume=Math.min(1,(v||1)*this.vol);b.play().catch(()=>{})}catch(e){}return true}};
+// Between Santa's turns the frame shows an old tape rolling: snow, a rolling bar, a tracking tear, and a soft hiss.
+const Fuzz={raf:0,src:null,g:null,t0:0,
+ on(){const w=document.getElementById('svid'),c=w&&w.querySelector('.svfz');if(!c)return;w.classList.add('fz');if(this.raf)return;this.t0=performance.now();
+  const x=c.getContext('2d'),W=c.width,H=c.height,im=x.createImageData(W,H),d=new Uint32Array(im.data.buffer);let last=0;
+  const draw=t=>{this.raf=requestAnimationFrame(draw);if(t-last<45)return;last=t;const s=(t-this.t0)/1000,bar=((s*.32)%1.3-.15)*H,tear=((s*.9+.4)%1)*H;
+   for(let y=0;y<H;y++){const inBar=y>bar&&y<bar+H*.13,inTear=Math.abs(y-tear)<3,line=y&1?0:14,o=y*W;
+    for(let k=0;k<W;k++){let v=(Math.random()*150|0)+38-line;if(inBar)v+=58;if(inTear)v=Math.random()<.6?235:20;if(v>255)v=255;if(v<0)v=0;d[o+k]=0xff000000|(Math.min(255,v+10)<<16)|(v<<8)|(v*.94|0)}}
+   x.putImageData(im,0,0)};
+  this.raf=requestAnimationFrame(draw);this.hiss(true)},
+ off(){const w=document.getElementById('svid');if(w)w.classList.remove('fz');if(this.raf){cancelAnimationFrame(this.raf);this.raf=0}this.hiss(false)},
+ hiss(on){try{const c=Snd.ctx;if(!c||!Snd.on)return;const t=c.currentTime;
+   if(on){if(this.src)return;const s=c.createBufferSource();s.buffer=Snd.nbuf();s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=420;
+    const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.25);
+    // slow wobble, like a worn tape
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.7;lg.gain.value=.012;lfo.connect(lg).connect(g.gain);lfo.start();
+    s.connect(hp).connect(lp).connect(g).connect(c.destination);s.start();this.src=s;this.g=g;this.lfo=lfo}
+   else if(this.src){const s=this.src,g=this.g,l=this.lfo;this.src=this.g=this.lfo=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.06);setTimeout(()=>{try{s.stop();l.stop()}catch(e){}},400)}}catch(e){}}};
 const SQ0=location.search; // as the page was opened: the address bar is rewritten once a room is open
 const Santa={cur:null,tok:0,qt:0,
  // a question's clip is named after its words, so questions can move about or be edited without re-recording the rest
@@ -5226,31 +5311,41 @@ const Santa={cur:null,tok:0,qt:0,
   list=list.filter((id,i)=>id[0]!=='~'||(i>0&&list[i-1][0]!=='~'&&list.slice(i+1).some(x=>x[0]!=='~')));
   if(!Snd.on||!list.length){if(done)done(false);return false}
   Host.santaOn=true;if(Host.S)Host.music();document.body.classList.add('santa');
-  const end=()=>{this.cur=null;this.vidOff();Host.santaOn=false;if(Host.S)Host.music();document.body.classList.remove('santa')};
+  const end=()=>{this.cur=null;Fuzz.off();this.vidOff();Host.santaOn=false;if(Host.S)Host.music();document.body.classList.remove('santa')};
   const nextVid=i=>{let k=i;while(list[k]&&list[k][0]==='~')k++;return !!Clips.vid(list[k]||'')};
-  const step=i=>{if(tok!==this.tok)return;this.seq={list,i,done};if(i>=list.length){this.seq=null;end();if(done)done(true);return}
+  const aud=i=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;a.src='audio/v-'+list[i]+'.mp3';this.cur=a;if(this.onClip)try{this.onClip(list[i])}catch(e){}a.onended=()=>step(i+1);a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))};
+  const step=i=>{if(tok!==this.tok)return;
+   // if a clip sticks, the watchdog calls alt: a video falls back to his voice alone, a voice clip is skipped
+   this.seq={list,i,done,alt:()=>{if(tok!==this.tok)return;const c=this.cur;if(c){c.onended=c.onerror=c.onplaying=null;try{c.pause()}catch(e){}}const wasV=c&&c.tagName==='VIDEO';if(wasV){Fuzz.off();this.vidOff()}if(wasV&&Clips.has('v-'+list[i]))aud(i);else step(i+1)}};
+   if(i>=list.length){this.seq=null;end();if(done)done(true);return}
    if(list[i][0]==='~'){this.cur=null;const w=document.getElementById('svid'),ms=(+list[i].slice(1)||4)*1000,nxt=list.slice(i+1).find(x=>x[0]!=='~');
     // end of a turn: Santa fades off the scroll while the room laughs; just before he comes back the next name and stamp slam down
-    if(w)w.classList.add('away');const pre=()=>{if(nxt&&Clips.vid(nxt))this.capSet(nxt)};
-    const go=()=>{if(this.gap)clearTimeout(this.gap.p);this.gap=null;pre();if(w)w.classList.remove('away');step(i+1)};
+    if(w){w.classList.add('away');Fuzz.on()}const pre=()=>{if(nxt&&Clips.vid(nxt))this.capSet(nxt)};
+    const go=()=>{if(this.gap)clearTimeout(this.gap.p);this.gap=null;pre();if(w)w.classList.remove('away');if(!nextVid(i+1))Fuzz.off();step(i+1)};
     this.gap={go,t:setTimeout(go,ms),p:setTimeout(pre,Math.max(0,ms-1200))};return}
    // a set piece with Santa on video: he appears in a frame over the screen and speaks; otherwise it is his voice alone
-   const src=Clips.vid(list[i]);if(src){const v=this.vidOn(src);this.capSet(list[i]);this.cur=v;v.onended=()=>{if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=()=>{this.vidOff();step(i+1)};v.play().catch(()=>{this.vidOff();step(i+1)});return}
-   const a=Clips.get('v-'+list[i]);if(!a){step(i+1);return}this.cur=a;try{a.currentTime=0}catch(e){}a.onended=()=>step(i+1);a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))};
+   const src=Clips.vid(list[i]);if(src){const v=this.vidOn(src);this.capSet(list[i]);this.cur=v;const my=this.vtok=(this.vtok||0)+1,mine=()=>this.cur===v&&this.vtok===my&&tok===this.tok;
+    // the fuzz stays up until the picture is really moving, so a slow start is never a frozen or empty frame
+    const slow=setTimeout(()=>{if(mine()&&v.currentTime<.05)Fuzz.on()},350);
+    const late=setTimeout(()=>{if(mine()&&v.currentTime<.05)bad()},4000);
+    v.onplaying=()=>{clearTimeout(slow);clearTimeout(late);const w=document.getElementById('svid');if(w)w.classList.add('on');Fuzz.off()};
+    const bad=()=>{clearTimeout(slow);clearTimeout(late);if(!mine())return;try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null;Fuzz.off();this.vidOff();if(Clips.has('v-'+list[i]))aud(i);else step(i+1)};
+    v.onended=()=>{clearTimeout(slow);clearTimeout(late);if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=bad;v.play().catch(bad);return}
+   aud(i)};
   step(0);return true},
- vidOn(src){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><video playsinline preload="auto"></video></div><div class="svstamp"></div></div>';document.body.appendChild(w)}const v=w.querySelector('video');v.src=src;requestAnimationFrame(()=>w.classList.add('on'));return v},
+ vidOn(src){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><canvas class="svfz" width="225" height="176"></canvas></div><div class="svstamp"></div></div>';document.body.appendChild(w)}const v=Clips.video(),f=w.querySelector('.svf');if(v.parentNode!==f)f.insertBefore(v,f.firstChild);v.muted=false;v.src=src;return v},
  // the naughty and nice list: the scroll names the person Santa is talking about, with a stamp for which list they are on
  LISTED:{graham:0,jamie:0,keith:0,lewis:0,natalie:1,carol:1,kerry:1,kirstie:1,tsering:1},
  capSet(id){const w=document.getElementById('svid');if(!w)return;const m=/^list-([a-z]+?)\d?$/.exec(id),k=m&&m[1],c=w.querySelector('.svcap'),st=w.querySelector('.svstamp');
   if(!k||!(k in this.LISTED)){if(c.dataset.k){c.dataset.k='';c.classList.remove('on');st.classList.remove('on')}return}
   if(c.dataset.k===k)return;c.dataset.k=k;const nice=this.LISTED[k];c.textContent=k[0].toUpperCase()+k.slice(1);st.innerHTML='<span>'+(nice?'Nice list':'Naughty list')+'</span>';st.className='svstamp '+(nice?'nice':'naughty');
   c.classList.remove('on');void c.offsetWidth;c.classList.add('on');st.classList.add('on')},
- vidOff(){const w=document.getElementById('svid');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on'))w.remove()},500)},
+ vidOff(){const w=document.getElementById('svid');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve){w.remove()}},500)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
  skipGap(){const g=this.gap;if(!g)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
  holdSeq(){const q=this.seq;this.held=null;if(q&&q.list.some(x=>x[0]==='~')){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
  resume(){const h=this.held;this.held=null;if(!h)return false;return this.say(h.list,h.done)},
- stop(){this.tok++;clearTimeout(this.qt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
+ stop(){this.tok++;clearTimeout(this.qt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
  fast(){return navigator.webdriver&&!/[?&]santa/.test(SQ0)},
 };
 
@@ -5370,7 +5465,7 @@ const TIEBREAK=[
 ];
 
 // 19 Dec: the core running order, 31 questions (the family round adds 24). Everything else above stays on file but is not played.
-(()=>{const K=[0,1,2,3,7,8,9,11,12,13,16,17,18,21,22,23,24,25,26,27,28,35,36,41,43,45,52,53,54,55,56,58,59,60];
+(()=>{SAMPLE.all=SAMPLE.slice();const K=[0,1,2,3,7,8,9,11,12,13,16,17,18,21,22,23,24,25,26,27,28,35,36,41,43,45,52,53,54,55,56,58,59,60];
  const L=K.map(i=>SAMPLE[i]).map(x=>{const y={...x};delete y.m;if(y.type!=='game')delete y.g;if(y.w){delete y.w;y.r='Golden finale'}return y});SAMPLE.splice(0,SAMPLE.length,...L)})();
 // ---------- extra content: tune list, cracker jokes, host hype lines ----------
 
@@ -5782,7 +5877,7 @@ const RV={types:['blur','pixel','tiles','zoom','spot'],
  wrap(img,k,qi,t0,dur){if(!k)return img;const sd=this.seed(qi);let inner='';
   if(k==='pixel')inner='<canvas class="rvc"></canvas>';
   else if(k==='tiles'){const o=[...Array(20).keys()];let r=sd;for(let i=o.length-1;i>0;i--){r=(r*9301+49297)%233280/233280;const j=Math.floor(r*(i+1));[o[i],o[j]]=[o[j],o[i]]}
-   inner=`<div class="rvt">${o.map((n,i)=>`<i data-n="${n}" class="c${(i+Math.floor(i/5))%4}">${i+1}</i>`).join('')}</div>`}
+   inner=`<div class="rvt">${o.map((n,i)=>`<i data-n="${n}" class="c${(i+Math.floor(i/5))%4}"></i>`).join('')}</div>`}
   else if(k==='spot')inner='<div class="rvs"></div>';
   return`<span class="rvw rv-${k}" data-rv="${k}" data-sd="${sd.toFixed(4)}" ${t0?`data-t0="${t0}"`:''} data-dur="${dur}">${img}${inner}</span>`},
  // how far through: 0 hidden, 1 fully shown (at 80% of the time, so the last few seconds show the whole photo)
@@ -6010,7 +6105,7 @@ const Scenes={
 const BAUBLE='<svg viewBox="0 -2 100 146"><path d="M50 -2v28" stroke="#1d1a16" stroke-width="3"/><rect x="39" y="22" width="22" height="16" rx="2" fill="#1d1a16"/><circle cx="50" cy="90" r="50" fill="#d9a12b" stroke="#1d1a16" stroke-width="4"/><path d="M3 78q47 22 94 0M5 106q45 20 90 0" fill="none" stroke="#c62b1f" stroke-width="8"/><path d="M26 60q8-12 22-15" fill="none" stroke="#f3ead7" stroke-width="6" stroke-linecap="round"/><path d="M50 76l4.5 9.5 10.5 1-8 7 2.5 10.5-9.5-5.5-9.5 5.5 2.5-10.5-8-7 10.5-1z" fill="#f3ead7"/></svg>';
 const RAYS=`<svg viewBox="0 0 100 100">${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180,b=(i*20+10)*Math.PI/180,p=(t,r)=>(50+r*Math.cos(t)).toFixed(1)+' '+(50+r*Math.sin(t)).toFixed(1);return`<path d="M50 50L${p(a,50)}L${p(b,50)}z" fill="#efd395"/>`}).join('')}</svg>`;
 // ================= HOST =================
-const DRUM=1900; // ms of drumroll between time up and the answer landing on the TV
+let DRUM=1900; // ms of drumroll between time up and the answer landing on the TV
 const Host={
  quiz:null,set:null,S:null,cli:null,conn:false,edit:-1,tk:null,pubT:null,
  init(){
@@ -6065,6 +6160,8 @@ const Host={
   if(this.mod(q)==='speed')q={...q,t:Math.max(12,Math.round(q.t*.75))};
   return q},
  // "Waiting for the music": the clock only starts when the host says so. Automatic for a clip cue ("Host: play clip 1"); hold 1 or 0 overrides.
+ tkey(q){if(!q)return'mc';if(q.img&&q.type!=='who'){const k=RV.kind(q,this.S.qi,this.quiz);return'pic-'+(k||'none')}if(q.type==='who')return'who';if(q.e&&q.big)return'emoji';if(q.clue)return'clue';if(/\bclip\b/i.test(q.cue||'')||/tune/i.test(q.r||''))return'tune';return q.type==='tf'?'tf':q.type==='num'?'num':q.type==='word'?'word':'mc'},
+ tlabel(q){const k=this.tkey(q);return k.startsWith('pic-')?'Picture':{who:'About the family',emoji:'Emoji film',clue:'Clues',tune:'Name that tune',tf:'True or false',num:'Closest wins',word:'Family says',mc:'Multiple choice'}[k]},
  isHold(q){return !!q&&!this.brk(q)&&(q.hold===1||(q.hold!==0&&/\bclip\b/i.test(q.cue||'')))},
  startClock(){$('#gbx')?.remove();const S=this.S,q=this.curQ();if(S.phase!=='question'||!S.hold)return;if(S.hold===2){Santa.stop();S.hold=this.isHold(q)?1:0;if(S.hold){this.render();this.pub();return}}S.hold=0;S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;Snd.start();this.render();this.pub()},
  // round twists (set per round in the editor): double, speed or catch-up. Never on a wager question.
@@ -6365,7 +6462,7 @@ ${Spot.html()}`)}
    else if(m.c==='xt')this.act('xtime',{dataset:{}});
    return;
   }
-  if(m.t==='join')this.join(m);
+  if(m.t==='join'){const had=!!S.players[m.id];this.join(m);if(!had&&S.players[m.id]&&S.phase==='lobby'&&Santa.hello)try{Santa.hello(S.players[m.id])}catch(e){}}
   else if(m.t==='hb'){if(p)p.seen=Date.now()}
   else if(m.t==='5050'){
    // helper's 50:50: once per round, multiple choice with 3+ answers, before answering
@@ -6397,7 +6494,8 @@ ${Spot.html()}`)}
    let a=m.a;
    // every question is a tap: the answer is the index of a button (closest wins and family says too)
    a=parseInt(a,10);const n=q.type==='who'?S.who.length:(q.o||[]).length;if(!(a>=0&&a<n))return;
-   S.ans[m.id]={a,ms};p.played=1;this.saveS();this.updGot();this.pub();
+   // a repeat of the same answer changes nothing; a changed answer restarts the short wait before an early finish, so a late change is never cut off
+   if(S.ans[m.id]&&S.ans[m.id].a===a)return;S.ans[m.id]={a,ms};S.allAt=0;p.played=1;this.saveS();this.updGot();this.pub();
   }
  },
  // join or rejoin. A name that someone else holds (a roster name, or a guest's name):
@@ -6614,12 +6712,12 @@ ${Spot.html()}`)}
   const asks=(S.asks||[]).filter(a=>now-a.at<120000);if(asks.length)st.ask=asks.map(a=>({id:a.id,n:a.n}));
   const den=Object.entries(S.den||{}).filter(([,d])=>now-d.at<60000).map(([id])=>id);if(den.length)st.den=den;
   const q=S.qi>=0?this.curQ():null;
-  if(q&&['round','question','reveal','bets'].includes(S.phase)){st.q={type:q.type,q:q.q,w:q.w?1:0,...(this.mod(q)?{m:this.mod(q)}:{}),...(Array.isArray(S.cu)&&this.mod(q)==='catch'&&S.phase!=='round'?{cu:S.cu}:{}),...(q.cue?{cue:q.cue}:{}),qn:this.qnum(S.qi).n,qN:this.qnum(S.qi).N,...(({r,n,N})=>({rn:r,rq:n,rQ:N}))(this.rpos(S.qi)),o:S.phase==='round'||(S.phase==='question'&&S.hold===2)?[]:q.type==='who'?(S.who||[]).map(w=>w.n):q.o,t:q.t,g:q.g?1:0,r:q.r,e:q.e||''};
+  if(q&&['round','question','reveal','bets'].includes(S.phase)){st.q={type:q.type,q:q.q,w:q.w?1:0,...(this.mod(q)?{m:this.mod(q)}:{}),...(Array.isArray(S.cu)&&this.mod(q)==='catch'&&S.phase!=='round'?{cu:S.cu}:{}),...(q.cue?{cue:q.cue}:{}),qn:this.qnum(S.qi).n,qN:this.qnum(S.qi).N,...(({r,n,N})=>({rn:r,rq:n,rQ:N}))(this.rpos(S.qi)),o:S.phase==='round'||(S.phase==='question'&&S.hold===2)?[]:q.type==='who'?(S.who||[]).map(w=>w.n):q.o,t:q.t,g:q.g?1:0,r:q.r,e:q.e||'',...(q.big?{big:1}:{})};
    if(q.type==='word'&&Array.isArray(q.a))st.q.k=1;if(q.type==='who'&&S.phase!=='round'){st.q.av=(S.who||[]).map(w=>w.av);st.q.mm=(S.who||[]).map(w=>okM(w.m)?w.m:-1);if(S.whoAns>=0)st.q.k=1}if(q.img)st.q.pic=1}
   if(S.phase==='round'&&q)st.rp=this.rprev(S.qi).map(x=>[x.c,x.n,x.t]);
   if(S.phase==='question'&&S.hold){st.hold=1;if(S.hold===2)st.rd=1;st.rem=q.t*1000;st.got=[]}
   else if(S.phase==='question'){st.rem=Math.max(0,S.qEnd-Date.now());st.got=Object.keys(S.ans);if(S.lc)st.lc=1}
-  if(['reveal','bets','board','final'].includes(S.phase)){st.res={};for(const[id,p]of Object.entries(S.players))if(p.last&&p.last.qi===S.qi){st.res[id]={p:p.last.pts,ok:p.last.ok,st:p.streak,...(p.last.cl?{cl:1}:{}),...(S.ans&&S.ans[id]?{a:1}:{})};if(p.last.w!=null){st.res[id].w=p.last.w;st.res[id].m=p.last.m}}}
+  if(['reveal','bets','board','final'].includes(S.phase)){st.res={};for(const[id,p]of Object.entries(S.players))if(p.last&&p.last.qi===S.qi){st.res[id]={p:p.last.pts,ok:p.last.ok,st:p.streak,...(p.last.cl?{cl:1}:{}),...(S.ans&&S.ans[id]?{a:1,i:S.ans[id].a}:{})};if(p.last.w!=null){st.res[id].w=p.last.w;st.res[id].m=p.last.m}}}
   if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fpub??S.fstep;st.fstep=k;st.fn=n;const pls=S.fr.map((_,i)=>this.place(i));st.fr=S.fr.map((id,i)=>i>=n-k?[id,pls[i],pls.filter(x=>x===pls[i]).length>1?1:0]:null).filter(Boolean)}
   if(S.phase==='wager'){st.bet=Object.keys(S.bets||{});st.gam=S.gam||0;st.wr=q?q.r:''}
   if((S.phase==='reveal'||S.phase==='bets')&&q&&q.w){st.w=1;for(const[id,p]of Object.entries(S.players))if(st.res[id]&&p.last){st.res[id].bet=p.last.bet||0;st.res[id].bp=p.last.bp?1:0}}
@@ -6758,7 +6856,7 @@ ${Spot.html()}`)}
   if(now<G.go)return;const live=G.ids.filter(id=>S.players[id]);
   if(G.g==='hilo'){const inn=live.filter(id=>!G.out[id]);
    if(G.sub==='v'){if(!inn.length)return this.gmEnd(G);if((inn.every(id=>G.v[id])&&now-G.at>900)||now-G.at>30000)this.hiloFlip(G)}
-   else if(now-G.at>8000&&!Santa.cur){if(G.k>=G.cards.length-1||!inn.length)this.gmEnd(G);else{G.sub='v';G.v={};G.last=null;G.at=now;this.saveS();this.render();this.pub()}}
+   else if(now-G.at>(Santa.spoke?4500:8000)&&!Santa.cur&&!Santa.busy){if(G.k>=G.cards.length-1||!inn.length)this.gmEnd(G);else{G.sub='v';G.v={};G.last=null;G.at=now;this.saveS();this.render();this.pub()}}
    return}
   if(live.every(id=>G.res[id])||now>G.go+G.cap+8000)this.gmEnd(G)},
  // higher or lower: turn the next card; a right call stays in, a wrong (or missing) call is out
@@ -6986,6 +7084,7 @@ ${Spot.html()}`)}
   if(S.brk)st.brk=1;else if(this.brkOk())st.bk=1;
   if(S.phase==='round'&&S.rline)st.rl=S.rline;
   if(S.phase==='reveal'&&q&&q.f&&st.q)st.q.f=q.f;
+  if(S.phase==='reveal'&&S.dr)st.dr=S.dr;
   if(S.phase==='board'&&!S.tbeat&&(S.mvline||S.bline))st.bl=S.mvline||S.bline;
   if(this.endOk()){st.fv=this.famShow&&Fam.has()?'fam':S.cred?'cred':'pod';if(Fam.has())st.fam=1;if(this.xtOk())st.xt=1}},
  afterX(){const S=this.S;if(!S)return;
@@ -7180,12 +7279,13 @@ ${Spot.html()}`)}
    // widescreen: the question on the left; the clock and answered count (or, on the reveal, the fun fact) in a ruled column on the right; answers across the full width
    const gb='';
    const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
-   const factH=rv&&(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:`<span class="fl">Did you know?</span>`}${q.f?`<p class="fwhy">${esc(q.f)}</p>`:''}</div>`:'';
+   const factH=rv&&(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
    const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
-   const hold=!rv&&S.hold===1?`<div class="hold"><b>Waiting for the music...</b><span>The clock starts when the host presses Start the clock</span></div>`:'';
+   const hold=!rv&&S.hold===1?`<div class="hold"><b>Listen...</b><span>The clock starts in a moment</span></div>`:'';
    const bdg=`<div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">The final question</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${S.goldHit&&S.gold===S.qi?`<span class="golden gbadge">${BAUBLE}Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}</div>`;
-   if(rd)body=`<div class="qread">${bdg}<h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1>${q.e&&!q.clue?`<div class="emo ${q.big?'big':''}">${esc(q.e)}</div>`:''}</div>`;else
+   if(rd&&S.tyc)body=`<div class="qread tycard"><p class="tyk">Coming up</p><h1 class="tyt">${esc(this.tlabel(q))}</h1></div>`;else
+   if(rd)body=`<div class="qread"><p class="tyq">${esc(this.tlabel(q))}</p>${bdg}<h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1>${q.e&&!q.clue?`<div class="emo ${q.big?'big':''}">${esc(q.e)}</div>`:''}</div>`;else
    body=`<div class="qwrap ${rd?'rd':''} ${drum?'drumq':''} ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} ${rv&&!q.f&&!photo&&q.type!=='who'&&(!ansT||String(ansT).split(/\s+/).every(w=>w.length<=8))?'nofact':''} qt-${q.type}"><div class="qhead">${bdg}<h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
     <div class="media">${wide}${hold}</div>${tiles}</div>`;
    if(S.hold)nextL=S.hold===2?'Show the answers':'Start the clock';else nextL=rv?(q.w?'Who risked it?':!this.moreQ()?'Final results':this.boardDue()?'Leaderboard':'Next question'):'Reveal now';
@@ -7353,7 +7453,7 @@ const Player={
   const fresh=!this.st||this.st.hid!==m.hid||!(m.seq<=this.st.seq);if(fresh){this.newAt=Date.now();this.wdN=0;this.moved=false}
   const prevPh=this.st?.ph,prevQ=this.st?.qi,prevHold=!!this.st?.hold;this.st=m;
   // the TV has a short drumroll before the answer lands: the phone waits for it too, so it never gives the answer away first
-  if(m.ph==='reveal'&&prevPh==='question'&&m.q&&m.q.type!=='word'){this.drumUntil=Date.now()+1900;clearTimeout(this.drumT);this.drumT=setTimeout(()=>this.render(),1950)}
+  if(m.ph==='reveal'&&prevPh==='question'&&m.q&&m.q.type!=='word'){const dr=Math.min(8000,Math.max(800,+m.dr||1900));this.drumUntil=Date.now()+dr;clearTimeout(this.drumT);this.drumT=setTimeout(()=>this.render(),dr+50)}
   // new game (or Play again): forget anything remembered from the last one
   if(m.ph==='lobby'){this.picked={};this.cuts=null;this.pulled=null;this.ask5050=null;this.used5050={};this.betQ=null;this.myBet=null;this.wsel=null}
   const mp=(m.pl||[]).find(p=>p.id===this.id),hx=mp&&mp.h?10000:0;
@@ -7456,7 +7556,9 @@ const Player={
   if(a==='cancel'){this.editing=false;this.render();return}
   if(a==='change'){this.editing=true;this.faces=false;this.render();return}
   if((a==='pick'||a==='word'||a==='num'||a==='5050')&&this.late()){this.render();return}
-  if(a==='pick'){const qi=this.st.qi;if(this.picked[qi]===+b.dataset.v||b.classList.contains('cut'))return;this.picked[qi]=+b.dataset.v;this.send({t:'ans',q:qi,a:+b.dataset.v});if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};this.render();return}
+  if(a==='pick'){const qi=this.st.qi;if(this.st.ph!=='question'||this.picked[qi]===+b.dataset.v||b.classList.contains('cut'))return;const v=+b.dataset.v;this.picked[qi]=v;this.send({t:'ans',q:qi,a:v});
+   // said twice more, in case the first is lost on the way: the TV ignores repeats
+   for(const ms of [600,1500])setTimeout(()=>{if(this.st&&this.st.ph==='question'&&this.st.qi===qi&&this.picked[qi]===v)this.send({t:'ans',q:qi,a:v})},ms);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};this.render();return}
   // the blind stopwatch: the time is taken from this phone's own Go! to the moment of the tap, on this phone's clock
   if(/^gx/.test(a))return this.gsAct(a,b,e);
   if(a==='gstop'){const g=this.gr,t=evT(e);if(!g||g.done||t<g.go)return;g.done=1;g.ms=Math.round(t-g.go);this.send({t:'gm',r:g.r,ms:g.ms});if(navigator.vibrate)try{navigator.vibrate(40)}catch(x){};this.render();return}
@@ -7611,7 +7713,7 @@ const Player={
       :`${q.type==='num'?'<p class="pich">Pick the closest</p>':q.type==='word'&&!q.k?'<p class="pich">Pick what most of the family will pick</p>':''}${this.optsHtml(q,cut,can5050)}`;
      // the question is clamped to a few lines (the TV has it in full; tap it to read the rest); the emoji clue is on the TV only
      const live=FX.once(urlRoom+'live'+st.qi);if(live&&navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}
-     b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?'Got it. Look at the TV':'Tap your answer'}</p>${q.big?'':`<h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>`}${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}${mine!=null?'<p class="pchg">Tap another to change</p>':''}</div>`;qm=true;
+     b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?'Got it. Look at the TV':'Tap your answer'}</p><h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}${mine!=null?'<p class="pchg">Tap another to change</p>':''}</div>`;qm=true;
      const T=q.t*1000+(helper?10000:0);this.timer=setInterval(()=>this.tickBar(T),200);
     }
    }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){b=`<div class="center drumw"><div><p class="kicker">Time's up</p><h1>And the answer is...</h1><p class="muted">Watch the TV</p></div></div>`
@@ -7619,6 +7721,8 @@ const Player={
     const ok=res&&res.ok,pts=res?res.p:0;let msg='',cls='neu';
     // tapped here but the TV never got it (a dropped connection): say so kindly, not as a wrong answer. Answered but forgotten
     // after a refresh: the TV's word (a) counts as having played
+    // the TV's record is the truth: show the answer it counted, not the last button pressed on this phone
+    if(res&&res.i!=null)this.picked[st.qi]=res.i;
     const tapped=this.picked[st.qi]!=null,lost=st.ph==='reveal'&&tapped&&!!res&&!res.a&&!ok,played=tapped||!!(res&&res.a);
     if(q&&st.ph==='reveal'){
      // what this phone picked, so a wrong answer reads "You picked X. It was Y"
@@ -8080,6 +8184,8 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
  // answers and reveal are named after the question AND its answers: several questions share words ("Name the film from the emojis")
  qid2(q){return this.qid(q.q+' '+(Array.isArray(q.o)?q.o.map(String).sort().join(' '):''))},
+ // a line with a second version: one or the other
+ v(id){return id&&this.has(id+'-2')&&Math.random()<.5?id+'-2':id},
  nm(p){return p?this.nid(String(p.name||'').split(/\s+/)[0]):''},
  // say and remember, so "Say that again" can repeat the last thing he said
  tell(ids,done){const l=(Array.isArray(ids)?ids:[ids]).filter(Boolean);if(!Snd.on||!l.some(id=>this.has(id)))return false;this.last=l;return this.say(l,done)},
@@ -8087,56 +8193,135 @@ Object.assign(Santa,{LIST:['list-open','list-open2','list-graham','~5','list-jam
  autoStop(){clearTimeout(this.autoT);clearInterval(this.autoI);this.auto=0;const b=document.querySelector('.bar [data-a=next]');if(b&&b.dataset.l){b.textContent=b.dataset.l;delete b.dataset.l}},
  autoOn(){return !navigator.webdriver||/[?&]auto\b/.test(SQ0)},
  // after a reveal he moves on by himself: a 4 second countdown on the button, cancelled by Hold or any other press
- autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk||!H.moreQ()||H.boardDue())return;
-  this.auto=Date.now()+4000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
+ autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk||!H.moreQ())return;
+  const ok=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
+  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},700)};this.autoT=setTimeout(()=>{if(!ok())return;if(!this.tell([this.pool('tob',5)],go))go()},1200);return}
+  this.auto=Date.now()+3000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
-  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},4000)},
+  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},3000)},
  // the question: he reads it, then the answers appear one by one as he reads them, then the phones light up and the clock starts
  question(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),live=()=>H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===2&&!S.brk;
   const n=q.type==='who'?(S.who||[]).length:(q.o||[]).length,fast=this.fast();
-  const go=()=>{if(live())H.startClock()};
+  // name that tune: the music gets a few seconds by itself, then he starts the clock (no button needed)
+  const go=()=>{if(!live())return;H.startClock();if(S.hold===1&&this.autoOn())this.qt=setTimeout(()=>{if(H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)H.startClock()},6000)};
   const answers=()=>{if(!live())return;S.rdA=1;const a=Clips.get('v-o-'+this.qid2(q)),d=a&&isFinite(a.duration)&&a.duration>1?a.duration:Math.max(2.4,n*.9);
    document.documentElement.style.setProperty('--said',(fast?.05:Math.max(.25,(d-.6)/Math.max(1,n))).toFixed(2)+'s');H.render();H.pub();
    if(!this.tell(['o-'+this.qid2(q),this.pool('phones',4)],()=>{this.qt=setTimeout(go,300)}))this.qt=setTimeout(go,fast?200:Math.round(d*1000))};
-  const ask=()=>{if(!live())return;if(!this.tell(['q-'+h],()=>{this.qt=setTimeout(answers,350)}))this.qt=setTimeout(answers,fast?150:Math.min(9000,Math.max(3000,1500+q.q.length*55)))};
+  // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
+  // or just "next question" when it is the same kind as the one before
+  const tk=H.tkey(q),tb=tk.startsWith('pic-')?'pic':tk;S.tys=S.tys||{};let pre=null;
+  const prev=(()=>{for(let k=qi-1;k>=0;k--){const x=H.quiz[k];if(H.isQ(x))return x.r===q.r?H.tkey(x):null;}return null})();
+  if(!S.tys[tk]&&this.has('ty-'+tk+'-0')){pre='ty-'+tk+'-0'}else if(prev!==tk)pre=this.pool('ty-'+tb,4)||this.pool('nq',10);else pre=this.pool('nq',10);
+  S.tys[tk]=1;const card=!!pre&&pre.startsWith('ty-')&&!fast;
+  const ask=()=>{if(!live())return;
+   if(card){S.tyc=1;H.render()}
+   this.onClip=id=>{if(id==='q-'+h){this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}}};
+   const said=this.tell([pre,'q-'+h],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,350)});
+   if(!said){this.onClip=null;S.tyc=0;if(card)H.render();this.qt=setTimeout(answers,fast?150:Math.min(9000,Math.max(3000,1500+q.q.length*55)))}};
   for(let k=qi+1;k<H.quiz.length;k++){const x=H.quiz[k];if(H.isQ(x)){const g=this.qid(x.q);Clips.warm(['v-q-'+g,'v-o-'+this.qid2(x)]);break}}
   Clips.warm(['v-r-'+this.qid2(q)]);clearTimeout(this.qt);this.autoStop();ask()},
  // while the clock runs: one gentle, nameless hurry-up past half time if people are still thinking
  clock(H){const S=H.S,qi=S.qi;clearTimeout(this.nudT);if(!S.qEnd)return;this.nudT=setTimeout(()=>{if(H.S!==S||S.phase!=='question'||S.qi!==qi||S.hold||S.brk||this.cur)return;
-   const act=H.active();if(act.some(([id])=>!S.ans[id]))this.tell([this.pool('nudge',6)])},Math.max(4000,(S.qEnd-S.qStart)*.55))},
+   const act=H.active(),left=act.filter(([id])=>!S.ans[id]);if(!left.length)return;
+   // if the only one still thinking is Graham, he gets his own hurry-up
+   const g=left.length===1&&act.length>=3&&this.nm(left[0][1])==='graham'&&this.has('nudge-graham');this.tell([g?this.v('nudge-graham'):this.pool('nudge',6)])},Math.max(4000,(S.qEnd-S.qStart)*.55))},
  // the reveal: a beat of suspense under the drumroll, then the answer and the did-you-know over the reveal screen, then on we go
  reveal(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q);clearTimeout(this.nudT);
-  const after=()=>this.autoGo(H,qi);
-  if(!this.tell([this.pool('sus',6),'r-'+this.qid2(q)],after)&&this.autoOn())this.autoT=setTimeout(after,q.f?6500:3500)},
+  const after=()=>this.autoGo(H,qi),live=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
+  const none=()=>{if(this.autoOn())this.autoT=setTimeout(after,q.f?6500:3500)};
+  // the suspense line runs under the drumroll (which was set to its length), and he says the answer at the very moment it lands on the screen
+  const h2=this.qid2(q),split=this.has('a-'+h2);
+  const fact=()=>{if(!live())return after();if(S.dyk===0){S.dyk=1;H.render()}
+   if(!(q.f&&this.has('f-'+h2)))return after();
+   if(!this.tell([this.pool('dyk',12),'f-'+h2,Math.random()<.34?this.pool('aft',6):null],after))after()};
+  const answer=()=>{if(!live())return;
+   if(!split){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell(['r-'+h2],after))none();return}
+   if(!this.tell(['a-'+h2,...this.react(H,q)],fact))fact()};
+  const wait=Math.max(0,(H.drumUntil||0)-Date.now());clearTimeout(this.ansT);
+  if(!wait){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell([this.susId,'r-'+this.qid2(q)],after))none();return}
+  this.tell([this.susId]);this.ansT=setTimeout(answer,wait)},
+ // before the reveal: pick the suspense line and make the drumroll exactly as long as it takes him to say it
+ // how the room did on this question: everyone, most, half, few, nobody, the only one right, the only one wrong, closest, a streak
+ react(H,q){const S=H.S,qi=S.qi,act=H.active().map(([id])=>id),out=[];if(act.length<3)return out;
+  const ok=act.filter(id=>{const p=S.players[id];return p.last&&p.last.qi===qi&&p.last.ok}),n=act.length,r=ok.length,nm=id=>this.nm(S.players[id]);
+  if(q.type==='num'){if(r===1&&this.has('near-'+nm(ok[0])))out.push('near-'+nm(ok[0]));else out.push(this.pool(r?'most':'few',4));return out}
+  if(r===n)out.push(this.pool('all',4));else if(r===0)out.push(this.pool('none',3));
+  else if(r===1&&this.has('only-'+nm(ok[0])))out.push(this.v('only-'+nm(ok[0])));
+  else if(r===n-1&&n>=4&&this.has('miss-'+nm(act.find(id=>!ok.includes(id))))&&Math.random()<.6)out.push(this.v('miss-'+nm(act.find(id=>!ok.includes(id)))));
+  else out.push(this.pool(r/n>=.7?'most':r/n>=.4?'some':'few',4));
+  // now and then, one more word about somebody: three in a row, or the quickest right answer
+  const st=ok.filter(id=>S.players[id].streak===3&&this.has('streak-'+nm(id)));
+  if(st.length&&Math.random()<.7)out.push('streak-'+nm(st[Math.random()*st.length|0]));
+  else if(r>=3&&r<n&&Math.random()<.3){const f=ok.slice().sort((a,b)=>(S.ans[a]?S.ans[a].ms:9e9)-(S.ans[b]?S.ans[b].ms:9e9))[0];if(this.has('fast-'+nm(f)))out.push(this.v('fast-'+nm(f)))}
+  return out},
+ preReveal(H){const q=H.curQ(),S=H.S;this.susId=this.pool('sus',6);DRUM=1900;S.dyk=1;if(!q||!Snd.on||!this.susId||!(this.has('r-'+this.qid2(q))||this.has('a-'+this.qid2(q))))return;
+  // the did-you-know card waits for him when it has its own clip
+  if(q.f&&this.has('a-'+this.qid2(q))&&this.has('f-'+this.qid2(q)))S.dyk=0;
+  const a=Clips.get('v-'+this.susId),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:0;if(d)DRUM=Math.round(Math.min(5000,Math.max(1500,d*1000+250)))},
  // everything else, from the state the TV has just published
  watch(H){const S=H.S;if(!S)return;const c=S.crk,G=S.gm;
-  const key=[S.phase,S.qi,c?c.step:'',G?G.g+G.step+(G.sub||'')+(G.step===2?'':G.k||''):'',S.phase==='final'?S.fstep:'',S.brk?1:0].join('|');
+  if(S.phase!=='reveal')clearTimeout(this.ansT);const key=[S.phase,S.qi,c?c.step:'',G?G.g+G.step+(G.sub||'')+(G.step===2?'':G.k||''):'',S.phase==='final'?S.fstep:'',S.brk?1:0].join('|');
+  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6].map(i=>'v-sus-'+i));Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
   if(key===this.key)return;const was=this.key.split('|')[0];this.key=key;if(S.brk)return;
   const P=id=>S.players[id],q=H.quiz[S.qi];
   if(S.phase!=='reveal')this.autoStop();
+  clearInterval(this.lobT);if(S.phase==='lobby'){let n=0;this.lobT=setInterval(()=>{const T=H.S;if(T!==S||S.phase!=='lobby'){clearInterval(this.lobT);return}if(this.cur||S.brk)return;
+    const here=Object.keys(S.players).length,all=here>0&&!H.waiting();
+    if(all){if(!this.used['lob-all']&&this.has('lob-all')){this.used['lob-all']=1;this.say(['lob-all'])}return}
+    if(++n%9===0&&n<=45)this.say([this.pool('lob',4)])},5000)}
   if(S.phase==='round'&&q){const first=!H.quiz.slice(0,S.qi).some(x=>H.isQ(x));const qi=S.qi,still=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;
    // once he has introduced the round he moves on to its first question himself (Hold stops that)
    this.tell(first?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],spoke=>{if(spoke&&this.autoOn()&&still())setTimeout(()=>{if(still())H.next()},1200)})}
-  else if(S.phase==='board'){const top=H.rankList()[0];this.tell([this.pool('board',6),top?'lead-'+this.nm(top[1]):null])}
-  else if(S.phase==='crk'&&c){if(c.step===0&&was!=='crk')this.tell(['crk-intro']);else if(c.step===1)this.tell(['hat-'+this.nm(P(c.win)),c.j?'j-'+this.qid(c.j):null]);else if(c.step===2&&c.j)this.tell(['p-'+this.qid(c.j)])}
-  else if(S.phase==='game'&&G&&G.g==='hilo'){if(G.step===0)this.tell(['hilo-intro']);else if(G.step===1&&was==='game'&&G.sub==='v'&&!G.k)this.tell(['hilo-go']);else if(G.step===2)this.tell(['hilo-end'])}
+  else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
+   // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
+   const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
+   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};if(!this.tell([this.pool('brdout',4)],go))go()},spoke?5000:11000)};
+   // who leads (or who has just taken the lead), and how tight it is
+   const rl=H.rankList(),a=rl[0],b=rl[1],ln=a?this.nm(a[1]):'',was=S.sl||'',gap=a&&b?a[1].score-b[1].score:null;S.sl=ln;
+   const lead=!a||a[1].score<=0?null:gap===0?this.pool('tie',2):this.v(was&&was!==ln&&this.has('newlead-'+ln)?'newlead-'+ln:'lead-'+ln);
+   // Graham and his cash, now and then, when he is not the one in front
+   const gr=ln!=='graham'&&rl.some(x=>this.nm(x[1])==='graham')&&Math.random()<.3?this.pool('grb',2):null;
+   const g=gap==null||gap===0||!lead?null:gap<=1000?this.pool('gapclose',3):gap>=3000?this.pool('gapfar',3):null;
+   clearTimeout(this.brdT);if(!this.tell([this.has('tob-1')?null:this.pool('board',6),lead,g,gr],f))f(false)}
+  else if(S.phase==='crk'&&c){
+   // the cracker runs itself: he names the winner and reads the joke, leaves a beat, reads the punchline, leaves room to groan, moves on (Hold stops it)
+   const st=c.step,on=ms=>spoke=>{if(!this.autoOn())return;clearTimeout(this.crkT);this.crkT=setTimeout(()=>{const T=H.S;if(T===S&&S.phase==='crk'&&S.crk===c&&c.step===st&&!S.brk&&!this.cur)H.next()},spoke?ms:ms+3500)};
+   clearTimeout(this.crkT);
+   if(c.step===0&&was!=='crk')this.tell(['crk-intro']);
+   else if(c.step===1){const f=on(2200);if(!this.tell(['hat-'+this.nm(P(c.win)),c.j?'j-'+this.qid(c.j):null],f))f(false)}
+   else if(c.step===2){const f=on(5000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
+  else if(S.phase==='game'&&G&&G.g==='hilo'){const okG=st=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===st&&!S.brk,auto=(st,ms)=>spoke=>{if(!this.autoOn())return;clearTimeout(this.gmT);this.gmT=setTimeout(()=>{if(okG(st)&&!this.cur)H.next()},spoke?ms:ms+6000)};
+   clearTimeout(this.gmT);this.spoke=0;
+   if(G.step===0){const f=auto(0,1500);if(!this.tell(['hilo-intro'],f))f(false)}
+   else if(G.step===1&&G.sub==='v'){const last=G.k>=G.cards.length-2&&G.k>0;
+    this.spoke=this.tell(G.k?[last?'hllast':null,this.pool('hlask',4)]:(this.has('card-'+G.cards[0])?[this.pool('hlfirst',2),'card-'+G.cards[0],this.pool('hlask',4)]:['hilo-go']))?1:0}
+   else if(G.step===1&&G.sub==='s'){const vals=Object.values(G.last||{}),r=vals.filter(Boolean).length;
+    this.spoke=this.tell(['card-'+G.cards[G.k],this.pool(G.lastW==='h'?'hlhi':'hllo',3),!vals.length?null:r===vals.length?this.pool('hlall',2):r===0?'hlnone':this.pool('hlout',3)])?1:0}
+   else if(G.step===2){const w=(G.rank||[]).filter(x=>x.pl===1&&x.ok),f=auto(2,7000);if(!this.tell(['hilo-end','~2',w.length===1?'hlwin-'+this.nm(P(w[0].id)):null],f))f(false)}}
   else if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fstep,i=n-k,p=P(S.fr[Math.max(0,i)]);
-   if(k===0)this.tell(['fin-open']);else if(i===2)this.tell(['fin3-'+this.nm(p)]);else if(i===1)this.tell(['fin-two']);else if(i===0)this.tell(['fin1-'+this.nm(p),'~3',...(this.has('close-1')?['close-1','close-2','close-3']:['fin-thanks'])])}}
+   const fin=ms=>spoke=>{if(!spoke||!this.autoOn())return;clearTimeout(this.finT);this.finT=setTimeout(()=>{if(H.S===S&&S.phase==='final'&&S.fstep===k&&!S.brk&&!this.cur)H.next()},ms)};clearTimeout(this.finT);
+   if(k===0)this.tell(['fin-open'],fin(1500));else if(i===2)this.tell(['fin3-'+this.nm(p)],fin(3500));else if(i===1)this.tell(['fin-two'],fin(2500));else if(i===0)this.tell(['fin1-'+this.nm(p),'~3',...(this.has('close-1')?['close-1','close-2','close-3']:['fin-thanks'])])}}
 });
 // a clip that never starts or never ends cannot hang the game: each one has a deadline
 {const say0=Santa.say.bind(Santa);
  Santa.say=function(ids,done){let fired=false;const d=x=>{if(fired)return;fired=true;clearInterval(wd);if(done)done(x)};
-  const tok0=this.tok+1;let t0=Date.now(),lastT=-1,lastAt=t0;
+  const tok0=this.tok+1;let t0=Date.now(),lastT=-1,lastAt=t0,lastA=null;
   const wd=setInterval(()=>{if(fired||this.tok!==tok0){clearInterval(wd);return}const a=this.cur;if(this.gap){t0=lastAt=Date.now();return}if(!a){if(Date.now()-t0>6000){this.stop();d(false)}return}
-   if(a.currentTime!==lastT){lastT=a.currentTime;lastAt=Date.now()}else if(Date.now()-lastAt>5000){this.stop();d(false)}},1000);
+   if(a!==lastA){lastA=a;lastT=-1;lastAt=Date.now()}
+   if(a.currentTime!==lastT){lastT=a.currentTime;lastAt=Date.now()}else if(!a.paused&&Date.now()-lastAt>(a.tagName==='VIDEO'?8000:5000)){lastAt=t0=Date.now();if(this.seq&&this.seq.alt)this.seq.alt();else{this.stop();d(false)}}},1000);
   const r=say0(ids,d);if(!r)clearInterval(wd);return r}}
 // hooks: the question and the clock are driven directly; the rest follows what the TV publishes
 {const pub0=Host.pub.bind(Host),sc0=Host.startClock.bind(Host),rv0=Host.reveal.bind(Host);
  Host.pub=function(){const r=pub0.apply(this,arguments);try{Santa.watch(this)}catch(e){}return r};
  Host.startClock=function(){const S=this.S,was=S&&S.hold;const r=sc0();if(S&&S.phase==='question'&&was&&!S.hold){Sfx.play('start');Santa.clock(this)}return r};
- Host.reveal=function(){const S=this.S,was=S&&S.phase;const r=rv0();if(S&&was==='question'&&S.phase==='reveal')Santa.reveal(this);return r}}
+ Host.reveal=function(){const S=this.S,was=S&&S.phase;if(S&&was==='question'){try{Santa.preReveal(this)}catch(e){DRUM=1900}S.dr=DRUM}const r=rv0();if(S&&was==='question'&&S.phase==='reveal')Santa.reveal(this);return r}}
+// higher or lower: when the votes are in he says "here it comes", and the card turns as he finishes
+{const flip0=Host.hiloFlip.bind(Host);
+ Host.hiloFlip=function(G){if(G.sub!=='v')return;if(G.ann===G.k+1)return;const S=this.S;G.ann=G.k+1;Santa.busy=1;
+  const go=()=>{Santa.busy=0;if(this.S===S&&S.gm===G&&G.sub==='v'&&G.ann===G.k+1)flip0(G)};
+  if(Santa.fast()||!Santa.tell([Santa.pool('hlturn',4)],go))go()}}
 // lobby: a hello by name as each person joins (one at a time, never over himself)
-Santa.hello=function(p){if(this.cur||!p)return;const id='hi-'+this.nm(p);if(this.has(id)&&!this.used[id]){this.used[id]=1;this.say([id])}};
+Santa.hello=function(p){if(this.cur||!p)return;const id='hi-'+this.nm(p);if(this.has(id)&&!this.used[id]){this.used[id]=1;this.say([this.v(id)])}};
 // ================= HOST REMOTE (the host's own phone) =================
 // Reads only the public room state. Sends {t:'cmd',k,c} with the secret key from the QR link; the TV ignores anything else.
 const Remote={
