@@ -2712,6 +2712,19 @@ body.tv .lobby2 .qrbox .qr{width:calc(12.5*var(--u));height:calc(12.5*var(--u))}
 #svid .svcap{font-size:calc(14*var(--u));-webkit-text-stroke:.018em #2b1608}
 @media (prefers-reduced-motion:reduce){#svid .svcap.on{-webkit-mask-image:none;mask-image:none}}
 
+/* 20 Dec opener: the sleigh is its own layer (it used to be painted into the backdrop), so it can fly; the scroll unrolls from rendered frames */
+body.tv::before,#svid::before{content:"";position:fixed;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);background:url(art/sleigh.webp) 1.28% 8.57%/10.42% auto no-repeat;pointer-events:none}
+body.tv::before{z-index:-1}
+body.tv.sgone::before,body.tv.sgone #svid::before{background-image:none}
+#svid.fly::before{animation:sleighfly 4.1s cubic-bezier(.42,0,.7,.9) both}
+@keyframes sleighfly{0%{background-position:1.28% 8.57%;background-size:10.42% auto}100%{background-position:128% 1.5%;background-size:15.5% auto}}
+#svid .svun{position:absolute;inset:0;width:100%;height:100%;display:block}
+#svid.op .svarm{background-image:none;transform:none}
+#svid.op .svf,#svid.op .svcap,#svid.op .svstamp{visibility:hidden}
+/* the handwritten name gets its own band on the scroll: clear of the top rod and clear of Santa's picture (Lewis, 20 Dec) */
+#svid .svf{top:28.5%;bottom:19.5%}
+#svid .svcap{top:11.2%;height:16.3%;font-size:calc(10.4*var(--u));line-height:1;padding-top:.5%}
+
 </style>
 </head>
 <body>
@@ -5363,6 +5376,23 @@ const Santa={cur:null,tok:0,qt:0,beat:550,
   step(0);return true},
  frame(){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><canvas class="svfz" width="225" height="176"></canvas></div><div class="svstamp"></div></div>';document.body.appendChild(w)}return w},
  vidOn(src){const w=this.frame(),v=Clips.video(),f=w.querySelector('.svf');if(v.parentNode!==f)f.insertBefore(v,f.firstChild);v.muted=false;v.src=src;return v},
+ // the opening, before Santa is first seen (Lewis, 20 Dec): the sleigh leaves the moon and crosses the sky with bells,
+ // the scroll unrolls from the rod in Santa's hand (52 frames rendered in Blender), then the static tunes in and he appears.
+ UN:52,unI:null,
+ unLoad(){if(this.unI)return;this.unI=[];for(let i=0;i<this.UN;i++){const im=new Image();im.decoding='async';im.src='art/un/'+String(i).padStart(2,'0')+'.webp';this.unI.push(im)}},
+ unReady(){return !!this.unI&&this.unI.every(im=>im.complete&&im.naturalWidth>0)},
+ opener(done){this.unLoad();const tok=this.tok,T=[],at=(ms,f)=>T.push(setTimeout(()=>{if(tok===this.tok)f()},ms));
+  const w=this.frame(),arm=w.querySelector('.svarm'),ok=this.unReady();let cv=null,raf=0,over=false;
+  const fin=x=>{if(over)return;over=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);this.opx=null;w.classList.remove('op','fly');document.body.classList.add('sgone');if(cv)cv.remove();if(x!==false){this.keepV=1;done();this.keepV=0}else this.vidOff()};
+  // Next or Hold during the opening: it stops cleanly and the scroll is simply there
+  this.opx=()=>fin(false);
+  if(ok){cv=document.createElement('canvas');cv.className='svun';cv.width=this.unI[0].naturalWidth;cv.height=this.unI[0].naturalHeight;arm.appendChild(cv);cv.getContext('2d').drawImage(this.unI[0],0,0);w.classList.add('op')}
+  void w.offsetWidth;w.classList.add('on');
+  at(700,()=>{w.classList.add('fly');Sfx.play('bells',.5)});
+  at(ok?4700:4300,()=>{if(!ok)return fin();Sfx.play('whoosh',.35);const x=cv.getContext('2d'),t0=performance.now(),n=this.UN;let last=0;
+   const draw=t=>{if(tok!==this.tok||over)return;const k=Math.max(0,Math.min(n-1,Math.floor((t-t0)/1000*24)));if(k!==last){last=k;x.clearRect(0,0,cv.width,cv.height);x.drawImage(this.unI[k],0,0)}if(k<n-1)raf=requestAnimationFrame(draw);else at(350,()=>fin())};raf=requestAnimationFrame(draw)});
+  // if anything sticks, the opening can never hang the quiz
+  at(9500,()=>fin())},
  capClear(){const w=document.getElementById('svid');if(!w)return;const c=w.querySelector('.svcap'),st=w.querySelector('.svstamp');c.dataset.k='';c.classList.remove('on');c.classList.add('off');st.classList.remove('on')},
  // the naughty and nice list: the scroll names the person Santa is talking about, with a stamp for which list they are on
  LISTED:{graham:0,jamie:0,keith:0,lewis:0,natalie:1,carol:1,kerry:1,kirstie:1,tsering:1},
@@ -5373,9 +5403,9 @@ const Santa={cur:null,tok:0,qt:0,beat:550,
  vidOff(){const w=document.getElementById('svid');if(!w)return;w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve){w.remove()}},500)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
  skipGap(){const g=this.gap;if(!g)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
- holdSeq(){const q=this.seq;this.held=null;if(q&&q.list.some(x=>x[0]==='~')){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
+ holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&q.list.some(x=>x[0]==='~')){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
  resume(){const h=this.held;this.held=null;if(!h)return false;return this.say(h.list,h.done)},
- stop(){this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
+ stop(){if(this.opx)this.opx();this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();if(this.keepV)this.keepV=0;else this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
  fast(){return navigator.webdriver&&!/[?&]santa/.test(SQ0)},
 };
 
@@ -8319,7 +8349,7 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
  // everything else, from the state the TV has just published
  watch(H){const S=H.S;if(!S)return;const c=S.crk,G=S.gm;
   if(S.phase!=='reveal')clearTimeout(this.ansT);const key=[S.phase,S.qi,c?c.step:'',G?G.g+G.step+(G.sub||'')+(G.step===2?'':G.k||''):'',S.phase==='final'?S.fstep:'',S.brk?1:0].join('|');
-  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6].map(i=>'v-sus-'+i));Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
+  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6].map(i=>'v-sus-'+i));this.unLoad();Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
   if(key===this.key)return;const was=this.key.split('|')[0];this.key=key;if(S.brk)return;
   const P=id=>S.players[id],q=H.quiz[S.qi];
   if(S.phase!=='reveal')this.autoStop();
@@ -8329,7 +8359,9 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
     if(++n%9===0&&n<=45)this.say([this.pool('lob',4)])},5000)}
   if(S.phase==='round'&&q){const first=!H.quiz.slice(0,S.qi).some(x=>H.isQ(x));const qi=S.qi,still=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;
    // once he has introduced the round he moves on to its first question himself (Hold stops that)
-   this.tell(first?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],spoke=>{if(spoke&&this.autoOn()&&still())setTimeout(()=>{if(still())H.next()},1200)})}
+   const after=spoke=>{if(spoke&&this.autoOn()&&still())setTimeout(()=>{if(still())H.next()},1200)},intro=()=>this.tell(first?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
+   // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
+   if(first&&Snd.on&&!this.fast()&&Clips.vid('list-open')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
    // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
    const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
@@ -8345,7 +8377,10 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
    // the cracker runs itself: he names the winner and reads the joke, leaves a beat, reads the punchline, leaves room to groan, moves on (Hold stops it)
    const st=c.step,on=ms=>spoke=>{if(!this.autoOn())return;clearTimeout(this.crkT);this.crkT=setTimeout(()=>{const T=H.S;if(T===S&&S.phase==='crk'&&S.crk===c&&c.step===st&&!S.brk&&!this.cur)H.next()},spoke?ms:ms+3500)};
    clearTimeout(this.crkT);
-   if(c.step===0&&was!=='crk')this.tell(['crk-intro']);
+   if(c.step===0&&was!=='crk'){
+    // the 3-2-1 waits for him: "Get ready" stays up while he explains, and the countdown starts when he has finished
+    const fire=()=>{if(H.S===S&&S.phase==='crk'&&S.crk===c&&c.step===0&&!c.first){c.go=Date.now()+CRK_CD;H.render();H.pub()}};
+    if(Snd.on&&this.has('crk-intro')&&!this.fast()){c.go=Date.now()+45000;H.pub();if(!this.tell(['crk-intro'],fire))fire()}else this.tell(['crk-intro'])}
    else if(c.step===1){const f=on(2200);if(!this.tell(['hat-'+this.nm(P(c.win)),c.j?'j-'+this.qid(c.j):null],f))f(false)}
    else if(c.step===2){const f=on(5000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
   else if(S.phase==='game'&&G&&G.g==='hilo'){const okG=st=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===st&&!S.brk,auto=(st,ms)=>spoke=>{if(!this.autoOn())return;clearTimeout(this.gmT);this.gmT=setTimeout(()=>{if(okG(st)&&!this.cur)H.next()},spoke?ms:ms+6000)};
