@@ -2733,7 +2733,7 @@ body.tv .lobby2 .qrbox .qr{width:100%;height:100%}
 body.tv .lobby2 .cast{flex:0 0 auto;width:100%;max-width:calc(64*var(--u));max-height:none;box-sizing:border-box}
 
 /* the clock has ended: a stamp says why (everyone answered, or time up) while Santa says it. Visible without any animation. */
-body.tv .stage .endst,.stage .endst{position:absolute;right:3.4vw;top:5vh;z-index:6;font:900 min(3.4vw,6vh)/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:#1f6b3a;background:#f3ead7;border:.5vh solid currentColor;border-radius:1vh;padding:1.2vh 2vw 1.4vh;box-shadow:inset 0 0 0 .25vh #f3ead7,inset 0 0 0 .5vh currentColor,0 1vh 3vh #0005;transform:rotate(-3deg)}
+body.tv .stage .endst,.stage .endst{position:absolute;right:3.4vw;top:5vh;white-space:nowrap;z-index:6;font:900 min(2.5vw,4.4vh)/1 var(--disp);text-transform:uppercase;letter-spacing:.08em;color:#1f6b3a;background:#f3ead7;border:.5vh solid currentColor;border-radius:1vh;padding:1vh 1vw 1.2vh;box-shadow:inset 0 0 0 .25vh #f3ead7,inset 0 0 0 .5vh currentColor,0 1vh 3vh #0005;transform:rotate(-3deg)}
 .stage .endst.tu{color:#a3201c}
 @media (prefers-reduced-motion:no-preference){.stage .endst{animation:endstin .35s cubic-bezier(.2,1.5,.4,1)}}
 @keyframes endstin{0%{transform:rotate(-3deg) scale(1.5)}100%{transform:rotate(-3deg) scale(1)}}
@@ -6966,7 +6966,7 @@ ${Spot.html()}`)}
    const over=Date.now()-S.qEnd;
    if(over>=0&&hp.length&&over<10000+GRACE){const g=$('#got');const t=`Waiting for ${hp.length} more`;if(g&&g.textContent!==t){g.textContent=t;g.classList.add('hw')}}
    else if(over>=GRACE)this.reveal();
-   else if(all&&!S.allAt){S.allAt=Date.now();Sfx.play('allin',.6);if(!$('#endst'))$('.stage')?.insertAdjacentHTML('beforeend','<div class="endst" id="endst">All answers in</div>')}
+   else if(all&&!S.allAt){S.allAt=Date.now();Sfx.play('allin',.6);if(!$('#endst'))$('.stage')?.insertAdjacentHTML('beforeend','<div class="endst" id="endst">All answers in</div>');this.placeEnd()}
    else if(all&&Date.now()-S.allAt>3000)this.reveal();
   }
   document.body.classList.toggle('rpair-on',!!$('#modal .rpair'));
@@ -7242,6 +7242,11 @@ ${Spot.html()}`)}
   toast('Back to the question');Snd.whoosh();this.saveS();this.render();this.pub()},
  lastCall(){const S=this.S;S.lc=1;S.qEnd=Date.now()+5000;const r=$('.ring');if(r)r.style.setProperty('--dz','0ms');const b=$('.qhead .badges');if(b&&!b.querySelector('.lcall'))b.insertAdjacentHTML('afterbegin','<span class="lcall">Last call!</span>');this.fitQ();
   Snd.tone(988,.12,'square',.08);Snd.tone(784,.2,'square',.08,.14);this.saveS();this.pub()},
+ placeEnd(){const e=$('#endst'),st=e&&e.parentElement;if(!e||!st)return;const sr=st.getBoundingClientRect(),w=e.offsetWidth*1.06,h=e.offsetHeight*1.25;
+  const obs=[...st.querySelectorAll('*')].filter(x=>x!==e&&!x.children.length||/^(IMG|SVG|CANVAS|BUTTON)$/i.test(x.tagName)).map(x=>x.getBoundingClientRect()).filter(r=>r.width>2&&r.height>2&&r.width<sr.width*.98);
+  let best=null;for(let y=sr.top+4;y+h<=sr.bottom-4;y+=sr.height/40)for(let x=sr.right-w-4;x>=sr.left+4;x-=sr.width/40){
+   if(obs.some(r=>!(r.right<x||r.left>x+w||r.bottom<y||r.top>y+h)))continue;const d=(sr.right-w-x)+(y-sr.top)*1.5;if(!best||d<best.d)best={x,y,d}}
+  if(best){e.style.left=Math.round(best.x-sr.left+w*.03)+'px';e.style.top=Math.round(best.y-sr.top+h*.1)+'px';e.style.right='auto';e.style.margin='0';e.style.visibility='visible'}else e.style.visibility='hidden'},
  more(){const S=this.S;if(S.phase!=='question'||S.hold)return;S.qEnd+=10000;S.allAt=0;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');toast('+10 seconds');this.pub()},
  closeRemote(){const m=$('#modal');if(m&&m.querySelector('.rpair'))m.innerHTML='';document.body.classList.remove('rpair-on')},
  // ----- the big gamble, before the last question: play safe (right +1,000, wrong nothing) or risk it (right +N, wrong -N).
@@ -7693,7 +7698,7 @@ ${Spot.html()}`)}
   const ttlBk=this.ttlGo&&S.phase==='round'?($('.stage')||{}).outerHTML||'':'';
   const endst=S.phase==='reveal'&&Date.now()<(this.drumUntil||0)?`<div class="endst ${S.endW==='time'?'tu':''}" id="endst">${S.endW==='time'?"Time's up":'All answers in'}</div>`:S.phase==='question'&&S.allAt&&!S.hold?'<div class="endst" id="endst">All answers in</div>':'';
   $('#app').innerHTML=top+`<div class="stage ${turned?'turn':''} ph-${S.phase}">${body}${endst}</div>`+bar+`<div id="asks" class="asks" aria-live="assertive">${this.asksHtml()}</div><div id="modal">${keepModal}</div>`;
-    this.music();
+    this.music();if(endst){this.placeEnd();requestAnimationFrame(()=>this.placeEnd());setTimeout(()=>this.placeEnd(),350)}
   if(S.phase==='question'&&!S.hold)this.updGot();
   this.fitPhoto();this.fitQ();this.fitCast();this.fitNames();this.gsAfter();this.afterX();
   {const lp=this.lp||{};this.lampAfter(!!lp.drum,lp.right??-1,lp.n||0)}
