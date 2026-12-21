@@ -2901,6 +2901,8 @@ body.tv #app .fact.said .dykb{display:none}
 /* "Who is this?" with a photo and all nine names (family round baby photos): the names go two across, so the list,
    the answered count and the clock all clear the bottom of the card */
 body.tv #app .qwrap.photo.qt-who .tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1.4vh 1vw}
+.wrth{font-family:var(--body);font-weight:800;font-size:max(20px,min(2.3vw,4.1vh));color:var(--red);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center}
+.noans{font-family:var(--disp);font-style:italic;font-size:max(22px,min(3.4vw,6vh));color:var(--ink2);text-align:center;margin:0;align-self:center}
 /* 21 Dec (Lewis: so much blank space in the middle, where the reindeer sits). A small decorative emoji used to hold a whole row between the
    question and the answers. On the answer screens it is gone (it still shows under the question while Santa reads it), the clock keeps to the
    top row, and the answers take the free height, up to a cap, centred in it and clear of the host bar. */
@@ -5896,7 +5898,9 @@ const NAME_THAT_TUNE=[
  {clip:2,song:'Fairytale of New York',artist:'The Pogues feat. Kirsty MacColl'},
  {clip:3,song:'All I Want for Christmas Is You',artist:'Mariah Carey'},
  {clip:4,song:'I Wish It Could Be Christmas Everyday',artist:'Wizzard'},
- {clip:5,song:'Last Christmas',artist:'Wham!'}
+ {clip:5,song:'Last Christmas',artist:'Wham!'},
+ // practice quiz only (never in the real game)
+ {clip:9,song:'Rockin\' Around the Christmas Tree',artist:'Brenda Lee',reh:1}
 ];
 
 // Christmas cracker jokes, as {q, a}
@@ -6118,6 +6122,7 @@ const REHEARSAL=[
  {r:'Films and pictures',type:'mc',q:'What is in the picture?',demo:'robin',rv:'tiles',o:['A robin','A sparrow','A blackbird','A blue tit'],a:0,t:25,f:'Robins sing all winter, even at night under street lights.'},
  {r:'Films and pictures',type:'mc',q:'What is in the picture?',demo:'pudding',rv:'blur',o:['A Christmas pudding','A chocolate cake','A mince pie','A trifle'],a:0,t:25,f:'A proper Christmas pudding is traditionally made five weeks before Christmas, on Stir-up Sunday.'},
  {type:'game',g:'hilo',q:'Higher or lower',s:4},
+ {r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 9',o:['Brenda Lee','Connie Francis','Dolly Parton','Kylie Minogue'],a:0,t:30,f:'Rockin\' Around the Christmas Tree. Brenda Lee was only 13 when she recorded it in 1958.'},
  {r:'The family',type:'word',q:'What\'s the best Christmas biscuit?',e:'🍪',o:['Shortbread','Gingerbread','Chocolate fingers','Jammie Dodgers','Custard creams','Bourbons'],t:25},
  {r:'The family',type:'mc',q:'How many reindeer pull Santa\'s sleigh, counting Rudolph?',e:'🦌 🛷',o:['Nine','Eight','Seven','Twelve'],a:0,t:25,f:'Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen, and Rudolph makes nine.'}
 ];
@@ -6540,7 +6545,7 @@ const Host={
   Round.load().then(h=>h||Fam.get().then(p=>p&&Array.isArray(p.photos)&&p.photos.length?Round.probe():false)).then(()=>{if(!this.S&&$('.setup2')&&(Round.has()||Round.locked()))this.renderSetup()});goUrl('?host'+(P.has('dev')?'&dev':''));
   // rehearsal: a practice quiz in every format, so the host can test everything without seeing the real answers
   if(P.has('rehearsal'))ls.set('fq-reh',1); // a link with ?host&rehearsal always opens the rehearsal quiz
-  this.reh=!!ls.get('fq-reh',0);this.showQ=P.has('dev');
+  this.reh=!!ls.get('fq-reh',0);this.skipOp=!!ls.get('fq-skipop',0);this.startAt=0;this.showQ=P.has('dev');
   this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));
   this.set=Object.assign({teams:false,teamNames:TNAMES.slice(0,2),broker:0,sound:true,music:true,gold:true,slow:!navigator.webdriver||/[?&]slow\b/.test(location.search)},ls.get('fq-set',{}));this.set.teams=false;this.set.gold=false;
   if(!Array.isArray(this.set.roster))this.set.roster=JSON.parse(JSON.stringify(FAMILY));
@@ -6647,7 +6652,7 @@ const Host={
     <ul class="chk">${[[own?2:1,'qs',this.reh?'Practice questions loaded':own?'Your own saved questions loaded (not the built-in set)':'Real questions loaded'],[Fam.has()?1:0,'photos',Fam.has()?'Family photos on':'Family photos locked: type the password'],...(this.reh?[]:Round.has()?[[1,'photos',Round.title()+': '+Round.main().length+' questions'+(Round.from()?', from '+Round.from()+' people':'')]]:Fam.has()&&Round.locked()?[[0,'photos',Round.title()+' round locked: type the password']]:[]),[Spot.on?1:0,'music',Spot.on?'Spotify connected':'Spotify not connected: built-in music instead'],[Clips.line()[0],'music',Clips.line()[1],1],[2,'players',st.roster.length+' players: check the names'],[2,'game',(st.teams?st.teamNames.length+' teams':'No teams')+(st.gold?', golden bauble on':'')]].map(([ok,k,t,sv])=>`<li class="${ok===1?'ok':ok===0?'warn':'info'}"${sv?' data-sv':''}><button class="lnk" data-a="sec" data-k="${k}">${t}</button></li>`).join('')}</ul>
     ${this.famGate&&(!Fam.has()||Round.locked())?`<div class="famgate"><b>${Fam.has()?`The ${esc(Round.title())} round is still locked.`:'The family photos are still locked.'}</b><p class="note">Type the family password once and this computer remembers it for good.</p><div class="row"><input id="famPw2" type="password" autocomplete="off" placeholder="Family password"><button class="btn red" data-a="famOn" ${Fam.busy?'disabled':''}>${Fam.busy?'Unlocking...':'Unlock and open the room'}</button></div>${Fam.err?`<p class="note warn">${esc(Fam.err)}</p>`:''}<button class="lnk" data-a="openNoFam">${Fam.has()?'Open without it':'Open without photos'}</button></div>`:`<button class="btn red big" data-a="open">Open the room</button>`}
     <p class="hnote">Put this screen on the TV, then everyone scans the code. <button class="lnk" data-a="howto">How it works</button></p>
-    <p class="hreh">${this.reh?'<b>Rehearsal is on.</b> Your real quiz is safe and hidden. <button class="lnk" data-a="reh">Back to the real quiz</button>':'Just testing? <button class="lnk" data-a="reh">Use the rehearsal quiz</button> so you never see the real answers.'}</p>
+    <p class="hreh">${this.reh?'<b>Rehearsal is on.</b> Your real quiz is safe and hidden. <button class="lnk" data-a="reh">Back to the real quiz</button>':'Just testing? <button class="lnk" data-a="reh">Use the rehearsal quiz</button> so you never see the real answers.'}</p>${this.reh?`<p class="hreh">Testing shortcuts (rehearsal only): Santa's opening is <b>${this.skipOp?'skipped':'played'}</b>. <button class="lnk" data-a="skipop">${this.skipOp?'Play it':'Skip it'}</button> &nbsp; Start at <b>${(()=>{const r=this.rdStarts(),i=this.startAt||0;return i?'round '+(i+1)+': '+esc(this.quiz[r[i]].r||''):'the beginning'})()}</b>. <button class="lnk" data-a="startat">Change</button></p>`:''}
    </section>
    <div class="secs">
     ${sec('players','Players',st.roster.map(r=>r.n).filter(Boolean).join(', '),`<div class="fam">    <p class="note">Phones show these as big buttons, so nobody has to type. Tap Extra help for anyone who would like it: 10 extra seconds and a 50:50 each round. It never shows on the TV. You can also switch it on or off in More, then Players.</p>
@@ -6668,7 +6673,7 @@ ${Spot.html()}`)}
 <h3>Sudden death</h3>    <p class="note">If two people tie for first, they face off with no typing: a blind stopwatch. Each presses the big button on their phone when they think ${TB_S} seconds have passed, with no clock to see. Closest wins. Phones time it themselves, so a slow connection makes no difference.</p>
 `)}
     ${sec('qs','Questions',this.reh?'Practice questions':'Hidden, so you are not spoiled',`<div class="row" style="justify-content:space-between;align-items:center"><p class="note">Tip: add your own family questions. "Family vote" questions use everyone's names as the answers automatically.</p><div class="row"><button class="btn ghost sm" data-a="new">Add question</button><button class="btn ghost sm" data-a="io">Save / load</button><button class="btn ghost sm" data-a="reset">Reset to sample</button></div></div>${!this.reh&&!this.showQ?`<div class="qhide"><p class="muted">The questions are hidden so you don't spoil the answers for yourself.</p><button class="btn ghost sm" data-a="showq">Show the questions (spoilers)</button></div>`:`<div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}${!this.reh&&Round.has()?`<div class="rhead">${esc(Round.title())} <span class="tag g">Sealed</span></div><div class="qrow sealq"><span class="n" aria-hidden="true"></span><span class="t">${Round.main().length} sealed questions${Round.from()?` from ${Round.from()} people`:''}, added just before the final</span><span class="tag">Sealed</span></div>`:''}</div>`}${this.reh||this.showQ?`<div class="cues"><h3>Name that tune cue sheet</h3>    <p class="note">For your eyes only: queue these up on your phone or speaker. The TV just says "Host: play clip 1" and so on. This list is also on your remote, never on the TV.</p>
-    <ol class="tl">${NAME_THAT_TUNE.map(t=>`<li><b>Clip ${t.clip}</b><span>${esc(t.song)}<small>${esc(t.artist)}</small></span></li>`).join('')}</ol>
+    <ol class="tl">${NAME_THAT_TUNE.filter(t=>!!t.reh===!!this.reh).map(t=>`<li><b>Clip ${t.clip}</b><span>${esc(t.song)}<small>${esc(t.artist)}</small></span></li>`).join('')}</ol>
 </div>`:''}`)}
     ${sec('adv','Connection','Only if phones cannot connect',`    
      <label for="sBroker">Connection server</label>
@@ -7081,7 +7086,7 @@ ${Spot.html()}`)}
    const q=this.curQ(),rem=Math.max(0,S.qEnd-Date.now()),cap=S.xtQ===S.qi&&q&&q.t?q.t*1000:1e12,sec=Math.ceil(Math.min(rem,cap)/1000);
    const n=$('#rnum');if(n&&n.textContent!=String(sec)){n.textContent=sec;if(sec<=5&&sec>0)Snd.tick()}
    Mus.fast=rem<=5000;
-   const c=$('#rarc');if(c)c.style.strokeDashoffset=String(283*(1-Math.min(1,rem/Math.min(cap,S.qEnd-S.qStart))));
+   const c=$('#rarc');if(c)c.style.strokeDashoffset=String(283*(1-Math.min(1,rem/Math.min(cap,S.qEnd-S.qStart))));const wr=$('#wrth');if(wr&&!S.allAt){const wv='Worth '+(Math.round((200+800*Math.max(0,Math.min(1,rem/Math.max(1,Math.min(cap,S.qEnd-S.qStart)))))/10)*10).toLocaleString('en-GB');if(wr.textContent!==wv)wr.textContent=wv}
    const act=this.active();const all=act.length>0&&act.every(([id])=>S.ans[id]);
    // last call: once 80% of the room has answered, whoever is left gets 5 more seconds (helpers still get their extra 10)
    if(false&&!all&&!S.lc&&act.length>=2&&act.filter(([id])=>S.ans[id]).length>=.8*act.length&&rem>5500)this.lastCall();
@@ -7148,7 +7153,7 @@ ${Spot.html()}`)}
    if(q.type==='word'&&Array.isArray(q.a))st.q.k=1;if(q.type==='who'&&S.phase!=='round'){st.q.av=(S.who||[]).map(w=>w.av);st.q.mm=(S.who||[]).map(w=>okM(w.m)?w.m:-1);if(S.whoAns>=0)st.q.k=1}if(q.img)st.q.pic=1}
   if(S.phase==='round'&&q)st.rp=this.rprev(S.qi).map(x=>[x.c,x.n,x.t]);
   if(S.phase==='question'&&S.hold){st.hold=1;if(S.hold===2)st.rd=1;st.rem=q.t*1000;st.got=[]}
-  else if(S.phase==='question'){st.rem=Math.max(0,S.qEnd-Date.now());st.got=Object.keys(S.ans);if(S.lc)st.lc=1}
+  else if(S.phase==='question'){st.rem=Math.max(0,S.qEnd-Date.now());if(S.xtQ===S.qi)st.xt=1;st.got=Object.keys(S.ans);if(S.lc)st.lc=1}
   if(['reveal','bets','board','final'].includes(S.phase)){st.res={};for(const[id,p]of Object.entries(S.players))if(p.last&&p.last.qi===S.qi){st.res[id]={p:p.last.pts,ok:p.last.ok,st:p.streak,...(p.last.cl?{cl:1}:{}),...(S.ans&&S.ans[id]?{a:1,i:S.ans[id].a}:{})};if(p.last.w!=null){st.res[id].w=p.last.w;st.res[id].m=p.last.m}}}
   if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fpub??S.fstep;st.fstep=k;st.fn=n;const pls=S.fr.map((_,i)=>this.place(i));st.fr=S.fr.map((id,i)=>i>=n-k?[id,pls[i],pls.filter(x=>x===pls[i]).length>1?1:0]:null).filter(Boolean)}
   if(S.phase==='wager'){st.bet=Object.keys(S.bets||{});st.gam=S.gam||0;st.wr=q?q.r:''}
@@ -7171,6 +7176,8 @@ ${Spot.html()}`)}
  },
  topScore(){return Math.max(0,...Object.values(this.S.players).map(p=>p.score))},
  // level on points: whoever took less time over their right answers is placed higher (never shown, only used to order second and below)
+ // where each round begins in the quiz (for the rehearsal's Start at round)
+ rdStarts(){const o=[];let prev=null;(this.quiz||[]).forEach((q,i)=>{if(this.isQ(q)&&q.r!==prev){o.push(i);prev=q.r}});return o},
  rankList(){return Object.entries(this.S.players).sort((a,b)=>b[1].score-a[1].score||(a[1].tb||0)-(b[1].tb||0)||a[1].name.localeCompare(b[1].name))},
  // the player behind a "Who's this?" name (a roster name someone has claimed, or a guest), for their team ring
  whoP(w){const S=this.S;if(!w)return null;return w.id?S.players[w.id]:Object.values(S.players).find(p=>p.ri===w.ri)||null},
@@ -7217,7 +7224,7 @@ ${Spot.html()}`)}
   if(S.brk){this.brkSet(0);return}
   if(S.phase==='lobby'&&!Object.keys(S.players).length){toast('Wait for someone to join first');return}
   this.autoTeams();
-  if(S.phase==='lobby'){S.log={};S.cred=0;S.brk=0;S.tbeat=0;S.ftm=0;S.tlead=null;S.qi=-1;S.lastR=null;S.leader=null;S.bn=0;S.lp=[];S.hu={};S.lastLine=null;for(const p of Object.values(S.players)){p.score=0;p.tb=0;p.streak=0;p.last=null}S.ps={};S.prev={};S.gold=this.pickGold();this.ttlGo=FX.rm?0:Date.now();this.go();return}
+  if(S.phase==='lobby'){S.log={};S.cred=0;S.brk=0;S.tbeat=0;S.ftm=0;S.tlead=null;S.qi=-1;S.lastR=null;S.leader=null;S.bn=0;S.lp=[];S.hu={};S.lastLine=null;for(const p of Object.values(S.players)){p.score=0;p.tb=0;p.streak=0;p.last=null}S.ps={};S.prev={};S.gold=this.pickGold();this.ttlGo=FX.rm?0:Date.now();if(this.reh&&this.startAt>0){const i=this.rdStarts()[this.startAt];if(i>0){S.qi=i-1;S.opn=1}}this.go();return}
   if(S.phase==='round'){if(this.curQ().w)this.wagerStart();else this.startQ();return}
   if(S.phase==='wager'){this.startQ();return}
   if(S.phase==='question'){if(S.hold)this.startClock();else this.reveal();return}
@@ -7417,7 +7424,7 @@ ${Spot.html()}`)}
   const right=q.type==='who'?S.whoAns:q.a;
   if(q.type==='mc'||q.type==='tf'||(q.type==='who'&&S.whoAns>=0)){
    for(const[id,x]of ents){const p=S.players[id];if(!p)continue;
-    if(x.a===right){p.streak++;const pts=1000;p.score+=pts;p.tb=(p.tb||0)+(+x.ms||0);p.last={qi:S.qi,pts,ok:true}}
+    if(x.a===right){p.streak++;const span=Math.max(1,(S.qEnd-S.qStart)||q.t*1000),pts=rk?Math.round((200+800*Math.max(0,Math.min(1,(span-(+x.ms||0))/(S.xtQ===S.qi?q.t*1000:span))))/10)*10:1000;p.score+=pts;p.tb=(p.tb||0)+(+x.ms||0);p.last={qi:S.qi,pts,ok:true}}
     else p.streak=0}
    for(const[id,p]of Object.entries(S.players))if(!S.ans[id])p.streak=0;
   }else if(q.type==='word'){
@@ -7565,7 +7572,9 @@ ${Spot.html()}`)}
   if(a==='imgdel'){delete this.draft.img;$('#eImgP').innerHTML='';b.remove();return}
   if(a==='sec'){this.sec=b.dataset.k;this.renderSetup();const d=document.querySelector(`.sec[data-sec="${this.sec}"]`);if(d)d.scrollIntoView({block:'start',behavior:'smooth'});return}
   if(a==='showq'){this.showQ=true;this.renderSetup();return}
-  if(a==='reh'){this.reh=!this.reh;ls.set('fq-reh',this.reh?1:0);ls.del('fq-host');this.resumeOffer=null;this.showQ=P.has('dev');this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));toast(this.reh?'Rehearsal quiz on':'Real quiz back');this.renderSetup();return}
+  if(a==='skipop'){this.skipOp=!this.skipOp;ls.set('fq-skipop',this.skipOp?1:0);this.renderSetup();return}
+  if(a==='startat'){this.startAt=((this.startAt||0)+1)%Math.max(1,this.rdStarts().length);this.renderSetup();return}
+  if(a==='reh'){this.startAt=0;this.reh=!this.reh;ls.set('fq-reh',this.reh?1:0);ls.del('fq-host');this.resumeOffer=null;this.showQ=P.has('dev');this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));toast(this.reh?'Rehearsal quiz on':'Real quiz back');this.renderSetup();return}
   if(a==='reset'){if(b.dataset.sure){this.quiz=JSON.parse(JSON.stringify(SAMPLE));this.saveQuiz();this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to replace all';}return}
   if(a==='rmc'){const r=this.set.roster[+b.dataset.i];if(!r)return;const used=new Set(this.set.roster.filter(x=>x!==r).map(x=>x.m));let k=okM(r.m)?r.m:-1;for(let j=0;j<MASCOTS.length;j++){k=(k+1)%MASCOTS.length;if(!used.has(k))break}r.m=k;b.innerHTML=face(r.n||'?',k);b.title=MASCOTS[k].n;this.saveSet();return}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
@@ -7726,7 +7735,7 @@ ${Spot.html()}`)}
     if(!rv)mid=`${q.e?`<div class="emo sm">${esc(q.e)}</div>`:''}${rd?'':`<div class="emo typ">${Array.isArray(q.a)?'Tap the right answer on your phone':'Tap what you think most of the family will pick'}</div>`}`;
     // the word cloud: every answer, sized by how many picked it (a word nobody picked stays small and pale)
     else{const cl=S.cloud||[],mx=Math.max(1,...cl.map(x=>x.c)),n=cl.length,arr=[];cl.forEach((x,i)=>{i%2?arr.unshift([x,i]):arr.push([x,i])});
-     mid=cl.some(x=>x.c)?`<div class="cloud">${arr.map(([x,i])=>`<button class="cw ${x.top||x.ok?'top':''} ${x.ok?'yes':''} ${x.c?'':'z'}" data-a="ww" data-k="${esc(x.k)}" style="--f:${(.6+1.7*(x.c/mx)).toFixed(2)};--d:${((n-1-i)*.1+.2).toFixed(2)}s">${esc(x.w)}${x.c?`<sup>${x.c}</sup>`:''}</button>`).join('')}</div><div class="wwho" id="wwho">${Array.isArray(q.a)?`Right answer${q.a.length>1?'s':''}: ${esc(andList(q.a))}`:(S.wtop||[]).length?`Top pick: ${esc(andList(S.wtop.map(i=>q.o[i])))}`:'No two picked the same'}</div>`:'<p class="muted">No answers this time</p>'}
+     mid=cl.some(x=>x.c)?`<div class="cloud">${arr.map(([x,i])=>`<button class="cw ${x.top||x.ok?'top':''} ${x.ok?'yes':''} ${x.c?'':'z'}" data-a="ww" data-k="${esc(x.k)}" style="--f:${(.6+1.7*(x.c/mx)).toFixed(2)};--d:${((n-1-i)*.1+.2).toFixed(2)}s">${esc(x.w)}${x.c?`<sup>${x.c}</sup>`:''}</button>`).join('')}</div><div class="wwho" id="wwho">${Array.isArray(q.a)?`Right answer${q.a.length>1?'s':''}: ${esc(andList(q.a))}`:(S.wtop||[]).length?`Top pick: ${esc(andList(S.wtop.map(i=>q.o[i])))}`:'No two picked the same'}</div>`:'<p class="noans">No answers this time</p>'}
    }
    const wa=S.who&&S.whoAns>=0?S.who[S.whoAns]:null;
    const whoTxt=rv&&q.type==='who'?(wa?`<div class="its"><span class="sav">${face(wa.n,wa.m,'',this.tc(this.whoP(wa)))}</span><span>It's ${esc(wa.n)}!</span></div>`:`<div class="fact">${S.whoWin&&S.whoWin.length?'The family has spoken: '+esc(andList(S.whoWin.map(i=>S.who[i].n))):'Nobody voted'}</div>`):'';
@@ -7737,7 +7746,7 @@ ${Spot.html()}`)}
    // while he tells it. With no voice (sound off, clip missing) the answer and the fact are written out as before.
    const factH=!rv?'':S.dyv?`<div class="fact said">${q.f?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>`:''}</div>`
     :(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
-   const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}`;
+   const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
    const hold=!rv&&S.hold===1?`<div class="hold"><b>Listen...</b><span>The clock starts in a moment</span></div>`:'';
    const bdg=`<div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">The final question</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${S.goldHit&&S.gold===S.qi?`<span class="golden gbadge">${BAUBLE}Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}</div>`;
@@ -7921,7 +7930,7 @@ const Player={
   const mp=(m.pl||[]).find(p=>p.id===this.id),hx=mp&&mp.h?10000:0;
   // while the host holds the clock ("Waiting for the music") nobody's time runs
   // (a copy heard again after a redial is not news: its time left is old, so the countdown keeps going as it was)
-  if(m.ph==='question'&&(fresh||prevQ!==m.qi||prevPh!=='question')){const dl=m.hold?Date.now()+864e5:Date.now()+(+m.rem||0)+hx;if(m.hold||prevHold||prevQ!==m.qi||prevPh!=='question'||hx!==this.hx||Math.abs(dl-this.deadline)>1500)this.deadline=dl}
+  if(m.ph==='question'&&(fresh||prevQ!==m.qi||prevPh!=='question')){const dl=m.hold?Date.now()+864e5:Date.now()+(+m.rem||0)+hx;if(m.hold||prevHold||prevQ!==m.qi||prevPh!=='question'||hx!==this.hx||Math.abs(dl-this.deadline)>(m.xt?300:1500))this.deadline=dl}
   this.hx=hx;
   // a party game (or the sudden death) has started: this phone's own Go! is a few seconds from when it hears about it, on its own clock.
   // Set once per game: later messages never move it, so a slow or bumpy connection cannot change anyone's time.
@@ -8028,10 +8037,10 @@ const Player={
  },
  // the countdown bar; at 0 the screen swaps to "Time's up"
  // the countdown: a thick bar and the seconds as a big number; a gentle buzz at 5 seconds where the phone can
- tbarHtml(){const left=Math.max(0,this.deadline-Date.now()),sec=Math.ceil(left/1000);return`<div class="tline"><div class="tbar" aria-hidden="true"><i id="tb" style="--dz:${Math.round(left-5000)}ms"></i></div><span class="tsec ${sec<=5?'low':''}" id="tsec" role="timer" aria-label="${this.secLabel(sec)}">${sec}</span></div>`},
+ tbarHtml(){const left=Math.max(0,this.deadline-Date.now()),sec=Math.ceil(Math.min(left,this.st&&this.st.xt&&this.tT?this.tT:1e12)/1000);return`<div class="tline"><div class="tbar" aria-hidden="true"><i id="tb" style="--dz:${Math.round(left-5000)}ms"></i></div><span class="tsec ${sec<=5?'low':''}" id="tsec" role="timer" aria-label="${this.secLabel(sec)}">${sec}</span></div>`},
  secLabel(sec){return sec<=5?'Less than 5 seconds left':(Math.ceil(sec/5)*5)+' seconds left'},
  tickBar(T){const left=this.deadline-Date.now();if(left<=0){this.render();return}const el=$('#tb');if(el)el.style.transform=`scaleX(${Math.min(1,Math.max(0,left/T))})`;
-  const n=$('#tsec'),sec=Math.ceil(left/1000);if(n&&n.textContent!==String(sec)){n.textContent=sec;n.classList.toggle('low',sec<=5);const lb=this.secLabel(sec);if(n.getAttribute('aria-label')!==lb)n.setAttribute('aria-label',lb)}
+  this.tT=T;const n=$('#tsec'),sec=Math.ceil(Math.min(left,this.st&&this.st.xt?T:1e12)/1000);if(n&&n.textContent!==String(sec)){n.textContent=sec;n.classList.toggle('low',sec<=5);const lb=this.secLabel(sec);if(n.getAttribute('aria-label')!==lb)n.setAttribute('aria-label',lb)}
   const vk=this.st.ph+this.st.qi;if(sec<=5&&left>4000&&this.buzz5!==vk){this.buzz5=vk;if(navigator.vibrate)try{navigator.vibrate([60,80,60])}catch(e){}}},
  late(){const st=this.st;return !!st&&st.ph==='question'&&Date.now()>=this.deadline},
  // hold your nerve: press and hold, let go at the target. Timed on this phone from the press to the release.
@@ -8784,9 +8793,9 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     // (Lewis, 20 Dec) nobody is rushed out of an explanation: he asks whether everyone followed, then a visible 8 second
     // countdown runs before the first question. Hold stops it; Say that again repeats the explanation and the countdown starts afresh.
     const wait=()=>{this.last=[rdc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
-    if(!this.tell([this.pool('rdq',3)],wait))wait()},intro=()=>this.tell(first?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
+    if(!this.tell([this.pool('rdq',3)],wait))wait()},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
-   if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
+   if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
    // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
    const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
@@ -9461,7 +9470,7 @@ const Remote={
     <div class="card tunes"><button class="btn ghost sm" data-a="pls" style="width:100%">${this.pls?'Hide players':`Players (${(st.pl||[]).length})`}</button>
     ${this.pls?`<div class="rpl">${(st.pl||[]).map(p=>`<div><span>${okT(p.tm)?`<i class="tsw" style="background:${TCOL[p.tm]}"></i>`:''}${esc(p.n)}${Array.isArray(st.off)?(st.off.includes(p.id)?' <i class="roff">Phone off</i>':' <i class="ron">Online</i>'):''}</span><b>${fmt(+p.s||0)}</b><button class="btn ghost sm" data-a="kx" data-v="${esc(p.id)}">${this.kx===p.id?'Tap again to remove':'Remove'}</button></div>`).join('')}</div>`:''}</div>
     <div class="card tunes"><button class="btn ghost sm" data-a="tunes" style="width:100%">${this.tunes?'Hide':'Show'} the Name that tune cue sheet</button>
-    ${this.tunes?`<ol>${NAME_THAT_TUNE.map(t=>`<li class="${t.clip===cur?'on':''}"><b>Clip ${t.clip}</b><span>${esc(t.song)} <span class="muted">${esc(t.artist)}</span></span></li>`).join('')}</ol><p class="note">Only on this phone, never on the TV.</p>`:''}</div>
+    ${this.tunes?`<ol>${NAME_THAT_TUNE.filter(t=>!!t.reh===(cur===9)).map(t=>`<li class="${t.clip===cur?'on':''}"><b>Clip ${t.clip}</b><span>${esc(t.song)} <span class="muted">${esc(t.artist)}</span></span></li>`).join('')}</ol><p class="note">Only on this phone, never on the TV.</p>`:''}</div>
     <div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="ease">${st.eo?'Santa: teasing off':'Santa: ease off the teasing'}</button></div><div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="snd">Sound ${st.so===0?'off':'on'}</button>${'mu' in st?`<button class="btn ghost sm" data-a="cmd" data-c="mus">Music ${st.mu?'on':'off'}</button>`:''}</div>${st.mu||st.sk?`<div class="rrow"><button class="btn ghost sm" data-a="cmd" data-c="mpause">${st.mp?'Play the music':'Pause the music'}</button>${st.sk?'<button class="btn ghost sm" data-a="cmd" data-c="mskip">Next song</button>':''}</div>`:''}`;
   }
   $('#app').innerHTML=`<div class="ph remote"><div class="hd"><span>Host remote</span><span>Room <b>${esc(urlRoom)}</b>${this.conn?'':' <i>offline</i>'}</span></div>${body}<p class="note">If buttons do nothing, scan the remote code on the TV again.</p></div>`;
