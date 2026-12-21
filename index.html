@@ -8664,7 +8664,7 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
   if(key===this.key)return;const was=this.key.split('|')[0];this.key=key;this.againCb=null;if(S.brk)return;
   const P=id=>S.players[id],q=H.quiz[S.qi];
   if(S.phase!=='reveal')this.autoStop();
-  clearInterval(this.lobT);if(S.phase==='lobby'){let n=0;this.lobT=setInterval(()=>{const T=H.S;if(T!==S||S.phase!=='lobby'){clearInterval(this.lobT);return}if(this.cur||S.brk)return;
+  clearInterval(this.lobT);if(S.phase==='lobby'){let n=0;this.lobT=setInterval(()=>{const T=H.S;if(T!==S||S.phase!=='lobby'){clearInterval(this.lobT);return}if(this.cur||S.brk||(this.hq&&this.hq.length))return;
     const here=Object.keys(S.players).length,all=here>0&&!H.waiting();
     if(all){if(!this.used['lob-all']&&this.has('lob-all')){this.used['lob-all']=1;this.say(['lob-all'])}return}
     ++n;if(n===1||(n>1&&(n-1)%6===0&&n<=85)){const c=(n-1)/6,id=c%2===0?'lob-2':['lob-3','lob-1','lob-4'][((c-1)/2)%3];if(this.has(id))this.say([id])}},5000)}
@@ -8729,7 +8729,15 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
   const go=()=>{Santa.busy=0;if(this.S===S&&S.gm===G&&G.sub==='v'&&G.ann===G.k+1)flip0(G)};
   if(Santa.fast()||!Santa.tell([Santa.pool('hlturn',4)],go))go()}}
 // lobby: a hello by name as each person joins (one at a time, never over himself)
-Santa.hello=function(p){if(this.cur||!p)return;const id='hi-'+this.nm(p);if(this.has(id)&&!this.used[id]){this.used[id]=1;this.say([this.v(id)])}};
+// (Lewis, 21 Dec: sometimes he said hello, sometimes not.) A greeting used to be dropped if he was speaking when the person joined, and
+// was only ever said once per page load. Now greetings queue up and he says each one when he is free, once per person per room.
+Santa.hello=function(p){if(!p)return;const id='hi-'+this.nm(p);if(!this.has(id))return;const S=Host.S,k=(S&&S.hid||'')+'|'+id;this.hq=this.hq||[];
+ if(this.used[k]||this.hq.includes(id))return;this.used[k]=1;this.hq.push(id);this.helloGo()};
+Santa.helloGo=function(){clearTimeout(this.hqT);const S=Host.S;if(!this.hq||!this.hq.length)return;if(!S||S.phase!=='lobby'){this.hq=[];return}
+ if(this.cur||S.brk||!Snd.on){this.hqT=setTimeout(()=>this.helloGo(),300);return}
+ const id=this.hq.shift();this.say([this.v(id)],()=>{this.hqT=setTimeout(()=>this.helloGo(),450)});
+ // if this greeting is itself stopped (the quiz starts), the queue is simply dropped by the phase check above
+ if(this.hq.length)this.hqT=setTimeout(()=>this.helloGo(),300)};
 // ---------- Santa reacts: a ledger of every player, and a line picker with kindness rules (reactive engine, 20 Dec) ----------
 // Loaded after santahost.js. It replaces Santa.react (the words after an answer), Santa.clock (the hurry-up), the scoreboard
 // commentary, and adds the "all in" line. Every line is optional: a clip that was not recorded is simply never picked.
