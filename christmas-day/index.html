@@ -6992,7 +6992,7 @@ ${Spot.html()}`)}
    const over=Date.now()-S.qEnd;
    if(over>=0&&hp.length&&over<10000+GRACE){const g=$('#got');const t=`Waiting for ${hp.length} more`;if(g&&g.textContent!==t){g.textContent=t;g.classList.add('hw')}}
    else if(over>=GRACE)this.reveal();
-   else if(all&&!S.allAt){S.allAt=Date.now();Sfx.play('allin',.6);if(!$('#endst'))$('.stage')?.insertAdjacentHTML('beforeend','<div class="endst" id="endst">All answers in</div>');this.placeEnd()}
+   else if(all&&!S.allAt){S.allAt=Date.now();Sfx.play('allin',.6);if(!$('#endst'))$('.stage')?.insertAdjacentHTML('beforeend','<div class="endst" id="endst">All answers in</div>');this.placeEnd();this.pub()}
    else if(all&&Date.now()-S.allAt>3000)this.reveal();
   }
   document.body.classList.toggle('rpair-on',!!$('#modal .rpair'));
@@ -7042,7 +7042,7 @@ ${Spot.html()}`)}
  pub(){clearTimeout(this.pubT);this.pubT=setTimeout(()=>this.pubNow(),120)},
  pubNow(){
   const S=this.S;if(!this.cli||!S)return;
-  const st={v:2,hid:S.hid,seq:++S.seq,nl:this.nl||'',so:Snd.on?1:0,...(Santa.ease?{eo:1}:{}),mu:this.set.music?1:0,...(this.mpaused?{mp:1}:{}),...(Spot.on?{sk:1}:{}),ph:S.phase,qi:S.qi,N:this.quiz.length,teams:S.teams,pl:Object.entries(S.players).map(([id,p])=>({id,n:p.name,av:p.av,m:p.m,tm:this.okT(p.team)?p.team:null,s:p.score,...(p.tfix?{tf:1}:{}),...(p.help?{h:1}:{}),...(p.hat?{hat:1}:{})}))};
+  const st={v:2,hid:S.hid,seq:++S.seq,nl:this.nl||'',so:Snd.on?1:0,...(Santa.ease?{eo:1}:{}),mu:this.set.music?1:0,...(this.mpaused?{mp:1}:{}),...(Spot.on?{sk:1}:{}),ph:S.phase,qi:S.qi,...(S.phase==='question'&&S.allAt&&!S.hold?{ai:1}:{}),...(S.phase==='reveal'&&S.endW==='all'?{ew:1}:{}),N:this.quiz.length,teams:S.teams,pl:Object.entries(S.players).map(([id,p])=>({id,n:p.name,av:p.av,m:p.m,tm:this.okT(p.team)?p.team:null,s:p.score,...(p.tfix?{tf:1}:{}),...(p.help?{h:1}:{}),...(p.hat?{hat:1}:{})}))};
   const now=Date.now();st.ros=S.ros.map((r,i)=>{const e=Object.entries(S.players).find(([,p])=>p.ri===i),h=e&&e[1];return{n:r.n,av:h?h.av:r.av,m:h&&okM(h.m)?h.m:r.m,c:h&&now-h.seen<30000?1:0,...(h&&h.own&&h.own!==e[0]?{o:h.own}:{})}});
   const asks=(S.asks||[]).filter(a=>now-a.at<120000);if(asks.length)st.ask=asks.map(a=>({id:a.id,n:a.n}));
   const den=Object.entries(S.den||{}).filter(([,d])=>now-d.at<60000).map(([id])=>id);if(den.length)st.den=den;
@@ -7602,7 +7602,7 @@ ${Spot.html()}`)}
    const stampT=q.type==='who'&&S.whoAns<0?'Top pick':'Correct';
    const drum=rv&&Date.now()<(this.drumUntil||0);
    if(rv&&opts&&!isNum&&q.type!=='word'){const rr=opts.map((_,i)=>i).filter(isRight);this.lp={drum,right:rr.length===1?rr[0]:-1,n:opts.length}}
-   const tiles=opts&&!rd&&!(isNum&&rv)?`<div class="tiles ${rv?(drum?'drum':'reveal'):S.hold===2?'anim said':'anim'} ${opts.length>4&&!isNum?'many':''} ${opts.length>6?'w8':''} ${q.type==='who'?'who':''} ${isNum?'nl':''}" style="--n:${opts.length}">${opts.map((o,i)=>`<div class="tile c${i%8} ${rv?(isRight(i)?'yes':near(i)?'no close':'no'):''}" style="--i:${i}${!rv&&S.hold===2&&S.ot&&S.ot[i]!=null?`;animation-delay:${(S.ot[i]-(performance.now()-S.otAt)/1000-.12).toFixed(2)}s`:''}">${q.type==='who'?`<span class="k av">${face(o,(S.who[i]||{}).m,'',this.tc(this.whoP(S.who[i])))}</span>`:`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span>`}<span class="tx">${esc(o)}</span>${rv?`${pk[i].length?`<span class="pk">${pk[i].slice(0,4).map(p=>this.pf(p)).join('')}${pk[i].length>4?`<i>+${pk[i].length-4}</i>`:''}</span>`:''}<span class="cnt">${cnt[i]}</span>${isRight(i)?`<span class="ok">${stampT}</span>`:near(i)?'<span class="ok cl">Close</span>':''}<span class="bar2" style="transform:scaleX(${cnt[i]/tot})"></span>`:''}</div>`).join('')}</div>`:'';
+   const tiles=opts&&!rd&&!(isNum&&rv)?`<div class="tiles ${rv?(drum?'drum':'reveal'):S.hold===2?'anim said':S.rdA?'':'anim'} ${opts.length>4&&!isNum?'many':''} ${opts.length>6?'w8':''} ${q.type==='who'?'who':''} ${isNum?'nl':''}" style="--n:${opts.length}">${opts.map((o,i)=>`<div class="tile c${i%8} ${rv?(isRight(i)?'yes':near(i)?'no close':'no'):''}" style="--i:${i}${!rv&&S.hold===2&&S.ot&&S.ot[i]!=null?`;animation-delay:${(S.ot[i]-(performance.now()-S.otAt)/1000-.12).toFixed(2)}s`:''}">${q.type==='who'?`<span class="k av">${face(o,(S.who[i]||{}).m,'',this.tc(this.whoP(S.who[i])))}</span>`:`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span>`}<span class="tx">${esc(o)}</span>${rv?`${pk[i].length?`<span class="pk">${pk[i].slice(0,4).map(p=>this.pf(p)).join('')}${pk[i].length>4?`<i>+${pk[i].length-4}</i>`:''}</span>`:''}<span class="cnt">${cnt[i]}</span>${isRight(i)?`<span class="ok">${stampT}</span>`:near(i)?'<span class="ok cl">Close</span>':''}<span class="bar2" style="transform:scaleX(${cnt[i]/tot})"></span>`:''}</div>`).join('')}</div>`:'';
    let mid='';
    // any picture with answer tiles: picture on the left, answers on the right, so every answer fits above the bar
    const photo=!!(q.img&&opts);
@@ -8070,10 +8070,10 @@ const Player={
       :`${q.type==='num'?'<p class="pich">Pick the closest</p>':q.type==='word'&&!q.k?'<p class="pich">Pick what most of the family will pick</p>':''}${this.optsHtml(q,cut,can5050)}`;
      // the question is clamped to a few lines (the TV has it in full; tap it to read the rest); the emoji clue is on the TV only
      const live=FX.once(urlRoom+'live'+st.qi);if(live&&navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}
-     b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?'Got it. Look at the TV':'Tap your answer'}</p><h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}${mine!=null?'<p class="pchg">Tap another to change</p>':''}</div>`;qm=true;
+     b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?(st.ai?'All answers in. Look at the TV':'Got it. Look at the TV'):'Tap your answer'}</p><h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}${mine!=null&&!st.ai?'<p class="pchg">Tap another to change</p>':''}</div>`;qm=true;
      const T=q.t*1000+(helper?10000:0);this.timer=setInterval(()=>this.tickBar(T),200);
     }
-   }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){b=`<div class="center drumw"><div><p class="kicker">Time's up</p><h1>And the answer is...</h1><p class="muted">Watch the TV</p></div></div>`
+   }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){b=`<div class="center drumw"><div><p class="kicker">${st.ew?'All answers in':"Time's up"}</p><h1>And the answer is...</h1><p class="muted">Watch the TV</p></div></div>`
    }else if(st.ph==='reveal'||st.ph==='board'||st.ph==='bets'){
     const ok=res&&res.ok,pts=res?res.p:0;let msg='',cls='neu';
     // tapped here but the TV never got it (a dropped connection): say so kindly, not as a wrong answer. Answered but forgotten
