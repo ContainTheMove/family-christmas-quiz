@@ -5645,12 +5645,12 @@ const Clips={man:null,cache:{},
  warm(ids){for(const id of ids)this.get(id)},
  // Safari only lets a sound start by itself on an element the user has already started once with a click or key press.
  // So Santa's voice always plays on ONE element, his video on ONE element, and every click or key press on the TV page unlocks them.
- SIL:'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=',
+ SIL:'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA',
  voice(){if(!this.vo){this.vo=new Audio();this.vo.preload='auto'}return this.vo},
  video(){if(!this.ve){const v=this.ve=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto'}return this.ve},
  bless(){try{if(Snd.ctx&&Snd.ctx.state==='suspended')Snd.ctx.resume().catch(()=>{})}catch(e){}
   const one=(a,src)=>{if(!a||a.blessed||a.blessing)return;if(Santa.cur===a||!a.paused){a.blessed=1;return}a.blessing=1;const m=a.muted;a.muted=true;if(src)a.src=src;
-   let p;try{p=a.play()}catch(e){}Promise.resolve(p).then(()=>{if(Santa.cur!==a){a.pause();try{a.currentTime=0}catch(e){}}a.blessed=1}).catch(()=>{}).then(()=>{a.blessing=0;if(Santa.cur!==a)a.muted=m;else a.muted=false})};
+   let p;try{p=a.play()}catch(e){}Promise.resolve(p).then(()=>{if(Santa.cur!==a){a.pause();try{a.currentTime=0}catch(e){}}a.blessed=1}).catch(()=>{}).then(()=>{a.blessing=0;if(Santa.cur!==a)setTimeout(()=>{if(Santa.cur!==a){try{if(!a.paused)a.pause()}catch(e){}a.muted=m}},400);else a.muted=false})};
   one(this.voice(),this.SIL);Bed.kick();
   const first=Object.keys(this.man||{}).find(k=>k.startsWith('m-'));if(first)one(this.video(),this.vid(first.slice(2)))}
 };
@@ -5711,9 +5711,9 @@ const Santa={cur:null,tok:0,qt:0,beat:550,
   Host.santaOn=true;if(Host.S)Host.music();document.body.classList.add('santa');
   const end=()=>{this.cur=null;Fuzz.off();this.vidOff();Host.santaOn=false;if(Host.S)Host.music();document.body.classList.remove('santa')};
   const nextVid=i=>{let k=i;while(list[k]&&list[k][0]==='~')k++;return !!Clips.vid(list[k]||'')};
-  const aud=(i,from,again)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;a.src='audio/v-'+list[i]+'.mp3'+(again?'?r='+Date.now():'');if(from>0){const seek=()=>{a.removeEventListener('loadedmetadata',seek);try{if(isFinite(a.duration)&&from<a.duration-.3)a.currentTime=from}catch(e){}};a.addEventListener('loadedmetadata',seek)}this.cur=a;if(this.onClip)try{this.onClip(list[i])}catch(e){}let fin=0;a.onended=()=>{if(fin)return;fin=1;const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bt=setTimeout(()=>step(i+1),b)};
+  const aud=(i,from,again)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;a.src='audio/v-'+list[i]+'.mp3'+(again?'?r='+Date.now():'');if(from>0){const seek=()=>{a.removeEventListener('loadedmetadata',seek);try{if(isFinite(a.duration)&&from<a.duration-.3)a.currentTime=from}catch(e){}};a.addEventListener('loadedmetadata',seek)}this.cur=a;const sn=a._sn=(a._sn||0)+1;if(this.onClip)try{this.onClip(list[i])}catch(e){}let fin=0;a.onended=()=>{if(fin||a._sn!==sn)return;fin=1;const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bt=setTimeout(()=>step(i+1),b)};
    // a failed clip reports twice (the error event and the refused play), so only the first report counts
-   const fail=e=>{if(fin)return;fin=1;a.onended=a.onerror=null;if(tok!==this.tok)return;if(!again&&!(e&&e.name==='NotAllowedError')){clearTimeout(this.bt);this.bt=setTimeout(()=>{if(tok===this.tok)aud(i,from,1)},350)}else step(i+1)};
+   const fail=e=>{if(fin)return;fin=1;const old=tok!==this.tok||a._sn!==sn;if(this.lg)this.lg('clip failed '+list[i]+' '+((e&&e.name)||'error')+(old?' (already replaced, ignored)':again?' (second try)':''));/* one shared element: a clip that was replaced before it started reports its failure late, and must not touch the clip that replaced it */if(old)return;a.onended=a.onerror=null;if(!again&&!(e&&e.name==='NotAllowedError')){clearTimeout(this.bt);this.bt=setTimeout(()=>{if(tok===this.tok)aud(i,from,1)},350)}else step(i+1)};
    a.onerror=()=>fail();a.play().catch(fail)};
   const step=i=>{if(tok!==this.tok)return;
    // if a clip sticks, the watchdog calls alt: a video falls back to his voice alone, a voice clip is skipped
@@ -5738,7 +5738,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,
    aud(i)};
   step(0);return true},
  frame(){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><canvas class="svfz" width="225" height="176"></canvas></div><div class="svstamp"></div></div>';document.body.appendChild(w)}return w},
- vidOn(src){const w=this.frame(),v=Clips.video(),f=w.querySelector('.svf');if(v.parentNode!==f)f.insertBefore(v,f.firstChild);v.muted=false;v.src=src;return v},
+ vidOn(src){const w=this.frame(),v=Clips.video(),f=w.querySelector('.svf');if(v.parentNode!==f)f.insertBefore(v,f.firstChild);try{if(w.classList.contains('on')&&!w.classList.contains('away')&&v.readyState>=2&&v.videoWidth){const c=this.hc||(this.hc=document.createElement('canvas'));c.width=v.videoWidth>>1;c.height=v.videoHeight>>1;c.getContext('2d').drawImage(v,0,0,c.width,c.height);v.style.background='#2a1a10 url('+c.toDataURL('image/jpeg',.8)+') center/cover no-repeat'}else v.style.background=''}catch(e){v.style.background=''}v.muted=false;v.src=src;return v},
  // the opening, before Santa is first seen (Lewis, 20 Dec): the sleigh leaves the moon and crosses the sky with bells,
  // the scroll unrolls from the rod in Santa's hand (52 frames rendered in Blender), then the static tunes in and he appears.
  UN:52,unI:null,
@@ -6902,7 +6902,7 @@ ${Spot.html()}`)}
    else if(m.c==='xt')this.act('xtime',{dataset:{}});
    return;
   }
-  if(m.t==='join'){const had=!!S.players[m.id];this.join(m);if(!had&&S.players[m.id]&&S.phase==='lobby'&&Santa.hello)try{Santa.hello(S.players[m.id])}catch(e){}}
+  if(m.t==='join'){const had=!!S.players[m.id],wasN=had?S.players[m.id].name:'';this.join(m);if((!had||(S.players[m.id]&&S.players[m.id].name!==wasN))&&S.players[m.id]&&S.phase==='lobby'&&Santa.hello)try{Santa.hello(S.players[m.id])}catch(e){}}
   else if(m.t==='hb'){if(p)p.seen=Date.now()}
   else if(m.t==='5050'){
    // helper's 50:50: once per round, multiple choice with 3+ answers, before answering
@@ -8839,7 +8839,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   const tok0=this.tok+1;let t0=Date.now(),lastT=-1,lastAt=t0,lastA=null;
   const wd=setInterval(()=>{if(fired||this.tok!==tok0){clearInterval(wd);return}const a=this.cur;if(this.gap){t0=lastAt=Date.now();return}if(!a){if(Date.now()-t0>6000){this.stop();d(false)}return}
    if(a!==lastA){lastA=a;lastT=-1;lastAt=Date.now()}
-   if(a.currentTime!==lastT){lastT=a.currentTime;lastAt=Date.now()}else if(!a.paused&&Date.now()-lastAt>(a.tagName==='VIDEO'?8000:5000)){lastAt=t0=Date.now();if(this.seq&&this.seq.alt)this.seq.alt();else{this.stop();d(false)}}},1000);
+   if(a.currentTime!==lastT){lastT=a.currentTime;lastAt=Date.now()}else if((!a.paused||a.ended)&&Date.now()-lastAt>(a.ended?2500:a.tagName==='VIDEO'?8000:5000)){lastAt=t0=Date.now();if(this.lg)this.lg('watchdog: clip '+(a.ended?'ended but nothing followed':'stuck')+', moving on');if(this.seq&&this.seq.alt)this.seq.alt();else{this.stop();d(false)}}},1000);
   const r=say0(ids,d);if(!r)clearInterval(wd);return r}}
 // hooks: the question and the clock are driven directly; the rest follows what the TV publishes
 {const pub0=Host.pub.bind(Host),sc0=Host.startClock.bind(Host),rv0=Host.reveal.bind(Host);
@@ -9504,9 +9504,29 @@ else landing();
 {const n0=Host.next.bind(Host);
  Host.next=function(){const S=this.S;
   if(S&&!S.brk&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur)){
-   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;toast('Santa is talking. Press again to skip him.');return}
+   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':'a clip is playing')+')');toast('Santa is talking. Press again to skip him.');return}
+    Santa.lg('Next pressed twice: skipping Santa');
    this.skK=null}
   this.force=1;try{return n0()}finally{this.force=0}}}
+// ----- Santa's log (21 Dec): what he was asked to say, what really played, every skip and every time Next was held back, with times.
+// Shift+L on the TV page copies it, so a run in Safari can be read afterwards instead of guessed at.
+{const T0=Date.now(),L=Santa.L=[];Santa.lg=function(m){try{if(L.length>6000)L.splice(0,1000);L.push(((Date.now()-T0)/1000).toFixed(1).padStart(7)+' '+m)}catch(e){}};
+ const nm=el=>{const s=el.currentSrc||el.src||'';if(/^data:/.test(s))return'(silence)';if(/^blob:/.test(s)){const k=Object.keys(Clips.vb).find(k=>Clips.vb[k]===s);return k||'video'}return s.split('/').pop().replace(/\.(mp3|mp4).*/,'')};
+ const hook=(el,w)=>{for(const e of['playing','pause','ended','error','stalled','waiting'])el.addEventListener(e,()=>{if(e==='pause'&&el.ended)return;Santa.lg(w+' '+e+' '+nm(el)+' at '+(el.currentTime||0).toFixed(1)+(isFinite(el.duration)?'/'+el.duration.toFixed(1):'')+(el.muted?' muted':'')+(e==='error'&&el.error?' code '+el.error.code:''))})};
+ try{hook(Clips.voice(),'voice');hook(Clips.video(),'video')}catch(e){}
+ // his video player must only ever run when he is on: anything else that starts it (seen in WebKit after the unlocking play) is stopped at once
+ try{const v=Clips.video();v.addEventListener('playing',()=>{if(Santa.cur!==v&&!v.blessing){Santa.lg('video started by itself ('+nm(v)+'): stopped');try{v.pause()}catch(e){}}})}catch(e){}
+ const st=()=>{const S=Host.S;return S?S.phase+' q'+S.qi+(S.hold?' hold'+S.hold:'')+(S.brk?' paused':''):'setup'};
+ const say1=Santa.say.bind(Santa);Santa.say=function(ids,done){const was=this.cur?' (replaces '+nm(this.cur)+')':'';const r=say1(ids,done);this.lg('say '+[].concat(ids).filter(Boolean).join(',')+was+' ['+st()+']'+(r?'':' -> nothing to play'));return r};
+ const stop1=Santa.stop.bind(Santa);Santa.stop=function(){if(this.cur&&!this.cur.ended&&!this.cur.paused)this.lg('stop while '+nm(this.cur)+' at '+(this.cur.currentTime||0).toFixed(1));return stop1()};
+ let last='';const pub1=Host.pub.bind(Host);Host.pub=function(){const k=st();if(k!==last){last=k;Santa.lg('TV: '+k+', '+Object.keys((this.S&&this.S.players)||{}).length+' players')}return pub1.apply(this,arguments)};
+ // the waiting room: who joined, whether a hello was queued, and the hello and waiting lines fetched ahead so he answers a join at once
+ if(Santa.hello){const h1=Santa.hello.bind(Santa);Santa.hello=function(p){const n=(this.hq||[]).length,r=h1(p);this.lg('joined: '+(p&&p.name)+((this.hq||[]).length>n||this.cur?', hello queued':', no hello (already said in this room, or no clip)'));return r}}
+ {let n=0;const w=setInterval(()=>{if(++n>120)clearInterval(w);const m=Clips.man;if(!m||!Object.keys(m).length||typeof mode==='undefined'||mode!=='host')return;clearInterval(w);try{Clips.warm(Object.keys(m).filter(k=>/^v-(hi|lob)-/.test(k)))}catch(e){}},500)}
+ Santa.logText=function(){return['Santa log '+new Date().toISOString(),navigator.userAgent,'voice files: '+Clips.line()[1]+' ('+Object.keys(Clips.man||{}).length+'), sound '+(Snd.on?'on':'off')+', now '+st()+', Santa '+(this.cur?'busy with '+nm(this.cur):'free'),''].concat(L).join('\n')};
+ if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode==='undefined'||mode!=='host'||e.key!=='L'||!e.shiftKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const t=Santa.logText();
+  const box=()=>{let a=document.getElementById('slogbox');if(!a){a=document.createElement('textarea');a.id='slogbox';a.readOnly=true;a.style.cssText='position:fixed;inset:8vh 8vw;z-index:99999;font:12px/1.4 monospace;padding:12px;background:#fff;color:#000';a.addEventListener('keydown',x=>{if(x.key==='Escape')a.remove()});document.body.appendChild(a)}a.value=t;a.focus();a.select();toast('Copy this text (Cmd+C), then press Esc')};
+  try{navigator.clipboard.writeText(t).then(()=>toast('Santa\u2019s log copied. Paste it to Claude.'),box)}catch(x){box()}})}
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
