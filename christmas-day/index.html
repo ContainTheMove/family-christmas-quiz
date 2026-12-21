@@ -5697,7 +5697,7 @@ const Bed={el:null,cur:'',want:'',LV:{list:.1,winner:.26,finale:.17},
  lv(id){return this.LV[id]||.15},
  fade(to,ms,done){clearInterval(this.ft);const a=this.a(),from=a.volume,t0=Date.now();this.ft=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1){clearInterval(this.ft);if(done)done()}},50)},
  set(id){if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
-  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;a.src='../audio/music-'+id+'.mp3';a.loop=true;a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
+  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'../audio/music-'+id+'.mp3';this.srcId=id}a.loop=true;a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
   if(this.cur&&!a.paused)this.fade(0,700,up);else up()},
  // a click or key press: if the music should be playing and the browser held it back, start it now
  kick(){const a=this.el;if(a&&this.want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.fade(this.lv(this.want),900)}}};
@@ -8049,10 +8049,10 @@ const Player={
  },
  // the countdown bar; at 0 the screen swaps to "Time's up"
  // the countdown: a thick bar and the seconds as a big number; a gentle buzz at 5 seconds where the phone can
- tbarHtml(){const left=Math.max(0,this.deadline-Date.now()),sec=Math.ceil(Math.min(left,this.st&&this.st.xt&&this.tT?this.tT:1e12)/1000);return`<div class="tline"><div class="tbar" aria-hidden="true"><i id="tb" style="--dz:${Math.round(left-5000)}ms"></i></div><span class="tsec ${sec<=5?'low':''}" id="tsec" role="timer" aria-label="${this.secLabel(sec)}">${sec}</span></div>`},
+ tbarHtml(){const left=Math.max(0,this.deadline-Date.now()),sec=Math.ceil(Math.min(left,this.st&&this.st.xt&&this.tT?this.tT:1e12)/1000);return`<div class="tline"><div class="tbar" aria-hidden="true"><i id="tb" style="--dz:${Math.round(left-5000)}ms${this.tT&&this.tTq===(this.st&&this.st.qi)?';transform:scaleX('+Math.min(1,Math.max(0,left/this.tT)).toFixed(4)+')':''}"></i></div><span class="tsec ${sec<=5?'low':''}" id="tsec" role="timer" aria-label="${this.secLabel(sec)}">${sec}</span></div>`},
  secLabel(sec){return sec<=5?'Less than 5 seconds left':(Math.ceil(sec/5)*5)+' seconds left'},
  tickBar(T){const left=this.deadline-Date.now();if(left<=0){this.render();return}const el=$('#tb');if(el)el.style.transform=`scaleX(${Math.min(1,Math.max(0,left/T))})`;
-  this.tT=T;const n=$('#tsec'),sec=Math.ceil(Math.min(left,this.st&&this.st.xt?T:1e12)/1000);if(n&&n.textContent!==String(sec)){n.textContent=sec;n.classList.toggle('low',sec<=5);const lb=this.secLabel(sec);if(n.getAttribute('aria-label')!==lb)n.setAttribute('aria-label',lb)}
+  this.tT=T;this.tTq=this.st&&this.st.qi;const n=$('#tsec'),sec=Math.ceil(Math.min(left,this.st&&this.st.xt?T:1e12)/1000);if(n&&n.textContent!==String(sec)){n.textContent=sec;n.classList.toggle('low',sec<=5);const lb=this.secLabel(sec);if(n.getAttribute('aria-label')!==lb)n.setAttribute('aria-label',lb)}
   const vk=this.st.ph+this.st.qi;if(sec<=5&&left>4000&&this.buzz5!==vk){this.buzz5=vk;if(navigator.vibrate)try{navigator.vibrate([60,80,60])}catch(e){}}},
  late(){const st=this.st;return !!st&&st.ph==='question'&&Date.now()>=this.deadline},
  // hold your nerve: press and hold, let go at the target. Timed on this phone from the press to the release.
@@ -9341,8 +9341,8 @@ const TEAMS={
  // ----- the phone: your team, big, for a few seconds after the reveal; then a small badge stays in the header
  phone(P){const st=P.st;if(!st||!Array.isArray(st.teams)||!['lobby','round','board'].includes(st.ph))return'';const mp=(st.pl||[]).find(p=>p.id===P.id);if(!mp||!P.okT(mp.tm))return'';
   const k='tmseen:'+(typeof urlRoom!=='undefined'?urlRoom:'');let t0=0;try{t0=+sessionStorage.getItem(k)||0}catch(e){t0=P.tmT||0}
-  if(!t0){t0=Date.now();P.tmT=t0;try{sessionStorage.setItem(k,String(t0))}catch(e){}setTimeout(()=>P.render(),12100)}
-  if(Date.now()-t0>12000)return'';const i=mp.tm,mates=(st.pl||[]).filter(p=>p.tm===i&&p.id!==P.id).map(p=>p.n);
+  if(!t0){t0=Date.now();P.tmT=t0;try{sessionStorage.setItem(k,String(t0))}catch(e){}setTimeout(()=>P.render(),50100)}
+  if(Date.now()-t0>50000)return'';const i=mp.tm,mates=(st.pl||[]).filter(p=>p.tm===i&&p.id!==P.id).map(p=>p.n);
   return`<div class="tmph ${i?'tmg':'tmn'}"><i class="tmi">${i?this.STAR:this.COAL}</i><p class="tmy">You're on the</p><h1>${i?'Nice':'Naughty'} team</h1>${mates.length?`<p class="tmm">with ${esc(andList(mates))}</p>`:''}</div>`},
  // the line on each phone letter about how their team did
  letter(won,i){return i===0?(won?"And your Naughty team only went and won. I'm moving you up to the slightly-less-naughty list.":"Your Naughty team fought hard and lost. There's always next year, and there's always coal.")
@@ -9531,7 +9531,7 @@ else landing();
  let last='';const pub1=Host.pub.bind(Host);Host.pub=function(){const k=st();if(k!==last){last=k;Santa.lg('TV: '+k+', '+Object.keys((this.S&&this.S.players)||{}).length+' players')}return pub1.apply(this,arguments)};
  // the waiting room: who joined, whether a hello was queued, and the hello and waiting lines fetched ahead so he answers a join at once
  if(Santa.hello){const h1=Santa.hello.bind(Santa);Santa.hello=function(p){let was=0,clip=1;try{const id='hi-'+this.nm(p);clip=this.has(id);was=this.used[(Host.S&&Host.S.hid||'')+'|'+id]}catch(e){}const r=h1(p);this.lg('joined: '+(p&&p.name)+(!clip?', no hello (no clip for this name)':was?', no hello (already greeted in this room)':', hello queued'));return r}}
- {let n=0;const w=setInterval(()=>{if(++n>120)clearInterval(w);const m=Clips.man;if(!m||!Object.keys(m).length||typeof mode==='undefined'||mode!=='host')return;clearInterval(w);try{const ks=Object.keys(m).filter(k=>/^v-/.test(k)),rk=k=>/^v-(hi|lob)-/.test(k)?0:/^v-(rd|rdq|ty|phones|tap|allin|sus|nq|ready)-/.test(k)?1:/^v-[qoaf]-/.test(k)?2:3;Clips.aprefetch(ks.map((k,i)=>[rk(k),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]));const t0=Date.now(),w2=setInterval(()=>{if(!Clips.aq.length&&!Clips.an){clearInterval(w2);Santa.lg('voice in memory: '+Object.keys(Clips.ab).length+' of '+ks.length+' after '+Math.round((Date.now()-t0)/1000)+' s')}},1000)}catch(e){}},500)}
+ {let n=0;const w=setInterval(()=>{if(++n>120)clearInterval(w);const m=Clips.man;if(!m||!Object.keys(m).length||typeof mode==='undefined'||mode!=='host')return;clearInterval(w);try{const ks=Object.keys(m).filter(k=>/^(v|music)-/.test(k)),rk=k=>/^v-(hi|lob)-/.test(k)?0:/^music-/.test(k)?1:/^v-(rd|rdq|ty|phones|tap|allin|sus|nq|ready)-/.test(k)?1:/^v-[qoaf]-/.test(k)?2:3;Clips.aprefetch(ks.map((k,i)=>[rk(k),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]));const t0=Date.now(),w2=setInterval(()=>{if(!Clips.aq.length&&!Clips.an){clearInterval(w2);Santa.lg('voice in memory: '+Object.keys(Clips.ab).length+' of '+ks.length+' after '+Math.round((Date.now()-t0)/1000)+' s')}},1000)}catch(e){}},500)}
  Santa.logText=function(){return['Santa log '+new Date().toISOString(),navigator.userAgent,'voice files: '+Clips.line()[1]+' ('+Object.keys(Clips.man||{}).length+'), sound '+(Snd.on?'on':'off')+', now '+st()+', in memory '+Object.keys(Clips.ab).length+', Santa '+(this.cur?'busy with '+nm(this.cur):'free'),''].concat(L).join('\n')};
  if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode==='undefined'||mode!=='host'||e.key!=='L'||!e.shiftKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const t=Santa.logText();
   const box=()=>{let a=document.getElementById('slogbox');if(!a){a=document.createElement('textarea');a.id='slogbox';a.readOnly=true;a.style.cssText='position:fixed;inset:8vh 8vw;z-index:99999;font:12px/1.4 monospace;padding:12px;background:#fff;color:#000';a.addEventListener('keydown',x=>{if(x.key==='Escape')a.remove()});document.body.appendChild(a)}a.value=t;a.focus();a.select();toast('Copy this text (Cmd+C), then press Esc')};
