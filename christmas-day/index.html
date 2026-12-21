@@ -3058,7 +3058,87 @@ body:has(#tmov.on) #tmchr.on{transform:translate(-50%,0)}
 .tfin .tmwin .mc{width:clamp(70px,7vw,140px);height:clamp(70px,7vw,140px)}
 .tfin.tmdrum .tmwin{visibility:hidden}
 .tfin .tmrope{transform:scale(1.25);transform-origin:center top;margin-bottom:5vh}
-.tfin .tmrope{width:min(68%,1250px)}
+.tfin .tmrope{width:min(68%,1250px)}/* ===== answer reveal redesign (rx.js): nine tension styles, the landing, who got it, the did-you-know card ===== */
+#rvxl{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;pointer-events:none;z-index:60;overflow:hidden;background:none!important;border:0!important}
+#rvxl>div{position:absolute;left:0;top:0}
+#rvxl>canvas{position:absolute;inset:0;width:100%;height:100%}
+#rvxl .rvxsl img{display:block;width:100%;filter:drop-shadow(0 0 10px rgba(255,220,140,.35))}
+#rvxl .rvxdim{inset:0;width:100%;height:100%}
+.tiles.rvx .tile,.tiles.rvx .tile .ok{animation:none!important}
+.tiles.rvx .tile{will-change:transform}
+.tiles.rvx.drum:not(.rvx-vt) .tile :is(.pk,.cnt,.bar2){display:none}
+.tiles.rvx-vt.drum .tile :is(.pk,.cnt,.bar2){visibility:visible;display:revert}
+.tiles.rvx-vt.drum .tile .pk{display:flex}
+.tiles.rvx.reveal .tile.yes{transform:translateY(-10px) scale(1.035);box-shadow:inset 0 0 0 2px var(--ink),0 0 0 5px #d9a12b,0 0 44px 10px rgba(217,161,43,.5);z-index:3}
+.tiles.rvx.reveal .tile.no{opacity:.55}
+.tile .rvxb{position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;display:block;font-style:normal}
+.tile .rvxb.card{background:radial-gradient(ellipse at 30% 20%,#ffffff22,transparent 60%),repeating-linear-gradient(45deg,#1b4f33 0 .9em,#21603e .9em 1.8em);box-shadow:inset 0 0 0 .22em #d9a12b,inset 0 0 0 .3em #6b4c0f,inset 0 0 0 .5em #1b4f33,inset 0 0 0 .56em #d9a12b88,0 .2em .5em #0005}
+.tile .rvxb.card::after{content:"";position:absolute;left:50%;top:50%;width:1.4em;height:1.4em;margin:-.7em;border-radius:50%;background:#d9a12b;box-shadow:0 0 0 .12em var(--ink),inset -.25em -.25em 0 #b88416}
+.tile .rvxb.ink{inset:auto 2% auto calc(var(--kw,80px) - .6em);top:50%;height:.7em;margin-top:-.35em;background:none}
+.tile .rvxb.ink svg{width:100%;height:100%;overflow:visible;display:block}
+.tile .rvxb.ink path{fill:none;stroke:#b3170f;stroke-width:3.2;stroke-linecap:round;stroke-width:6;stroke-dasharray:2000;stroke-dashoffset:2000;filter:drop-shadow(0 1px 0 #5a0a0560)}
+.tile.rvxout{filter:saturate(.2);opacity:.55}
+.tile .rvxb.door{background:linear-gradient(100deg,#9c1d15,#c4352a 45%,#a82219);box-shadow:inset 0 0 0 .16em #e0b04a,inset 0 0 0 .22em #5e1410,inset .5em .5em 0 -.1em #ffffff14,inset -.5em -.5em 0 -.1em #00000030,0 .15em .5em #0006;transform-origin:0 50%;display:flex;align-items:center;justify-content:center;backface-visibility:hidden}
+.tile .rvxb.door em{position:absolute;inset:.55em;border:.08em solid #e0b04a99;border-radius:.2em;box-shadow:inset 0 0 .6em #0004}
+.tiles.rvx-ad .tile{background-image:radial-gradient(ellipse at 30% 50%,#fff6d8,transparent 70%)}
+.tile .rvxb.door span{font-family:var(--disp);font-weight:900;font-size:1.6em;background:linear-gradient(#fff1c2,#d9a12b 60%,#a8770f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .05em 0 #4a0d09)}
+.tile .rvxb.door::after{content:"";position:absolute;right:1em;top:50%;width:.42em;height:.42em;margin-top:-.21em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9a12b 45%,#7a5408);box-shadow:0 .06em .12em #0007}
+.tile .rvxb.gift{background:none;overflow:visible}
+.tile .rvxb.gift>i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,#ffffff38,transparent 35%,transparent 65%,#00000022),linear-gradient(90deg,transparent calc(30% - .3em),#f2d27a calc(30% - .3em),#c9962a 30%,#f2d27a calc(30% + .3em),transparent 0),linear-gradient(transparent calc(50% - .28em),#f2d27a calc(50% - .28em),#c9962a 50%,#f2d27a calc(50% + .28em),transparent 0),radial-gradient(circle at 25% 30%,#fff7 .12em,transparent .14em) 0 0/1.6em 1.6em,radial-gradient(circle at 75% 70%,#fff6 .1em,transparent .12em) 0 0/1.6em 1.6em,linear-gradient(#b3241a,#8e1a12);box-shadow:inset 0 0 0 .06em #5e1410,0 .12em .4em #0005;will-change:transform}
+.tile .rvxb.gift>.bow{position:absolute;left:30%;top:50%;width:2.2em;height:1.4em;margin:-.7em 0 0 -1.1em;background:radial-gradient(ellipse at 25% 50%,#f6dc8c 0 38%,#c9962a 39% 47%,transparent 49%),radial-gradient(ellipse at 75% 50%,#f6dc8c 0 38%,#c9962a 39% 47%,transparent 49%),radial-gradient(circle,#e7bf55 0 18%,transparent 20%);filter:drop-shadow(0 .08em .1em #0006);z-index:2}
+.tile .rvxb.gift>.h1{clip-path:polygon(0 0,56% 0,46% 35%,54% 65%,44% 100%,0 100%)}
+.tile .rvxb.gift>.h2{clip-path:polygon(56% 0,100% 0,100% 100%,44% 100%,54% 65%,46% 35%)}
+.tile .rvxb.snow{transform-origin:50% 100%;border-radius:0 0 .3em .3em;top:-.5em!important;background:radial-gradient(circle at 23% 37%,#fffffff0 .035em,transparent .06em) 0 0/1.37em 1.13em,radial-gradient(circle at 71% 63%,#cfe0f0 .04em,transparent .065em) .4em .2em/1.91em 1.57em,radial-gradient(circle at 40% 50%,#ffffffcc .03em,transparent .05em) .7em .5em/2.63em 2.21em,radial-gradient(ellipse 70% 30% at 25% 18%,#fff,transparent),radial-gradient(ellipse 50% 25% at 78% 30%,#f7fbff,transparent),linear-gradient(#ffffff,#f1f6fb 40%,#dde8f3 75%,#c4d6e8);box-shadow:inset 0 -.5em .8em #a9c1da99,inset 0 -.1em .15em #9bb4cf;-webkit-mask:radial-gradient(circle at 50% 100%,#000 69%,transparent 72%) 0 0/2.2em .9em repeat-x,radial-gradient(circle at 50% 100%,#000 69%,transparent 72%) 1.1em .25em/3.1em 1.1em repeat-x,linear-gradient(#000,#000) 0 .6em/100% 100% no-repeat;mask:radial-gradient(circle at 50% 100%,#000 69%,transparent 72%) 0 0/2.2em .9em repeat-x,radial-gradient(circle at 50% 100%,#000 69%,transparent 72%) 1.1em .25em/3.1em 1.1em repeat-x,linear-gradient(#000,#000) 0 .6em/100% 100% no-repeat;filter:drop-shadow(0 .15em .25em #2a3f5a55)}
+.tile .rvxb.bulbs{inset:auto 2% auto 2%;top:-.45em;height:.9em;display:flex;justify-content:space-between;align-items:flex-start;border-top:.08em solid #2a2a2a;border-radius:0;z-index:5;overflow:visible}
+.tile .rvxb.bulbs b{position:relative;width:.36em;height:.56em;margin-top:.12em;border-radius:45% 45% 50% 50%/40% 40% 60% 60%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--bc,#f6d66b) 40%);box-shadow:0 0 .6em .2em var(--bc,#f6d66b),0 0 1.6em .3em color-mix(in srgb,var(--bc,#f6d66b) 45%,transparent)}
+.tile .rvxb.bulbs b::before{content:"";position:absolute;left:50%;top:-.16em;width:.2em;height:.18em;margin-left:-.1em;background:#3a3a3a;border-radius:.04em}
+.tile .rvxb.bulbs b:nth-child(4n+1){--bc:#ff5a4a}.tile .rvxb.bulbs b:nth-child(4n+2){--bc:#5be37d}.tile .rvxb.bulbs b:nth-child(4n+3){--bc:#5ab4ff}.tile .rvxb.bulbs b:nth-child(4n){--bc:#ffd34d}
+.tiles.rvx-fy.drum .tile{filter:brightness(.72)}
+.tiles.rvx-fy .tile.rvxlit{filter:none;box-shadow:0 0 0 4px #f6d66b,0 0 40px 12px rgba(246,214,107,.55);z-index:2}
+#rvxl .rvxsl span{display:block;transform:translate(-50%,0);font-size:min(7vw,12vh);white-space:nowrap;filter:drop-shadow(0 .1em .08em #0006)}
+#rvxl .rvxstar span{display:block;transform:translate(-50%,-50%);font-size:min(4.6vw,8vh);filter:drop-shadow(0 0 .3em #ffd34d)}
+#rvxl .rvxsnow{inset:0;width:100%;height:100%}
+#rvxl .rvxsnow i{position:absolute;top:-4%;width:calc(12px*var(--s));height:calc(12px*var(--s));border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 6px #fff;animation:rxfall 2.4s linear var(--d) infinite}
+@keyframes rxfall{to{transform:translate(5vw,112vh)}}
+#rvxl .rvxburst i{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:3px;background:#d9a12b}
+#rvxl .rvxburst i:nth-child(5n+1){background:#fff;border-radius:50%}#rvxl .rvxburst i:nth-child(5n+2){background:#c62b1f}#rvxl .rvxburst i:nth-child(5n+3){background:#f6d66b}#rvxl .rvxburst i:nth-child(5n+4){background:#1f5a3a}
+/* who got it: the panel beside the question */
+.qwrap.rv>.qside{position:relative}
+.rvxgot{position:absolute;right:0;top:0;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:1vh;width:min(30vw,54vh);text-align:right;pointer-events:none}
+.qside:has(.rvxdyk) .rvxgot{display:none}
+.rvxgot .rvxn{display:flex;align-items:baseline;gap:.4em;font-family:var(--disp);color:var(--ink)}
+.rvxgot .rvxn b{font-weight:900;font-size:min(6vw,11vh);line-height:.9}
+.rvxgot .rvxn span{font-weight:600;font-size:min(1.9vw,3.4vh);color:var(--ink2)}
+.rvxgot .rvxf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6vh .5vw}
+.rvxgot .rvxf>span{display:block;width:min(4.4vw,7.8vh);height:min(4.4vw,7.8vh);font-size:min(4.4vw,7.8vh);line-height:1;position:relative;z-index:5}
+.rvxgot .rvxf>span>*{width:100%!important;height:100%!important;font-size:inherit}
+.rvxgot .rvxf svg{width:100%;height:100%;display:block}
+.rvxban{font-family:var(--disp);font-weight:900;white-space:nowrap;transform-origin:50% 50%}
+.rvxban.only{display:flex;align-items:center;gap:.4em;background:var(--ink);color:#efd395;padding:.18em .7em .18em .2em;border-radius:3em;box-shadow:0 0 0 .12em #d9a12b;font-size:min(3vw,5.4vh);rotate:-3deg}
+.rvxban.only .rvxbf{display:block;width:1.9em;height:1.9em;font-size:1em}.rvxban.only .rvxbf>*,.rvxban.only .rvxbf svg{width:100%!important;height:100%!important}
+.rvxban.none{font-family:var(--body);font-stretch:75%;letter-spacing:.05em;text-transform:uppercase;color:var(--red);border:.12em solid var(--red);border-radius:.15em;padding:0 .35em;background:#f8f2e4ee;font-size:min(5vw,9vh);rotate:-8deg}
+.rvxban.all{background:#d9a12b;color:var(--ink);border:.08em solid var(--ink);border-radius:.15em;padding:.05em .5em;font-size:min(3.4vw,6vh);box-shadow:.12em .14em 0 #1d1a1640;rotate:-3deg}
+/* the did-you-know card swings in while Santa reads it */
+.rvxdyk{position:absolute;right:0;top:0;z-index:6;width:min(34vw,60vh);margin-top:0;background:#f8f2e4;border:max(2px,.35vh) solid var(--ink);border-radius:.6vh;padding:1.6vh 1.4vw 1.8vh 2.4vw;box-shadow:.8vh .9vh 0 #1d1a1626;text-align:left;transform-origin:100% 0;animation:rxdyk .6s cubic-bezier(.2,1.3,.4,1) both}
+.rvxdyk.still{animation:none}
+.rvxdyk::before{content:"";position:absolute;left:.7vw;top:50%;width:1.3vh;height:1.3vh;margin-top:-.65vh;border-radius:50%;border:.35vh solid var(--ink);background:var(--paper)}
+.rvxdyk b{display:block;font-family:var(--disp);font-weight:800;font-size:min(2.1vw,3.8vh);color:var(--red);margin-bottom:.6vh}
+.rvxdyk p{font-size:min(1.6vw,2.9vh);line-height:1.32;color:var(--ink);margin:0}
+@keyframes rxdyk{from{opacity:0;transform:translateX(30%) rotate(6deg)}to{opacity:1;transform:none}}
+.rm .rvxdyk{animation:none}
+
+/* phones: a pulsing TV while the TV builds the tension, then the points pop in */
+.rvxtv{width:92px;height:62px;margin:14px auto 6px;border:5px solid currentColor;border-radius:9px;position:relative;opacity:.85}
+.rvxtv::after{content:"";position:absolute;left:50%;bottom:-16px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:currentColor}
+.rvxtv i{position:absolute;inset:5px;border-radius:3px;background:#efd395;animation:rvxtv .9s ease-in-out infinite alternate}
+@keyframes rvxtv{from{opacity:.35}to{opacity:1}}
+.rvxyo{margin:10px 0 0;font-size:20px;opacity:.85}.rvxyo b{font-weight:800}
+.rvxpts{margin:0 0 6px;font-family:var(--disp);font-weight:900;font-size:clamp(52px,16vw,84px);line-height:1;color:#f0b93a;animation:rvxpop .55s .15s cubic-bezier(.2,1.6,.4,1) both}
+.rvxst{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:20px;background:#d9a12b;color:#1d1a16;font-weight:800;font-size:18px;animation:rvxpop .45s .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rvxpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.rm .rvxpts,.rm .rvxst,.rm .rvxtv i{animation:none}
+.tiles.rvx .tile .ok{top:auto;bottom:0;--st:translateY(62%) rotate(-6deg);z-index:6}
+
 </style>
 <style id="cctv-css">#svid.cctv .svarm{filter:none;transform:none}#svid.cctv .svf{position:fixed;left:0;right:0;top:0;bottom:0;border-radius:0;box-shadow:none;z-index:5;background:#000;opacity:1;transform:none}#svid.cctv .svf::after{display:none}#svid.cctv .svf video{object-fit:contain;filter:none;background:#000}#svid.cctv .svcap,#svid.cctv .svstamp{opacity:0}</style></head>
 <body>
@@ -7735,7 +7815,7 @@ ${Spot.html()}`)}
    const stampT=q.type==='who'&&S.whoAns<0?'Top pick':'Correct';
    const drum=rv&&Date.now()<(this.drumUntil||0);
    if(rv&&opts&&!isNum&&q.type!=='word'){const rr=opts.map((_,i)=>i).filter(isRight);this.lp={drum,right:rr.length===1?rr[0]:-1,n:opts.length}}
-   const tiles=opts&&!rd&&!(isNum&&rv)?`<div class="tiles ${rv?(drum?'drum':'reveal'):S.hold===2?'anim said':S.rdA?'':'anim'} ${opts.length>4&&!isNum?'many':''} ${opts.length>6?'w8':''} ${q.type==='who'?'who':''} ${isNum?'nl':''}" style="--n:${opts.length}">${opts.map((o,i)=>`<div class="tile c${i%8} ${rv?(isRight(i)?'yes':near(i)?'no close':'no'):''}" style="--i:${i}${!rv&&S.hold===2&&S.ot&&S.ot[i]!=null?`;animation-delay:${(S.ot[i]-(performance.now()-S.otAt)/1000-.12).toFixed(2)}s`:''}">${q.type==='who'?`<span class="k av">${face(o,(S.who[i]||{}).m,'',this.tc(this.whoP(S.who[i])))}</span>`:`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span>`}<span class="tx">${esc(o)}</span>${rv?`${pk[i].length?`<span class="pk">${pk[i].slice(0,4).map(p=>this.pf(p)).join('')}${pk[i].length>4?`<i>+${pk[i].length-4}</i>`:''}</span>`:''}<span class="cnt">${cnt[i]}</span>${isRight(i)?`<span class="ok">${stampT}</span>`:near(i)?'<span class="ok cl">Close</span>':''}<span class="bar2" style="transform:scaleX(${cnt[i]/tot})"></span>`:''}</div>`).join('')}</div>`:'';
+   const tiles=opts&&!rd&&!(isNum&&rv)?`<div class="tiles ${rv?(drum?'drum':'reveal'):S.hold===2?'anim said':S.rdA?'':'anim'} ${opts.length>4&&!isNum?'many':''} ${opts.length>6?'w8':''} ${q.type==='who'?'who':''} ${isNum?'nl':''}" style="--n:${opts.length}">${opts.map((o,i)=>`<div class="tile c${i%8} ${rv&&!drum?(isRight(i)?'yes':near(i)?'no close':'no'):''}" style="--i:${i}${!rv&&S.hold===2&&S.ot&&S.ot[i]!=null?`;animation-delay:${(S.ot[i]-(performance.now()-S.otAt)/1000-.12).toFixed(2)}s`:''}">${q.type==='who'?`<span class="k av">${face(o,(S.who[i]||{}).m,'',this.tc(this.whoP(S.who[i])))}</span>`:`<span class="k"><b>${KEYS[i]}</b>${ico(i)}</span>`}<span class="tx">${esc(o)}</span>${rv?`${pk[i].length?`<span class="pk">${pk[i].slice(0,4).map(p=>this.pf(p)).join('')}${pk[i].length>4?`<i>+${pk[i].length-4}</i>`:''}</span>`:''}<span class="cnt">${cnt[i]}</span>${isRight(i)?`<span class="ok">${stampT}</span>`:near(i)?'<span class="ok cl">Close</span>':''}<span class="bar2" style="transform:scaleX(${cnt[i]/tot})"></span>`:''}</div>`).join('')}</div>`:'';
    let mid='';
    // any picture with answer tiles: picture on the left, answers on the right, so every answer fits above the bar
    const photo=!!(q.img&&opts);
@@ -7763,9 +7843,9 @@ ${Spot.html()}`)}
    const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
    // when Santa reads the fact himself the TV shows no fact text and no second copy of the answer: just a small "Did you know?" sign
    // while he tells it. With no voice (sound off, clip missing) the answer and the fact are written out as before.
-   const factH=!rv?'':S.dyv?`<div class="fact said">${q.f?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>`:''}</div>`
+   const factH=!rv?'':S.dyv?`<div class="fact said">${q.f?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${esc(q.f)}</p></div>`:''}`:''}</div>`
     :(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
-   const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
+   const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${drum?'':RVX.got(this,q,photo)}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
    const hold=!rv&&S.hold===1?`<div class="hold"><b>Listen...</b><span>The clock starts in a moment</span></div>`:'';
    const bdg=`<div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">The final question</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${S.goldHit&&S.gold===S.qi?`<span class="golden gbadge">${BAUBLE}Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}</div>`;
@@ -8206,7 +8286,8 @@ const Player={
      b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?(st.ai?'All answers in. Look at the TV':'Got it. Look at the TV'):'Tap your answer'}</p><h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}${mine!=null&&!st.ai?'<p class="pchg">Tap another to change</p>':''}</div>`;qm=true;
      const T=q.t*1000+(helper?10000:0);this.timer=setInterval(()=>this.tickBar(T),200);
     }
-   }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){b=`<div class="center drumw"><div><p class="kicker">${st.ew?'All answers in':"Time's up"}</p><h1>And the answer is...</h1><p class="muted">Watch the TV</p></div></div>`
+   }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){{const pk=this.picked[st.qi],qq=st.q,yo=pk!=null&&qq&&Array.isArray(qq.o)&&qq.o[pk]!=null?String(qq.o[pk]):'';
+    b=`<div class="center drumw"><div><p class="kicker">${st.ew?'All answers in':"Time's up"}</p><div class="rvxtv" aria-hidden="true"><i></i></div><h1>And the answer is...</h1>${yo?`<p class="rvxyo">You said <b>${esc(yo)}</b></p>`:''}<p class="muted">Watch the TV</p></div></div>`}
    }else if(st.ph==='reveal'||st.ph==='board'||st.ph==='bets'){
     const ok=res&&res.ok,pts=res?res.p:0;let msg='',cls='neu';
     // tapped here but the TV never got it (a dropped connection): say so kindly, not as a wrong answer. Answered but forgotten
@@ -8228,7 +8309,7 @@ const Player={
     const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(played?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':!played?'No vote this time':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':played?'Not this time':"Time's up"):(ok?'Correct!':(played?'Not this time':"Time's up"));
     if(st.ph==='reveal'&&cls==='ok'){fx='ok';this.fxSt=res&&ok?+res.st||0:0}
     const fn=String(mp&&mp.n||me.n||'').trim().split(/\s+/)[0],praise=st.ph==='reveal'&&ok&&fn?`<p class="praise">${['Well done','Lovely stuff','Nice one','Brilliant','Good going'][(+st.qi||0)%5]}, ${esc(fn)}!</p>`:'';
-    b=st.ph==='reveal'?`<div class="center watch res1 ${cls}"><div><h1>${lost?"The TV didn't get your answer":head}</h1>${msg&&!lost?`<p class="r1m">${msg}</p>`:''}<p class="wtv">Watch the TV</p></div></div>`:this.watch();
+    b=st.ph==='reveal'?`<div class="center watch res1 ${cls}"><div><h1>${lost?"The TV didn't get your answer":head}</h1>${!lost&&pts>0?`<p class="rvxpts">+${fmt(pts)}</p>`:''}${!lost&&ok&&res&&+res.st>=2?`<p class="rvxst">${+res.st} in a row</p>`:''}${msg&&!lost?`<p class="r1m">${msg}</p>`:''}<p class="wtv">Watch the TV</p></div></div>`:this.watch();
    }else if(st.ph==='final'){
     const fr=st.fr||[],mine=fr.find(x=>x[0]===this.id);
     if(!mine){b=`<div class="center"><div><div class="bav">${face(mp?mp.n:me.n,mp?mp.m:null)}</div><div class="kicker">The final countdown</div><h1 style="margin-top:8px">Waiting for your place...</h1><p class="muted">${fr.length>=(+st.fn||0)&&fr.length?'The scores were counted before you joined. Watch the TV!':fr.length?`${fr.length} of ${+st.fn||0} revealed on the TV. Fingers crossed.`:'Eyes on the TV. Places are revealed from the bottom up.'}</p>${this.teamFinal(mp)}</div></div>`}
@@ -9420,6 +9501,210 @@ if(typeof Player!=='undefined'){
 }
 // tests on localhost (?dev) can reach the team layer
 if(typeof window!=='undefined')setTimeout(()=>{if(window.__qb)window.__qb.TEAMS=TEAMS},0);
+
+// ===== The answer reveal (21 Dec redesign). One skeleton every time: Lock -> Tension -> Reveal -> Who got it -> Bridge.
+// The tension beat rotates through nine styles so forty questions never land the same way twice in a row.
+// Everything is drawn from the clock (Host.drumUntil and the drumroll length S.dr), never from CSS animations, so a re-render
+// mid-reveal (answers arriving, the fact card, a reconnect) carries on from the same frame instead of starting again.
+// Light, snow, the sleigh's sparkle trail and the burst are painted on one half-resolution canvas above the page (#rvxl).
+// Only multiple choice, true or false and "who is it" with one right answer get a style; closest-wins and family says keep their
+// own reveals and get the new sting.
+const RVX={
+ ALL:['sp','xo','vt','fl','ad','sn','sl','fy','gf'],
+ force:null,raf:0,fired:{},
+ rr(a,b){const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)},
+ lin:(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),
+ eo:x=>1-Math.pow(1-x,3),ei:x=>x*x*x,eio:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
+ back:x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},
+ // a question this reveal can dress up: tiles, and exactly one of them right
+ fits(H,q){const S=H.S;if(!q||!Array.isArray(q.o))return false;return q.type==='mc'||q.type==='tf'||(q.type==='who'&&S.whoAns>=0)},
+ pick(H){const S=H.S,q=H.curQ();if(!this.fits(H,q))return null;S.rvxs=S.rvxs||{};if(S.rvxs[S.qi])return S.rvxs[S.qi];
+  const n=q.type==='who'?(S.who||[]).length:q.o.length,hist=Object.keys(S.rvxs).map(Number).sort((a,b)=>a-b).map(k=>S.rvxs[k]);
+  let c=this.ALL.slice();if(n<3)c=c.filter(x=>x!=='xo');if(n>6)c=c.filter(x=>!['ad','gf','sn'].includes(x));
+  if(this.force&&c.includes(this.force)){S.rvxs[S.qi]=this.force;return this.force}
+  // never anything from the last three; least used first
+  const recent=hist.slice(-3);let pool=c.filter(x=>!recent.includes(x));if(!pool.length)pool=c.filter(x=>x!==hist[hist.length-1]);
+  const use=x=>hist.filter(y=>y===x).length,mn=Math.min(...pool.map(use));pool=pool.filter(x=>use(x)===mn);
+  const st=pool[Math.floor(this.rr(S.qi+1,hist.length+3)*pool.length)];S.rvxs[S.qi]=st;return st},
+ // ---- sound: the new ElevenLabs effects when they are in the manifest, the old ones until then
+ sfx(ids,v){for(const id of ids)if(Sfx.play(id,v))return true;return false},
+ once(k,f){if(this.fired[k])return;this.fired[k]=1;f()},
+ bed(st,r0){if(!this.sfx(['rvb-'+st],.8))r0.call(Snd)},
+ FOL:{sp:['rvf-hop','tick'],xo:['rvf-ink','tile'],vt:['rvf-tally','tick'],fl:['rvf-flip','card'],ad:['rvf-door','card'],sn:['rvf-gust','whoosh'],sl:['rvf-drop','whoosh'],fy:['rvf-click','tick'],gf:['rvf-tear','paper']},
+ fol(st,v){if(!Snd.on)return;this.sfx(this.FOL[st]||[],v||.6)},
+ sting(H,o){if(o.out==='gold'){if(!this.sfx(['rvs-gold'],.9)){Snd.reveal();setTimeout(()=>Snd.fanfare(),700)}return}
+  const k=['rvs-ok-a','rvs-ok-b','rvs-ok-c','rvs-ok-d'][o.qi%4];if(!this.sfx([k],.85))Snd.reveal()},
+ // ---- after Host.reveal has scored the question: who got it, and which special ending (if any)
+ setup(H,st){const S=H.S,q=H.curQ(),qi=S.qi,act=H.active().map(([id])=>id);
+  const right=q.type==='who'?S.whoAns:q.a,ok=act.filter(id=>{const p=S.players[id];return p&&p.last&&p.last.qi===qi&&p.last.ok});
+  ok.sort((a,b)=>((S.ans[a]||{}).ms||9e9)-((S.ans[b]||{}).ms||9e9));
+  const n=act.length,answered=act.filter(id=>S.ans[id]).length;
+  const out=S.goldHit?'gold':n>=2&&ok.length===n?'all':!ok.length&&answered?'none':ok.length===1&&n>=3?'only':null;
+  S.rvxo={qi,st,r:right,ok,n,out,at:H.drumUntil||Date.now(),dr:S.dr||DRUM};this.fired={}},
+ // ---- the layer above the page
+ layer(){let l=document.getElementById('rvxl');if(!l){l=document.createElement('div');l.id='rvxl';l.setAttribute('aria-hidden','true');document.body.appendChild(l)}return l},
+ el(l,cls,html){let e=l.querySelector(':scope>.'+cls.split(' ')[0]);if(!e){e=document.createElement('div');e.className=cls;if(html)e.innerHTML=html;l.appendChild(e)}return e},
+ ctx(){const l=this.layer();let c=l.querySelector(':scope>canvas');const k=.5,W=Math.round(innerWidth*k),Hh=Math.round(innerHeight*k);
+  if(!c){c=document.createElement('canvas');l.appendChild(c)}if(c.width!==W||c.height!==Hh){c.width=W;c.height=Hh}
+  const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,innerWidth,innerHeight);x.globalCompositeOperation='source-over';x.filter='none';x.globalAlpha=1;return x},
+ clear(){const l=document.getElementById('rvxl');if(l)l.innerHTML='';cancelAnimationFrame(this.raf);this.raf=0},
+ kick(H){if(this.raf)return;const f=()=>{this.raf=0;if(this.apply(H))this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)},
+ cover(t,cls,html){let c=t.querySelector(':scope>.rvxb');if(!c||!c.classList.contains(cls)){if(c)c.remove();c=document.createElement('i');c.className='rvxb '+cls;c.setAttribute('aria-hidden','true');if(html)c.innerHTML=html;t.appendChild(c)}return c},
+ rect(e){const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,cx:r.left+r.width/2,cy:r.top+r.height/2}},
+ // ---------- painters ----------
+ // the room goes dark and a follow spot from above the screen hunts across the answers: a soft beam with dust in it, a warm pool
+ // with a soft edge, a little flicker. Before the answer lands the iris closes onto it, then the house lights come up.
+ spot(x,t,L,pool,dark,beam){const W=innerWidth,Hh=innerHeight,fl=1+.025*Math.sin(t/37)+.018*Math.sin(t/113);
+  x.fillStyle=`rgba(3,5,11,${dark*fl})`;x.fillRect(0,0,W,Hh);
+  const {cx,cy,rx,ry}=pool;
+  x.save();x.globalCompositeOperation='destination-out';x.translate(cx,cy);x.scale(rx,ry);
+  let g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.5,'rgba(0,0,0,.96)');g.addColorStop(.78,'rgba(0,0,0,.7)');g.addColorStop(.92,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.2);x.restore();
+  // tungsten colour: the pool is warm, not white
+  x.save();x.translate(cx,cy);x.scale(rx,ry);g=x.createRadialGradient(0,-.1,0,0,0,1);g.addColorStop(0,`rgba(255,196,120,${.1*dark})`);g.addColorStop(.7,`rgba(255,170,90,${.16*dark})`);g.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.2);x.restore();
+  if(!beam)return;
+  const sx=W*.5+Math.sin(t/900)*W*.01,sy=-Hh*.08;
+  x.save();x.globalCompositeOperation='lighter';x.filter='blur(10px)';
+  g=x.createLinearGradient(sx,sy,cx,cy);g.addColorStop(0,`rgba(255,240,205,${.42*beam*fl})`);g.addColorStop(.6,`rgba(255,232,190,${.2*beam*fl})`);g.addColorStop(.92,`rgba(255,226,180,${.1*beam})`);g.addColorStop(1,'rgba(255,226,180,0)');
+  x.fillStyle=g;x.beginPath();x.moveTo(sx-W*.012,sy);x.lineTo(sx+W*.012,sy);x.lineTo(cx+rx*.92,cy);x.lineTo(cx-rx*.92,cy);x.closePath();x.fill();x.filter='none';
+  // warm wash in the pool
+  x.translate(cx,cy);x.scale(rx,ry);g=x.createRadialGradient(0,-.15,0,0,0,1);g.addColorStop(0,`rgba(255,214,150,${.07*beam})`);g.addColorStop(.9,`rgba(255,214,150,${.04*beam})`);g.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.2);x.setTransform(.5,0,0,.5,0,0);
+  // dust turning in the beam
+  for(let i=0;i<70;i++){const u=(this.rr(i,1)+t*.00005*(.4+this.rr(i,2)))%1,w=W*.012+(rx*.92-W*.012)*u,px=sx+(cx-sx)*u+(this.rr(i,3)*2-1)*w*.85+Math.sin(t/700+i)*6,py=sy+(cy-sy)*u+Math.cos(t/900+i*2)*5;
+   const a=.75*beam*(.35+.65*Math.max(0,Math.sin(t/260+i*1.7)));x.fillStyle=`rgba(255,244,220,${a})`;x.beginPath();x.arc(px,py,.8+this.rr(i,4)*1.8,0,7);x.fill()}
+  // the lamp itself, just over the top edge
+  g=x.createRadialGradient(sx,0,0,sx,0,W*.07);g.addColorStop(0,`rgba(255,248,230,${.55*beam})`);g.addColorStop(1,'rgba(255,248,230,0)');x.fillStyle=g;x.fillRect(sx-W*.08,0,W*.16,W*.08);x.restore()},
+ // three depths of snow: small and slow far away, soft and big close to the glass. The gust throws them all sideways.
+ snow(x,t,a,gust){const W=innerWidth,Hh=innerHeight;if(a<=0)return;
+  x.fillStyle=`rgba(30,55,90,${.16*a})`;x.fillRect(0,0,W,Hh);
+  const lay=[[90,.9,1.5,.55,40,0],[60,2,3,.85,85,0],[18,5,8,.45,170,3]];
+  lay.forEach(([n,r0,r1,al,v,bl],L)=>{x.filter=bl?`blur(${bl}px)`:'none';x.fillStyle='#fff';
+   for(let i=0;i<n;i++){const s=this.rr(i+L*200,1),y=((this.rr(i+L*200,2)*(Hh+60))+v*t/1000*(.7+.6*s))%(Hh+60)-30,
+     x0=this.rr(i+L*200,3)*W+Math.sin(t/1000*(.6+s)+i)*(10+L*12)+t/1000*18*(L+1)+gust*W*1.4*(.6+.4*L+.3*s);
+     x.globalAlpha=al*a*(gust?1-gust*.8:1);x.beginPath();x.arc(((x0%(W+40))+W+40)%(W+40)-20,y,r0+(r1-r0)*s,0,7);x.fill()}});
+  x.globalAlpha=1;x.filter='none'},
+ // gold sparkles: a four-point glint with a soft glow
+ glint(x,px,py,r,a){if(a<=0)return;x.globalAlpha=Math.min(1,a);let g=x.createRadialGradient(px,py,0,px,py,r*2.4);g.addColorStop(0,'rgba(255,236,170,.9)');g.addColorStop(1,'rgba(255,200,80,0)');x.fillStyle=g;x.fillRect(px-r*2.4,py-r*2.4,r*4.8,r*4.8);
+  x.fillStyle='#fff8dc';x.beginPath();x.moveTo(px,py-r*2);x.quadraticCurveTo(px,py,px+r*2,py);x.quadraticCurveTo(px,py,px,py+r*2);x.quadraticCurveTo(px,py,px-r*2,py);x.quadraticCurveTo(px,py,px,py-r*2);x.fill();x.globalAlpha=1},
+ star(x,px,py,r,rot,a){x.save();x.globalAlpha=Math.max(0,a);x.translate(px,py);x.rotate(rot);x.shadowColor='rgba(255,210,90,.95)';x.shadowBlur=r*1.4;
+  const g=x.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#f2c230');g.addColorStop(1,'#b8860b');x.fillStyle=g;x.beginPath();
+  for(let i=0;i<10;i++){const rad=i%2?r*.45:r,an=-Math.PI/2+i*Math.PI/5;x.lineTo(Math.cos(an)*rad,Math.sin(an)*rad)}x.closePath();x.fill();x.shadowBlur=0;x.strokeStyle='rgba(120,80,0,.6)';x.lineWidth=r*.06;x.stroke();x.restore()},
+ // confetti that tumbles (each piece turns in 3D, so it flashes as it spins) with sparkles in the light
+ burst(x,o,cx,cy,k){if(!x||k<0||k>1600)return;const s=k/1000,cols=['#d9a12b','#c62b1f','#1f5a3a','#f8f2e4','#f2c230'];
+  for(let i=0;i<46;i++){const an=-Math.PI/2+(this.rr(o.qi+i,4)-.5)*Math.PI*1.7,v=500+this.rr(i,5)*900,dr=Math.exp(-s*1.6);
+   const px=cx+Math.cos(an)*v*(1-dr)/1.6,py=cy+Math.sin(an)*v*(1-dr)/1.6+380*s*s,spin=s*(6+this.rr(i,6)*10)+i;
+   x.save();x.globalAlpha=1-this.lin(k,1000,1600);x.translate(px,py);x.rotate(spin*.7);x.scale(1,Math.cos(spin*2.3));x.fillStyle=cols[i%5];x.fillRect(-7,-4.5,14,9);x.restore()}
+  x.save();x.globalCompositeOperation='lighter';for(let i=0;i<16;i++){const an=this.rr(o.qi+i,7)*Math.PI*2,v=200+this.rr(i,8)*420;this.glint(x,cx+Math.cos(an)*v*s,cy+Math.sin(an)*v*s*.7,5+this.rr(i,9)*6,(1-this.lin(k,300,1100))*Math.max(0,Math.sin(k/90+i)))}x.restore()},
+ // the torn edge of the wrapping paper, the same every time for a given tile
+ tear(seed){let a='',b='';const n=14;for(let i=0;i<=n;i++){const y=i*100/n,xo=50+(this.rr(seed,i)-.5)*9+(i%2?3:-3);a+=`${xo.toFixed(1)}% ${y.toFixed(1)}%,`;b=`${xo.toFixed(1)}% ${y.toFixed(1)}%,`+b}
+  return [`polygon(0 0,${a}0 100%)`,`polygon(100% 0,100% 100%,${b.slice(0,-1)})`]},
+ // ---------- the frame for "now": returns true while there is still movement to draw ----------
+ apply(H){const S=H.S,o=S&&S.rvxo;
+  if(!o||S.phase!=='reveal'||o.qi!==S.qi||S.brk){this.clear();return false}
+  const ts=document.querySelector('.qwrap .tiles');if(!ts)return false;
+  const now=Date.now(),D=o.dr,t=now-(o.at-D),L=D,rm=FX.rm,st=o.st,tiles=[...ts.children].filter(e=>e.classList.contains('tile')),hero=tiles[o.r];
+  if(!hero)return false;
+  {const es=document.getElementById('endst');if(es)es.style.opacity=t<L+5200?1-this.lin(t,450,850):''}// the All answers in / Time's up stamp has done its job once the tension starts
+  ts.classList.add('rvx','rvx-'+st);const lay=this.layer(),x=rm||t>L+5000?null:this.ctx(),hr=this.rect(hero);
+  const wrong=tiles.map((_,i)=>i).filter(i=>i!==o.r),seq=wrong.slice().sort((a,b)=>this.rr(o.qi,a)-this.rr(o.qi,b));
+  const lin=this.lin,eo=this.eo,eio=this.eio,R=tiles.map(e=>this.rect(e));
+  // the hunting path for the spotlight and the fairy lights: slows down, lands on the right answer at the end
+  const N=7,T0=600,T1=L-200,hop=j=>T0+(T1-T0)*(1-Math.pow(1-j/(N-1),1.8));const path=[];{let c=Math.floor(this.rr(o.qi,9)*tiles.length);
+   for(let j=0;j<N;j++){if(j){let v,k=0;do v=Math.floor(this.rr(o.qi,20+j+k++)*tiles.length);while(v===c&&tiles.length>1&&k<9);c=v}path.push(c)}path[N-1]=o.r}
+  let hj=0;for(let j=0;j<N;j++)if(t>=hop(j))hj=j;
+  // ---------------- 2. TENSION ----------------
+  if(!rm&&x){
+   if(st==='sp'){const dIn=eo(lin(t,250,700)),dOut=1-eo(lin(t,L+60,L+520));
+    const a=R[path[Math.max(0,hj-1)]],b=R[path[hj]],m=t<T0?1:eio(lin(t,hop(hj),hop(hj)+230)),cx=a.cx+(b.cx-a.cx)*m,cy=a.cy+(b.cy-a.cy)*m;
+    const iris=t<L?1-.16*eio(lin(t,L-260,L)):1+.5*eo(lin(t,L,L+520)),rx=Math.max(b.w*.62,150)*iris,ry=Math.max(b.h*.95,110)*iris;
+    if(t>=T0&&t<L)this.once('h'+hj,()=>this.fol(st,.3));
+    if(dOut>0)this.spot(x,t,L,{cx:t>=L?hr.cx:cx,cy:t>=L?hr.cy:cy,rx,ry},.86*Math.min(dIn,dOut),Math.min(dIn,1-eo(lin(t,L-60,L+300))))}
+   if(st==='fy'){const on=Math.min(eo(lin(t,250,600)),1-eo(lin(t,L+200,L+700))),lit=t<L?(t>=T0?path[hj]:-1):o.r,b=lit>=0?R[lit]:hr;
+    if(t>=T0&&t<L)this.once('h'+hj,()=>this.fol(st,.45));
+    if(on>0)this.spot(x,t,L,{cx:b.cx,cy:b.cy,rx:b.w*.62,ry:b.h*.95},.5*on,0);
+    tiles.forEach((e,i)=>{e.classList.toggle('rvxlit',i===lit);const c=this.cover(e,'bulbs','<b></b>'.repeat(11));
+     [...c.children].forEach((k,n)=>{const tw=Math.sin(t/150+n*1.9+i*2.7)>.2;k.style.opacity=i===lit?(t>=L?(Math.sin(t/110+n)>-.7?1:.7):1):t<L?(tw?.9:.3):(1-lin(t,L,L+250))*.3})})}
+   if(st==='sn'){const a=Math.min(eo(lin(t,200,700)),1-lin(t,L+500,L+1000)),gust=eio(lin(t,L-150,L+700));this.snow(x,t,a,gust);
+    tiles.forEach((e,i)=>{const c=this.cover(e,'snow');if(t<L-150||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
+     else if(i===o.r){const p=eio(lin(t,L-150,L+350));c.style.transform=`translateX(${130*p}%) skewX(${-22*p}deg)`;c.style.opacity=1-p}
+     else c.style.opacity=1-lin(t,L+400,L+1100)});if(t>=L-150)this.once('gust',()=>this.fol(st,.8))}
+   if(st==='sl'){// night falls; the sleigh crosses left to right with a trail of sparkles; the star leaves it above the right answer
+    const W=innerWidth,Hh=innerHeight,night=Math.min(eo(lin(t,200,700)),1-eo(lin(t,L+100,L+600)));
+    x.fillStyle=`rgba(8,16,38,${.42*night})`;x.fillRect(0,0,W,Hh);
+    const iw=Math.min(W*.36,Hh*.66),ih=iw*200/520,rel=L-700,v=W*1.25/Math.max(1300,L-400),ty=Math.max(Hh*.05,hr.y-Hh*.42);
+    const pos=tt=>{const sxl=hr.cx-iw*.14+v*(tt-rel);return {x:sxl,y:ty+(1-(sxl+iw)/(W+iw))*Hh*.1}};
+    const p=pos(t),im=this.el(lay,'rvxsl',`<img src="../art/sleigh.webp" alt="">`);im.style.width=iw+'px';im.style.transform=`translate(${p.x}px,${p.y}px) rotate(-6deg)`;im.style.opacity=t>350&&t<L+400?1-lin(t,L,L+400):0;
+    x.save();x.globalCompositeOperation='lighter';for(let k=1;k<34;k++){const tt=t-k*45;if(tt<400)break;const q=pos(tt),fade=1-k/34;
+     this.glint(x,q.x+iw*.1+(this.rr(k,Math.floor(tt/45))-.5)*26,q.y+ih*.82+(this.rr(Math.floor(tt/45),k)-.5)*22+k*1.5,2+3*fade,fade*.9*night)}x.restore();
+    if(t>=rel&&t<L+260){const q=pos(rel),pp=lin(t,rel,L),sy=q.y+ih*.8,yy=sy+(hr.cy-sy)*this.ei(pp);
+     x.save();x.globalCompositeOperation='lighter';for(let k=1;k<10;k++){const p2=Math.max(0,pp-k*.03);this.glint(x,hr.cx+(this.rr(k,3)-.5)*12,sy+(hr.cy-sy)*this.ei(p2),3,(1-k/10)*.7)}x.restore();
+     this.star(x,hr.cx,yy,Math.min(W,Hh)*.035*(1+.3*pp),pp*Math.PI*3,1-lin(t,L+60,L+260))}
+    if(t>=rel)this.once('drop',()=>this.fol(st,.7))}
+   if(st==='xo')seq.forEach((i,j)=>{const at=700+j*(L-1200)/Math.max(1,seq.length-1),p=lin(t,at,at+300);
+    const k=this.cover(tiles[i],'ink','<svg preserveAspectRatio="none"><path/></svg>'),sv=k.querySelector('svg'),pth=k.querySelector('path'),w=Math.round(k.clientWidth)||300;
+    if(pth&&k.dataset.w!=w){k.dataset.w=w;const y=n=>(8+this.rr(i,n)*6).toFixed(1);sv.setAttribute('viewBox',`0 0 ${w} 20`);
+     pth.setAttribute('d',`M2,${y(1)} C${w*.2},${y(2)} ${w*.33},${y(3)} ${w*.5},${y(4)} S${w*.84},${y(5)} ${w-2},${y(6)}`);k.dataset.l=pth.getTotalLength();pth.style.strokeDasharray=k.dataset.l}
+    if(pth)pth.style.strokeDashoffset=(1-eo(p))*(+k.dataset.l||w);k.style.opacity=p>0?1:0;tiles[i].classList.toggle('rvxout',t>at+200);if(t>=at)this.once('x'+i,()=>this.fol(st,.7))});
+   if(st==='vt'&&t<L+600)tiles.forEach((e,i)=>{const p=eo(lin(t,600,1900)),c=e.querySelector('.cnt'),b=e.querySelector('.bar2');if(c){if(c.dataset.n==null)c.dataset.n=c.textContent;c.textContent=t>=L?c.dataset.n:Math.round(p*(+c.dataset.n||0))}
+    if(b){if(b.dataset.s==null)b.dataset.s=(b.style.transform.match(/[\d.]+/)||[0])[0];b.style.transform=`scaleX(${(t>=L?1:p)*(+b.dataset.s||0)})`}
+    const pk=e.querySelector('.pk');if(pk)pk.style.opacity=t>=L?'':lin(t,700+i*120,1000+i*120);if(t>=700+i*200&&t<1900)this.once('v'+i,()=>this.fol(st,.45))});
+   if(st==='fl')tiles.forEach((e,i)=>{const dn=eio(lin(t,600+i*140,940+i*140)),upAt=i===o.r?L-260:L+220+seq.indexOf(i)*90,up=eio(lin(t,upAt,upAt+340)),ang=180*dn-180*up,cs=Math.abs(Math.cos(ang*Math.PI/180));
+    e.style.transform=(dn>0&&up<1)?`scaleX(${Math.max(.02,cs)})`:'';e.style.filter=(dn>0&&up<1)?`brightness(${.7+.3*cs})`:'';const c=this.cover(e,'card');c.style.opacity=ang>90?1:0;
+    if(t>=600+i*140)this.once('f'+i,()=>this.fol(st,.45));if(t>=upAt&&i!==o.r)this.once('u'+i,()=>this.fol(st,.3))});
+   if(st==='ad')tiles.forEach((e,i)=>{const c=this.cover(e,'door',`<span>${[24,7,12,19,3,15,9,21][i%8]}</span><em></em>`),at=600+i*140,p=lin(t,at-250,at+150);
+    if(i===o.r&&t>=L-200){const q=eo(lin(t,L-200,L+380));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter=`brightness(${1-.45*q})`;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
+    else if(i!==o.r&&t>=L+350){const q=lin(t,L+350,L+750);c.style.opacity=1-q;c.style.transform=`scale(${1-.04*q})`}
+    else{c.style.opacity=eo(p);c.style.transform=`scale(${1.06-.06*eo(p)})`;c.style.filter=''}});
+   if(st==='gf')tiles.forEach((e,i)=>{const[ca,cb]=this.tear(o.qi*10+i),c=this.cover(e,'gift',`<i class="h1" style="clip-path:${ca}"></i><i class="h2" style="clip-path:${cb}"></i><b class="bow"></b>`),at=600+i*140,p=lin(t,at-220,at+160);
+    const h1=c.children[0],h2=c.children[1],bow=c.children[2];
+    if(i===o.r&&t>=L-160){const q=eo(lin(t,L-160,L+460));h1.style.transform=`translate(${-38*q}%,${18*q}%) rotate(${-24*q}deg)`;h2.style.transform=`translate(${38*q}%,${22*q}%) rotate(${20*q}deg)`;bow.style.transform=`translateY(${-60*q}%) scale(${1-.4*q})`;c.style.opacity=1-lin(t,L+220,L+460);e.style.transform='';this.once('tear',()=>this.fol(st,.75))}
+    else if(i!==o.r&&t>=L+380){c.style.opacity=1-lin(t,L+380,L+760);e.style.transform=''}
+    else{c.style.opacity=eo(p);e.style.transform=t>at+150?`rotate(${Math.sin((t-at)/85+i)*1.2*lin(t,at+150,at+450)}deg)`:''}});
+  }else if(rm)tiles.forEach(e=>{e.style.transform='';e.style.filter='';const c=e.querySelector(':scope>.rvxb');if(c)c.remove()});
+  // ---------------- 3. REVEAL (the frame the answer lands) ----------------
+  if(t>=L){const lp=lin(t,L,L+520),k=t-L;
+   if(!rm){
+    if(st!=='fl'||t>=L+100)hero.style.transform=lp<1?`translateY(${-10*eo(lp)}px) scale(${1+.035*this.back(lp)})`:'';
+    const ok=hero.querySelector('.ok');if(ok){const p=lin(t,L+110,L+360);ok.style.opacity=p>0?1:0;ok.style.transform=p<1?`var(--st) scale(${2.3-1.3*eo(p)})`:''}
+    tiles.forEach((e,i)=>{if(i!==o.r&&!(st==='fl'&&t<L+600))e.style.opacity=lp<1?1-.45*eo(lp):''});
+    if(o.out!=='none')this.burst(x,o,hr.cx,hr.cy,k);
+    const sl=lay.querySelector('.rvxsl');if(sl&&k>400)sl.style.opacity=0;if(k>5000){const c=lay.querySelector('canvas');if(c)c.remove()}}
+   // ---------------- 4. WHO GOT IT: the faces leave the answer for the panel, quickest first ----------------
+   const g=document.querySelector('.rvxgot');
+   if(g){const fs=[...g.querySelectorAll('.rvxf>span')],n=g.querySelector('.rvxn b');
+    g.style.opacity=rm?1:lin(t,L+500,L+800);if(n&&n.dataset.n==null)n.dataset.n=n.textContent;if(n)n.textContent=rm?n.dataset.n:Math.round(+n.dataset.n*lin(t,L+700,L+700+Math.max(1,fs.length)*130));
+    fs.forEach((f,i)=>{const at=L+700+i*130,p=lin(t,at,at+520);if(rm||p>=1){f.style.transform='';f.style.opacity=1;if(!rm&&p>=1)this.once('p'+i,()=>this.sfx(['rvf-pop','tile'],.35));return}
+     f.style.transform='';const fr=f.getBoundingClientRect(),dx=hr.x+hr.w*.62-fr.left,dy=hr.y+hr.h*.25-fr.top;
+     f.style.opacity=p>0?1:0;f.style.transform=`translate(${dx*(1-eio(p))}px,${dy*(1-eio(p))-110*Math.sin(Math.PI*p)}px) scale(${.6+.4*this.back(p)}) rotate(${(1-p)*-25}deg)`});
+    const bn=g.querySelector('.rvxban');if(bn){const at=o.out==='all'?L+900+fs.length*130:L+900,p=lin(t,at,at+380);bn.style.opacity=rm?1:p;bn.style.transform=rm||p>=1?'':`scale(${(o.out==='none'?2.2-1.2*eo(p):.5+.5*this.back(p))})`;
+     if(t>=at)this.once('ban',()=>{if(o.out==='all')this.sfx(['rvs-sweep','fanfare'],.7);else if(o.out==='none')this.sfx(['rvs-none','groan'],.7);else if(o.out==='only')this.sfx(['rvs-only','bells'],.6)})}}
+  }
+  return !rm&&t<L+5200},
+ // ---- the panel at the top right: how many got it and who, or a special ending. It floats over the layout, so nothing moves.
+ got(H,q,photo){const S=H.S,o=S.rvxo;if(!o||o.qi!==S.qi||photo||!S.dyv)return'';const P=id=>S.players[id];
+  if(o.out==='only'){const p=P(o.ok[0]);return p?`<div class="rvxgot only"><div class="rvxban only"><span class="rvxbf">${H.pf(p)}</span><b>Only ${esc(p.name)}!</b></div></div>`:''}
+  if(o.out==='none')return`<div class="rvxgot none"><div class="rvxban none">Nobody!</div></div>`;
+  return`<div class="rvxgot ${o.out||''}"><div class="rvxn"><b>${o.ok.length}</b><span>of ${o.n} got it</span></div><div class="rvxf">${o.ok.slice(0,10).map(id=>P(id)?`<span>${H.pf(P(id))}</span>`:'').join('')}</div>${o.out==='all'?'<div class="rvxban all">Clean sweep!</div>':''}</div>`}
+};
+// ---- wiring: the style is chosen before Santa picks his suspense line; the drumroll is the style's tension bed; the sting is new
+{const rv0=Host.reveal.bind(Host);
+ Host.reveal=function(){const S=this.S,was=S&&S.phase;let st=null;if(S&&was==='question'){st=RVX.pick(this);S.rvxst=st}
+  if(!st)return rv0.apply(this,arguments);
+  const r0=Snd.roll;Snd.roll=()=>RVX.bed(st,r0);let r;try{r=rv0.apply(this,arguments)}finally{Snd.roll=r0;S.rvxst=null}
+  if(S.phase==='reveal'&&was==='question'){RVX.setup(this,st);const o=S.rvxo,qi=S.qi;
+   if(this.drumUntil>Date.now()){clearTimeout(this.drumT);this.drumT=setTimeout(()=>{RVX.sting(this,o);if(this.S&&this.S.phase==='reveal'&&this.S.qi===qi)this.render()},this.drumUntil-Date.now())}
+   this.render();RVX.kick(this)}
+  return r}}
+{const pr0=Santa.preReveal.bind(Santa);
+ Santa.preReveal=function(H){pr0(H);const S=H.S,st=S&&S.rvxst;if(!st||this.fast())return;
+  // a suspense line that suits the style and fits inside the tension beat (2.4 to 3.4 s), so the answer is never late
+  const fit=id=>{const a=id&&Clips.get('v-'+id),d=a&&isFinite(a.duration)?a.duration:0;return d>.4&&d<=3.15?d:0};
+  let id=Math.random()<.7?this.pool('rv-'+st,6):null;if(!fit(id))id=null;if(!id&&fit(this.susId))id=this.susId;
+  if(!id){const c=['sus-1','sus-3','sus-4'].filter(x=>this.has(x)&&fit(x));if(c.length)id=c[Math.random()*c.length|0]}
+  if(id&&this.susId){this.susId=id;DRUM=Math.round(Math.max(2400,Math.min(3400,fit(id)*1000+250)))}else DRUM=Math.max(DRUM,2600)}}
+{const ax0=Host.afterX.bind(Host);Host.afterX=function(){const r=ax0.apply(this,arguments);try{const S=this.S;if(S&&S.rvxo&&S.phase==='reveal'&&S.rvxo.qi===S.qi){
+  const dk=document.querySelector('.rvxdyk');if(dk){if(RVX.dykQ===S.qi&&Date.now()-RVX.dykT>700)dk.classList.add('still');else if(RVX.dykQ!==S.qi){RVX.dykQ=S.qi;RVX.dykT=Date.now()}}
+  if(RVX.apply(this))RVX.kick(this)}else RVX.clear()}catch(e){}return r}}
+{const la0=Host.lampAfter.bind(Host);Host.lampAfter=function(){const S=this.S;if(S&&S.rvxo&&S.rvxo.qi===S.qi&&S.phase==='reveal'){if(this.lampK)this.lampClear();return}return la0.apply(this,arguments)}}
 // ================= HOST REMOTE (the host's own phone) =================
 // Reads only the public room state. Sends {t:'cmd',k,c} with the secret key from the QR link; the TV ignores anything else.
 const Remote={
@@ -9639,7 +9924,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
  if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode==='undefined'||mode!=='host'||e.key!=='L'||!e.shiftKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const t=Santa.logText();
   const box=()=>{let a=document.getElementById('slogbox');if(!a){a=document.createElement('textarea');a.id='slogbox';a.readOnly=true;a.style.cssText='position:fixed;inset:8vh 8vw;z-index:99999;font:12px/1.4 monospace;padding:12px;background:#fff;color:#000';a.addEventListener('keydown',x=>{if(x.key==='Escape')a.remove()});document.body.appendChild(a)}a.value=t;a.focus();a.select();toast('Copy this text (Cmd+C), then press Esc')};
   try{navigator.clipboard.writeText(t).then(()=>toast('Santa\u2019s log copied. Paste it to Claude.'),box)}catch(x){box()}})}
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
