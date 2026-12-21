@@ -8514,7 +8514,7 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
  pool(base,n){const have=[];for(let i=1;i<=n;i++)if(this.has(base+'-'+i))have.push(base+'-'+i);if(!have.length)return null;
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
  // answers and reveal are named after the question AND its answers: several questions share words ("Name the film from the emojis")
- qid2(q){return this.qid(q.q+' '+(Array.isArray(q.o)?q.o.map(String).sort().join(' '):''))},
+ qid2(q){return this.qid(q.q+' '+(Array.isArray(q.o)?q.o.map(String).sort().join(' '):'')+(q.type==='who'&&q.an?' '+q.an:''))}, // who questions share their wording (six baby photos), so the answer is part of the name
  // a line with a second version: one or the other
  v(id){return id&&this.has(id+'-2')&&Math.random()<.5?id+'-2':id},
  nm(p){return p?this.nid(String(p.name||'').split(/\s+/)[0]):''},
@@ -8910,7 +8910,9 @@ const Keep={
   // the score race: everyone's running total after each question
   const run=Object.fromEntries(ids.map(id=>[id,0]));out.race=[];for(const q of out.qs){for(const[id,p]of Object.entries(q.pts))if(id in run)run[id]+=p;out.race.push({...run})}
   // photos from this year (the family round's own pictures), then the family photos
-  out.pics=[];try{if(typeof Round!=='undefined'&&Round.has()&&!H.reh)for(const x of Round.main())if(x.img&&out.pics.length<4)out.pics.push(x.img)}catch(e){}
+  out.pics=[];out.picK='What a year 2026 has been';try{if(typeof Round!=='undefined'&&Round.has()&&!H.reh){const im=Round.main().filter(x=>x.img),now=im.filter(x=>!/baby|little one|old family/i.test(x.r+' '+x.q)),old=im.filter(x=>!now.includes(x));
+   // this year's own pictures first; baby photos only make up the numbers (and then the card says so)
+   out.pics=now.slice(0,4).map(x=>x.img);if(out.pics.length<3){out.pics=[...out.pics,...old.slice(0,4-out.pics.length).map(x=>x.img)];if(old.length)out.picK='From the family album'}}}catch(e){}
   return out},
  preds(H){try{if(H.reh||typeof Round==='undefined'||!Round.has()||!Round.d)return[];const P=Round.d.pred;
   return Array.isArray(P)?P.filter(x=>x&&x.for&&x.t).map(x=>({for:String(x.for),t:String(x.t).trim()})):[]}catch(e){return[]}},
@@ -8934,7 +8936,7 @@ const Keep={
   if(F.only&&(!F.hard||F.only.qi!==F.hard.qi))c.push({v:['rec-only'],ms:7000,h:`<div class="kp"><p class="kicker">Only one person knew</p><h2 class="kq">\u201c${esc(this.qtext(H,F.only.qi))}\u201d</h2>${mc([F.only.ok[0]])}<p class="kbig">${nm(F.only.ok[0])}</p></div>`});
   if(F.fast)c.push({v:['rec-fast'],ms:6000,h:`<div class="kp"><p class="kicker">Quickest finger in the house</p>${mc([F.fast.id])}<p class="kbig">${nm(F.fast.id)}</p><p class="ksub">${(F.fast.ms/1000).toFixed(1)} seconds, and right</p></div>`});
   const cw=[...new Set(F.crk)];if(cw.length)c.push({v:['rec-crk'],ms:5500,h:`<div class="kp"><p class="kicker">Cracker champion${cw.length>1?'s':''}</p>${mc(cw)}<p class="kbig">${esc(andList(cw.map(id=>this.fn(P(id)))))}</p></div>`});
-  if(F.pics.length)c.push({v:['rec-photo'],ms:9000,h:`<div class="kp kp-pics"><p class="kicker">What a year 2026 has been</p><div class="kpics">${F.pics.map((s,i)=>`<img src="${s}" alt="" style="--i:${i}">`).join('')}</div></div>`});
+  if(F.pics.length)c.push({v:['rec-photo'],ms:9000,h:`<div class="kp kp-pics"><p class="kicker">${esc(F.picK)}</p><div class="kpics">${F.pics.map((s,i)=>`<img src="${s}" alt="" style="--i:${i}">`).join('')}</div></div>`});
   const pr=this.preds(H);if(pr.length){c.push({v:['rec-pred'],ms:4500,h:`<div class="kp kp-open"><p class="kicker">Looking ahead</p><h1>Your predictions for 2027</h1></div>`});
    for(const x of pr.slice(0,9))c.push({v:['pred-'+Santa.qid(x.t)],ms:Math.min(9000,3500+x.t.length*45),h:`<div class="kp"><p class="kicker">A prediction for ${esc(x.for)}</p><h2 class="kq">\u201c${esc(x.t)}\u201d</h2></div>`})}
   c.push({v:['rec-letter'],ms:9000,lt:1,h:`<div class="kp kp-open"><p class="kicker">One last thing</p><h1>Check your phones</h1><p class="ksub">Santa has written each of you a letter</p></div>`});
