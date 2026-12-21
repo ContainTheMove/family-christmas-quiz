@@ -8928,7 +8928,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    else if(G.step===2){const w=(G.rank||[]).filter(x=>x.pl===1&&x.ok),f=auto(2,7000);if(!this.tell(['hilo-end','~2',w.length===1?'hlwin-'+this.nm(P(w[0].id)):null],f))f(false)}}
   else if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fstep,i=n-k,p=P(S.fr[Math.max(0,i)]);
    const fin=ms=>spoke=>{if(!spoke||!this.autoOn())return;clearTimeout(this.finT);this.finT=setTimeout(()=>{if(H.S===S&&S.phase==='final'&&S.fstep===k&&!S.brk&&!this.cur)H.next()},ms)};clearTimeout(this.finT);
-   if(k===0)this.tell(['fin-open'],fin(1500));else if(i===2)this.tell(['fin3-'+this.nm(p)],fin(3500));else if(i===1){Sfx.play('tense',.6);this.tell(['fin-two'],fin(2500))}else if(i===0)this.tell(['fin1-'+this.nm(p),this.v('nkwin-'+this.nm(p)),'~3',...(this.has('close-1')?['close-1','close-2','close-nick','close-nice','close-3']:['fin-thanks'])])}}
+   if(k===0)this.tell(['fin-open'],fin(1500));else if(i===2)this.tell(['fin3-'+this.nm(p)],fin(3500));else if(i===1){Sfx.play('tense',.6);this.tell(['fin-two'],fin(2500))}else if(i===0)this.tell(['fin1-'+this.nm(p),this.v('nkwin-'+this.nm(p)),'~3',...(this.has('close-1')?['close-1','close-2','close-nick','close-nice','close-nice2','close-3']:['fin-thanks'])])}}
 });
 // a clip that never starts or never ends cannot hang the game: each one has a deadline
 {const say0=Santa.say.bind(Santa);
