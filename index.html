@@ -8653,7 +8653,7 @@ Object.assign(Player,{
 //  crk-intro, j-<h> a cracker joke with its punchline (h = qid(joke)), hat-<name>
 //  hilo-intro, hilo-go, hilo-end
 //  fin-open, fin3-<name>, fin-two, fin2-<name>, fin1-<name>, fin-thanks, hi-<name> lobby greeting
-Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','~5','list-jamie','list-jamie2','~5','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','cctv','list-natalie2','~5','list-carol','list-carol2','~5','list-kerry','list-kerry2','~5','list-kirstie','list-kirstie2','~5','list-tsering','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
+Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','~5','list-jamie','list-jamie2','~5','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie2','~5','list-carol','list-carol2','~5','list-kerry','list-kerry2','~5','list-kirstie','list-kirstie2','~5','list-tsering','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
  // one of a numbered pool, never the same one twice running
  pool(base,n){const have=[];for(let i=1;i<=n;i++)if(this.has(base+'-'+i))have.push(base+'-'+i);if(!have.length)return null;
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
