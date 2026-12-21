@@ -5776,8 +5776,13 @@ const Bed={el:null,cur:'',want:'',LV:{list:.1,winner:.26,finale:.17},
  a(){if(!this.el){this.el=new Audio();this.el.loop=true;this.el.preload='auto'}return this.el},
  lv(id){return this.LV[id]||.15},
  fade(to,ms,done){clearInterval(this.ft);const a=this.a(),from=a.volume,t0=Date.now();this.ft=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1){clearInterval(this.ft);if(done)done()}},50)},
- set(id){if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
-  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'audio/music-'+id+'.mp3';this.srcId=id}a.loop=true;a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
+ // carols (21 Dec, Lewis: one loop all evening would wear thin): under round cards and questions the carol tracks music-round-1..6 play
+ // one after another. Each time that music comes back (a new round, after a scoreboard, a game or a tune clip) it starts on the next carol.
+ cars(){return[1,2,3,4,5,6].map(i=>'round-'+i).filter(k=>Clips.has('music-'+k))},ci:-1,
+ car(a,step){const c=this.cars();if(!c.length)return false;this.ci=(this.ci+step+c.length)%c.length;const k=c[this.ci];a.src=Clips.ab['music-'+k]||'audio/music-'+k+'.mp3';this.srcId='carol:'+k;a.loop=false;
+  a.onended=()=>{if(this.want!=='carol'||!this.car(a,1))return;try{a.volume=this.lv('carol')}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{})};return true},
+ set(id){if((id==='think'||id==='round')&&this.cars().length)id='carol';else if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
+  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(id==='carol')this.car(a,1);else{a.onended=null;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'audio/music-'+id+'.mp3';this.srcId=id}a.loop=true}a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
   if(this.cur&&!a.paused)this.fade(0,700,up);else up()},
  // a click or key press: if the music should be playing and the browser held it back, start it now
  kick(){const a=this.el;if(a&&this.want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.fade(this.lv(this.want),900)}}};
@@ -6906,7 +6911,7 @@ ${Spot.html()}`)}
    <li><b>Put this laptop on the TV</b> with an HDMI cable. Press <b>More</b>, then <b>Full screen</b>.</li>
    <li><b>Open the room</b>${inRoom?' (done!)':''}. Everyone scans the QR code with their phone camera and taps their name. No app needed.</li>
    <li><b>Check the sound</b> in the lobby: <b>More</b>, then <b>Test sound</b>. Silent? Turn the TV up.</li>
-   <li><b>Press the big red button</b> (or the space bar) to move on. It always says what comes next.</li>
+   <li><b>Press the big red button</b> to move on. It always says what comes next.</li>
    <li><b>From the sofa:</b> <b>More</b>, then <b>Remote</b>, and scan it with your own phone.</li>
   </ol>
   <div><h3>Common slips</h3>
@@ -7628,7 +7633,7 @@ ${Spot.html()}`)}
   if(!x)return'The final results';if(x.type==='crk')return'A Christmas cracker';if(x.type==='game')return(GAMES[x.g]||GAMES.blind).t;
   const t=x.r.includes(':')?x.r.slice(x.r.indexOf(':')+1).trim():x.r;return cur&&!this.brk(cur)&&x.r===cur.r&&S.phase!=='round'?t+', continued':t},
  // Hold: one calm card, everything frozen until the host carries on
- brkHtml(){return`<div class="brk hold1"><h1>One moment</h1><p style="margin:.6em 0 0;font-size:max(15px,2.4vh);opacity:.6">Paused by the host. Space or Next carries on.</p></div>`},
+ brkHtml(){return`<div class="brk hold1"><h1>One moment</h1></div>`},
  // what the host's remote may show besides: only things the TV is already showing in this phase (never during a question)
  pubX(st,q){const S=this.S;
   // the remote's break button appears once the drumroll has landed
@@ -7708,7 +7713,7 @@ ${Spot.html()}`)}
   // Never automatic once people have joined: the host decides. Phones that hear nothing for a while look on the other relay themselves.
   if(a==='relay'){if(!S||BROKERS.length<2)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to switch';return}
    S.b=((+S.b||0)+1)%BROKERS.length;this.set.broker=S.b;this.saveSet();this.closeModal();toast('Switched connection server. Phones follow by themselves in a minute or two.');this.open(S);return}
-  if(a==='next'){if(e&&e.detail>1)return;if(Santa.skipGap&&Santa.skipGap())return;return this.next()}
+  if(a==='next'){if(e&&e.detail>1&&!(this.gHeld&&Date.now()-this.gHeld<5000))return;if(Santa.skipGap&&Santa.skipGap())return;return this.next()}
   if(a==='undo')return this.undo();
   if(a==='sayagain'){Santa.again();return}
   if(a!=='next'&&a!=='brk')Santa.autoStop&&Santa.autoStop();
@@ -7921,7 +7926,7 @@ ${Spot.html()}`)}
    else{body=isGS(G.g)?this.gsDone(G):G.g==='hilo'?this.gmHilo(G):this.gmLine(G,null,D.t+': closest to '+G.s+' seconds');nextL=this.moreQ()?'Carry on':'Final results'}
   }
   if(S.brk){body=this.brkHtml();nextL='Carry on'}
-  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+(this.xtOk()?`<button class="btn ghost xtb" data-a="xtime">${this.armed('xtime')?'Tap again for extra time':'Extra time'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<span class="bst">${this.reh?'<b class="rehb">Rehearsal</b>':''}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music (P)':'Pause the music (P)'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song (N)" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>More</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
+  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+(this.xtOk()?`<button class="btn ghost xtb" data-a="xtime">${this.armed('xtime')?'Tap again for extra time':'Extra time'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<span class="bst">${this.reh?'<b class="rehb">Rehearsal</b>':''}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music':'Pause the music'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>Settings</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
   const turned=this.lastPh!==S.phase;
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
@@ -7952,7 +7957,7 @@ document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.
 
 // the More menu in the bottom bar closes on a tap anywhere else, or after picking something that opens a window
 document.addEventListener('click',e=>{if(mode!=='host')return;const m=document.querySelector('.bar details.bmore[open]');if(!m)return;const b=e.target.closest('[data-a]');if(!m.contains(e.target)||(b&&/remote|fs|howto|sndtest|players/.test(b.dataset.a)))m.open=false});
-document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.innerHTML&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key.toLowerCase();if(k==='p'){e.preventDefault();Host.act('mpause',{dataset:{}})}else if(k==='n'&&Spot.on){e.preventDefault();Host.act('mskip',{dataset:{}})}}});
+document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.innerHTML&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const k=e.key.toLowerCase();}});
 document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Enter'&&e.target&&(e.target.id==='famPw2'||e.target.id==='famPw')){e.preventDefault();const b=e.target.parentElement.querySelector('[data-a=famOn]');if(b&&!b.disabled)b.click()}});
 document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Escape'){const m=document.querySelector('.bar details.bmore[open]');if(m)m.open=false}});
 // browsers only allow sound after a click or key press on this page: wake the audio on any touch of the host screen (the remote alone cannot)
@@ -9743,18 +9748,17 @@ const Remote={
    if(ph==='question'){const got=new Set(st.got||[]),left=pl.filter(p=>!got.has(p.id));
     info=`<div class="rq"><div class="rmeta">${q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:`Question ${+q.qn} of ${+q.qN}`}<span class="sep"></span>${st.hold?'<b>Clock stopped</b>':`<b id="rt">${Math.max(0,Math.ceil((this.deadline-Date.now())/1000))}</b>s`}</div><div class="rqt">${esc(q.q)}</div>${q.cue?`<div class="cue">${esc(q.cue)}</div>`:''}</div>`;
     waitL=left.length?`<h3>Still to answer (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}${p.h?' <i>extra help</i>':''}</span>`).join('')}</div>`:'<h3>Everyone has answered</h3>';
-    extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="more">+10 seconds</button><button class="btn ghost" data-a="cmd" data-c="skip">${this.sx&&this.sxq===st.qi&&Date.now()-this.sx<4000?'Tap again to skip':'Skip question'}</button></div>`}
+    extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="skip">${this.sx&&this.sxq===st.qi&&Date.now()-this.sx<4000?'Tap again to skip':'Skip question'}</button></div>`}
    else if(ph==='lobby'){const w=(st.ros||[]).filter(r=>!r.c).map(r=>r.n);info=`<div class="rq"><div class="rqt">${+pl.length} in the room</div></div>`;waitL=w.length?`<h3>Waiting for</h3><div class="rchips">${w.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:'<h3>Everyone is here</h3>'}
    else if(ph==='wager'){const bet=new Set(st.bet||[]),left=pl.filter(p=>!bet.has(p.id));waitL=left.length?`<h3>Still to bet (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}</span>`).join('')}</div>`:'<h3>All bets are in</h3>'}
    else if(ph==='crk'&&st.crk){info=`<div class="rq"><div class="rqt">${esc(this.names(st.crk.ids).map(p=>p.n).join(' vs '))}</div></div>`}
    else if(ph==='tiebreak'&&st.tb){info=`<div class="rq"><div class="rqt">${esc(this.names(st.tb.ids).map(p=>p.n).join(' vs '))}</div></div>`}
    else if(ph==='game'&&st.gm&&GAMES[st.gm.g]){const G=st.gm,done=new Set(G.g==='hilo'?(G.vt||[]):(G.got||[])),left=this.names(G.ids||[]).filter(p=>!done.has(p.id)&&!(G.out||{})[p.id]);
     info=`<div class="rq"><div class="rqt">${esc(GAMES[G.g].t)}</div></div>`;if(G.st===1)waitL=left.length?`<h3>${G.g==='hilo'?'Still to call':isGS(G.g)?'Still to answer':'Still to press'} (${left.length})</h3><div class="rchips">${left.map(p=>`<span>${esc(p.n)}</span>`).join('')}</div>`:'<h3>Everyone is done</h3>'}
-   if(ph==='reveal'&&st.undo)extra=`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="undo">Oops, go back</button></div>`;
+   
    if(q&&(ph==='round'||ph==='reveal'||ph==='bets')){info=`<div class="rq"><div class="rmeta">${ph==='round'?(q.rn?`Round ${+q.rn}: `:'')+esc(q.r)+(q.rQ?` <span class="sep"></span>${+q.rQ} question${+q.rQ===1?'':'s'}`:''):q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:'Question '+(+q.qn)+' of '+(+q.qN)}</div>${ph!=='round'?`<div class="rqt">${esc(q.q)}</div>`:''}</div>`}
    info+=this.cue(st,ph);
-   if(st.brk)extra=`<div class="card rbrk"><b>On hold</b><p>Everything is frozen. Press the big button to carry on.</p></div>`;
-   else if(st.bk)extra+=`<div class="rend"><button class="btn ghost" data-a="cmd" data-c="brk" data-v="1">Hold</button><button class="btn ghost" data-a="cmd" data-c="again">Say that again</button></div>`;
+   if(st.brk)extra=`<div class="card rbrk"><b>Paused</b><p>Everything is frozen: the clock, Santa and the phones. Carry on when the room is ready.</p></div>`;
    if(st.fv){const fb=(v,t,main)=>`<button class="btn ${main?'':'ghost'}" data-a="cmd" data-c="fv" data-v="${v}">${t}</button>`;extra+=`<div class="rend">${st.fv==='pod'?fb('cred','Roll the credits',1):''}${st.fam&&st.fv!=='fam'?fb('fam','Family photos',st.fv==='cred'):''}${st.fv!=='pod'?fb('pod','Back to the winners'):''}${st.fv==='fam'?fb('cred','Roll the credits again'):''}${st.xt?`<button class="btn ghost" data-a="cmd" data-c="xt">${this.xa&&Date.now()-this.xa<4000?'Tap again for extra time':'Extra time'}</button>`:''}</div>`}
    const tuneCue=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue),cur=tuneCue?+tuneCue[1]:0;
    if(cur&&!this.tunes&&['round','question','reveal'].includes(ph))this.tunes=true;
@@ -9763,7 +9767,7 @@ const Remote={
    const okT=t=>Array.isArray(st.teams)&&Number.isInteger(t)&&t>=0&&t<st.teams.length,ts=Array.isArray(st.ts)?st.ts.filter(x=>okT(x.i)):[];
    const tline=ts.length>1?`<div class="rteams" aria-label="Team standings">${ts.map(x=>`<span><i class="tsw" style="background:${TCOL[x.i]}"></i>${esc(st.teams[x.i])} <b>${fmt(+x.s||0)}</b> <small>avg of ${+x.c}</small></span>`).join('')}</div>`:'';
    body=`${asks}<div class="rph">${ph==='final'&&!st.nl?'That\'s a wrap':PH[ph]||esc(ph)}</div>${tline}${info}
-    ${st.nl?`<button class="rnext" data-a="cmd" data-c="next">${esc(st.nl)}</button>`:'<div class="rdone">That\'s the end. Merry Christmas!</div>'}
+    ${st.nl?`<button class="rnext" data-a="cmd" data-c="next">${esc(st.nl)}</button>`:'<div class="rdone">That\'s the end. Merry Christmas!</div>'}${this.hc?this.hc(st,ph):''}
     ${extra}${waitL}
     <div class="card tunes"><button class="btn ghost sm" data-a="pls" style="width:100%">${this.pls?'Hide players':`Players (${(st.pl||[]).length})`}</button>
     ${this.pls?`<div class="rpl">${(st.pl||[]).map(p=>`<div><span>${okT(p.tm)?`<i class="tsw" style="background:${TCOL[p.tm]}"></i>`:''}${esc(p.n)}${Array.isArray(st.off)?(st.off.includes(p.id)?' <i class="roff">Phone off</i>':' <i class="ron">Online</i>'):''}</span><b>${fmt(+p.s||0)}</b><button class="btn ghost sm" data-a="kx" data-v="${esc(p.id)}">${this.kx===p.id?'Tap again to remove':'Remove'}</button></div>`).join('')}</div>`:''}</div>
@@ -9792,13 +9796,83 @@ else if(P.has('host')||famKey){Host.init();if(famKey)Promise.all([Fam.load(),Rou
   if(ok===false||rk===false)toast('That photo link did not work. Type the password in Setup instead.');else if(parts)toast(parts[0].toUpperCase()+parts.slice(1)+' unlocked');
   if(!Host.S&&(nf||rk!=null))Host.renderSetup()})}
 else landing();
+// ----- host controls (Lewis, 21 Dec): one main button and five equal, labelled buttons (Pause, Say it again, More time, Undo, Players),
+// the same on the phone remote, and a small status line that is always on the TV: what is happening and how long until the next step.
+{const css=document.createElement('style');css.id='hc-css';css.textContent=`
+.bar .hint{display:none}
+.bar .bmain [data-a=next][data-hc]::after{content:attr(data-hc);display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+.bar .hc{display:flex;gap:7px;align-items:stretch}
+.hci{width:20px;height:20px;flex:none}
+body.tv .bar{gap:10px}body.tv .bar .bmain{gap:10px;flex:none}body.tv .bar .bmain .btn:not(.sm){min-width:170px}
+.bar .hc,.bar .hcb{flex:none}.bar .bst{flex:0 1 auto;overflow:hidden}
+.bar .hcb span{display:block}
+.bar .hcb{font:inherit;display:flex;gap:9px;align-items:center;text-align:left;padding:6px 10px;min-height:50px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.bar .hcb b{font-size:15px;font-weight:800;white-space:nowrap}
+.bar .hcb small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.bar .hcb:disabled{opacity:.38;cursor:default;box-shadow:none}
+.bar .hcb.on:disabled{opacity:1}
+.plist .prow .nm{min-width:5.5em;white-space:nowrap}
+.bar .bst .rehb{background:none}
+.brk.hold1{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.bar .hcb.on{background:var(--red);color:var(--paper);border-color:var(--red)}.bar .hcb.on small{color:inherit}
+.bar .bmore summary{border:2px solid var(--ink);border-radius:8px;padding:6px 12px;min-height:50px;font-weight:800;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.hcqr{display:flex;gap:1.4em;align-items:center;text-align:left;margin:1.2em 0 0;max-width:34em}
+.hcqr .hcq{flex:none;width:9em;height:9em;background:#fff;padding:.5em;border:2px solid var(--ink)}.hcqr .hcq svg{width:100%;height:100%;display:block}
+.hcqr b{font-size:1.15em}.hcqr p{margin:.3em 0 0;font-size:.95em;line-height:1.35;opacity:.8}
+.hcqr.big{margin:0 0 1em;max-width:none;font-size:17px}.hcqr.big .hcq{width:11em;height:11em}
+body.tv .brk .hcqr{font-size:max(15px,2.2vh);margin-top:4vh}
+#hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:600 max(12px,1.5vh)/1.2 var(--body);padding:.35em .9em;border-radius:999px;background:#0b1b3dcc;color:#f3ead7;opacity:.85;pointer-events:none;white-space:nowrap;transition:bottom .35s}
+#hcst:empty{display:none}
+body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
+.rhcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.rhcg .rhc .hci{width:26px;height:26px}.rhcg .rhc span{display:block}
+.rhcg .rhc{display:flex;gap:12px;align-items:center;text-align:left;min-height:62px;padding:9px 12px;text-decoration:none;border:2px solid var(--ink);border-radius:10px}
+.rhcg .rhc b{display:block;font-size:17px}.rhcg .rhc small{display:block;font-size:12.5px;font-weight:600;opacity:.7;margin-top:2px}
+.rhcg .rhc:disabled{opacity:.35}.rhcg .rhc.on{background:var(--red);color:var(--paper);border-color:var(--red)}
+`;document.head.appendChild(css);
+ const IC=(d,f)=>`<svg class="hci" viewBox="0 0 24 24" aria-hidden="true" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const ICON={pause:IC('<path d="M8 5v14M16 5v14"/>'),play:IC('<path d="M8 5l11 7-11 7z"/>',1),again:IC('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>'),more:IC('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),undo:IC('<path d="M9 5L4 10l5 5"/><path d="M4 10h9.500a5.500 5.500 0 0 1 0 11H11"/>'),players:IC('<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.500-5.600s5.900 2 6.500 5.600"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.500c2.600.2 4.200 1.800 4.700 4.500"/>'),cog:IC('<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>')};
+ const isHost=()=>typeof mode!=='undefined'&&mode==='host'&&!!Host.S;
+ const state=()=>{const S=Host.S;return{brk:!!S.brk,pause:!!S.brk||Host.brkOk(),again:!S.brk&&!!Santa.last,more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo()}};
+ const row=()=>{const t=state(),B=(a,l,k,d,ok,on,ic)=>`<button class="hcb${on?' on':''}" data-a="${a}" ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
+  return B('brk',t.brk?'Paused':'Pause','P',t.brk?'Carry on unfreezes':'Freezes everything',t.pause&&!t.brk,t.brk,'pause')+B('sayagain','Say it again','R','Santa repeats himself',t.again,0,'again')+B('hcmore','More time','T','Adds 10 seconds',t.more,0,'more')+B('undo','Undo','Z','Back one step',t.undo,0,'undo')+B('players','Players','J','Help someone join',true,0,'players')};
+ const ax0=Host.afterX;Host.afterX=function(){const r=ax0.apply(this,arguments);try{if(isHost()){const bar=document.querySelector('.bar'),bm=bar&&bar.querySelector('.bmain');if(bm){
+   bm.querySelectorAll('[data-a=brk],[data-a=sayagain],[data-a=undo]').forEach(e=>e.remove());
+   const sk=bm.querySelector('[data-a=skip]'),menu=bar.querySelector('.bmore .menu');if(sk&&menu){sk.className='btn ghost sm';menu.insertBefore(sk,menu.firstChild)}
+   if(menu&&!menu.querySelector('[data-a=hclog]'))menu.insertAdjacentHTML('beforeend','<button class="btn ghost sm" data-a="hclog">Copy Santa log</button>');
+   const sm=bar.querySelector('.bmore summary');if(sm&&!sm.querySelector('.hci'))sm.insertAdjacentHTML('afterbegin',ICON.cog);
+   let hc=bar.querySelector('.hc');if(!hc){hc=document.createElement('div');hc.className='hc';bm.insertAdjacentElement('afterend',hc)}hc.innerHTML=row();hc.dataset.k=JSON.stringify(state())}}}catch(e){}return r};
+ // getting someone back in (Lewis, 21 Dec 19:03): the join code is always one press away (Players) and on the Pause card
+ const qrSvg=()=>{try{const qr=qrcode(0,'M');qr.addData(Host.joinUrl());qr.make();return qr.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}};
+ const back=big=>`<div class="hcqr${big?' big':''}"><div class="hcq">${qrSvg()}</div><div><b>Lost your place?</b><p>Point your phone camera here and tap the yellow link. You come straight back in with your points. If it asks, tap your own name.</p></div></div>`;
+ const pl0=Host.players;Host.players=function(){const r=pl0.apply(this,arguments);try{const c=document.querySelector('#modal .plist .prows');if(c&&!document.querySelector('#modal .hcqr'))c.insertAdjacentHTML('beforebegin',back(1))}catch(e){}return r};
+ const bh0=Host.brkHtml;Host.brkHtml=function(){const h=bh0.apply(this,arguments);try{return h.replace(/<\/div>\s*$/,back(0)+'</div>')}catch(e){return h}};
+ const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))});else document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))}catch(x){}return}return act0.apply(this,arguments)};
+ // the status line, and the buttons' on and off states, follow the game a few times a second
+ const label=()=>{const b=document.querySelector('.bar [data-a=next]');return b?(b.dataset.l||b.firstChild&&b.firstChild.textContent||b.textContent||'').trim():''};
+ const status=()=>{const S=Host.S,H=Host;if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';
+  const lb=label(),then=lb?' \u00b7 then: '+lb:'',held=H.gHeld&&Date.now()-H.gHeld<5000;
+  if(S.phase==='question'&&!S.hold){const act=H.active(),got=act.filter(([id])=>S.ans[id]).length;return'Clock running \u00b7 '+Math.max(0,Math.ceil((S.qEnd-Date.now())/1000))+' s left \u00b7 '+got+' of '+act.length+' answered'}
+  if(Santa.auto&&Santa.auto>Date.now())return(lb||'Next')+' in '+Math.max(1,Math.ceil((Santa.auto-Date.now())/1000))+' s \u00b7 Pause stops it';
+  const talk=!!Santa.cur||!!Santa.seq||!!Santa.gap||(S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi);
+  if(talk)return(held?'Santa is talking \u00b7 press again to skip him':'Santa is talking')+then;
+  if(S.phase==='lobby'){const n=Object.keys(S.players).length;return'Waiting room \u00b7 '+n+' joined'+(lb?' \u00b7 next: '+lb:'')}
+  return lb?'Waiting for you \u00b7 next: '+lb:''};
+ setInterval(()=>{try{let el=document.getElementById('hcst');if(!isHost()){if(el)el.textContent='';return}
+   if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
+   const t=status();if(el.textContent!==t)el.textContent=t;
+   const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
+   const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
+ // the phone remote: the same five, always in the same place under the big button
+ if(typeof Remote!=='undefined')Remote.hc=function(st,ph){const b=(c,v,l,d,ok,on,ic)=>`<button class="btn ghost rhc${on?' on':''}" data-a="cmd" data-c="${c}"${v!=null?` data-v="${v}"`:''} ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
+  return`<div class="rhcg">`+b('brk',st.brk?0:1,st.brk?'Carry on':'Pause',st.brk?'Unfreezes everything':'Freezes everything',!!(st.brk||st.bk),!!st.brk,st.brk?'play':'pause')+b('again',null,'Say it again','Santa repeats himself',!st.brk&&!!st.bk,0,'again')+b('more',null,'More time','Adds 10 seconds',ph==='question'&&!st.hold&&!st.brk,0,'more')+b('undo',null,'Undo','Back one step',ph==='reveal'&&!!st.undo,0,'undo')+`<button class="btn ghost rhc" data-a="pls" style="grid-column:1/-1">${ICON.players}<span><b>${this.pls?'Hide players':'Players'}</b><small>Help someone join or reconnect</small></span></button></div>`}}
 // test hook (localhost dev mode only)
 // 21 Dec (Lewis: Santa stopped reading when Space was pressed). While he is speaking (any screen), reading a question or giving the answer, the first press of
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
 {const n0=Host.next.bind(Host);
  Host.next=function(){const S=this.S;
   if(S&&!S.brk&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur)){
-   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':'a clip is playing')+')');toast('Santa is talking. Press again to skip him.');return}
+   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':'a clip is playing')+')');this.kNextT=now-450;this.gHeld=now;toast('Santa is talking. Press again to skip him.');return}
     Santa.lg('Next pressed twice: skipping Santa');
    this.skK=null}
   this.force=1;try{return n0()}finally{this.force=0}}}
