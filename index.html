@@ -6998,10 +6998,10 @@ ${Spot.html()}`)}
   const S=this.S;if(!S)return;
   this.clk();if(S.brk)return;
   if(S.phase==='question'&&!S.hold){
-   const rem=Math.max(0,S.qEnd-Date.now()),sec=Math.ceil(rem/1000),q=this.curQ();
+   const q=this.curQ(),rem=Math.max(0,S.qEnd-Date.now()),cap=S.xtQ===S.qi&&q&&q.t?q.t*1000:1e12,sec=Math.ceil(Math.min(rem,cap)/1000);
    const n=$('#rnum');if(n&&n.textContent!=String(sec)){n.textContent=sec;if(sec<=5&&sec>0)Snd.tick()}
    Mus.fast=rem<=5000;
-   const c=$('#rarc');if(c)c.style.strokeDashoffset=String(283*(1-rem/(S.qEnd-S.qStart)));
+   const c=$('#rarc');if(c)c.style.strokeDashoffset=String(283*(1-Math.min(1,rem/Math.min(cap,S.qEnd-S.qStart))));
    const act=this.active();const all=act.length>0&&act.every(([id])=>S.ans[id]);
    // last call: once 80% of the room has answered, whoever is left gets 5 more seconds (helpers still get their extra 10)
    if(false&&!all&&!S.lc&&act.length>=2&&act.filter(([id])=>S.ans[id]).length>=.8*act.length&&rem>5500)this.lastCall();
@@ -7298,7 +7298,7 @@ ${Spot.html()}`)}
   let best=null;for(let y=sr.top+4;y+h<=sr.bottom-4;y+=sr.height/40)for(let x=sr.right-w-4;x>=sr.left+4;x-=sr.width/40){
    if(obs.some(r=>!(r.right<x||r.left>x+w||r.bottom<y||r.top>y+h)))continue;const d=(sr.right-w-x)+(y-sr.top)*1.5;if(!best||d<best.d)best={x,y,d}}
   if(best){e.style.left=Math.round(best.x-sr.left+w*.03)+'px';e.style.top=Math.round(best.y-sr.top+h*.1)+'px';e.style.right='auto';e.style.margin='0';e.style.visibility='visible'}else e.style.visibility='hidden'},
- more(){const S=this.S;if(S.phase!=='question'||S.hold)return;S.qEnd+=10000;S.allAt=0;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');toast('+10 seconds');this.pub()},
+ more(){const S=this.S;if(S.phase!=='question'||S.hold)return;S.qEnd+=10000;S.xtQ=-1;S.allAt=0;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');toast('+10 seconds');this.pub()},
  closeRemote(){const m=$('#modal');if(m&&m.querySelector('.rpair'))m.innerHTML='';document.body.classList.remove('rpair-on')},
  // ----- the big gamble, before the last question: play safe (right +1,000, wrong nothing) or risk it (right +N, wrong -N).
  // N is a fifth of the leader's score (2,000 at least), so it can change the table without deciding it from nowhere -----
@@ -8609,7 +8609,7 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
    // the clock is longer by the length of that sentence, so nobody loses thinking time to it
    const tap=Math.random()<.6?(this.pool('tap',4)||this.pool('phones',4)):this.pool('phones',4);
    if(tap&&!fast&&this.has(tap)&&!H.isHold(q))this.onClip=id=>{if(id!==tap)return;this.onClip=null;if(!live())return;S.tapOk=1;
-    const c=Clips.get('v-'+tap),x=c&&isFinite(c.duration)&&c.duration>.5?c.duration:4.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
+    const c=Clips.get('v-'+tap),x=c&&isFinite(c.duration)&&c.duration>.5?c.duration:4.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
    if(!this.tell(['o-'+this.qid2(q),tap],()=>{this.onClip=null;S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
