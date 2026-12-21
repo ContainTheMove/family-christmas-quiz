@@ -2958,6 +2958,86 @@ body.tv #app .qwrap.photo.qt-who .tiles .tile{min-height:min(6.4vw,11vh);font-si
 .kmc{display:flex;gap:calc(3*var(--u));justify-content:center}.kmc span{display:block;width:calc(26*var(--u));height:calc(26*var(--u))}.kmc span>*{width:100%;height:100%}
 .kp h2{font-size:calc(7*var(--u))}.kp .kbig{font-size:calc(11*var(--u))}
 
+/* ---------- Naughty v Nice (21 Dec) ---------- */
+/* Nothing here relies on an animation to become visible (iPhone Reduce Motion turns animations off). */
+.tmi{display:inline-block;line-height:0}.tmi svg{width:100%;height:100%}
+/* the rope across the top of the scoreboard */
+.tmrope{display:flex;align-items:center;gap:1.2vw;width:min(78%,1500px);margin:.4vh auto .8vh;font-family:var(--disp)}
+.tmrope .tme{display:flex;align-items:center;gap:.6vw;flex:none;min-width:15vw}
+.tmrope .tmg{justify-content:flex-end}
+.tmrope .tmi{width:clamp(30px,2.8vw,58px);height:clamp(30px,2.8vw,58px)}
+.tmrope b{font-weight:800;font-size:clamp(20px,1.9vw,38px);letter-spacing:.01em}
+.tmrope .tmn b{color:var(--red)}.tmrope .tmg b{color:var(--green)}
+.tmrope em{font-style:normal;font-weight:800;font-size:clamp(22px,2.2vw,44px);font-variant-numeric:tabular-nums;color:var(--ink)}
+.tmrope.ln .tmn em,.tmrope.lg .tmg em{font-size:clamp(26px,2.8vw,56px)}
+.tmrope .trk{position:relative;flex:1;height:clamp(34px,3.4vw,66px)}
+.tmrope .trope{position:absolute;left:0;right:0;top:50%;height:clamp(6px,.55vw,11px);transform:translateY(-50%);border:2px solid var(--ink);border-radius:6px;
+ background:repeating-linear-gradient(115deg,var(--mus) 0 9px,#b98319 9px 13px)}
+.tmrope .tmid{position:absolute;left:50%;top:12%;bottom:12%;width:3px;margin-left:-1.5px;background:var(--ink);opacity:.55}
+.tmrope .pud{position:absolute;top:50%;left:calc(var(--p)*100%);width:clamp(34px,3.4vw,66px);height:clamp(34px,3.4vw,66px);transform:translate(-50%,-50%);
+ animation:tmpud 1.8s .5s cubic-bezier(.3,.05,.2,1) backwards}
+.tmrope .pud svg{width:100%;height:100%;display:block}
+@keyframes tmpud{from{left:calc(var(--p0)*100%)}to{left:calc(var(--p)*100%)}}
+/* the team result (final, before the top three): the pudding starts in the middle */
+.tfin .tmrope{--p0:.5 !important;width:min(86%,1500px);margin:1.4vh auto 2vh}
+.tfin .tmrope .pud{animation-duration:2.4s;animation-delay:.1s}
+.tfin.tmdrum .twin{font-size:0 !important}
+.tfin.tmdrum .twin::after{content:'And the winning team is\2026';font-size:clamp(30px,3.6vw,72px);color:var(--ink)}
+.tfin.tmdrum .scl,.tfin.tmdrum .tbars,.tfin.tmdrum .tnote{visibility:hidden}
+.tfin.twn:not(.tmdrum) .twin{color:var(--red)}.tfin.twg:not(.tmdrum) .twin{color:var(--green)}
+.tfin:not(.tmdrum) .twin{animation:tmwin .6s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes tmwin{from{transform:scale(.6);opacity:0}}
+/* Pip or Blitzen, in the corner while it is their line */
+#tmchr{position:fixed;left:2.2vw;bottom:9vh;z-index:40;display:flex;align-items:center;gap:1vw;padding:.8vw 1.6vw .8vw .8vw;background:var(--card);
+ border:3px solid var(--ink);border-radius:999px;box-shadow:5px 5px 0 var(--ink);opacity:0;transform:translateY(30px);transition:opacity .35s,transform .35s cubic-bezier(.2,1.3,.4,1);pointer-events:none}
+#tmchr.on{opacity:1;transform:none}
+#tmchr .tmface{width:clamp(70px,7.5vw,150px);height:clamp(76px,8.1vw,162px);display:block}#tmchr .tmface svg{width:100%;height:100%}
+#tmchr .tmname{display:flex;flex-direction:column;font-family:var(--disp)}
+#tmchr b{font-size:clamp(24px,2.4vw,48px);font-weight:800;line-height:1.05}
+#tmchr small{font-family:var(--body);font-size:clamp(14px,1.15vw,24px);font-weight:600;color:var(--ink2)}
+#tmchr[data-w=pip] b{color:var(--green)}#tmchr[data-w=blz] b{color:var(--red)}
+/* the teams card while Pip and Blitzen say hello */
+#tmov{position:fixed;inset:0;z-index:31;display:grid;place-items:center;background:#0b1730c0;opacity:0;transition:opacity .5s;pointer-events:none}
+#tmov.on{opacity:1}
+.tmcard{background:var(--card);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:3vh 4vw 4vh;width:min(76vw,1500px);text-align:center}
+.tmk{margin:0 0 1vh;font-family:var(--disp);font-style:italic;font-size:clamp(22px,2vw,40px);color:var(--ink2)}
+.tmcols{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:3vw}
+.tmv{align-self:center;font-family:var(--disp);font-weight:800;font-style:italic;font-size:clamp(40px,5vw,100px)}
+.tmcol .tmi{width:clamp(70px,7vw,140px);height:clamp(70px,7vw,140px)}
+.tmcol h2{margin:.4vh 0 2vh;font-family:var(--disp);font-weight:800;font-size:clamp(40px,4.6vw,92px);line-height:1}
+.tmcol.tmn h2{color:var(--red)}.tmcol.tmg h2{color:var(--green)}
+.tmcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.2vh;align-items:center}
+.tmcol li{display:flex;align-items:center;gap:1vw;font-weight:800;font-size:clamp(24px,2.3vw,46px)}
+.tmcol li .mc{width:clamp(44px,4vw,80px);height:clamp(44px,4vw,80px)}
+/* the phone: your team, for a few seconds after the reveal */
+.tmph{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;padding:6vh 7vw;text-align:center;color:var(--paper);
+ animation:tmph .5s ease-out backwards}
+.tmph.tmn{background:var(--red)}.tmph.tmg{background:var(--green)}
+.tmph .tmi{width:40vw;max-width:220px;height:40vw;max-height:220px;filter:drop-shadow(4px 4px 0 #1d1a16)}
+.tmph .tmy{margin:2vh 0 0;font-size:24px;font-weight:700}
+.tmph h1{margin:0;font-family:var(--disp);font-weight:800;font-size:clamp(44px,13vw,72px);line-height:1}
+.tmph .tmm{margin:1vh 0 0;font-size:21px;font-weight:600;line-height:1.35}
+@keyframes tmph{from{opacity:0;transform:scale(.92)}}
+[data-a=tchg]{display:none !important}
+/* the rope takes a band at the top of the board: the lanes give it back */
+body.tv .lanes:has(.tmrope) .sca{--lf:min(2.5vw,calc((var(--tvh) - 330px) / var(--n) * .52))}
+.cols:has(.tmrope) .sca{--cf:min(calc(min(100vw,1760px) * .86 / var(--n) * .2),3.9vh)}
+/* with the teams card up, the card sits high and the speaker sits under it in the middle */
+#tmov{place-items:start center;padding-top:4vh}
+#tmov .tmcard{padding:2.4vh 4vw 3vh}#tmov .tmcol h2{font-size:clamp(36px,4vw,80px);margin-bottom:1.4vh}#tmov .tmcol .tmi{width:clamp(56px,5.4vw,110px);height:clamp(56px,5.4vw,110px)}
+#tmov .tmcol ul{gap:.9vh}
+body:has(#tmov.on) #tmchr{left:50%;bottom:11vh;transform:translate(-50%,30px)}
+body:has(#tmov.on) #tmchr.on{transform:translate(-50%,0)}
+.tmv{font-style:normal}
+/* the team result is the title and the rope: no second chart of the same two numbers */
+.tfin .tbars,.tfin .tnote{display:none}
+.tfin .twin{font-size:clamp(48px,5.4vw,110px)}
+.tfin .tmwin{display:flex;justify-content:center;gap:2.4vw;margin-top:3vh}
+.tfin .tmwin span{display:flex;flex-direction:column;align-items:center;gap:.6vh;font-weight:800;font-size:clamp(20px,1.8vw,36px)}
+.tfin .tmwin .mc{width:clamp(70px,7vw,140px);height:clamp(70px,7vw,140px)}
+.tfin.tmdrum .tmwin{visibility:hidden}
+.tfin .tmrope{transform:scale(1.25);transform-origin:center top;margin-bottom:5vh}
+.tfin .tmrope{width:min(68%,1250px)}
 </style>
 </head>
 <body>
@@ -9122,6 +9202,169 @@ Host.Keep=Keep;
    if(b0){const f=new File([b0],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}Keep.dl(b0,name);return}
    Keep.blob(L).then(b=>{if(b)Keep.dl(b,name)});return}
   return a0(a,b,e)}}
+// ---------- Naughty v Nice (21 Dec): the list becomes the story of the night ----------
+// Santa's list splits the family: Naughty team (Graham, Jamie, Keith, Lewis) v Nice team (the other five). Nobody picks a team
+// and nothing about the game changes: individual scores and the podium stay exactly as they were. A team's score is the
+// average of its players (Host.teamScores, fair for 4 v 5). Teams show up in three places only: a rope across the top of
+// each scoreboard, what Santa (and his two pundits, Pip the Head Elf and Blitzen the reindeer) say, and the team result
+// just before the top three. The teams are a reveal at the end of the list: before that the lobby and phones stay neutral.
+// Clips are optional: any missing clip is skipped and the rest still runs (no sound = no team talk, the rope still shows).
+const TEAMS={
+ N:['Naughty team','Nice team'],
+ // who speaks each pundit clip (everything else is Santa)
+ PIP:new Set(['jk-3-b','pd1-nau-b','pd1-nic-a','pd1-nic-c','pd2-nau-b','pd2-nic-a','pd3-nau-a','pd3-nau-c','pd3-nic-b','tm-pd-nau-b','tm-pd-nic-a','tm-pip-hi']),
+ BLZ:new Set(['jk-1-b','jk-2-b','jk-3-c','jk-4-b','jk-5-b','jk-5-d','pd1-nau-a','pd1-nau-c','pd1-nic-b','pd2-nau-a','pd2-nic-b','pd3-nau-b','pd3-nic-a','pd3-nic-c','tm-blitz-hi','tm-pd-nau-a','tm-pd-nic-b']),
+ OPEN:['tm-open-1','tm-open-2','tm-pip-hi','tm-blitz-hi','tm-colours'],
+ // the four light teases among the star lines (never with Ease off)
+ TEASE:new Set(['st-graham-1','st-graham-2','st-jamie-1','st-jamie-2','st-lewis-1','st-lewis-2','st-keith-1','st-natalie-2']),
+ base:t=>String(t).replace(/-2$/,''),
+ has:id=>typeof Santa!=='undefined'&&Santa.has&&Santa.has(id),
+ side(name){const k=typeof Santa!=='undefined'&&Santa.nid?Santa.nid(String(name||'').split(/\s+/)[0]):String(name||'').toLowerCase();const L=Santa.LISTED||{};return k in L?(L[k]?1:0):null},
+ // ----- the reveal: teams go live as Santa says "Every point you score counts twice" (or at the first question, without him)
+ announce(H){const S=H&&H.S;if(!S||S.teams)return;S.teams=this.N.slice();
+  for(const p of Object.values(S.players)){const t=this.side(p.name);if(t!=null){p.team=t;p.tfix=1}}
+  (S.ros||[]).forEach(r=>{const t=this.side(r.n);if(t!=null)r.tm=t});
+  H.autoTeams();S.tann=Date.now();S.tlead=null;S.tmx=null;H.render();H.pub()},
+ // a guest who joins after the reveal: the smaller team
+ late(H){const S=H.S;if(!S||!S.teams)return;for(const p of Object.values(S.players))if(!H.okT(p.team)){const t=this.side(p.name);if(t!=null){p.team=t;p.tfix=1}}H.autoTeams()},
+ parts(id){return['-a','-b','-c','-d'].map(s=>id+s).filter(x=>this.has(x)).map(x=>Santa.v(x))},
+ lead(t){if(!t||t.length<2)return null;return t[0].s===t[1].s?-1:t[0].i},
+ ab:i=>i===0?'nau':i===1?'nic':null,
+ // a line from a numbered pot that has not been used tonight (second takes picked at random by Santa.v)
+ fresh(T,base,n){const c=[];for(let k=1;k<=n;k++){const id=base+'-'+k;if(this.has(id)&&!T.used[id])c.push(id)}if(!c.length)return null;const id=c[Math.floor(Math.random()*c.length)];T.used[id]=1;return Santa.v(id)},
+ isLastRound(H){const S=H.S,qz=H.quiz;let last=null;for(let k=qz.length-1;k>=0;k--)if(H.isQ(qz[k])&&H.playable(qz[k])){last=qz[k].r;break}
+  let k=S.qi+1;while(k<qz.length&&!H.playable(qz[k]))k++;const nx=qz[k],q=qz[S.qi];return !!nx&&last!=null&&nx.r===last&&(!q||q.r!==last)},
+ crkNext(H){const S=H.S,qz=H.quiz;let k=S.qi+1;while(k<qz.length&&!H.playable(qz[k]))k++;return !!qz[k]&&qz[k].type==='crk'},
+ // after a cracker (as it leaves the screen): Pip and Blitzen have their say, the first and second time
+ crkSpot(H){const S=H.S;if(!S||!S.teams||!H.teamsOn()||Santa.ease||!Snd.on)return null;const T=S.tmx||(S.tmx={b:0,used:{},star:{},jk:0,crk:0,spB:-9,prev:null,half:0,gold:0,team:0});T.crk++;const id=T.crk===1?'pd1':T.crk===2?'pd3':null,L=this.ab(this.lead(H.teamScores()));if(!id||!L)return null;const p=this.parts(id+'-'+L);if(!p.length)return null;T.spB=T.b+1;return p},
+ halfDone(H){const S=H.S,qz=H.quiz;let all=0,done=0;qz.forEach((x,k)=>{if(H.isQ(x)&&H.playable(x)){all++;if(k<=S.qi)done++}});return all>=6&&done/all>=.5},
+ // ----- the scoreboard: after his usual lines, one team moment (a state line and a star line, or a joke, the half-time
+ // report or a pundit spot on its own). Always says something when the lead changes hands.
+ board(H){const S=H.S;if(!S||!S.teams||!H.teamsOn())return[];
+  const T=S.tmx||(S.tmx={b:0,used:{},star:{},jk:0,crk:0,spB:-9,prev:null,half:0,gold:0,team:Math.random()<.5?0:1});T.b++;
+  const t=H.teamScores(),ld=this.lead(t),L=this.ab(ld),ease=!!Santa.ease,q=H.quiz[S.qi],prev=T.prev;T.prev=ld;
+  const spot=ids=>{T.spB=T.b;return ids};
+  // half-time: Santa's report (video), then the pundits
+  if(!T.half&&this.halfDone(H)){T.half=1;const out=[L?'tm-half-'+L:'tl-level'];if(L&&!ease)out.push(...this.parts('pd2-'+L));if(this.has(out[0]))return spot(out.filter(x=>this.has(x)))}
+  // the last round is next: still all to play for
+  if(!T.gold&&this.isLastRound(H)){T.gold=1;if(this.has('tl-gold'))return['tl-gold']}
+  const out=[],swap=prev!=null&&prev>=0&&ld!=null&&ld>=0&&prev!==ld;
+  if(swap)out.push(this.fresh(T,'tl-swap-'+L,2));
+  else if(ld===-1){if(!T.used['tl-level']&&this.has('tl-level')){T.used['tl-level']=1;out.push('tl-level')}}
+  // a joke now and then (never next to a pundit spot, never two boards running)
+  else if(!ease&&T.jk<3&&T.b>=3&&T.b-T.spB>=2&&!this.crkNext(H)&&Math.random()<.4){const j=[1,2,3,4,5].filter(n=>!T.used['jk-'+n]&&this.parts('jk-'+n).length);if(j.length){const n=j[Math.floor(Math.random()*j.length)];T.used['jk-'+n]=1;T.jk++;return spot(this.parts('jk-'+n))}}
+  if(!swap&&ld!=null&&ld>=0&&(T.b===1||Math.random()<.7)){const gap=(t[0].s-t[1].s)/Math.max(1,t[0].s);out.push(this.fresh(T,'tl-'+L+'-'+(gap<.1?'close':'clear'),3))}
+  if(!ease&&Math.random()<.9){const st=this.star(H,T);if(st)out.push(st)}
+  return out.filter(Boolean)},
+ // star of the round: the best scorer on one team this round (the teams take turns), everyone credited before anyone twice,
+ // two at most each, never whoever is bottom of the whole table
+ star(H,T){const S=H.S,rl=H.rankList();if(rl.length<3)return null;const bottom=rl[rl.length-1][0];
+  for(const team of[T.team,1-T.team]){
+   const c=rl.filter(([id,p])=>p.team===team&&id!==bottom).map(([id,p])=>({id,p,k:Santa.nm(p),g:p.score-(S.ps&&typeof S.ps[id]==='number'?S.ps[id]:0)})).filter(x=>x.g>0&&(T.star[x.k]||0)<2&&this.has('st-'+x.k+'-'+((T.star[x.k]||0)+1)));
+   if(!c.length)continue;c.sort((a,b)=>(T.star[a.k]||0)-(T.star[b.k]||0)||b.g-a.g);const x=c[0];T.star[x.k]=(T.star[x.k]||0)+1;T.team=1-team;return Santa.v('st-'+x.k+'-'+T.star[x.k])}
+  return null},
+ // ----- the result, just before the top three: build-up, drumroll, the winning team, the pundits, then the podium as before
+ fin(H){const S=H.S,T=S.tmf||(S.tmf={f:0}),auto=Santa.autoOn&&Santa.autoOn(),here=()=>H.S===S&&S.phase==='final'&&S.fstep===0&&!S.brk;
+  if(!S.ftm){if(T.f)return;T.f=1;const go=spoke=>{if(spoke&&auto)setTimeout(()=>{if(here()&&!S.ftm&&!Santa.cur)H.next()},900)};if(!Santa.tell(['tm-res-open'],go))T.f=1;return}
+  if(S.ftm===1&&T.f<2){if(S.tdr&&S.tdr>Date.now())return;T.f=2;const tw=H.tWin();if(!tw)return;const w=tw.w.length>1?null:this.ab(tw.w[0].i);
+   const l=w?[Santa.v('tm-res-'+w),...this.parts('tm-pd-'+w),'tm-res-hand','fin-open']:['tm-res-tie','tm-res-hand','fin-open'];
+   Santa.tell(l,spoke=>{if(spoke&&auto)setTimeout(()=>{if(H.S===S&&S.phase==='final'&&S.ftm===1&&!S.brk&&!Santa.cur)H.next()},1500)})}},
+ // ----- art: flat print, same inks as the mascots
+ COAL:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 62l8-24 20-14 26 6 14 22-6 22-22 12-28-4z" fill="#1d1a16"/><path d="M30 40l14-10 18 4M70 36l10 16" fill="none" stroke="#6b645a" stroke-width="4" stroke-linecap="round"/><path d="M40 70l10-14 16 2" fill="none" stroke="#4a433a" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="44" r="3" fill="#f3ead7"/></svg>`,
+ STAR:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l12.6 27.8 30.4 3.4-22.7 20.6 6.4 29.9L50 72.5 23.3 87.7l6.4-29.9L7 37.2l30.4-3.4z" fill="#d9a12b" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><path d="M38 40l8-3" stroke="#f3ead7" stroke-width="4" stroke-linecap="round"/></svg>`,
+ // Pip: a Head Elf with a red hat, half-moon spectacles and a pencil (the scorekeeper); Blitzen: a reindeer in a flat cap and scarf
+ PIPSVG:`<svg viewBox="0 0 100 108" aria-hidden="true"><defs><clipPath id="tmcp"><circle cx="50" cy="58" r="43"/></clipPath></defs><circle cx="50" cy="58" r="43" fill="#b4c9b5"/><g clip-path="url(#tmcp)"><path d="M14 104c2-14 16-20 36-20s34 6 36 20z" fill="#1f5a3a"/><path d="M30 86l6 9 7-9 7 9 7-9 7 9 6-9z" fill="#d9a12b"/></g><circle cx="50" cy="58" r="43" fill="none" stroke="#1d1a16" stroke-width="3"/><path d="M30 58L11 45l17 22zM70 58l19-13-17 22z" fill="#efd395"/><circle cx="50" cy="63" r="22" fill="#efd395"/><circle cx="42" cy="62" r="3" fill="#1d1a16"/><circle cx="58" cy="62" r="3" fill="#1d1a16"/><path d="M35 62h14M51 62h14" stroke="#1d1a16" stroke-width="2"/><path d="M35 62q7 7 14 0M51 62q7 7 14 0" fill="none" stroke="#1d1a16" stroke-width="2"/><circle cx="36" cy="70" r="3.4" fill="#c62b1f" opacity=".7"/><circle cx="64" cy="70" r="3.4" fill="#c62b1f" opacity=".7"/><path d="M44 72q6 5 12 0" fill="none" stroke="#1d1a16" stroke-width="2.2" stroke-linecap="round"/><path d="M28 46C30 24 50 10 80 9c-10 8-11 21-6 37z" fill="#c62b1f"/><circle cx="81" cy="9" r="6" fill="#f3ead7" stroke="#1d1a16" stroke-width="2"/><rect x="25" y="42" width="50" height="9" rx="2" fill="#f3ead7" stroke="#1d1a16" stroke-width="2"/><path d="M74 52l14-20" stroke="#d9a12b" stroke-width="5" stroke-linecap="round"/><path d="M86 35l3-5" stroke="#1d1a16" stroke-width="5" stroke-linecap="round"/></svg>`,
+ BLZSVG:`<svg viewBox="0 0 100 108" aria-hidden="true"><defs><clipPath id="tmcb"><circle cx="50" cy="58" r="43"/></clipPath></defs><circle cx="50" cy="58" r="43" fill="#eab3a6"/><g fill="none" stroke="#1d1a16" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 36C30 27 24 20 20 9M27 25L13 22M23 17l6-10"/><path d="M64 36C70 27 76 20 80 9M73 25l14-3M77 17l-6-10"/></g><g clip-path="url(#tmcb)"><path d="M28 104c2-14 10-22 22-22s20 8 22 22z" fill="#8a5a2b"/><path d="M30 86h40l-4 10H34z" fill="#c62b1f"/><path d="M56 90l6 16" stroke="#c62b1f" stroke-width="8"/></g><circle cx="50" cy="58" r="43" fill="none" stroke="#1d1a16" stroke-width="3"/><path d="M30 50C21 48 14 42 11 36c9-1 17 2 22 8zM70 50c9-2 16-8 19-14-9-1-17 2-22 8z" fill="#8a5a2b"/><path d="M50 36c16 0 22 14 20 28-2 16-10 26-20 26S32 80 30 64c-2-14 4-28 20-28z" fill="#8a5a2b"/><ellipse cx="50" cy="80" rx="13" ry="9" fill="#e8dbbd"/><path d="M38 60h8M54 60h8" stroke="#1d1a16" stroke-width="3" stroke-linecap="round"/><path d="M38 57q4-2 8 0M54 57q4-2 8 0" fill="none" stroke="#1d1a16" stroke-width="1.6"/><ellipse cx="50" cy="73" rx="6" ry="4.5" fill="#1d1a16"/><path d="M45 84h10" stroke="#1d1a16" stroke-width="2.2" stroke-linecap="round"/><path d="M24 44c4-12 16-17 28-17s22 5 26 13l6 6c-14 2-46 3-60-2z" fill="#4a433a" stroke="#1d1a16" stroke-width="2"/><path d="M26 44c16 3 40 3 58 2" stroke="#1d1a16" stroke-width="2" fill="none"/></svg>`,
+ // the rope across the top of the scoreboard: coal at one end, the gold star at the other, and a pudding that slides
+ // towards whoever is ahead (from where it was at the last scoreboard)
+ pos(a,b){const m=Math.max(1,a,b),d=(b-a)/m;return(.5+.42*Math.max(-1,Math.min(1,d*6))).toFixed(3)},
+ rope(H){const t=H.teamScores();if(!t||t.length<2)return'';const by=i=>t.find(x=>x.i===i)||{s:0,ps:0},n=by(0),g=by(1),ld=this.lead(t);
+  return`<div class="tmrope ${ld===0?'ln':ld===1?'lg':'lv'}" style="--p:${this.pos(n.s,g.s)};--p0:${this.pos(n.ps,g.ps)}" aria-label="Naughty team ${n.s}, Nice team ${g.s}">
+   <span class="tme tmn"><i class="tmi">${this.COAL}</i><b>Naughty</b><em>${fmt(n.s)}</em></span>
+   <span class="trk"><i class="trope"></i><i class="tmid"></i><i class="pud"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="38" fill="#6b3a1e" stroke="#1d1a16" stroke-width="4"/><path d="M14 50c6-16 18-24 36-24s30 8 36 24c-8 6-14-2-20 4s-12-4-18 2-10-4-16 2-12-6-18-8z" fill="#f3ead7" stroke="#1d1a16" stroke-width="3"/><path d="M50 26c-4-8 2-14 8-14M50 26c4-8 12-8 16-4" fill="none" stroke="#1f5a3a" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="24" r="5" fill="#c62b1f"/><circle cx="34" cy="68" r="3" fill="#1d1a16"/><circle cx="60" cy="74" r="3" fill="#1d1a16"/><circle cx="66" cy="60" r="3" fill="#1d1a16"/></svg></i></span>
+   <span class="tme tmg"><em>${fmt(g.s)}</em><b>Nice</b><i class="tmi">${this.STAR}</i></span></div>`},
+ // the TV card while Pip and Blitzen say hello and Santa gives out the colours
+ card(H){const S=H.S;if(!S||!S.teams)return'';const col=i=>{const ps=H.rankList().filter(([,p])=>p.team===i).map(([,p])=>p).sort((a,b)=>a.name.localeCompare(b.name));
+   return`<div class="tmcol ${i?'tmg':'tmn'}"><i class="tmi">${i?this.STAR:this.COAL}</i><h2>${i?'Nice':'Naughty'}</h2><ul>${ps.map(p=>`<li>${face(p.name,p.m,'',TCOL[i])}<span>${esc(p.name)}</span></li>`).join('')}</ul></div>`};
+  return`<div class="tmcard"><p class="tmk">Tonight</p><div class="tmcols">${col(0)}<span class="tmv">v</span>${col(1)}</div></div>`},
+ // ----- who is talking: Pip or Blitzen pops up in the corner while it is their line
+ clip(id){if(typeof mode!=='undefined'&&mode!=='host')return;const H=Host,S=H.S;this.cur=id;
+  if(id==='tm-open-2'||id==='tm-open-1'&&!this.has('tm-open-2'))this.announce(H);
+  const b=this.base(id),who=this.PIP.has(b)?'pip':this.BLZ.has(b)?'blz':null;this.who(who);
+  const on=this.OPEN.includes(b)&&b!=='tm-open-1';this.cardOn(on&&S&&S.teams?H:null)},
+ who(w){let el=document.getElementById('tmchr');if(!w){if(el)el.classList.remove('on');return}
+  if(!el){el=document.createElement('div');el.id='tmchr';document.body.appendChild(el)}
+  if(el.dataset.w!==w){el.dataset.w=w;el.innerHTML=`<span class="tmface">${w==='pip'?this.PIPSVG:this.BLZSVG}</span><span class="tmname"><b>${w==='pip'?'Pip':'Blitzen'}</b><small>${w==='pip'?'Head Elf and scorekeeper':'Reindeer. Naughty since 1823'}</small></span>`}
+  void el.offsetWidth;el.classList.add('on')},
+ cardOn(H){let el=document.getElementById('tmov');if(!H){if(el){el.classList.remove('on');setTimeout(()=>{if(!el.classList.contains('on'))el.remove()},600)}return}
+  if(!el){el=document.createElement('div');el.id='tmov';document.body.appendChild(el)}el.innerHTML=this.card(H);void el.offsetWidth;el.classList.add('on')},
+ tick(){if(typeof mode==='undefined'||mode!=='host')return;if(!Santa.cur){if(this.cur){this.cur=null;this.who(null);this.cardOn(null)}}},
+ // ----- the phone: your team, big, for a few seconds after the reveal; then a small badge stays in the header
+ phone(P){const st=P.st;if(!st||!Array.isArray(st.teams)||st.ph==='final'||st.ph==='question')return'';const mp=(st.pl||[]).find(p=>p.id===P.id);if(!mp||!P.okT(mp.tm))return'';
+  const k='tmseen:'+(typeof urlRoom!=='undefined'?urlRoom:'');let t0=0;try{t0=+sessionStorage.getItem(k)||0}catch(e){t0=P.tmT||0}
+  if(!t0){t0=Date.now();P.tmT=t0;try{sessionStorage.setItem(k,String(t0))}catch(e){}setTimeout(()=>P.render(),12100)}
+  if(Date.now()-t0>12000)return'';const i=mp.tm,mates=(st.pl||[]).filter(p=>p.tm===i&&p.id!==P.id).map(p=>p.n);
+  return`<div class="tmph ${i?'tmg':'tmn'}"><i class="tmi">${i?this.STAR:this.COAL}</i><p class="tmy">You're on the</p><h1>${i?'Nice':'Naughty'} team</h1>${mates.length?`<p class="tmm">with ${esc(andList(mates))}</p>`:''}</div>`},
+ // the line on each phone letter about how their team did
+ letter(won,i){return i===0?(won?"And your Naughty team only went and won. I'm moving you up to the slightly-less-naughty list.":"Your Naughty team fought hard and lost. There's always next year, and there's always coal.")
+  :(won?'Your Nice team won, as good behaviour always should.':"Your Nice team were pipped by the naughty lot this year. Between us, I'm backing you for next year.")}
+};
+
+// ----- TV hooks -----
+if(typeof Santa!=='undefined'){
+ // the list ends with the teams (only once those clips exist; until then it ends as before)
+ {const L0=Santa.LIST;Object.defineProperty(Santa,'LIST',{configurable:true,get(){if(!TEAMS.has('tm-open-1'))return L0;const i=L0.indexOf('list-end');return i<0?L0:[...L0.slice(0,i),...TEAMS.OPEN,'~2']},set(v){}})}
+ // who is speaking: his voice clips call onClip, his videos set the caption
+ // (santahost sets and clears its own onClip per question, so ours sits behind a property and calls theirs first)
+ {let inner=Santa.onClip||null;const wrap=function(id){if(inner)try{inner.call(this,id)}catch(e){}try{TEAMS.clip(id)}catch(e){}};
+  Object.defineProperty(Santa,'onClip',{configurable:true,get(){return wrap},set(f){inner=typeof f==='function'?f:null}})}
+ {const c0=Santa.capSet.bind(Santa);Santa.capSet=function(id){TEAMS.clip(id);return c0(id)}}
+ setInterval(()=>TEAMS.tick(),400);
+ // the scoreboard: his usual lines, then the team moment
+ if(Santa.board){const b0=Santa.board.bind(Santa);Santa.board=function(H){const l=b0(H);let x=[];try{x=TEAMS.board(H)}catch(e){}if(this.dbg&&x.length)this.dbg('teams',x);return[...l,...x]}}
+ // the final: the team result runs first (fstep 0), then the top three exactly as before
+ {const w0=Santa.watch.bind(Santa);Santa.watch=function(H){const S=H&&H.S;
+  if(S&&S.teams&&!S.teams.length)S.teams=null;
+  if(S&&!S.teams&&S.phase==='question')TEAMS.announce(H);
+  if(S&&S.phase==='final'&&S.fr&&S.teams&&H.teamsOn()&&S.fstep===0&&S.ftm!==2&&!S.brk&&Snd.on&&TEAMS.has('tm-res-open')){TEAMS.fin(H);return}
+  return w0(H)}}
+}
+{const H=Host;
+ // no extra "Team standings" screen: the rope is on the scoreboard itself
+ const n0=H.next.bind(H);H.next=function(){const S=this.S;if(S&&S.phase==='board'&&S.teams)S.tbeat=1;
+  // the cracker is done: the pundits first (Next during them moves straight on)
+  const c=S&&S.phase==='crk'&&S.crk;if(c&&c.step===2&&!c.tmDone){c.tmDone=1;const l=TEAMS.crkSpot(this);if(l&&Santa.tell(l,()=>{if(this.S===S&&S.phase==='crk'&&S.crk===c)n0()}))return}
+  return n0.apply(this,arguments)};
+ const tl0=H.teamLine.bind(H);H.teamLine=function(cls){if(this.S&&this.S.teams&&cls==='steams')return TEAMS.rope(this);return tl0(cls)};
+ // the team result: a drumroll first ("And the winning team is..."), the phones find out when the TV does
+ const f0=H.fnext.bind(H);H.fnext=function(){const S=this.S,tm=S&&!S.ftm&&S.fr&&S.fstep<S.fr.length&&this.teamsOn();
+  if(!tm)return f0.apply(this,arguments);const ff=Snd.fanfare;Snd.fanfare=()=>Snd.drum();S.tdr=Date.now()+2600;try{f0.apply(this,arguments)}finally{Snd.fanfare=ff}
+  clearTimeout(TEAMS.drT);TEAMS.drT=setTimeout(()=>{if(this.S!==S||S.ftm!==1)return;S.tdr=0;Snd.fanfare();this.render();this.pub()},2600)};
+ const px0=H.pubX.bind(H);H.pubX=function(st){const r=px0.apply(this,arguments),S=this.S;if(S&&S.tdr&&S.tdr>Date.now())delete st.ft;return r};
+ const ax0=H.afterX.bind(H);H.afterX=function(){const r=ax0.apply(this,arguments),S=this.S;if(!S||!S.teams)return r;
+  if(S.phase==='board'){const b=$('.bar [data-a=next]');if(b&&/Team standings/.test(b.textContent))b.textContent='Next question';
+   const sc=$('#scene'),rp=sc&&sc.querySelector('.tmrope'),hd=sc&&sc.querySelector('.scl');if(rp&&hd&&rp.previousElementSibling!==hd)hd.after(rp)}
+  if(S.phase==='final'&&S.ftm===1){const c=$('.tfin');if(c){c.classList.toggle('tmdrum',!!(S.tdr&&S.tdr>Date.now()));const kk=c.querySelector('.kicker');if(kk)kk.textContent='Naughty v Nice';if(!c.querySelector('.tmrope'))c.querySelector('.tbars')?.insertAdjacentHTML('beforebegin',TEAMS.rope(this));const tw=this.tWin();if(tw&&tw.w.length===1){const wi=tw.w[0].i;c.classList.add(wi?'twg':'twn');
+    // the winning team, together, under the rope
+    if(!c.querySelector('.tmwin')){const ps=this.rankList().map(([,p])=>p).filter(p=>p.team===wi);c.querySelector('.tmrope')?.insertAdjacentHTML('afterend',`<div class="tmwin">${ps.map(p=>`<span>${face(p.name,p.m,'',TCOL[wi])}<b>${esc(p.name)}</b></span>`).join('')}</div>`)}}}}
+  return r};
+ // late arrivals after the reveal join their side of the list
+ const j0=H.join?H.join.bind(H):null;if(j0)H.join=function(){const r=j0.apply(this,arguments);try{TEAMS.late(this)}catch(e){}return r};
+}
+// ----- the letters: one line about the team, after the naughty or nice line -----
+if(typeof Keep!=='undefined'){const l0=Keep.letters.bind(Keep);Keep.letters=function(H){const out=l0(H),S=H.S;if(!S||!S.teams||!H.teamsOn())return out;const tw=H.tWin();if(!tw)return out;
+ for(const[id,L]of Object.entries(out)){const p=S.players[id];if(!p||!H.okT(p.team)||!L)continue;const line=TEAMS.letter(tw.w.some(x=>x.i===p.team)&&tw.w.length===1,p.team);
+  if(L.nn)L.nn=[L.nn[0],L.nn[1],L.nn[2]+' '+line];else L.ps=L.ps?L.ps:line}
+ return out}}
+// ----- phone hooks -----
+if(typeof Player!=='undefined'){
+ // teams come from Santa's list: never a "pick a team" screen or a "Change my team" button
+ Player.teamPick=()=>false;
+ const r0=Player.render.bind(Player);Player.render=function(){const r=r0.apply(this,arguments);try{const h=TEAMS.phone(this),ph=document.querySelector('#app .ph');
+  if(ph){const old=ph.querySelector('.tmph');if(h&&!old)ph.insertAdjacentHTML('beforeend',h);else if(!h&&old)old.remove()}}catch(e){}return r};
+}
+// tests on localhost (?dev) can reach the team layer
+if(typeof window!=='undefined')setTimeout(()=>{if(window.__qb)window.__qb.TEAMS=TEAMS},0);
 // ================= HOST REMOTE (the host's own phone) =================
 // Reads only the public room state. Sends {t:'cmd',k,c} with the secret key from the QR link; the TV ignores anything else.
 const Remote={
