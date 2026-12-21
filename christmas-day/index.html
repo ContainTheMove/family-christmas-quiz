@@ -8745,10 +8745,12 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
 // (Lewis, 21 Dec: sometimes he said hello, sometimes not.) A greeting used to be dropped if he was speaking when the person joined, and
 // was only ever said once per page load. Now greetings queue up and he says each one when he is free, once per person per room.
 Santa.hello=function(p){if(!p)return;const id='hi-'+this.nm(p);if(!this.has(id))return;const S=Host.S,k=(S&&S.hid||'')+'|'+id;this.hq=this.hq||[];
- if(this.used[k]||this.hq.includes(id))return;this.used[k]=1;this.hq.push(id);this.helloGo()};
+ if(this.used[k])return;this.used[k]=1;
+ // three greetings each (hi-<name>, -2, -3), taken in turn and remembered on this laptop, so the same one never comes twice running
+ const vs=[id,id+'-2',id+'-3'].filter(x=>this.has(x)),hn=ls.get('fq-hi',{}),n=(+hn[id]||0)%vs.length;hn[id]=n+1;ls.set('fq-hi',hn);this.hq.push(vs[n]);this.helloGo()};
 Santa.helloGo=function(){clearTimeout(this.hqT);const S=Host.S;if(!this.hq||!this.hq.length)return;if(!S||S.phase!=='lobby'){this.hq=[];return}
  if(this.cur||S.brk||!Snd.on){this.hqT=setTimeout(()=>this.helloGo(),300);return}
- const id=this.hq.shift();this.say([this.v(id)],()=>{this.hqT=setTimeout(()=>this.helloGo(),450)});
+ const id=this.hq.shift();this.say([id],()=>{this.hqT=setTimeout(()=>this.helloGo(),450)});
  // if this greeting is itself stopped (the quiz starts), the queue is simply dropped by the phase check above
  if(this.hq.length)this.hqT=setTimeout(()=>this.helloGo(),300)};
 // ---------- Santa reacts: a ledger of every player, and a line picker with kindness rules (reactive engine, 20 Dec) ----------
