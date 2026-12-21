@@ -3059,7 +3059,7 @@ body:has(#tmov.on) #tmchr.on{transform:translate(-50%,0)}
 .tfin .tmrope{transform:scale(1.25);transform-origin:center top;margin-bottom:5vh}
 .tfin .tmrope{width:min(68%,1250px)}
 </style>
-</head>
+<style id="cctv-css">#svid.cctv .svarm{filter:none;transform:none}#svid.cctv .svf{position:fixed;left:0;right:0;top:0;bottom:0;border-radius:0;box-shadow:none;z-index:5;background:#000;opacity:1;transform:none}#svid.cctv .svf::after{display:none}#svid.cctv .svf video{object-fit:contain;filter:none;background:#000}#svid.cctv .svcap,#svid.cctv .svstamp{opacity:0}</style></head>
 <body>
 <div id="app"><div class="center"><div><h1 style="font-size:48px">The Smiths' Christmas Quiz 2026</h1><p class="muted">Loading...</p></div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -5736,7 +5736,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,
     const go=()=>{if(this.gap)clearTimeout(this.gap.p);this.gap=null;pre();if(w)w.classList.remove('away');if(!nextVid(i+1))Fuzz.off();step(i+1)};
     this.gap={go,t:setTimeout(go,ms),p:setTimeout(pre,Math.max(0,ms-2100))};return}
    // a set piece with Santa on video: he appears in a frame over the screen and speaks; otherwise it is his voice alone
-   const src=Clips.vid(list[i]);if(src){const v=this.vidOn(src);this.capSet(list[i]);this.cur=v;const my=this.vtok=(this.vtok||0)+1,mine=()=>this.cur===v&&this.vtok===my&&tok===this.tok;
+   const src=Clips.vid(list[i]);if(src){const v=this.vidOn(src);/* the rooftop CCTV cutaway fills the screen; every other clip sits in the scroll */{const cc=list[i]==='cctv';this.frame().classList.toggle('cctv',cc);if(cc)v.style.background='#000'}this.capSet(list[i]);this.cur=v;const my=this.vtok=(this.vtok||0)+1,mine=()=>this.cur===v&&this.vtok===my&&tok===this.tok;
     // the fuzz stays up until the picture is really moving, so a slow start is never a frozen or empty frame
     const slow=setTimeout(()=>{if(mine()&&v.currentTime<.05)Fuzz.on()},350);
     const late=setTimeout(()=>{if(mine()&&v.currentTime<.05)bad()},4000);
@@ -8661,7 +8661,7 @@ Object.assign(Player,{
 //  crk-intro, j-<h> a cracker joke with its punchline (h = qid(joke)), hat-<name>
 //  hilo-intro, hilo-go, hilo-end
 //  fin-open, fin3-<name>, fin-two, fin2-<name>, fin1-<name>, fin-thanks, hi-<name> lobby greeting
-Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','~5','list-jamie','list-jamie2','~5','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie','~5','list-carol','list-carol2','~5','list-kerry','list-kerry2','~5','list-kirstie','list-kirstie2','~5','list-tsering','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
+Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','~5','list-jamie','list-jamie2','~5','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie2','~5','list-carol','list-carol2','~5','list-kerry','list-kerry2','~5','list-kirstie','list-kirstie2','~5','list-tsering','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
  // one of a numbered pool, never the same one twice running
  pool(base,n){const have=[];for(let i=1;i<=n;i++)if(this.has(base+'-'+i))have.push(base+'-'+i);if(!have.length)return null;
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
