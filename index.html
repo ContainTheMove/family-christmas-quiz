@@ -9326,7 +9326,7 @@ const TEAMS={
   if(!el){el=document.createElement('div');el.id='tmov';document.body.appendChild(el)}el.innerHTML=this.card(H);void el.offsetWidth;el.classList.add('on')},
  tick(){if(typeof mode==='undefined'||mode!=='host')return;if(!Santa.cur){if(this.cur){this.cur=null;this.who(null);this.cardOn(null)}}},
  // ----- the phone: your team, big, for a few seconds after the reveal; then a small badge stays in the header
- phone(P){const st=P.st;if(!st||!Array.isArray(st.teams)||st.ph==='final'||st.ph==='question')return'';const mp=(st.pl||[]).find(p=>p.id===P.id);if(!mp||!P.okT(mp.tm))return'';
+ phone(P){const st=P.st;if(!st||!Array.isArray(st.teams)||!['lobby','round','board'].includes(st.ph))return'';const mp=(st.pl||[]).find(p=>p.id===P.id);if(!mp||!P.okT(mp.tm))return'';
   const k='tmseen:'+(typeof urlRoom!=='undefined'?urlRoom:'');let t0=0;try{t0=+sessionStorage.getItem(k)||0}catch(e){t0=P.tmT||0}
   if(!t0){t0=Date.now();P.tmT=t0;try{sessionStorage.setItem(k,String(t0))}catch(e){}setTimeout(()=>P.render(),12100)}
   if(Date.now()-t0>12000)return'';const i=mp.tm,mates=(st.pl||[]).filter(p=>p.tm===i&&p.id!==P.id).map(p=>p.n);
@@ -9351,7 +9351,7 @@ if(typeof Santa!=='undefined'){
  // the final: the team result runs first (fstep 0), then the top three exactly as before
  {const w0=Santa.watch.bind(Santa);Santa.watch=function(H){const S=H&&H.S;
   if(S&&S.teams&&!S.teams.length)S.teams=null;
-  if(S&&!S.teams&&S.phase==='question')TEAMS.announce(H);
+  if(S&&!S.teams&&(S.phase==='question'||S.phase==='round'&&H.reh&&(H.skipOp||H.startAt>0)))TEAMS.announce(H);
   if(S&&S.phase==='final'&&S.fr&&S.teams&&H.teamsOn()&&S.fstep===0&&S.ftm!==2&&!S.brk&&Snd.on&&TEAMS.has('tm-res-open')){TEAMS.fin(H);return}
   return w0(H)}}
 }
