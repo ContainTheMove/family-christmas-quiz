@@ -2901,6 +2901,23 @@ body.tv #app .fact.said .dykb{display:none}
 /* "Who is this?" with a photo and all nine names (family round baby photos): the names go two across, so the list,
    the answered count and the clock all clear the bottom of the card */
 body.tv #app .qwrap.photo.qt-who .tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1.4vh 1vw}
+/* 21 Dec (Lewis: so much blank space in the middle, where the reindeer sits). A small decorative emoji used to hold a whole row between the
+   question and the answers. On the answer screens it is gone (it still shows under the question while Santa reads it), the clock keeps to the
+   top row, and the answers take the free height, up to a cap, centred in it and clear of the host bar. */
+body.tv #app .qwrap:not(.photo):not(.whoq):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child)){grid-template-rows:auto minmax(0,1fr)!important;height:100%;min-height:0;align-content:stretch}
+body.tv #app .qwrap:not(.photo):not(.whoq):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.media{display:none}
+body.tv #app .qwrap:not(.photo):not(.whoq):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.qside{grid-row:1!important;align-self:start}
+body.tv #app .qwrap:not(.photo):not(.whoq):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.tiles{grid-row:2!important;align-self:stretch;align-content:center;grid-auto-rows:minmax(min-content,min(27vh,15.5vw));padding:1.6vh 0 2.4vh}
+body.tv #app .qwrap.qt-tf:not(.photo):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.tiles{grid-auto-rows:minmax(min-content,min(36vh,20vw))}
+body.tv #app .qwrap:not(.photo):not(.whoq):has(>.tiles.many):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.tiles{grid-auto-rows:minmax(min-content,min(17vh,9.6vw))}
+body.tv #app .qwrap:not(.photo):not(.whoq):not(.rv):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child)) .tile{font-size:min(3.7vw,6.6vh)}
+body.tv #app .qwrap.rv:not(.photo):not(.whoq):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.tiles{padding-top:3.4vh}
+body.tv #app .qwrap.qt-word:not(.photo):not(.whoq):not(.rv):has(>.tiles):has(>.media>.emo.typ){grid-template-rows:auto auto minmax(0,1fr)!important;height:100%;min-height:0;align-content:stretch}
+body.tv #app .qwrap.qt-word:not(.photo):not(.whoq):not(.rv):has(>.tiles):has(>.media>.emo.typ)>.media>.emo.sm{display:none}
+body.tv #app .qwrap.qt-word:not(.photo):not(.whoq):not(.rv):has(>.tiles):has(>.media>.emo.typ)>.media{align-self:start}
+body.tv #app .qwrap.qt-word:not(.photo):not(.whoq):not(.rv):has(>.tiles):has(>.media>.emo.typ)>.tiles{align-self:stretch;align-content:center;grid-auto-rows:minmax(min-content,min(22vh,12.6vw));padding:1.6vh 0 2.4vh}
+body.tv #app .qwrap.qt-word:not(.photo):not(.whoq):not(.rv):has(>.tiles):has(>.media>.emo.typ) .tile{font-size:min(3vw,5.4vh)}
+body.tv #app .qwrap.qt-tf:not(.photo):not(.rv):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child)) .tile{font-size:min(4.6vw,8.2vh)}
 body.tv #app .qwrap.photo.qt-who .tiles .tile{min-height:min(6.4vw,11vh);font-size:min(2vw,3.6vh)}
 /* ---------- keepsake ending: the night in 60 seconds (TV), letter from Santa (phones) ---------- */
 .keep{height:100%;display:flex;align-items:center;justify-content:center;text-align:center}
