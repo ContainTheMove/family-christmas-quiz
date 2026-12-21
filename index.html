@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<link rel="preload" as="image" href="art/bg.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3ead7">
 <title>The Smiths' Christmas Quiz 2026</title>
@@ -2230,7 +2231,7 @@ body:has(.center.watch){background:#14233a!important}body:has(.center.watch) .hd
 @keyframes cpin{from{opacity:0;transform:translateY(.25em) scale(.85)}to{opacity:1;transform:none}}
 .rm .rvclue .cp.on>span{animation:none}
 /* ---------- TV look, December rework: North Pole backdrop, everything on Santa's scroll, no masthead, a bar that hides ---------- */
-body.tv{background:#0b1b3d url(art/bg.jpg) center/cover no-repeat fixed;--tvh:92vh}
+body.tv{background:#0b1b3d;--tvh:92vh}
 body.tv #app{height:100vh;overflow:hidden}
 body.tv .mast{display:none}
 body.tv .stage{margin:4vh 8.6vw 0;height:92vh;box-sizing:border-box;padding:5.2vh 3.4vw 5vh;isolation:isolate}
@@ -2715,7 +2716,10 @@ body.tv .lobby2 .qrbox .qr{width:calc(12.5*var(--u));height:calc(12.5*var(--u))}
 /* 20 Dec opener: the sleigh is its own layer (it used to be painted into the backdrop), so it can fly; the scroll unrolls from rendered frames */
 body.tv::before,#svid::before{content:"";position:fixed;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);background:url(art/sleigh.webp) 1.28% 8.57%/10.42% auto no-repeat;pointer-events:none}
 body.tv::before{z-index:-1}
-body.tv.sgone::before,body.tv.sgone #svid::before{background-image:none}
+/* the North Pole picture sits on this fixed layer with the sleigh (no background-attachment:fixed, which Safari can size to the whole page) */
+body.tv::before{background:url(art/sleigh.webp) 1.28% 8.57%/10.42% auto no-repeat,#0b1b3d url(art/bg.jpg) center/cover no-repeat}
+body.tv.sgone::before{background-image:none,url(art/bg.jpg)}
+body.tv.sgone #svid::before{background-image:none}
 #svid.fly::before{animation:sleighfly 4.1s cubic-bezier(.42,0,.7,.9) both}
 @keyframes sleighfly{0%{background-position:1.28% 8.57%;background-size:10.42% auto}100%{background-position:128% 1.5%;background-size:15.5% auto}}
 #svid .svun{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -8634,7 +8638,7 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
   clearInterval(this.lobT);if(S.phase==='lobby'){let n=0;this.lobT=setInterval(()=>{const T=H.S;if(T!==S||S.phase!=='lobby'){clearInterval(this.lobT);return}if(this.cur||S.brk)return;
     const here=Object.keys(S.players).length,all=here>0&&!H.waiting();
     if(all){if(!this.used['lob-all']&&this.has('lob-all')){this.used['lob-all']=1;this.say(['lob-all'])}return}
-    if(++n%9===0&&n<=45)this.say([this.pool('lob',4)])},5000)}
+    ++n;if(n===1||(n>1&&(n-1)%6===0&&n<=85)){const c=(n-1)/6,id=c%2===0?'lob-2':['lob-3','lob-1','lob-4'][((c-1)/2)%3];if(this.has(id))this.say([id])}},5000)}
   if(S.phase==='round'&&q){const first=!H.quiz.slice(0,S.qi).some(x=>H.isQ(x));const qi=S.qi,still=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;
    // once he has introduced the round he moves on to its first question himself (Hold stops that)
    const rdc='rd-'+this.qid(q.r),after=spoke=>{if(!spoke||!still())return;
