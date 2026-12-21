@@ -5696,8 +5696,13 @@ const Bed={el:null,cur:'',want:'',LV:{list:.1,winner:.26,finale:.17},
  a(){if(!this.el){this.el=new Audio();this.el.loop=true;this.el.preload='auto'}return this.el},
  lv(id){return this.LV[id]||.15},
  fade(to,ms,done){clearInterval(this.ft);const a=this.a(),from=a.volume,t0=Date.now();this.ft=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1){clearInterval(this.ft);if(done)done()}},50)},
- set(id){if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
-  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'../audio/music-'+id+'.mp3';this.srcId=id}a.loop=true;a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
+ // carols (21 Dec, Lewis: one loop all evening would wear thin): under round cards and questions the carol tracks music-round-1..6 play
+ // one after another. Each time that music comes back (a new round, after a scoreboard, a game or a tune clip) it starts on the next carol.
+ cars(){return[1,2,3,4,5,6].map(i=>'round-'+i).filter(k=>Clips.has('music-'+k))},ci:-1,
+ car(a,step){const c=this.cars();if(!c.length)return false;this.ci=(this.ci+step+c.length)%c.length;const k=c[this.ci];a.src=Clips.ab['music-'+k]||'../audio/music-'+k+'.mp3';this.srcId='carol:'+k;a.loop=false;
+  a.onended=()=>{if(this.want!=='carol'||!this.car(a,1))return;try{a.volume=this.lv('carol')}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{})};return true},
+ set(id){if((id==='think'||id==='round')&&this.cars().length)id='carol';else if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
+  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(id==='carol')this.car(a,1);else{a.onended=null;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'../audio/music-'+id+'.mp3';this.srcId=id}a.loop=true}a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
   if(this.cur&&!a.paused)this.fade(0,700,up);else up()},
  // a click or key press: if the music should be playing and the browser held it back, start it now
  kick(){const a=this.el;if(a&&this.want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.fade(this.lv(this.want),900)}}};
@@ -9531,6 +9536,12 @@ body.tv .bar{gap:10px}body.tv .bar .bmain{gap:10px;flex:none}body.tv .bar .bmain
 .hcqr b{font-size:1.15em}.hcqr p{margin:.3em 0 0;font-size:.95em;line-height:1.35;opacity:.8}
 .hcqr.big{margin:0 0 1em;max-width:none;font-size:17px}.hcqr.big .hcq{width:11em;height:11em}
 body.tv .brk .hcqr{font-size:max(15px,2.2vh);margin-top:4vh}
+#hkb{position:fixed;left:8px;top:8px;z-index:70;display:flex;gap:7px;align-items:center;font:800 14px/1 var(--body);padding:8px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+#hko{position:fixed;inset:0;z-index:80;background:var(--paper);display:none;flex-direction:column}#hko.on{display:flex}
+#hko .hkt{flex:none;padding:8px;border-bottom:2px solid var(--ink)}
+#hkx{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;font:800 17px/1.1 var(--body);min-height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink)}
+#hkx.need{background:var(--red);color:var(--paper);border-color:var(--red)}
+#hko iframe{flex:1;width:100%;border:0}
 #hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:600 max(12px,1.5vh)/1.2 var(--body);padding:.35em .9em;border-radius:999px;background:#0b1b3dcc;color:#f3ead7;opacity:.85;pointer-events:none;white-space:nowrap;transition:bottom .35s}
 #hcst:empty{display:none}
 body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
@@ -9557,6 +9568,18 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
  const back=big=>`<div class="hcqr${big?' big':''}"><div class="hcq">${qrSvg()}</div><div><b>Lost your place?</b><p>Point your phone camera here and tap the yellow link. You come straight back in with your points. If it asks, tap your own name.</p></div></div>`;
  const pl0=Host.players;Host.players=function(){const r=pl0.apply(this,arguments);try{const c=document.querySelector('#modal .plist .prows');if(c&&!document.querySelector('#modal .hcqr'))c.insertAdjacentHTML('beforebegin',back(1))}catch(e){}return r};
  const bh0=Host.brkHtml;Host.brkHtml=function(){const h=bh0.apply(this,arguments);try{return h.replace(/<\/div>\s*$/,back(0)+'</div>')}catch(e){return h}};
+ // host mode on the host's own phone (Lewis, 21 Dec 19:50: he hosts and plays at once). The phone playing as Lewis is handed the remote's key
+ // privately; a Host controls button then flips that phone between his answers and the remote, with no second tab and no code to scan.
+ const HOSTP='lewis';
+ setInterval(()=>{try{if(!isHost()||!Host.cli||!Host.conn)return;const S=Host.S,now=Date.now();for(const[id,p]of Object.entries(S.players))if(Santa.nm(p)===HOSTP&&now-p.seen<30000)Host.cli.pub('d',{v:2,hid:S.hid,t:'hk',to:id,k:S.key,b:S.b||0})}catch(e){}},4000);
+ if(typeof Player!=='undefined'){const od=Player.onDirect;Player.onDirect=function(m){try{if(m&&m.v===2&&m.t==='hk'&&m.to===this.id&&this.sv.hid&&m.hid===this.sv.hid&&typeof m.k==='string'&&/^[A-Z0-9]{4,12}$/.test(m.k)){this.hk={k:m.k,b:+m.b||0,r:urlRoom};return}}catch(e){}return od.apply(this,arguments)};
+  const open=on=>{let o=document.getElementById('hko');if(!on){if(o)o.classList.remove('on');return}const h=Player.hk;if(!h)return;
+   if(!o){o=document.createElement('div');o.id='hko';o.innerHTML='<div class="hkt"><button id="hkx">'+ICON.undo+'<span>Back to my answers</span></button></div>';document.body.appendChild(o);o.querySelector('#hkx').addEventListener('click',()=>open(false))}
+   const src=location.pathname+'?r='+h.r+'&k='+h.k+(h.b?'&b='+h.b:'')+(/[?&]dev\b/.test(location.search)?'&dev':'');let f=o.querySelector('iframe');if(!f||f.dataset.s!==src){if(f)f.remove();f=document.createElement('iframe');f.dataset.s=src;f.src=src;f.title='Host controls';o.appendChild(f)}o.classList.add('on')};
+  setInterval(()=>{try{const ok=typeof mode!=='undefined'&&mode==='player'&&Player.hk&&Player.hk.r===urlRoom&&!Player.left&&Player.inRoom&&Player.inRoom();let b=document.getElementById('hkb');
+    if(!ok){if(b)b.remove();const o=document.getElementById('hko');if(o)o.remove();return}
+    if(!b){b=document.createElement('button');b.id='hkb';b.innerHTML=ICON.cog+'<span>Host controls</span>';b.addEventListener('click',()=>open(true));document.body.appendChild(b)}
+    const st=Player.st,x=document.getElementById('hkx');if(x){const need=!!st&&st.ph==='question'&&!st.hold&&!st.brk&&Player.picked[st.qi]==null;x.classList.toggle('need',need);const sp=x.querySelector('span'),tx=need?'Your answer is waiting: back to my answers':'Back to my answers';if(sp.textContent!==tx)sp.textContent=tx}}catch(e){}},500)}
  const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))});else document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))}catch(x){}return}return act0.apply(this,arguments)};
  // the status line, and the buttons' on and off states, follow the game a few times a second
  const label=()=>{const b=document.querySelector('.bar [data-a=next]');return b?(b.dataset.l||b.firstChild&&b.firstChild.textContent||b.textContent||'').trim():''};
