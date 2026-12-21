@@ -6558,6 +6558,8 @@ const Host={
  rehQuiz(){return this.clean(JSON.parse(JSON.stringify(REHEARSAL)).map(x=>x.demo?Object.assign(x,{img:demoPic(x.demo)}):x))},
  saveQuiz(){if(this.reh)return;if(!ls.set('fq-quiz',this.quiz))toast('Could not save: too many big photos. Remove one and try again.')},
  saveSet(){ls.set('fq-set',this.set)},
+ // a quiz is waiting to be resumed: anything that would throw it away asks first (true = stop, the host must tap again within 8 s)
+ discard(){if(!this.resumeOffer||this.discOk)return false;const now=Date.now();if(now-(this.discAt||0)<8000){this.discOk=1;return false}this.discAt=now;toast('A quiz is in progress. Tap again to discard it, or press Resume quiz.');return true},
  saveS(){if(this.S){this.S.ts=Date.now();if(!ls.set('fq-host',this.S)&&!this.warnedS){this.warnedS=true;toast('This browser is full, so the quiz cannot be resumed after a refresh. Remove a photo or two.')}}},
  // make a saved or pasted quiz safe to play: known types only, sensible fields, pictures must be real images
  clean(d){if(!Array.isArray(d))return null;const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';const out=[];
@@ -6831,7 +6833,9 @@ ${Spot.html()}`)}
   </ul></div></div></div></div>`},
  // ----- room -----
  open(resume){
-  if(resume){this.S=resume;this.set.broker=resume.b||0;if(this.S.fpub!=null){this.S.fpub=null}}
+  if(resume){this.S=resume;this.set.broker=resume.b||0;if(this.S.fpub!=null){this.S.fpub=null}
+   // a question whose clock was running: give back the time that was left, and wait on Hold for the host to carry on
+   {const S=this.S,dt=Date.now()-(+S.ts||0);if(S.phase==='question'&&!S.hold&&S.qEnd&&S.ts&&dt>0){S.qStart+=dt;S.qEnd+=dt;if(S.allAt)S.allAt+=dt;S.brk=1}}}
   else{const seen=new Set();this.S={room:rid(6),b:this.set.broker,phase:'lobby',qi:-1,seq:0,players:{},ans:{},prev:{},away:{},teams:this.set.teams?this.set.teamNames.slice(0,6).map((n,i)=>cleanTeam(n)||TNAMES[i]):null,
    ros:this.set.roster.map((r,si)=>({n:cleanName(r.n),av:AVS.includes(r.av)?r.av:AVS[0],m:r.m,h:r.h?1:0,si,...(Number.isInteger(r.tm)?{tm:r.tm}:{})})).filter(r=>r.n&&!seen.has(nameKey(r.n))&&seen.add(nameKey(r.n))).slice(0,16)};
    // every name gets its own default mascot (their last pick, else the family default, else the first one free)
@@ -7294,7 +7298,7 @@ ${Spot.html()}`)}
   if(!G.calm&&now>=G.go+1500){G.calm=1;this.render()}
   if(now<G.go)return;const live=G.ids.filter(id=>S.players[id]);
   if(G.g==='hilo'){const inn=live.filter(id=>!G.out[id]);
-   if(G.sub==='v'){if(!inn.length)return this.gmEnd(G);if((inn.every(id=>G.v[id])&&now-G.at>900)||now-G.at>30000)this.hiloFlip(G)}
+   if(G.sub==='v'){if(!inn.length)return this.gmEnd(G);if((inn.every(id=>G.v[id])&&now-G.at>900)||now-G.at>30000){if(Santa.cur&&Snd.on&&!Santa.fast()&&now-(G.fw=G.fw||now)<3000)return;G.fw=0;this.hiloFlip(G)}}
    else if(now-G.at>(Santa.spoke?4500:8000)&&!Santa.cur&&!Santa.busy){if(G.k>=G.cards.length-1||!inn.length)this.gmEnd(G);else{G.sub='v';G.v={};G.last=null;G.at=now;this.saveS();this.render();this.pub()}}
    return}
   if(live.every(id=>G.res[id])||now>G.go+G.cap+8000)this.gmEnd(G)},
@@ -7364,7 +7368,7 @@ ${Spot.html()}`)}
   return S.bline||a.n+' stays out in front'},
  undo(){const S=this.S,u=S.undo,now=Date.now();if(S.phase!=='reveal'||!u||now>u.until||u.qi!==S.qi)return;
   if(S.log)delete S.log[S.qi];
-  for(const[id,x]of Object.entries(u.pl)){const p=S.players[id];if(p){p.score=x.score;p.streak=x.streak;p.last=x.last}}
+  for(const[id,x]of Object.entries(u.pl)){const p=S.players[id];if(p){p.score=x.score;p.streak=x.streak;p.last=x.last;p.tb=x.tb||0}}
   S.ans=Object.fromEntries(Object.entries(u.ans).filter(([id])=>S.players[id]));
   // the clock carries on from where it stopped (at least 5 seconds, so nobody is cut off at once)
   const sh=now-u.at;S.qStart+=sh;S.qEnd=Math.max(S.qEnd+sh,now+5000);
@@ -7414,7 +7418,7 @@ ${Spot.html()}`)}
  reveal(){
   const S=this.S,q=this.curQ();if(S.phase!=='question')return;
   // "Oops, go back": for 10 seconds the host can undo this reveal (answers, time left and scores as they were)
-  S.undo={until:Date.now()+10000,at:Date.now(),qi:S.qi,ans:JSON.parse(JSON.stringify(S.ans)),pl:JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(S.players).map(([id,p])=>[id,{score:p.score,streak:p.streak,last:p.last}]))))};
+  S.undo={until:Date.now()+10000,at:Date.now(),qi:S.qi,ans:JSON.parse(JSON.stringify(S.ans)),pl:JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(S.players).map(([id,p])=>[id,{score:p.score,streak:p.streak,last:p.last,tb:p.tb||0}]))))};
   S.phase='reveal';const md=this.mod(q),gold=S.gold===S.qi&&!q.w;S.goldHit=gold;
   // a photo that reveals itself: an early right answer (photo still hidden) is worth up to 1,000, a last-second one 200
   const rk=RV.kind(this.quiz[S.qi],S.qi,this.quiz);
@@ -7574,7 +7578,7 @@ ${Spot.html()}`)}
   if(a==='showq'){this.showQ=true;this.renderSetup();return}
   if(a==='skipop'){this.skipOp=!this.skipOp;ls.set('fq-skipop',this.skipOp?1:0);this.renderSetup();return}
   if(a==='startat'){this.startAt=((this.startAt||0)+1)%Math.max(1,this.rdStarts().length);this.renderSetup();return}
-  if(a==='reh'){this.startAt=0;this.reh=!this.reh;ls.set('fq-reh',this.reh?1:0);ls.del('fq-host');this.resumeOffer=null;this.showQ=P.has('dev');this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));toast(this.reh?'Rehearsal quiz on':'Real quiz back');this.renderSetup();return}
+  if(a==='reh'){if(this.discard())return;this.startAt=0;this.reh=!this.reh;ls.set('fq-reh',this.reh?1:0);ls.del('fq-host');this.resumeOffer=null;this.showQ=P.has('dev');this.quiz=this.reh?this.rehQuiz():this.clean(ls.get('fq-quiz',null))||JSON.parse(JSON.stringify(SAMPLE));toast(this.reh?'Rehearsal quiz on':'Real quiz back');this.renderSetup();return}
   if(a==='reset'){if(b.dataset.sure){this.quiz=JSON.parse(JSON.stringify(SAMPLE));this.saveQuiz();this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to replace all';}return}
   if(a==='rmc'){const r=this.set.roster[+b.dataset.i];if(!r)return;const used=new Set(this.set.roster.filter(x=>x!==r).map(x=>x.m));let k=okM(r.m)?r.m:-1;for(let j=0;j<MASCOTS.length;j++){k=(k+1)%MASCOTS.length;if(!used.has(k))break}r.m=k;b.innerHTML=face(r.n||'?',k);b.title=MASCOTS[k].n;this.saveSet();return}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
@@ -7610,7 +7614,7 @@ ${Spot.html()}`)}
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="iocopy">Copy</button><button class="btn" data-a="ioload">Load pasted quiz</button></div></div></div>`;return}
   if(a==='iocopy'){navigator.clipboard?.writeText($('#ioT').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'));return}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
-  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Round.ready.then(()=>{if(!this.S)this.open()});return}
+  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Round.ready.then(()=>{if(!this.S)this.open()});return}
   if(a==='resume'){const r=this.resumeOffer;Round.ready.then(()=>{if(!this.S&&r)this.open(r)});return}
   // last resort mid-quiz, when the relay itself has gone: move the same game (players, scores, place in the quiz) to the other relay.
   // Never automatic once people have joined: the host decides. Phones that hear nothing for a while look on the other relay themselves.
@@ -7730,7 +7734,7 @@ ${Spot.html()}`)}
     mid=`<div class="ruler ${drum?'drum':'done'}"><div class="rlw"><div class="rl-line"></div>${opts.map((o,i)=>`<div class="rl-t ${drum?'':i===q.ai?'yes':Math.abs(i-q.ai)===1?'close':'far'}" style="left:${pos(i)}%;--i:${i}"><div class="rl-ps ${pk[i].length>4?'n9':pk[i].length>2?'n4':pk[i].length>1?'n2':''}">${pk[i].slice(0,9).map(p=>this.pf(p)).join('')}${pk[i].length>9?`<i>+${pk[i].length-9}</i>`:''}</div><i class="rl-k"></i><b class="rl-v">${esc(o)}</b></div>`).join('')}
      ${drum?'':`<div class="rl-ans" style="left:${pos(q.ai)}%"><span>${esc(fmtA(q.a,q.q))}</span></div>`}</div>
      ${drum?'<p class="rl-sum">And the answer is...</p>':`<p class="rl-sum">${sp.length?`<b>Spot on:</b> ${who(sp)}`:''}${sp.length&&cl.length?'<span class="dot"></span>':''}${cl.length?`<b>Close:</b> ${who(cl)}`:''}${sp.length+cl.length?'':Object.keys(S.ans).length?'Nobody was close this time':'No guesses'}</p>`}</div>`}
-   if(isNum&&!rv&&!rd&&!mid)mid=`<div class="emo typ">Pick the closest number on your phone</div>`;
+   if(isNum&&!rv&&!rd&&!mid)mid=`<div class="emo typ">Spot on 1,000, next door 300</div>`;
    if(q.type==='word'){
     if(!rv)mid=`${q.e?`<div class="emo sm">${esc(q.e)}</div>`:''}${rd?'':`<div class="emo typ">${Array.isArray(q.a)?'Tap the right answer on your phone':'Tap what you think most of the family will pick'}</div>`}`;
     // the word cloud: every answer, sized by how many picked it (a word nobody picked stays small and pale)
@@ -8181,7 +8185,7 @@ const Player={
      const helper=!!(mp&&mp.h),cut=this.cuts&&this.cuts.qi===st.qi?this.cuts.x:[],can5050=helper&&q.type==='mc'&&(q.o||[]).length>=3&&!cut.length&&(!(this.used5050||{})[q.r]||this.ask5050===st.qi);
      // every question is a tap, nothing to type: closest wins has numbers to pick from, family says has answers to pick from
      const ui=q.type==='who'?`${q.pic?'<p class="pich">Look at the photo on the TV</p>':''}<div class="names wq">${(q.o||[]).map((o,i)=>`<button data-a="pick" data-v="${i}"><span class="nav">${face(o,(q.mm||[])[i])}</span><span class="nt"><b>${esc(o)}</b></span></button>`).join('')}</div>`
-      :`${q.type==='num'?'<p class="pich">Pick the closest</p>':q.type==='word'&&!q.k?'<p class="pich">Pick what most of the family will pick</p>':''}${this.optsHtml(q,cut,can5050)}`;
+      :`${q.type==='num'?'<p class="pich">Spot on 1,000, next door 300</p>':q.type==='word'&&!q.k?'<p class="pich">Pick what most of the family will pick</p>':''}${this.optsHtml(q,cut,can5050)}`;
      // the question is clamped to a few lines (the TV has it in full; tap it to read the rest); the emoji clue is on the TV only
      const live=FX.once(urlRoom+'live'+st.qi);if(live&&navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}
      b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?(st.ai?'All answers in. Look at the TV':'Got it. Look at the TV'):'Tap your answer'}</p><h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}${mine!=null&&!st.ai?'<p class="pchg">Tap another to change</p>':''}</div>`;qm=true;
