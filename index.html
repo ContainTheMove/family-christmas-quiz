@@ -8952,6 +8952,8 @@ const Keep={
   const c=this.list[R.k];if(!c){this.finish(H);return}
   if(c.lt)S.lt=1;H.saveS();H.render();H.pub();
   const t0=Date.now(),go=()=>{if(H.S!==S||S.rec!==R||R.k!==R.at)return;this.t=setTimeout(()=>this.next(H,R),Math.max(c.ms-(Date.now()-t0),2500))};R.at=R.k;
+  // manual: the cards wait for Next (tools/keeptest.js steps through them this way, so a slow machine cannot skip one)
+  if(this.manual)return;
   if(!(Snd.on&&Santa.tell&&Santa.tell(c.v.map(id=>Santa.v(id)).filter(id=>Santa.has(id)),go)))go()},
  next(H,R){const S=H.S;if(!S.rec||(R&&S.rec!==R))return;S.rec.k++;Santa.stop&&Santa.stop();this.run(H)},
  finish(H){const S=H.S;clearTimeout(this.t);S.rec=null;S.recDone=1;S.lt=1;this.list=null;H.act('fview',{dataset:{v:'cred'}})},
@@ -9022,6 +9024,7 @@ const Keep={
 };
 
 // ----- TV hooks -----
+Host.Keep=Keep;
 {const ax0=Host.afterX.bind(Host),px0=Host.pubX.bind(Host),act0=Host.act.bind(Host),en0=Host.endNext.bind(Host);
  Host.afterX=function(){const r=ax0.apply(this,arguments),S=this.S;if(!S)return r;
   if(Keep.recOn(this)){const c=(Keep.list||[])[S.rec.k],st=$('.stage');if(st&&c){st.innerHTML=`<div class="keep">${c.h}</div>`;if(c.race)Keep.race(this)}
