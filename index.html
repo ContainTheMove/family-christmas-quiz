@@ -7030,7 +7030,7 @@ ${Spot.html()}`)}
    // every question is a tap: the answer is the index of a button (closest wins and family says too)
    a=parseInt(a,10);const n=q.type==='who'?S.who.length:(q.o||[]).length;if(!(a>=0&&a<n))return;
    // a repeat of the same answer changes nothing; a changed answer restarts the short wait before an early finish, so a late change is never cut off
-   if(S.ans[m.id]&&S.ans[m.id].a===a)return;S.ans[m.id]={a,ms};S.allAt=0;p.played=1;this.saveS();this.updGot();this.pub();
+   if(S.ans[m.id]&&S.ans[m.id].a===a)return;const chg=!!S.ans[m.id];S.ans[m.id]={a,ms};S.allAt=0;p.played=1;this.saveS();this.updGot();this.pub();try{Santa.tapped(this,m.id,chg)}catch(e){}
   }
  },
  // join or rejoin. A name that someone else holds (a roster name, or a guest's name):
@@ -8749,7 +8749,7 @@ Object.assign(Player,{
 //  crk-intro, j-<h> a cracker joke with its punchline (h = qid(joke)), hat-<name>
 //  hilo-intro, hilo-go, hilo-end
 //  fin-open, fin3-<name>, fin-two, fin2-<name>, fin1-<name>, fin-thanks, hi-<name> lobby greeting
-Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','list-graham2','~5','list-jamie0','list-jamie','list-jamie2','~5','list-keith0','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie4','list-natalie2','list-natalie5','~5','list-carol','list-carol2','~5','list-kerry','list-kerry2','~5','list-kirstie','list-kirstie2','~5','list-tsering','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
+Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','list-graham2','~5','list-jamie0','list-jamie','list-jamie2','~5','list-keith0','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie4','list-natalie2','list-natalie5','~5','list-carol','list-carol2','list-carol3','list-carol4','list-carol5','~5','list-kerry','list-kerry2','list-kerry3','~5','list-kirstie','list-kirstie2','list-kirstie3','~5','list-tsering','list-tsering2','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
  // one of a numbered pool, never the same one twice running
  pool(base,n){const have=[];for(let i=1;i<=n;i++)if(this.has(base+'-'+i))have.push(base+'-'+i);if(!have.length)return null;
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
@@ -8900,7 +8900,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
    // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
    const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
-   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?'nxt-game-1':kind==='round'&&Math.random()<.6?(this.pool('nxt-round',2)||this.pool('brdout',4)):this.pool('brdout',4);if(!this.tell([out],go))go()},spoke?5000:11000)};
+   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?'nxt-game-1':kind==='round'&&Math.random()<.6?(this.pool('nxt-round',2)||this.pool('brdout',4)):this.pool('brdout',4);const fl=kind==='round'?this.floor(H):null;if(!this.tell(fl?[fl,'~0.8',out]:[out],go))go()},spoke?5000:11000)};
    // who leads (or who has just taken the lead), and how tight it is
    const rl=H.rankList(),a=rl[0],b=rl[1],ln=a?this.nm(a[1]):'',was=S.sl||'',gap=a&&b?a[1].score-b[1].score:null;S.sl=ln;
    const lead=!a||a[1].score<=0?null:gap===0?this.pool('tie',2):this.v(was&&was!==ln&&this.has('newlead-'+ln)?'newlead-'+ln:'lead-'+ln);
@@ -8928,7 +8928,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    else if(G.step===2){const w=(G.rank||[]).filter(x=>x.pl===1&&x.ok),f=auto(2,7000);if(!this.tell(['hilo-end','~2',w.length===1?'hlwin-'+this.nm(P(w[0].id)):null],f))f(false)}}
   else if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fstep,i=n-k,p=P(S.fr[Math.max(0,i)]);
    const fin=ms=>spoke=>{if(!spoke||!this.autoOn())return;clearTimeout(this.finT);this.finT=setTimeout(()=>{if(H.S===S&&S.phase==='final'&&S.fstep===k&&!S.brk&&!this.cur)H.next()},ms)};clearTimeout(this.finT);
-   if(k===0)this.tell(['fin-open'],fin(1500));else if(i===2)this.tell(['fin3-'+this.nm(p)],fin(3500));else if(i===1){Sfx.play('tense',.6);this.tell(['fin-two'],fin(2500))}else if(i===0)this.tell(['fin1-'+this.nm(p),this.v('nkwin-'+this.nm(p)),'~3',...(this.has('close-1')?['close-1','close-2','close-nick','close-3']:['fin-thanks'])])}}
+   if(k===0)this.tell(['fin-open'],fin(1500));else if(i===2)this.tell(['fin3-'+this.nm(p)],fin(3500));else if(i===1){Sfx.play('tense',.6);this.tell(['fin-two'],fin(2500))}else if(i===0)this.tell(['fin1-'+this.nm(p),this.v('nkwin-'+this.nm(p)),'~3',...(this.has('close-1')?['close-1','close-2','close-nick','close-nice','close-3']:['fin-thanks'])])}}
 });
 // a clip that never starts or never ends cannot hang the game: each one has a deadline
 {const say0=Santa.say.bind(Santa);
@@ -8948,6 +8948,31 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  Host.hiloFlip=function(G){if(G.sub!=='v')return;if(G.ann===G.k+1)return;Sfx.play('card',.7);const S=this.S;G.ann=G.k+1;Santa.busy=1;
   const go=()=>{Santa.busy=0;if(this.S===S&&S.gm===G&&G.sub==='v'&&G.ann===G.k+1)flip0(G)};
   if(Santa.fast()||!Santa.tell([Santa.pool('hlturn',4)],go))go()}}
+// while the answers come in (Lewis, 21 Dec: "are you sure, X?"): one line a question at most, on about two questions in three.
+// He picks from whoever has tapped, least-chosen first, and NEVER looks at whether the answer is right, or it would be a hint.
+// He waits until he is free, stays quiet during a tune, and leaves the last seconds alone. Works with any number of phones.
+Santa.tapped=function(H,id,chg){const S=H.S,qi=S.qi,q=H.curQ(),k=this.nm(S.players[id]);if(!Snd.on||this.fast()||S.hold||!q||H.tkey(q)==='tune')return;
+ let W=this.wq;if(!W||W.S!==S||W.qi!==qi){clearInterval(this.wqT);W=this.wq={S,qi,on:Math.random()<.67,done:0,t:{},c:null,at:Date.now()}}
+ if(W.done)return;if(k)W.t[k]=1;if(chg&&k)W.c={k,at:Date.now()};if(!W.on&&!W.c)return;
+ const step=()=>{const n=H.active().length,end=()=>{W.done=1;clearInterval(this.wqT)};
+  if(H.S!==S||S.phase!=='question'||S.qi!==qi||S.allSaid)return end();
+  if(S.hold||S.brk||this.cur||this.gap)return;if(S.qEnd-Date.now()<8000||(n>2&&H.active().every(([i])=>S.ans[i])))return end();
+  const U=S.sureU||(S.sureU={}),free=ids=>ids.filter(x=>this.has(x)&&!U[x]),pk=l=>l[Math.random()*l.length|0];let id=null;
+  if(W.c&&Date.now()-W.c.at<6000&&!this.ease)id=free(['chg-'+W.c.k])[0];
+  if(!id&&!W.on){W.c=null;return}
+  if(W.rm==null)W.rm=n>=4&&Math.random()<.25;
+  if(!id&&(this.ease||W.rm))id=pk(free([1,2,3,4,5,6,7,8].map(i=>'ww-'+i)));
+  if(!id&&!this.ease){const N=S.sureN||(S.sureN={}),c=Object.keys(W.t).map(k=>({k,l:free([1,2,3,4].map(i=>'sure-'+k+'-'+i)),n:N[k]||0})).filter(x=>x.l.length),lo=Math.min(...c.map(x=>x.n)),x=pk(c.filter(x=>x.n===lo)),mn=Math.min(...H.active().map(([,p])=>N[this.nm(p)]||0));
+   // the quickest finger should not get every line: give somebody he has spoken to less a few seconds to tap
+   if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2)id=pk(free([1,2,3,4,5,6,7,8].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=pk(x.l)}}
+  end();if(!id)return;U[id]=1;const l=this.last;this.tell([id]);this.last=l};
+ clearInterval(this.wqT);this.wqT=setInterval(step,250);if(H.active().length<3)step()};
+// between rounds he holds the floor for a moment before the next one: each speech once a quiz, about a person only if they are here,
+// people and general chat taking turns, and the warm one kept for near the end
+Santa.floor=function(H){const S=H.S;if(this.fast())return null;const U=S.flU||(S.flU={}),here=H.active().map(([,p])=>this.nm(p)),ok=x=>this.has(x)&&!U[x];
+ const rs=new Set();for(let k=S.qi+1;k<H.quiz.length;k++)if(H.isQ(H.quiz[k]))rs.add(H.quiz[k].r);
+ const P=['carol','kirstie','kerry','natalie','tsering'].filter(n=>here.includes(n)).map(n=>'fl-'+n).filter(ok),G=['fl-1','fl-2','fl-8','fl-9','fl-10','fl-11'].filter(ok);
+ let l=rs.size<=2&&ok('fl-12')?['fl-12']:S.flP?(G.length?G:P):(P.length?P:G);if(!l.length)return null;const id=l[Math.random()*l.length|0];S.flP=P.includes(id)?1:0;U[id]=1;return id};
 // lobby: a hello by name as each person joins (one at a time, never over himself)
 // (Lewis, 21 Dec: sometimes he said hello, sometimes not.) A greeting used to be dropped if he was speaking when the person joined, and
 // was only ever said once per page load. Now greetings queue up and he says each one when he is free, once per person per room.
@@ -9002,13 +9027,14 @@ const SR={
   else if(r===n)out.push(Math.random()<.3&&this.avail(L,has,this.nums('hd',4,5))?this.take(L,has,this.nums('hd',4,5)):pool('all',4));
   else if(r===0)out.push(Math.random()<.5&&this.avail(L,has,this.nums('hd',4))?this.take(L,has,this.nums('hd',4)):pool('none',3));
   else if(r===1||r===n-1);
+  else if(L.mgS&&(L.mgA||0)<2&&this.MG.every(k=>pl.some(x=>x.k===k&&x.ok))&&has('mg-all-'+((L.mgA||0)+1))){L.mgA=(L.mgA||0)+1;out.push('mg-all-'+L.mgA)}
   else out.push(frac<=.2&&Math.random()<.5&&this.avail(L,has,this.nums('hd',4))?this.take(L,has,this.nums('hd',4)):pool(frac>=.7?'most':frac>=.4?'some':'few',4));
   // a person
   const cand=[],named=Object.values(L.p).map(P=>P.named),avg=named.length?named.reduce((a,b)=>a+b,0)/Math.max(n,named.length):0;
   const add=(x,ids,score,kind)=>{if(this.avail(L,has,ids))cand.push({x,ids,score,kind})};
   for(const x of pl){const k=x.k,P=this.led(L,k);
    if(x.ok){
-    if(r===1)add(x,['only-'+k,'only-'+k+'-2','only2-'+k],10,'praise');
+    if(r===1)add(x,['only-'+k,'only-'+k+'-2','only2-'+k,'only3-'+k],10,'praise');
     if(x.exact)add(x,['so-'+k],9,'praise');
     if(x.now===5)add(x,['st5-'+k,'st5-'+k+'-2'],9,'praise');
     if(P.owe&&qi-P.oweAt<=5)add(x,this.nums('bb-'+k,2),8,'bounce');
@@ -9016,7 +9042,7 @@ const SR={
    if(k==='keith'&&!L.rkB&&!c.num&&frac<=.5&&pl.some(y=>y.k==='graham'&&y.ok))add(x,['rk-both'],9,'both');
     if(c.num&&r===1)add(x,['near-'+k,'near2-'+k],8,'praise');
     if(x.ms!=null&&x.ms<3000&&r<n)add(x,['lt-'+k],6,'praise');
-    if(!c.num&&frac<=.6)add(x,this.nums('pr-'+k,6),frac<=1/3?6:4,'praise');
+    if(!c.num&&frac<=.6)add(x,this.nums('pr-'+k,8),frac<=1/3?6:4,'praise');
     if(x.fast&&r>=3&&r<n)add(x,['fast-'+k,'fast-'+k+'-2','fast2-'+k],4,'praise');
    }else if(!c.num&&n>=4&&frac>=2/3&&this.canTease(L,k,qi,x.rank,n,c.ease)){
     const free=this.FREE.includes(k),one=r===n-1;
@@ -9058,8 +9084,14 @@ const SR={
   if(!story&&rows.length>=4&&a.score-rows[3].score<=2000)story=this.take(L,has,this.nums('rc',4,9));
   if(!story&&Math.random()<.4)story=this.take(L,has,this.nums('en',4));
   if(!story&&gap!=null&&gap>0)story=gap<=1000?this.take(L,has,this.nums('gapclose',3)):gap>=3000?this.take(L,has,this.nums('gapfar',3)):null;
-  {const rk=this.ranks(L,c);if(rk)story=rk}
+  {const rk=this.ranks(L,c)||this.mgmt(L,c);if(rk)story=rk}
   if(story)out.push(story);L.rank=rank;return out.filter(Boolean)},
+ MG:['carol','kirstie','kerry','natalie','tsering'],
+ // the joke is set up once, then used once each for a clean sweep of the top three and for the top two
+ mgmt(L,c){const W=this.MG,f=c.rows;if(f.length<6||!W.every(k=>f.some(x=>x.k===k)))return null;
+  if(!L.mgS)return c.has('mg-set')?(L.mgS=1,'mg-set'):null;
+  const w=n=>f.slice(0,n).every(x=>W.includes(x.k)&&x.score>0),go=id=>!L.used[id]&&c.has(id)?(L.used[id]=1,id):null;
+  return w(3)&&go('mg-top3')||w(2)&&go('mg-lead')||null},
  // Keith is the Brigadier and Graham the Sergeant: who outranks whom tonight
  ranks(L,c){L.bdN=(L.bdN||0)+1;const g=k=>c.rows.find(x=>x.k===k),a=g('keith'),b=g('graham');
   if(c.ease||L.bdN<2||(L.rkN||0)>=3||c.rows.length<4||!a||!b||a.score===b.score)return null;
@@ -9389,7 +9421,7 @@ const TEAMS={
   else if(ld===-1){if(!T.used['tl-level']&&this.has('tl-level')){T.used['tl-level']=1;out.push('tl-level')}}
   // a joke now and then (never next to a pundit spot, never two boards running)
   else if(!ease&&T.jk<3&&T.b>=3&&T.b-T.spB>=2&&!this.crkNext(H)&&Math.random()<.4){const j=[1,2,3,4,5].filter(n=>!T.used['jk-'+n]&&this.parts('jk-'+n).length);if(j.length){const n=j[Math.floor(Math.random()*j.length)];T.used['jk-'+n]=1;T.jk++;return spot(this.parts('jk-'+n))}}
-  if(!swap&&ld!=null&&ld>=0&&(T.b===1||Math.random()<.7)){const gap=(t[0].s-t[1].s)/Math.max(1,t[0].s);out.push(this.fresh(T,'tl-'+L+'-'+(gap<.1?'close':'clear'),3))}
+  if(!swap&&ld!=null&&ld>=0&&(T.b===1||Math.random()<.7)){const gap=(t[0].s-t[1].s)/Math.max(1,t[0].s);const mb=L==='nau'&&S.sr&&S.sr.mgS&&!T.used['mg-behind']&&this.has('mg-behind');if(mb)T.used['mg-behind']=1;out.push(mb?'mg-behind':this.fresh(T,'tl-'+L+'-'+(gap<.1?'close':'clear'),3))}
   if(!ease&&Math.random()<.9){const st=this.star(H,T);if(st)out.push(st)}
   return out.filter(Boolean)},
  // star of the round: the best scorer on one team this round (the teams take turns), everyone credited before anyone twice,
@@ -9449,7 +9481,7 @@ const TEAMS={
 // ----- TV hooks -----
 if(typeof Santa!=='undefined'){
  // the list ends with the teams (only once those clips exist; until then it ends as before)
- {const L0=Santa.LIST;Object.defineProperty(Santa,'LIST',{configurable:true,get(){if(!TEAMS.has('tm-open-1'))return L0;const i=L0.indexOf('list-end');return i<0?L0:[...L0.slice(0,i),...TEAMS.OPEN,'~2']},set(v){}})}
+ {const LA=Santa.LIST;Object.defineProperty(Santa,'LIST',{configurable:true,get(){const cn=[3,4,5].every(n=>TEAMS.has('list-carol'+n)),L0=LA.filter(x=>cn?x!=='list-carol'&&x!=='list-carol2':!/^list-carol[345]$/.test(x));if(!TEAMS.has('tm-open-1'))return L0;const i=L0.indexOf('list-end');return i<0?L0:[...L0.slice(0,i),...TEAMS.OPEN,'~2']},set(v){}})}
  // who is speaking: his voice clips call onClip, his videos set the caption
  // (santahost sets and clears its own onClip per question, so ours sits behind a property and calls theirs first)
  {let inner=Santa.onClip||null;const wrap=function(id){if(inner)try{inner.call(this,id)}catch(e){}try{TEAMS.clip(id)}catch(e){}};
