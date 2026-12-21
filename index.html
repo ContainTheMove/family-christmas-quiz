@@ -6841,9 +6841,9 @@ ${Spot.html()}`)}
   </ul></div></div></div></div>`},
  // ----- room -----
  open(resume){
-  if(resume){this.S=resume;this.set.broker=resume.b||0;if(this.S.fpub!=null){this.S.fpub=null}
+  if(resume){const liveS=this.S===resume;/* a reconnect of the running game (tab was hidden, link dropped) is not a reload: it must not go on Hold */this.S=resume;this.set.broker=resume.b||0;if(this.S.fpub!=null){this.S.fpub=null}
    // a question whose clock was running: give back the time that was left, and wait on Hold for the host to carry on
-   {const S=this.S,dt=Date.now()-(+S.ts||0);if(S.phase==='question'&&!S.hold&&S.qEnd&&S.ts&&dt>0){S.qStart+=dt;S.qEnd+=dt;if(S.allAt)S.allAt+=dt;S.brk=1}}}
+   {const S=this.S,dt=Date.now()-(+S.ts||0);if(!liveS&&S.phase==='question'&&!S.hold&&S.qEnd&&S.ts&&dt>0){S.qStart+=dt;S.qEnd+=dt;if(S.allAt)S.allAt+=dt;S.brk=1}}}
   else{const seen=new Set();this.S={room:rid(6),b:this.set.broker,phase:'lobby',qi:-1,seq:0,players:{},ans:{},prev:{},away:{},teams:this.set.teams?this.set.teamNames.slice(0,6).map((n,i)=>cleanTeam(n)||TNAMES[i]):null,
    ros:this.set.roster.map((r,si)=>({n:cleanName(r.n),av:AVS.includes(r.av)?r.av:AVS[0],m:r.m,h:r.h?1:0,si,...(Number.isInteger(r.tm)?{tm:r.tm}:{})})).filter(r=>r.n&&!seen.has(nameKey(r.n))&&seen.add(nameKey(r.n))).slice(0,16)};
    // every name gets its own default mascot (their last pick, else the family default, else the first one free)
@@ -6910,7 +6910,7 @@ ${Spot.html()}`)}
    else if(m.c==='xt')this.act('xtime',{dataset:{}});
    return;
   }
-  if(m.t==='join'){const had=!!S.players[m.id],wasN=had?S.players[m.id].name:'';this.join(m);if((!had||(S.players[m.id]&&S.players[m.id].name!==wasN))&&S.players[m.id]&&S.phase==='lobby'&&Santa.hello)try{Santa.hello(S.players[m.id])}catch(e){}}
+  if(m.t==='join'){const had=!!S.players[m.id],wasN=had?S.players[m.id].name:'';this.join(m);if((!had||(S.players[m.id]&&S.players[m.id].name!==wasN))&&S.players[m.id]&&S.phase==='lobby'&&Santa.hello)try{if(had)delete Santa.used[(S.hid||'')+'|hi-'+Santa.nm(S.players[m.id])];Santa.hello(S.players[m.id])}catch(e){}}
   else if(m.t==='hb'){if(p)p.seen=Date.now()}
   else if(m.t==='5050'){
    // helper's 50:50: once per round, multiple choice with 3+ answers, before answering
@@ -7548,7 +7548,7 @@ ${Spot.html()}`)}
   if(!x)return'The final results';if(x.type==='crk')return'A Christmas cracker';if(x.type==='game')return(GAMES[x.g]||GAMES.blind).t;
   const t=x.r.includes(':')?x.r.slice(x.r.indexOf(':')+1).trim():x.r;return cur&&!this.brk(cur)&&x.r===cur.r&&S.phase!=='round'?t+', continued':t},
  // Hold: one calm card, everything frozen until the host carries on
- brkHtml(){return`<div class="brk hold1"><h1>One moment</h1></div>`},
+ brkHtml(){return`<div class="brk hold1"><h1>One moment</h1><p style="margin:.6em 0 0;font-size:max(15px,2.4vh);opacity:.6">Paused by the host. Space or Next carries on.</p></div>`},
  // what the host's remote may show besides: only things the TV is already showing in this phase (never during a question)
  pubX(st,q){const S=this.S;
   // the remote's break button appears once the drumroll has landed
@@ -8733,6 +8733,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   else if(prev!==null&&!fast&&S.rmN%6===4){const sp=['ars-1','nlf-1','ars-2','nlf-2','ars-3'].filter(k=>this.has(k)),k=sp[S.spN||0];if(k){S.spN=(S.spN||0)+1;room=k}}
   else if(prev!==null&&!fast&&S.rmN%6===2)room=this.pool('ho',6);
   const ask=()=>{if(!live())return;
+   {const c0=(card||(!!room&&!fast))?1:0;if(c0!==(S.tyc||0)){S.tyc=c0;H.render()}}
    this.onClip=id=>{if(id===pre&&card){S.tyc=1;if(live())H.render()}else if(id==='q-'+h){this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}}};
    // the emoji round: he reads the pictures out too, in case anyone cannot see them (a gentle word for Grandad when he is playing)
    let emo=[];if(q.e&&q.big&&this.has(this.ekey(q.e))){const keith=H.active().some(([id])=>this.nm(S.players[id])==='keith');S.emN=(S.emN||0)+1;
@@ -9529,7 +9530,7 @@ else landing();
  const stop1=Santa.stop.bind(Santa);Santa.stop=function(){if(this.cur&&!this.cur.ended&&!this.cur.paused)this.lg('stop while '+nm(this.cur)+' at '+(this.cur.currentTime||0).toFixed(1));return stop1()};
  let last='';const pub1=Host.pub.bind(Host);Host.pub=function(){const k=st();if(k!==last){last=k;Santa.lg('TV: '+k+', '+Object.keys((this.S&&this.S.players)||{}).length+' players')}return pub1.apply(this,arguments)};
  // the waiting room: who joined, whether a hello was queued, and the hello and waiting lines fetched ahead so he answers a join at once
- if(Santa.hello){const h1=Santa.hello.bind(Santa);Santa.hello=function(p){const n=(this.hq||[]).length,r=h1(p);this.lg('joined: '+(p&&p.name)+((this.hq||[]).length>n||this.cur?', hello queued':', no hello (already said in this room, or no clip)'));return r}}
+ if(Santa.hello){const h1=Santa.hello.bind(Santa);Santa.hello=function(p){let was=0,clip=1;try{const id='hi-'+this.nm(p);clip=this.has(id);was=this.used[(Host.S&&Host.S.hid||'')+'|'+id]}catch(e){}const r=h1(p);this.lg('joined: '+(p&&p.name)+(!clip?', no hello (no clip for this name)':was?', no hello (already greeted in this room)':', hello queued'));return r}}
  {let n=0;const w=setInterval(()=>{if(++n>120)clearInterval(w);const m=Clips.man;if(!m||!Object.keys(m).length||typeof mode==='undefined'||mode!=='host')return;clearInterval(w);try{const ks=Object.keys(m).filter(k=>/^v-/.test(k)),rk=k=>/^v-(hi|lob)-/.test(k)?0:/^v-(rd|rdq|ty|phones|tap|allin|sus|nq|ready)-/.test(k)?1:/^v-[qoaf]-/.test(k)?2:3;Clips.aprefetch(ks.map((k,i)=>[rk(k),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]));const t0=Date.now(),w2=setInterval(()=>{if(!Clips.aq.length&&!Clips.an){clearInterval(w2);Santa.lg('voice in memory: '+Object.keys(Clips.ab).length+' of '+ks.length+' after '+Math.round((Date.now()-t0)/1000)+' s')}},1000)}catch(e){}},500)}
  Santa.logText=function(){return['Santa log '+new Date().toISOString(),navigator.userAgent,'voice files: '+Clips.line()[1]+' ('+Object.keys(Clips.man||{}).length+'), sound '+(Snd.on?'on':'off')+', now '+st()+', in memory '+Object.keys(Clips.ab).length+', Santa '+(this.cur?'busy with '+nm(this.cur):'free'),''].concat(L).join('\n')};
  if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode==='undefined'||mode!=='host'||e.key!=='L'||!e.shiftKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const t=Santa.logText();
