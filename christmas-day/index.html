@@ -6240,7 +6240,7 @@ const Fam={list:[],order:[],cur:0,last:{},err:'',busy:false,
  db(){return new Promise((res,rej)=>{if(!window.indexedDB){rej(new Error('no idb'));return}const r=indexedDB.open('fq-fam',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
  async get(){try{const d=await this.db();return await new Promise(res=>{const t=d.transaction('kv').objectStore('kv').get('pack');t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)})}catch(e){return null}},
  async put(v){const d=await this.db();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite'),s=tx.objectStore('kv');if(v==null)s.delete('pack');else s.put(v,'pack');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
- use(p){this.list.forEach(x=>URL.revokeObjectURL(x.u));const ph=(p&&Array.isArray(p.photos)?p.photos:[]).filter(x=>x&&x.b&&x.w>0&&x.h>0);
+ use(p){this.list.forEach(x=>URL.revokeObjectURL(x.u));const ph=(p&&Array.isArray(p.photos)?p.photos:[]).filter(x=>x&&x.b&&x.w>0&&x.h>0&&x.b.byteLength!==295051); // 21 Dec: one photo withdrawn (Lewis); this also drops it from a copy this laptop already unlocked
   this.list=ph.map(x=>({u:URL.createObjectURL(new Blob([x.b],{type:'image/jpeg'})),a:x.w/x.h}));
   // a shuffled order, so each round card and the lobby walk through different photos
   const o=this.list.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}this.order=o;this.cur=0},
@@ -9511,8 +9511,12 @@ else landing();
 {const css=document.createElement('style');css.id='hc-css';css.textContent=`
 .bar .hint{display:none}
 .bar .bmain [data-a=next][data-hc]::after{content:attr(data-hc);display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
-.bar .hc{display:flex;gap:8px;align-items:stretch}
-.bar .hcb{font:inherit;display:grid;align-items:center;text-align:left;padding:6px 12px;min-height:50px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.bar .hc{display:flex;gap:7px;align-items:stretch}
+.hci{width:20px;height:20px;flex:none}
+body.tv .bar{gap:10px}body.tv .bar .bmain{gap:10px;flex:none}body.tv .bar .bmain .btn:not(.sm){min-width:170px}
+.bar .hc,.bar .hcb{flex:none}.bar .bst{flex:0 1 auto;overflow:hidden}
+.bar .hcb span{display:block}
+.bar .hcb{font:inherit;display:flex;gap:9px;align-items:center;text-align:left;padding:6px 10px;min-height:50px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
 .bar .hcb b{font-size:15px;font-weight:800;white-space:nowrap}
 .bar .hcb small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap}
 .bar .hcb:disabled{opacity:.38;cursor:default;box-shadow:none}
@@ -9531,18 +9535,22 @@ body.tv .brk .hcqr{font-size:max(15px,2.2vh);margin-top:4vh}
 #hcst:empty{display:none}
 body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
 .rhcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.rhcg .rhc{display:block;text-align:left;min-height:62px;padding:9px 12px;text-decoration:none;border:2px solid var(--ink);border-radius:10px}
+.rhcg .rhc .hci{width:26px;height:26px}.rhcg .rhc span{display:block}
+.rhcg .rhc{display:flex;gap:12px;align-items:center;text-align:left;min-height:62px;padding:9px 12px;text-decoration:none;border:2px solid var(--ink);border-radius:10px}
 .rhcg .rhc b{display:block;font-size:17px}.rhcg .rhc small{display:block;font-size:12.5px;font-weight:600;opacity:.7;margin-top:2px}
 .rhcg .rhc:disabled{opacity:.35}.rhcg .rhc.on{background:var(--red);color:var(--paper);border-color:var(--red)}
 `;document.head.appendChild(css);
+ const IC=(d,f)=>`<svg class="hci" viewBox="0 0 24 24" aria-hidden="true" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const ICON={pause:IC('<path d="M8 5v14M16 5v14"/>'),play:IC('<path d="M8 5l11 7-11 7z"/>',1),again:IC('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>'),more:IC('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),undo:IC('<path d="M9 5L4 10l5 5"/><path d="M4 10h9.500a5.500 5.500 0 0 1 0 11H11"/>'),players:IC('<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.500-5.600s5.900 2 6.500 5.600"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.500c2.600.2 4.200 1.800 4.700 4.500"/>'),cog:IC('<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>')};
  const isHost=()=>typeof mode!=='undefined'&&mode==='host'&&!!Host.S;
  const state=()=>{const S=Host.S;return{brk:!!S.brk,pause:!!S.brk||Host.brkOk(),again:!S.brk&&!!Santa.last,more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo()}};
- const row=()=>{const t=state(),B=(a,l,k,d,ok,on)=>`<button class="hcb${on?' on':''}" data-a="${a}" ${ok?'':'disabled'}><b>${l}</b><small>${d}</small></button>`;
-  return B('brk',t.brk?'Paused':'Pause','P',t.brk?'Carry on unfreezes':'Freezes everything',t.pause&&!t.brk,t.brk)+B('sayagain','Say it again','R','Santa repeats himself',t.again)+B('hcmore','More time','T','Adds 10 seconds',t.more)+B('undo','Undo','Z','Back one step',t.undo)+B('players','Players','J','Help someone join',true)};
+ const row=()=>{const t=state(),B=(a,l,k,d,ok,on,ic)=>`<button class="hcb${on?' on':''}" data-a="${a}" ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
+  return B('brk',t.brk?'Paused':'Pause','P',t.brk?'Carry on unfreezes':'Freezes everything',t.pause&&!t.brk,t.brk,'pause')+B('sayagain','Say it again','R','Santa repeats himself',t.again,0,'again')+B('hcmore','More time','T','Adds 10 seconds',t.more,0,'more')+B('undo','Undo','Z','Back one step',t.undo,0,'undo')+B('players','Players','J','Help someone join',true,0,'players')};
  const ax0=Host.afterX;Host.afterX=function(){const r=ax0.apply(this,arguments);try{if(isHost()){const bar=document.querySelector('.bar'),bm=bar&&bar.querySelector('.bmain');if(bm){
    bm.querySelectorAll('[data-a=brk],[data-a=sayagain],[data-a=undo]').forEach(e=>e.remove());
    const sk=bm.querySelector('[data-a=skip]'),menu=bar.querySelector('.bmore .menu');if(sk&&menu){sk.className='btn ghost sm';menu.insertBefore(sk,menu.firstChild)}
    if(menu&&!menu.querySelector('[data-a=hclog]'))menu.insertAdjacentHTML('beforeend','<button class="btn ghost sm" data-a="hclog">Copy Santa log</button>');
+   const sm=bar.querySelector('.bmore summary');if(sm&&!sm.querySelector('.hci'))sm.insertAdjacentHTML('afterbegin',ICON.cog);
    let hc=bar.querySelector('.hc');if(!hc){hc=document.createElement('div');hc.className='hc';bm.insertAdjacentElement('afterend',hc)}hc.innerHTML=row();hc.dataset.k=JSON.stringify(state())}}}catch(e){}return r};
  // getting someone back in (Lewis, 21 Dec 19:03): the join code is always one press away (Players) and on the Pause card
  const qrSvg=()=>{try{const qr=qrcode(0,'M');qr.addData(Host.joinUrl());qr.make();return qr.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}};
@@ -9566,8 +9574,8 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
    const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
  // the phone remote: the same five, always in the same place under the big button
- if(typeof Remote!=='undefined')Remote.hc=function(st,ph){const b=(c,v,l,d,ok,on)=>`<button class="btn ghost rhc${on?' on':''}" data-a="cmd" data-c="${c}"${v!=null?` data-v="${v}"`:''} ${ok?'':'disabled'}><b>${l}</b><small>${d}</small></button>`;
-  return`<div class="rhcg">`+b('brk',st.brk?0:1,st.brk?'Carry on':'Pause',st.brk?'Unfreezes everything':'Freezes everything',!!(st.brk||st.bk),!!st.brk)+b('again',null,'Say it again','Santa repeats himself',!st.brk&&!!st.bk)+b('more',null,'More time','Adds 10 seconds',ph==='question'&&!st.hold&&!st.brk)+b('undo',null,'Undo','Back one step',ph==='reveal'&&!!st.undo)+`<button class="btn ghost rhc" data-a="pls" style="grid-column:1/-1"><b>${this.pls?'Hide players':'Players'}</b><small>Help someone join or reconnect</small></button></div>`}}
+ if(typeof Remote!=='undefined')Remote.hc=function(st,ph){const b=(c,v,l,d,ok,on,ic)=>`<button class="btn ghost rhc${on?' on':''}" data-a="cmd" data-c="${c}"${v!=null?` data-v="${v}"`:''} ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
+  return`<div class="rhcg">`+b('brk',st.brk?0:1,st.brk?'Carry on':'Pause',st.brk?'Unfreezes everything':'Freezes everything',!!(st.brk||st.bk),!!st.brk,st.brk?'play':'pause')+b('again',null,'Say it again','Santa repeats himself',!st.brk&&!!st.bk,0,'again')+b('more',null,'More time','Adds 10 seconds',ph==='question'&&!st.hold&&!st.brk,0,'more')+b('undo',null,'Undo','Back one step',ph==='reveal'&&!!st.undo,0,'undo')+`<button class="btn ghost rhc" data-a="pls" style="grid-column:1/-1">${ICON.players}<span><b>${this.pls?'Hide players':'Players'}</b><small>Help someone join or reconnect</small></span></button></div>`}}
 // test hook (localhost dev mode only)
 // 21 Dec (Lewis: Santa stopped reading when Space was pressed). While he is speaking (any screen), reading a question or giving the answer, the first press of
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
