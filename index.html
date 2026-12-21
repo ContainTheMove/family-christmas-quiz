@@ -7268,7 +7268,15 @@ ${Spot.html()}`)}
   toast('Back to the question');Snd.whoosh();this.saveS();this.render();this.pub()},
  lastCall(){const S=this.S;S.lc=1;S.qEnd=Date.now()+5000;const r=$('.ring');if(r)r.style.setProperty('--dz','0ms');const b=$('.qhead .badges');if(b&&!b.querySelector('.lcall'))b.insertAdjacentHTML('afterbegin','<span class="lcall">Last call!</span>');this.fitQ();
   Snd.tone(988,.12,'square',.08);Snd.tone(784,.2,'square',.08,.14);this.saveS();this.pub()},
- placeEnd(){const e=$('#endst'),st=e&&e.parentElement;if(!e||!st)return;const sr=st.getBoundingClientRect(),w=e.offsetWidth*1.06,h=e.offsetHeight*1.25;
+ // (Lewis, 21 Dec: the stamp turned up in odd places.) It now has one home: under the clock, where "2 of 9 answered" was counting,
+ // and it stays on that spot through the drumroll. Only a screen with no clock falls back to the first free space.
+ placeEnd(){const e=$('#endst'),st=e&&e.parentElement;if(!e||!st)return;const r=$('.ring'),g=$('#got'),sr=st.getBoundingClientRect();
+  if(r&&r.getBoundingClientRect().width>2){const rr=r.getBoundingClientRect(),w=e.offsetWidth,pad=sr.width*.02;
+   let l=rr.left+rr.width/2-w/2-sr.left;l=Math.max(pad,Math.min(l,sr.width-w-pad));const t=(g&&g.getBoundingClientRect().height>2?g.getBoundingClientRect().top:rr.bottom+sr.height*.02)-sr.top;
+   this.endPos={l:l/sr.width*100,t:t/sr.height*100,q:this.S&&this.S.qi};if(g)g.style.visibility='hidden'}
+  const p=this.endPos;if(p&&this.S&&p.q===this.S.qi){e.style.left=p.l.toFixed(2)+'%';e.style.top=p.t.toFixed(2)+'%';e.style.right='auto';e.style.margin='0';e.style.visibility='visible';return}
+  this.placeEndFree()},
+ placeEndFree(){const e=$('#endst'),st=e&&e.parentElement;if(!e||!st)return;const sr=st.getBoundingClientRect(),w=e.offsetWidth*1.06,h=e.offsetHeight*1.25;
   const obs=[...st.querySelectorAll('*')].filter(x=>x!==e&&!x.children.length||/^(IMG|SVG|CANVAS|BUTTON)$/i.test(x.tagName)).map(x=>x.getBoundingClientRect()).filter(r=>r.width>2&&r.height>2&&r.width<sr.width*.98);
   let best=null;for(let y=sr.top+4;y+h<=sr.bottom-4;y+=sr.height/40)for(let x=sr.right-w-4;x>=sr.left+4;x-=sr.width/40){
    if(obs.some(r=>!(r.right<x||r.left>x+w||r.bottom<y||r.top>y+h)))continue;const d=(sr.right-w-x)+(y-sr.top)*1.5;if(!best||d<best.d)best={x,y,d}}
@@ -7925,7 +7933,7 @@ const Player={
  // the countdown: a thick bar and the seconds as a big number; a gentle buzz at 5 seconds where the phone can
  tbarHtml(){const left=Math.max(0,this.deadline-Date.now()),sec=Math.ceil(left/1000);return`<div class="tline"><div class="tbar" aria-hidden="true"><i id="tb" style="--dz:${Math.round(left-5000)}ms"></i></div><span class="tsec ${sec<=5?'low':''}" id="tsec" role="timer" aria-label="${this.secLabel(sec)}">${sec}</span></div>`},
  secLabel(sec){return sec<=5?'Less than 5 seconds left':(Math.ceil(sec/5)*5)+' seconds left'},
- tickBar(T){const left=this.deadline-Date.now();if(left<=0){this.render();return}const el=$('#tb');if(el)el.style.transform=`scaleX(${Math.max(0,left/T)})`;
+ tickBar(T){const left=this.deadline-Date.now();if(left<=0){this.render();return}const el=$('#tb');if(el)el.style.transform=`scaleX(${Math.min(1,Math.max(0,left/T))})`;
   const n=$('#tsec'),sec=Math.ceil(left/1000);if(n&&n.textContent!==String(sec)){n.textContent=sec;n.classList.toggle('low',sec<=5);const lb=this.secLabel(sec);if(n.getAttribute('aria-label')!==lb)n.setAttribute('aria-label',lb)}
   const vk=this.st.ph+this.st.qi;if(sec<=5&&left>4000&&this.buzz5!==vk){this.buzz5=vk;if(navigator.vibrate)try{navigator.vibrate([60,80,60])}catch(e){}}},
  late(){const st=this.st;return !!st&&st.ph==='question'&&Date.now()>=this.deadline},
@@ -8580,7 +8588,12 @@ Object.assign(Santa,{LIST:['~3','list-open','list-open2','list-graham','~5','lis
    const show=()=>{v.removeEventListener('playing',show);if(shown)return;shown=1;if(!live())return;S.rdA=1;S.ot=ot;S.otAt=performance.now();
     document.documentElement.style.setProperty('--said',(fast?.05:Math.max(.25,(d-.6)/Math.max(1,n))).toFixed(2)+'s');H.render();H.pub()};
    if(ot){v.addEventListener('playing',show);setTimeout(show,1500)}else show();
-   if(!this.tell(['o-'+this.qid2(q),Math.random()<.6?(this.pool('tap',4)||this.pool('phones',4)):this.pool('phones',4)],()=>{S.tapOk=1;this.qt=setTimeout(go,300)})){show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};
+   // the phones light up at the moment he starts "on your phones" (they used to wait until he had finished the sentence);
+   // the clock is longer by the length of that sentence, so nobody loses thinking time to it
+   const tap=Math.random()<.6?(this.pool('tap',4)||this.pool('phones',4)):this.pool('phones',4);
+   if(tap&&!fast&&this.has(tap)&&!H.isHold(q))this.onClip=id=>{if(id!==tap)return;this.onClip=null;if(!live())return;S.tapOk=1;
+    const c=Clips.get('v-'+tap),x=c&&isFinite(c.duration)&&c.duration>.5?c.duration:4.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
+   if(!this.tell(['o-'+this.qid2(q),tap],()=>{this.onClip=null;S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
   const tk=H.tkey(q),tb=tk.startsWith('pic-')?'pic':tk;S.tys=S.tys||{};let pre=null;
@@ -9211,11 +9224,11 @@ else if(P.has('host')||famKey){Host.init();if(famKey)Promise.all([Fam.load(),Rou
   if(!Host.S&&(nf||rk!=null))Host.renderSetup()})}
 else landing();
 // test hook (localhost dev mode only)
-// 21 Dec (Lewis: Santa stopped reading when Space was pressed). While he is reading a question or giving the answer, the first press of
+// 21 Dec (Lewis: Santa stopped reading when Space was pressed). While he is speaking (any screen), reading a question or giving the answer, the first press of
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
 {const n0=Host.next.bind(Host);
  Host.next=function(){const S=this.S;
-  if(S&&!S.brk&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&(Santa.cur||Santa.rvBusy===S.qi)))){
+  if(S&&!S.brk&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur)){
    const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;toast('Santa is talking. Press again to skip him.');return}
    this.skK=null}
   this.force=1;try{return n0()}finally{this.force=0}}}
