@@ -5518,7 +5518,19 @@ const MODS={}; // round twists were cut on 19 Dec: one way to score, the same al
 // ---------- recorded audio: Santa's voice (audio/v-*.mp3) and sound effects (audio/sfx-*.mp3) ----------
 // Plain files beside the page, listed in audio/index.json. All optional: with no files the quiz runs silently on timers.
 const Clips={man:null,cache:{},
- async load(){if(this.man)return;this.man={};try{const r=await fetch('../audio/index.json',{cache:'no-cache'});if(r.ok){this.man=await r.json();Sfx.have=Object.keys(this.man).some(k=>k.startsWith('sfx-'));Sfx.prepAll()}}catch(e){}},
+ // The list is asked for until it arrives (a single failed request used to leave the whole evening silent): five quick tries, then every 10 s.
+ // Meanwhile the last good copy this laptop saw is used. st: 0 loading, 1 loaded, 2 using the saved copy, 3 nothing yet.
+ st:0,
+ line(){return this.st===3?[0,'Santa\u2019s voice has not loaded: check the wifi, then reload this page']:this.st===0?[2,'Santa\u2019s voice is loading']:[1,'Santa\u2019s voice loaded']},
+ // the Setup checklist line is changed in place (the screen is not drawn again, in case a password is being typed)
+ note(){try{const b=document.querySelector('.chk li[data-sv] button');if(!b)return;const[ok,t]=this.line();b.parentNode.className=ok===1?'ok':ok===0?'warn':'info';b.textContent=t}catch(e){}},
+ async load(){if(this.man)return;this.man={};const full=m=>m&&typeof m==='object'&&!Array.isArray(m)&&Object.keys(m).length>0;
+  const use=(m,st)=>{this.man=m;this.st=st;Sfx.have=Object.keys(m).some(k=>k.startsWith('sfx-'));Sfx.prepAll();try{Santa.pre=0;if(Host.S){Host.music();Host.pub()}}catch(e){}this.note()};
+  for(let k=0;;k++){
+   try{const r=await fetch('../audio/index.json',{cache:k?'reload':'no-cache'});if(r.ok){const m=await r.json();if(full(m)){const late=this.st===3;use(m,1);ls.set('fq-man',m);if(late)try{toast('Santa\u2019s voice has loaded')}catch(e){}return}}}catch(e){}
+   if(k===0){const c=ls.get('fq-man',null);if(full(c))use(c,2)}
+   if(k===4&&this.st===0){this.st=3;this.note();try{if(Host.S)toast('Santa\u2019s voice has not loaded yet. Still trying: check the wifi.')}catch(e){}}
+   await new Promise(z=>setTimeout(z,k<4?1200*(k+1):10000))}},
  has(id){return !!(this.man&&this.man[id])},
  get(id){if(!this.has(id))return null;let a=this.cache[id];if(!a){a=this.cache[id]=new Audio('../audio/'+id+'.mp3');a.preload='auto'}return a},
  vb:{},vq:[],vbusy:false,
@@ -5598,7 +5610,10 @@ const Santa={cur:null,tok:0,qt:0,beat:550,
   Host.santaOn=true;if(Host.S)Host.music();document.body.classList.add('santa');
   const end=()=>{this.cur=null;Fuzz.off();this.vidOff();Host.santaOn=false;if(Host.S)Host.music();document.body.classList.remove('santa')};
   const nextVid=i=>{let k=i;while(list[k]&&list[k][0]==='~')k++;return !!Clips.vid(list[k]||'')};
-  const aud=(i,from)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;a.src='../audio/v-'+list[i]+'.mp3';if(from>0){const seek=()=>{a.removeEventListener('loadedmetadata',seek);try{if(isFinite(a.duration)&&from<a.duration-.3)a.currentTime=from}catch(e){}};a.addEventListener('loadedmetadata',seek)}this.cur=a;if(this.onClip)try{this.onClip(list[i])}catch(e){}a.onended=()=>{const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bt=setTimeout(()=>step(i+1),b)};a.onerror=()=>step(i+1);a.play().catch(()=>step(i+1))};
+  const aud=(i,from,again)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;a.src='../audio/v-'+list[i]+'.mp3'+(again?'?r='+Date.now():'');if(from>0){const seek=()=>{a.removeEventListener('loadedmetadata',seek);try{if(isFinite(a.duration)&&from<a.duration-.3)a.currentTime=from}catch(e){}};a.addEventListener('loadedmetadata',seek)}this.cur=a;if(this.onClip)try{this.onClip(list[i])}catch(e){}let fin=0;a.onended=()=>{if(fin)return;fin=1;const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bt=setTimeout(()=>step(i+1),b)};
+   // a failed clip reports twice (the error event and the refused play), so only the first report counts
+   const fail=e=>{if(fin)return;fin=1;a.onended=a.onerror=null;if(tok!==this.tok)return;if(!again&&!(e&&e.name==='NotAllowedError')){clearTimeout(this.bt);this.bt=setTimeout(()=>{if(tok===this.tok)aud(i,from,1)},350)}else step(i+1)};
+   a.onerror=()=>fail();a.play().catch(fail)};
   const step=i=>{if(tok!==this.tok)return;
    // if a clip sticks, the watchdog calls alt: a video falls back to his voice alone, a voice clip is skipped
    this.seq={list,i,done,alt:()=>{if(tok!==this.tok)return;const c=this.cur;if(c){c.onended=c.onerror=c.onplaying=null;try{c.pause()}catch(e){}}const wasV=c&&c.tagName==='VIDEO',at=wasV?(c.currentTime||0):0,nearEnd=wasV&&isFinite(c.duration)&&c.duration-at<1.2;if(wasV){Fuzz.off();this.vidOff()}if(wasV&&!nearEnd&&Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)}};
@@ -6530,7 +6545,7 @@ const Host={
    <section class="hero">
     <p class="kicker">${this.reh?'Rehearsal quiz (practice questions)':'Ready when you are'}</p>
     <h1>${q.filter(x=>this.isQ(x)).length+(!this.reh&&Round.has()?Round.main().filter(x=>this.isQ(x)).length:0)} questions, ${st.roster.length} players</h1>
-    <ul class="chk">${[[own?2:1,'qs',this.reh?'Practice questions loaded':own?'Your own saved questions loaded (not the built-in set)':'Real questions loaded'],[Fam.has()?1:0,'photos',Fam.has()?'Family photos on':'Family photos locked: type the password'],...(this.reh?[]:Round.has()?[[1,'photos',Round.title()+': '+Round.main().length+' questions'+(Round.from()?', from '+Round.from()+' people':'')]]:Fam.has()&&Round.locked()?[[0,'photos',Round.title()+' round locked: type the password']]:[]),[Spot.on?1:0,'music',Spot.on?'Spotify connected':'Spotify not connected: built-in music instead'],[2,'players',st.roster.length+' players: check the names'],[2,'game',(st.teams?st.teamNames.length+' teams':'No teams')+(st.gold?', golden bauble on':'')]].map(([ok,k,t])=>`<li class="${ok===1?'ok':ok===0?'warn':'info'}"><button class="lnk" data-a="sec" data-k="${k}">${t}</button></li>`).join('')}</ul>
+    <ul class="chk">${[[own?2:1,'qs',this.reh?'Practice questions loaded':own?'Your own saved questions loaded (not the built-in set)':'Real questions loaded'],[Fam.has()?1:0,'photos',Fam.has()?'Family photos on':'Family photos locked: type the password'],...(this.reh?[]:Round.has()?[[1,'photos',Round.title()+': '+Round.main().length+' questions'+(Round.from()?', from '+Round.from()+' people':'')]]:Fam.has()&&Round.locked()?[[0,'photos',Round.title()+' round locked: type the password']]:[]),[Spot.on?1:0,'music',Spot.on?'Spotify connected':'Spotify not connected: built-in music instead'],[Clips.line()[0],'music',Clips.line()[1],1],[2,'players',st.roster.length+' players: check the names'],[2,'game',(st.teams?st.teamNames.length+' teams':'No teams')+(st.gold?', golden bauble on':'')]].map(([ok,k,t,sv])=>`<li class="${ok===1?'ok':ok===0?'warn':'info'}"${sv?' data-sv':''}><button class="lnk" data-a="sec" data-k="${k}">${t}</button></li>`).join('')}</ul>
     ${this.famGate&&(!Fam.has()||Round.locked())?`<div class="famgate"><b>${Fam.has()?`The ${esc(Round.title())} round is still locked.`:'The family photos are still locked.'}</b><p class="note">Type the family password once and this computer remembers it for good.</p><div class="row"><input id="famPw2" type="password" autocomplete="off" placeholder="Family password"><button class="btn red" data-a="famOn" ${Fam.busy?'disabled':''}>${Fam.busy?'Unlocking...':'Unlock and open the room'}</button></div>${Fam.err?`<p class="note warn">${esc(Fam.err)}</p>`:''}<button class="lnk" data-a="openNoFam">${Fam.has()?'Open without it':'Open without photos'}</button></div>`:`<button class="btn red big" data-a="open">Open the room</button>`}
     <p class="hnote">Put this screen on the TV, then everyone scans the code. <button class="lnk" data-a="howto">How it works</button></p>
     <p class="hreh">${this.reh?'<b>Rehearsal is on.</b> Your real quiz is safe and hidden. <button class="lnk" data-a="reh">Back to the real quiz</button>':'Just testing? <button class="lnk" data-a="reh">Use the rehearsal quiz</button> so you never see the real answers.'}</p>
