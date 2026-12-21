@@ -5696,8 +5696,13 @@ const Bed={el:null,cur:'',want:'',LV:{list:.1,winner:.26,finale:.17},
  a(){if(!this.el){this.el=new Audio();this.el.loop=true;this.el.preload='auto'}return this.el},
  lv(id){return this.LV[id]||.15},
  fade(to,ms,done){clearInterval(this.ft);const a=this.a(),from=a.volume,t0=Date.now();this.ft=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1){clearInterval(this.ft);if(done)done()}},50)},
- set(id){if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
-  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'../audio/music-'+id+'.mp3';this.srcId=id}a.loop=true;a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
+ // carols (21 Dec, Lewis: one loop all evening would wear thin): under round cards and questions the carol tracks music-round-1..6 play
+ // one after another. Each time that music comes back (a new round, after a scoreboard, a game or a tune clip) it starts on the next carol.
+ cars(){return[1,2,3,4,5,6].map(i=>'round-'+i).filter(k=>Clips.has('music-'+k))},ci:-1,
+ car(a,step){const c=this.cars();if(!c.length)return false;this.ci=(this.ci+step+c.length)%c.length;const k=c[this.ci];a.src=Clips.ab['music-'+k]||'../audio/music-'+k+'.mp3';this.srcId='carol:'+k;a.loop=false;
+  a.onended=()=>{if(this.want!=='carol'||!this.car(a,1))return;try{a.volume=this.lv('carol')}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{})};return true},
+ set(id){if((id==='think'||id==='round')&&this.cars().length)id='carol';else if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
+  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(id==='carol')this.car(a,1);else{a.onended=null;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'../audio/music-'+id+'.mp3';this.srcId=id}a.loop=true}a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
   if(this.cur&&!a.paused)this.fade(0,700,up);else up()},
  // a click or key press: if the music should be playing and the browser held it back, start it now
  kick(){const a=this.el;if(a&&this.want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.fade(this.lv(this.want),900)}}};
