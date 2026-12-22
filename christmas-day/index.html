@@ -3314,12 +3314,13 @@ body.rvxgold .rvxgot .rvxf{gap:1.4vh 1.1vw}
 .svbg,.svbg i{position:absolute;inset:0;display:block}
 /* the shelf sits at 40% of the height on every screen shape: the picture hangs from there and the brick fades up into the dark */
 .svbg i{--h:max(48.4vw,84vh);left:50%;right:auto;bottom:auto;top:calc(40vh - .278*var(--h));width:max(100vw,1.72*var(--h));height:var(--h);transform:translateX(-50%);background-size:100% 100%}
-.svbg .a{background-image:url(../art/sv/mantel.webp);-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
-.svbg .b,.svbg .c{background-image:url(../art/sv/mantelf.webp);mix-blend-mode:screen;-webkit-mask-image:linear-gradient(transparent 12%,#000 45%);mask-image:linear-gradient(transparent 12%,#000 45%)}
-.svbg .b{opacity:calc(var(--fire)*1);transition:opacity 1.6s;animation:svfire 3.1s ease-in-out infinite}
+.svbg .a{background-image:url(../art/sv/mantel.webp)}
+.svbg .b,.svbg .c{background-image:url(../art/sv/mantelf.webp);mix-blend-mode:screen}
+.svbg .b{opacity:var(--fire);animation:svfire 3.1s ease-in-out infinite}
 .svbg .c{opacity:0}
 .svbg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 62%,transparent 45%,#0d0706cc 100%)}
-@keyframes svfire{0%,100%{filter:brightness(1)}18%{filter:brightness(1.16)}37%{filter:brightness(.93)}58%{filter:brightness(1.1)}79%{filter:brightness(.96)}}
+/* the fades are painted into the two pictures and the flicker is opacity only: masks and filters on full-screen layers are slow in Safari */
+@keyframes svfire{0%,100%{opacity:calc(var(--fire)*.92)}18%{opacity:var(--fire)}37%{opacity:calc(var(--fire)*.85)}58%{opacity:calc(var(--fire)*.97)}79%{opacity:calc(var(--fire)*.88)}}
 .svbg u{position:absolute;left:calc(50% + var(--x)*1vw);bottom:5vh;width:max(3px,.4vh);height:max(3px,.4vh);border-radius:50%;background:#ffb35a;box-shadow:0 0 1.2vh #ff8a2a;opacity:0;animation:svember var(--d) linear infinite;animation-delay:var(--w)}
 .svbg u:nth-of-type(1){--x:-7;--d:5.2s;--w:-1s}.svbg u:nth-of-type(2){--x:-3;--d:6.4s;--w:-4s}.svbg u:nth-of-type(3){--x:1;--d:4.7s;--w:-2.4s}.svbg u:nth-of-type(4){--x:4;--d:5.8s;--w:-.4s}.svbg u:nth-of-type(5){--x:8;--d:6.9s;--w:-5.1s}.svbg u:nth-of-type(6){--x:-1;--d:7.4s;--w:-3.2s}
 @keyframes svember{0%{transform:none;opacity:0}8%{opacity:var(--fire)}60%{opacity:calc(var(--fire)*.6)}100%{transform:translate(2.5vw,-24vh);opacity:0}}
@@ -3339,8 +3340,9 @@ body.rvxgold .rvxgot .rvxf{gap:1.4vh 1.1vw}
 .svp span{display:block;font:900 calc(3.4*var(--u))/1.15 var(--disp);color:#ffe29a;text-shadow:0 2px 8px #000,0 0 3px #000}
 .svrow.many .svp b{font-size:calc(2.5*var(--u))}
 /* waiting for a phone: unlit until it is back */
-#svx[data-k="2"] .svm{transition:filter .7s;filter:brightness(.34) saturate(.5)}
-#svx[data-k="2"] .svp.on .svm{filter:none}
+/* a dark disc that lifts off, not a filter: a filter changing while the picture jumps crashed the page in WebKit every time */
+#svx[data-k="2"] .svm::after{content:"";position:absolute;inset:-1px;border-radius:50%;background:#0b0605;opacity:.68;transition:opacity .7s;z-index:3}
+#svx[data-k="2"] .svp.on .svm::after{opacity:0}
 .svp.pop .svm{animation:svpop .8s cubic-bezier(.2,1.5,.4,1)}
 @keyframes svpop{0%{transform:scale(.86)}40%{transform:translateY(-14%) scale(1.1)}100%{transform:none}}
 .svlow{position:absolute;left:5vw;right:5vw;top:52vh;bottom:calc(76px + 1.5vh);display:grid;grid-template-columns:1fr 1fr;gap:26vw;align-items:center}
@@ -3361,7 +3363,7 @@ body.rvxgold .rvxgot .rvxf{gap:1.4vh 1.1vw}
 .svb.gold:active{transform:translateY(.15em);box-shadow:0 .1em 0 #7d4d10}
 .svb.big{font-size:max(20px,calc(3.6*var(--u)));padding:.75em 1.6em}
 .svb:focus-visible,.svlk:focus-visible{outline:4px solid #fff;outline-offset:3px}
-@media(hover:hover){.svb:hover{filter:brightness(1.1)}}
+@media(hover:hover){.svb:hover{border-color:#fff}}
 .svb:disabled{opacity:.5}
 .svlow.one{display:flex;flex-direction:column;justify-content:center;gap:calc(2.2*var(--u));top:51vh;bottom:3vh}
 .svlow.one .svw{margin:0}
@@ -3388,7 +3390,7 @@ body.svph{background:linear-gradient(#3a1a10,#140806) fixed!important;color:#fff
 body.svph #app .ph{background:none;color:#fff7e6}body.svph #app .hd,body.svph #app .hd *{color:#fff7e6}body.svph #app .hd .aa{background:#ffffff14;border-color:#fff7e655}body.svph #app .ph>.note{color:#fff7e6;opacity:.75}
 .svpg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;min-height:72vh;padding:12px 10px 24px}
 #app>.svpg{min-height:100vh;min-height:100svh}
-.svpg .svm{--s:min(54vw,220px);filter:drop-shadow(0 10px 24px #000a)}
+.svpg .svm{--s:min(54vw,220px)}.svpg .svm::before{box-shadow:0 10px 24px #000a}
 .svpg h1{font:900 clamp(36px,11vw,52px)/1.08 var(--disp);color:#fff7e6;margin:6px 0 0;overflow-wrap:anywhere}
 .svpg p{font:600 21px/1.4 var(--body);margin:0;color:#fff7e6;max-width:20em}
 .svpg .svpt{font:900 30px/1.1 var(--disp);color:#ffe29a}
@@ -10712,7 +10714,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
  Host.svEnd=function(){if(this.S)SV.keep(this.S,'closed');ls.del(SV.key(this.reh))};
  Host.afterX=function(){const r=ax0.apply(this,arguments);try{SV.sync()}catch(e){}return r};
  Host.pubX=function(st){const r=px0.apply(this,arguments),S=this.S;if(S.sv){st.sv=S.sv;if(S.sv===1)st.svt=S.svAt}return r};
- const os0=Player.onState,pr0=Player.render;Player.onState=function(){const r=os0.apply(this,arguments);try{SV.note(this)}catch(e){}return r};
+ // a phone that reloads in the middle of a question still shows its own answer, once the TV confirms it has it
+const PK='fq-pick',pa0=Player.act;Player.act=function(a){const r=pa0.apply(this,arguments);try{const q=this.st&&this.st.qi;if(a==='pick'&&this.st.ph==='question'&&this.picked[q]!=null)ls.set(PK,{r:urlRoom,q,t:this.st.q&&this.st.q.q||'',v:this.picked[q]})}catch(e){}return r};
+const pick0=P1=>{const st=P1.st;if(!st||!st.q||st.ph!=='question'||P1.picked[st.qi]!=null||!(st.got||[]).includes(P1.id))return false;const k=ls.get(PK,null);if(!k||k.r!==urlRoom||k.q!==st.qi||k.t!==(st.q.q||'')||!Number.isInteger(k.v))return false;P1.picked[st.qi]=k.v;return true};
+const os0=Player.onState,pr0=Player.render;Player.onState=function(){const r=os0.apply(this,arguments);try{SV.note(this);if(pick0(this))this.render()}catch(e){}return r};
  Player.render=function(){const r=pr0.apply(this,arguments),n=!!document.querySelector('#app .svpg');document.body.classList.toggle('svph',mode==='player'&&n);return r};
  // the 50 second team poster is for the start of the quiz: a phone coming back has seen it, and it must not cover Welcome back
  if(typeof TEAMS!=='undefined'&&TEAMS.phone){const tp0=TEAMS.phone;TEAMS.phone=function(P1){const st=P1.st;if(st&&(st.sv||+P1.me.sc0>0)){try{const k='tmseen:'+urlRoom;if(!sessionStorage.getItem(k))sessionStorage.setItem(k,'1')}catch(e){}if(st.sv)return''}return tp0.apply(this,arguments)}}
