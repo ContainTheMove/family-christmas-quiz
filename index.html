@@ -8787,7 +8787,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  question(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),live=()=>H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===2&&!S.brk;
   const n=q.type==='who'?(S.who||[]).length:(q.o||[]).length,fast=this.fast();
   // name that tune: the music gets a few seconds by itself, then he starts the clock (no button needed)
-  const go=()=>{if(!live())return;H.startClock();if(S.hold===1&&this.autoOn())this.qt=setTimeout(()=>{if(H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)H.startClock()},6000)};
+  const go=()=>{if(!live())return;H.startClock();if(S.hold===1&&this.autoOn())this.qt=setTimeout(()=>{if(H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)H.startClock()},1500)};
   const answers=()=>{if(!live())return;const a=Clips.get('v-o-'+this.qid2(q)),d=a&&isFinite(a.duration)&&a.duration>1?a.duration:Math.max(2.4,n*.9);
    // the answers come up when his recording really starts, each one as he says it (S.ot); without timings they are spaced evenly as before
    const ot=fast||!this.has('o-'+this.qid2(q))?null:this.otimes(q,n),v=Clips.voice();let shown=0;
