@@ -3200,7 +3200,7 @@ html.ckon body.tv .crkw{visibility:hidden}
 html.gmon body.tv #app .stage>*{visibility:hidden}
 .ckp .fsb{font:900 min(100px,25vw,15vh)/1 var(--disp);letter-spacing:-.03em;color:#ffd76a}
 
-#rvxl{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;pointer-events:none;z-index:60;overflow:hidden;background:none!important;border:0!important}
+#rvxl{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;pointer-events:none;z-index:8;overflow:hidden;background:none!important;border:0!important}
 #rvxl>div{position:absolute;left:0;top:0}
 #rvxl>canvas{position:absolute;inset:0;width:100%;height:100%}
 #rvxl .rvxsl img{display:block;width:100%;filter:drop-shadow(0 0 10px rgba(255,220,140,.35))}
@@ -3279,6 +3279,30 @@ html.gmon body.tv #app .stage>*{visibility:hidden}
 @keyframes rvxpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 .rm .rvxpts,.rm .rvxst,.rm .rvxtv i{animation:none}
 .tiles.rvx .tile .ok{top:auto;bottom:0;--st:translateY(62%) rotate(-6deg);z-index:6}
+/* ---- finale standard (22 Dec): rendered doors and presents, gold lettering, medallion faces ---- */
+.tiles.rvxv2 .tile .rvxb.door{background:#5e1410;box-shadow:0 .3em .7em #000a,0 .05em .12em #0008}
+.tiles.rvxv2 .tile .rvxb.door em{display:none}
+.tiles.rvxv2 .tile .rvxb.door::after{display:none}
+.tiles.rvxv2 .tile .rvxb.door img.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:inherit;pointer-events:none}
+.tiles.rvxv2 .tile .rvxb.door img.knob{position:absolute;right:4.5%;top:50%;height:22%;aspect-ratio:1;margin-top:-5.5%;transform:translateY(-50%);filter:drop-shadow(0 .06em .08em #0009)}
+.tiles.rvxv2 .tile .rvxb.door img.knob{margin-top:0}
+.tiles.rvxv2 .tile .rvxb.door span{position:relative;font-size:1.9em;background:linear-gradient(180deg,#fff3c9 0%,#f3c45c 38%,#b9771f 52%,#ffe29a 60%,#d8932f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .045em 0 #3a1f06) drop-shadow(0 .12em .2em #0007)}
+.tiles.rvxv2 .tile .rvxb.door u{position:absolute;inset:0;background:linear-gradient(90deg,#000c,#0006);opacity:0;border-radius:inherit;text-decoration:none}
+.tiles.rvxv2 .tile .rvxb.gift>i{background-size:100% 100%!important;background-repeat:no-repeat!important;background-color:transparent!important;box-shadow:0 .25em .6em #0009}
+.tiles.rvxv2 .tile .rvxb.gift>.bow{display:none}
+body.rvxgold .tiles.rvx .tile .ok.rvxg{background:var(--g) center/contain no-repeat;color:transparent;border:0;outline:0;padding:0;height:1.9em;width:calc(1.9em * var(--ga,3.5));font-size:.72em;box-shadow:none;filter:drop-shadow(0 .08em .14em #0008);overflow:hidden}
+body.rvxgold .tiles.rvx .tile .ok.rvxg::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fffbe8 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:calc(150% - 200% * var(--gs,1)) 0;-webkit-mask:var(--g) center/contain no-repeat;mask:var(--g) center/contain no-repeat;mix-blend-mode:screen;opacity:.9}
+body.rvxgold .rvxgot .rvxn b{background:linear-gradient(180deg,#fff3c9 0%,#f3c45c 38%,#b9771f 52%,#ffe29a 60%,#d8932f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .04em 0 #3a1f06)}
+body.rvxgold .rvxgot .rvxf>span::after{content:"";position:absolute;inset:-16%;background:url(../art/fin/medal.webp) center/contain no-repeat;pointer-events:none}
+body.rvxgold .rvxgot .rvxf>span::before{content:"";position:absolute;inset:0;border-radius:50%;background:url(../art/fin/glassdome.webp) center/contain no-repeat;mix-blend-mode:screen;opacity:.6;z-index:2;pointer-events:none}
+body.rvxgold .rvxgot .rvxf{gap:1.4vh 1.1vw}
+.tiles.rvxv2 .tile .rvxb.card{background:#5e1410;box-shadow:0 .25em .6em #0009}
+.tiles.rvxv2 .tile .rvxb.card::after{display:none}
+.tiles.rvxv2 .tile .rvxb.card img.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:inherit}
+.tiles.rvxv2 .tile .rvxb.snow{background:none!important;box-shadow:none!important;-webkit-mask:none!important;mask:none!important;filter:drop-shadow(0 .2em .3em #1a2a4a55)!important;top:auto!important;bottom:-2%;height:138%;border-radius:0}
+.tiles.rvxv2 .tile .rvxb.snow img.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.tiles.rvxv2 .tile .rvxb.bulbs{border-top-color:transparent}
+.tiles.rvxv2 .tile .rvxb.bulbs b{box-shadow:0 0 .25em .05em var(--bc,#f6d66b);background:radial-gradient(circle at 35% 30%,#fff 0 14%,color-mix(in srgb,var(--bc,#f6d66b) 70%,#fff) 30%,var(--bc,#f6d66b) 70%)}
 
 </style>
 <style id="cctv-css">#svid.cctv .svarm{filter:none;transform:none}#svid.cctv .svf{position:fixed;left:0;right:0;top:0;bottom:0;border-radius:0;box-shadow:none;z-index:5;background:#000;opacity:1;transform:none}#svid.cctv .svf::after{display:none}#svid.cctv .svf video{object-fit:contain;filter:none;background:#000}#svid.cctv .svcap,#svid.cctv .svstamp{opacity:0}</style></head>
@@ -9748,6 +9772,8 @@ if(typeof window!=='undefined')setTimeout(()=>{if(window.__qb)window.__qb.TEAMS=
 // Only multiple choice, true or false and "who is it" with one right answer get a style; closest-wins and family says keep their
 // own reveals and get the new sting.
 const RVX={
+ // finale-standard look per style (22 Dec). Set a style to 0 to go back to the 21 Dec look for it; gold:0 restores the red stamp and plain faces.
+ LIFT:{sp:1,ad:1,gf:1,fl:1,sn:1,fy:1,sl:1,xo:1,vt:1,gold:1},
  ALL:['sp','xo','vt','fl','ad','sn','sl','fy','gf'],
  force:null,raf:0,fired:{},
  rr(a,b){const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)},
@@ -9767,11 +9793,25 @@ const RVX={
  // ---- sound: the new ElevenLabs effects when they are in the manifest, the old ones until then
  sfx(ids,v){for(const id of ids)if(Sfx.play(id,v))return true;return false},
  once(k,f){if(this.fired[k])return;this.fired[k]=1;f()},
- bed(st,r0){if(!this.sfx(['rvb-'+st],.8))r0.call(Snd)},
- FOL:{sp:['rvf-hop','tick'],xo:['rvf-ink','tile'],vt:['rvf-tally','tick'],fl:['rvf-flip','card'],ad:['rvf-door','card'],sn:['rvf-gust','whoosh'],sl:['rvf-drop','whoosh'],fy:['rvf-click','tick'],gf:['rvf-tear','paper']},
+ bed(st,r0){if(!this.sfx((st==='sl'||st==='fy'?['rvb-'+st+'2']:[]).concat(['rvb-'+st]),.8))r0.call(Snd)},// sl2/fy2: newer beds from the sounds thread, used once they ship
+ FOL:{sp:['rvf-hop','tick'],xo:['rvf-ink','tile'],vt:['rvf-tally','tick'],fl:['rvf-flip','card'],ad:['rvf-door','card'],sn:['rvf-gust','whoosh'],sl:['rvf-drop2','rvf-drop','whoosh'],fy:['rvf-click','tick'],gf:['rvf-tear','paper']},
+ img(src){const c=this._im||(this._im={});if(!c[src]){const i=new Image();i.decoding='async';i.src=src;c[src]=i}return c[src]},
+ // gold lettering in the finale's recipe (Fraunces 900, five-stop gradient, dark drop, pale edge), drawn once per word
+ gold(txt){const c=this._gd||(this._gd={});if(c[txt])return c[txt];const fs=120,cv=document.createElement('canvas'),x=cv.getContext('2d'),f=`900 ${fs}px ShowTitle, Fraunces, Georgia, serif`,fok=!document.fonts||document.fonts.check(f);if(!fok&&document.fonts&&!this._gfl)this._gfl=document.fonts.load(f).then(l=>{if(l&&l.length)this._gd={}}).catch(()=>{});// ShowTitle comes with the finale kit (PR 45); Fraunces is too wide on a canvas in Safari
+x.font=f;
+  const w=Math.ceil(x.measureText(txt).width+fs*.3),h=Math.ceil(fs*1.25);cv.width=w;cv.height=h;x.font=f;x.textBaseline='alphabetic';const bx=fs*.15,by=fs*.95;
+  x.fillStyle='#3a1f06';x.fillText(txt,bx,by+fs*.045);const g=x.createLinearGradient(0,by-fs*.78,0,by+fs*.08);[[0,'#fff3c9'],[.38,'#f3c45c'],[.52,'#b9771f'],[.6,'#ffe29a'],[1,'#d8932f']].forEach(([p,k])=>g.addColorStop(p,k));
+  x.fillStyle=g;x.fillText(txt,bx,by);x.lineWidth=fs*.012;x.strokeStyle='rgba(255,246,214,.7)';x.strokeText(txt,bx,by);return c[txt]={u:cv.toDataURL(),a:w/h}},
+ warmBeam(){if(this._wb)return this._wb;const i=this.img('../art/fin/beam1.webp');if(!i.complete||!i.naturalWidth)return null;const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#fff6e2');g.addColorStop(1,'#ffd9a0');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';x.globalAlpha=.5;x.drawImage(i,0,0);return this._wb=c},
+ rgba(h,a){const n=parseInt(h.replace('#',''),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a.toFixed(3)})`},
+ asp(r){const a=r.w/Math.max(1,r.h);return [2.2,2.9,3.6,4.6].reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,2.9)},
+ door(r,i){const a=r.w/Math.max(1,r.h),k=[2.2,2.9,3.6,4.6].reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,2.9);return `../art/rv/door-${i%2?'green':'red'}-${k}.webp`},
+ gift(r,i){const a=r.w/Math.max(1,r.h),k=[2.2,2.9,3.6,4.6].reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,2.9);return `../art/rv/gift-${(i+1)%3?'red':'green'}-${k}.webp`},
+ pre(st){if(st==='fl')['red','green'].forEach(c=>[2.2,2.9,3.6,4.6].forEach(k=>this.img(`../art/rv/card-${c}-${k}.webp`)));if(st==='sn')[3,7].forEach(c=>[2.2,2.9,3.6,4.6].forEach(k=>this.img(`../art/rv/drift-${c}-${k}.webp`)));if(st==='sp')this.img('../art/fin/beam1.webp');if(st==='ad'||st==='gf')['red','green'].forEach(c=>[2.2,2.9,3.6,4.6].forEach(k=>this.img(`../art/rv/${st==='ad'?'door':'gift'}-${c}-${k}.webp`)));if(st==='ad')this.img('../art/rv/knob.webp')},
  fol(st,v){if(!Snd.on)return;this.sfx(this.FOL[st]||[],v||.6)},
  sting(H,o){if(o.out==='gold'){if(!this.sfx(['rvs-gold'],.9)){Snd.reveal();setTimeout(()=>Snd.fanfare(),700)}return}
-  const k=['rvs-ok-a','rvs-ok-b','rvs-ok-c','rvs-ok-d'][o.qi%4];if(!this.sfx([k],.85))Snd.reveal()},
+  if(o.out==='none'){this.sfx(['rvs-none','groan'],.7);return}// nobody got it: the trombone alone, never a happy sting first
+  const k=['rvs-ok-a','rvs-ok-b','rvs-ok-c','rvs-ok-d'][o.qi%4];this.sfx(['nw-hit'],1);if(!this.sfx([k],.85))Snd.reveal()},// nw-hit: low impact under the sting (sounds thread; silent until it ships)
  // ---- after Host.reveal has scored the question: who got it, and which special ending (if any)
  setup(H,st){const S=H.S,q=H.curQ(),qi=S.qi,act=H.active().map(([id])=>id);
   const right=q.type==='who'?S.whoAns:q.a,ok=act.filter(id=>{const p=S.players[id];return p&&p.last&&p.last.qi===qi&&p.last.ok});
@@ -9801,9 +9841,14 @@ const RVX={
   x.save();x.translate(cx,cy);x.scale(rx,ry);g=x.createRadialGradient(0,-.1,0,0,0,1);g.addColorStop(0,`rgba(255,196,120,${.1*dark})`);g.addColorStop(.7,`rgba(255,170,90,${.16*dark})`);g.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.2);x.restore();
   if(!beam)return;
   const sx=W*.5+Math.sin(t/900)*W*.01,sy=-Hh*.08;
-  x.save();x.globalCompositeOperation='lighter';x.filter='blur(10px)';
-  g=x.createLinearGradient(sx,sy,cx,cy);g.addColorStop(0,`rgba(255,240,205,${.42*beam*fl})`);g.addColorStop(.6,`rgba(255,232,190,${.2*beam*fl})`);g.addColorStop(.92,`rgba(255,226,180,${.1*beam})`);g.addColorStop(1,'rgba(255,226,180,0)');
-  x.fillStyle=g;x.beginPath();x.moveTo(sx-W*.012,sy);x.lineTo(sx+W*.012,sy);x.lineTo(cx+rx*.92,cy);x.lineTo(cx-rx*.92,cy);x.closePath();x.fill();x.filter='none';
+  {const bi=this.LIFT.sp?this.warmBeam():null,dx=cx-sx,dy=cy-sy,dist=Math.hypot(dx,dy),bw=rx*2.1;
+   x.save();x.globalCompositeOperation='lighter';x.translate(sx,sy);x.rotate(Math.atan2(dy,dx)-Math.PI/2);
+   if(bi){x.globalAlpha=Math.min(1,.75*beam*fl);x.drawImage(bi,-bw/2,0,bw,dist*1.04);x.globalAlpha=.5*beam;x.drawImage(bi,-bw*.35,0,bw*.7,dist)}
+   else{const g2=x.createLinearGradient(0,0,0,dist);g2.addColorStop(0,`rgba(255,240,205,${.35*beam})`);g2.addColorStop(1,'rgba(255,226,180,0)');x.fillStyle=g2;x.beginPath();x.moveTo(-W*.012,0);x.lineTo(W*.012,0);x.lineTo(bw/2,dist);x.lineTo(-bw/2,dist);x.closePath();x.fill()}
+   x.restore();x.save();x.globalCompositeOperation='lighter';
+   // the lamp itself: a hot lens with a soft bloom
+   let lg=x.createRadialGradient(sx,sy+Hh*.02,0,sx,sy+Hh*.02,Hh*.16);lg.addColorStop(0,`rgba(255,250,235,${.95*beam})`);lg.addColorStop(.1,`rgba(255,214,150,${.55*beam})`);lg.addColorStop(.4,`rgba(255,190,95,${.12*beam})`);lg.addColorStop(1,'rgba(255,190,95,0)');x.fillStyle=lg;x.fillRect(sx-Hh*.2,sy-Hh*.2,Hh*.4,Hh*.45);x.restore();
+   x.save();x.globalCompositeOperation='lighter';}
   // warm wash in the pool
   x.translate(cx,cy);x.scale(rx,ry);g=x.createRadialGradient(0,-.15,0,0,0,1);g.addColorStop(0,`rgba(255,214,150,${.07*beam})`);g.addColorStop(.9,`rgba(255,214,150,${.04*beam})`);g.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.2);x.setTransform(.5,0,0,.5,0,0);
   // dust turning in the beam
@@ -9842,7 +9887,7 @@ const RVX={
   const now=Date.now(),D=o.dr,t=now-(o.at-D),L=D,rm=FX.rm,st=o.st,tiles=[...ts.children].filter(e=>e.classList.contains('tile')),hero=tiles[o.r];
   if(!hero)return false;
   {const es=document.getElementById('endst');if(es)es.style.opacity=t<L+5200?1-this.lin(t,450,850):''}// the All answers in / Time's up stamp has done its job once the tension starts
-  ts.classList.add('rvx','rvx-'+st);const lay=this.layer(),x=rm||t>L+5000?null:this.ctx(),hr=this.rect(hero);
+  ts.classList.add('rvx','rvx-'+st);ts.classList.toggle('rvxv2',!!this.LIFT[st]);document.body.classList.toggle('rvxgold',!!this.LIFT.gold);const lay=this.layer(),x=rm||t>L+5000?null:this.ctx(),hr=this.rect(hero);
   const wrong=tiles.map((_,i)=>i).filter(i=>i!==o.r),seq=wrong.slice().sort((a,b)=>this.rr(o.qi,a)-this.rr(o.qi,b));
   const lin=this.lin,eo=this.eo,eio=this.eio,R=tiles.map(e=>this.rect(e));
   // the hunting path for the spotlight and the fairy lights: slows down, lands on the right answer at the end
@@ -9858,16 +9903,21 @@ const RVX={
     if(dOut>0)this.spot(x,t,L,{cx:t>=L?hr.cx:cx,cy:t>=L?hr.cy:cy,rx,ry},.86*Math.min(dIn,dOut),Math.min(dIn,1-eo(lin(t,L-60,L+300))))}
    if(st==='fy'){const on=Math.min(eo(lin(t,250,600)),1-eo(lin(t,L+200,L+700))),lit=t<L?(t>=T0?path[hj]:-1):o.r,b=lit>=0?R[lit]:hr;
     if(t>=T0&&t<L)this.once('h'+hj,()=>this.fol(st,.45));
+    if(on>0&&x&&this.LIFT.fy){x.fillStyle=`rgba(3,6,18,${.4*on})`;x.fillRect(0,0,innerWidth,innerHeight)}
     if(on>0)this.spot(x,t,L,{cx:b.cx,cy:b.cy,rx:b.w*.62,ry:b.h*.95},.5*on,0);
     tiles.forEach((e,i)=>{e.classList.toggle('rvxlit',i===lit);const c=this.cover(e,'bulbs','<b></b>'.repeat(11));
      [...c.children].forEach((k,n)=>{const tw=Math.sin(t/150+n*1.9+i*2.7)>.2;k.style.opacity=i===lit?(t>=L?(Math.sin(t/110+n)>-.7?1:.7):1):t<L?(tw?.9:.3):(1-lin(t,L,L+250))*.3})})}
+   if(x&&st==='fy'&&this.LIFT.fy&&t<L+900){const fade=1-lin(t,L+200,L+900);x.save();
+    tiles.forEach((e,i)=>{const c=e.querySelector(':scope>.rvxb.bulbs');if(!c)return;const bs=[...c.children].map(b=>{const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.55,t:r.top,w:r.width,o:+(b.style.opacity||1),c:getComputedStyle(b).getPropertyValue('--bc').trim()||'#ffd34d'}});if(!bs.length)return;
+     x.globalCompositeOperation='source-over';x.strokeStyle=`rgba(20,40,24,${.95*fade})`;x.lineWidth=2.2;x.beginPath();x.moveTo(bs[0].x-bs[0].w*2,bs[0].t);for(let k=0;k<bs.length;k++){const a=k?bs[k-1]:{x:bs[0].x-bs[0].w*2,t:bs[0].t};x.quadraticCurveTo((a.x+bs[k].x)/2,Math.max(a.t,bs[k].t)+bs[k].w*.9,bs[k].x,bs[k].t)}x.stroke();
+     x.globalCompositeOperation='lighter';bs.forEach(b=>{if(b.o<.05)return;const rr=b.w*3.2,g=x.createRadialGradient(b.x,b.y,0,b.x,b.y,rr),a=b.o*fade;g.addColorStop(0,`rgba(255,250,235,${.95*a})`);g.addColorStop(.1,this.rgba(b.c,.95*a));g.addColorStop(.3,this.rgba(b.c,.28*a));g.addColorStop(.6,this.rgba(b.c,.07*a));g.addColorStop(1,this.rgba(b.c,0));x.fillStyle=g;x.fillRect(b.x-rr,b.y-rr,rr*2,rr*2)})});x.restore()}
    if(st==='sn'){const a=Math.min(eo(lin(t,200,700)),1-lin(t,L+500,L+1000)),gust=eio(lin(t,L-150,L+700));this.snow(x,t,a,gust);
-    tiles.forEach((e,i)=>{const c=this.cover(e,'snow');if(t<L-150||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
+    tiles.forEach((e,i)=>{const c=this.LIFT.sn?this.cover(e,'snow',`<img class="dimg" src="../art/rv/drift-${(i+o.qi)%2?7:3}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'snow');if(t<L-150||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
      else if(i===o.r){const p=eio(lin(t,L-150,L+350));c.style.transform=`translateX(${130*p}%) skewX(${-22*p}deg)`;c.style.opacity=1-p}
      else c.style.opacity=1-lin(t,L+400,L+1100)});if(t>=L-150)this.once('gust',()=>this.fol(st,.8))}
    if(st==='sl'){// night falls; the sleigh crosses left to right with a trail of sparkles; the star leaves it above the right answer
     const W=innerWidth,Hh=innerHeight,night=Math.min(eo(lin(t,200,700)),1-eo(lin(t,L+100,L+600)));
-    x.fillStyle=`rgba(8,16,38,${.42*night})`;x.fillRect(0,0,W,Hh);
+    if(!this.LIFT.sl){x.fillStyle=`rgba(8,16,38,${.42*night})`;x.fillRect(0,0,W,Hh)}
     const iw=Math.min(W*.36,Hh*.66),ih=iw*200/520,rel=L-700,v=W*1.25/Math.max(1300,L-400),ty=Math.max(Hh*.05,hr.y-Hh*.42);
     const pos=tt=>{const sxl=hr.cx-iw*.14+v*(tt-rel);return {x:sxl,y:ty+(1-(sxl+iw)/(W+iw))*Hh*.1}};
     const p=pos(t),im=this.el(lay,'rvxsl',`<img src="../art/sleigh.webp" alt="">`);im.style.width=iw+'px';im.style.transform=`translate(${p.x}px,${p.y}px) rotate(-6deg)`;im.style.opacity=t>350&&t<L+400?1-lin(t,L,L+400):0;
@@ -9886,23 +9936,33 @@ const RVX={
     if(b){if(b.dataset.s==null)b.dataset.s=(b.style.transform.match(/[\d.]+/)||[0])[0];b.style.transform=`scaleX(${(t>=L?1:p)*(+b.dataset.s||0)})`}
     const pk=e.querySelector('.pk');if(pk)pk.style.opacity=t>=L?'':lin(t,700+i*120,1000+i*120);if(t>=700+i*200&&t<1900)this.once('v'+i,()=>this.fol(st,.45))});
    if(st==='fl')tiles.forEach((e,i)=>{const dn=eio(lin(t,600+i*140,940+i*140)),upAt=i===o.r?L-260:L+220+seq.indexOf(i)*90,up=eio(lin(t,upAt,upAt+340)),ang=180*dn-180*up,cs=Math.abs(Math.cos(ang*Math.PI/180));
-    e.style.transform=(dn>0&&up<1)?`scaleX(${Math.max(.02,cs)})`:'';e.style.filter=(dn>0&&up<1)?`brightness(${.7+.3*cs})`:'';const c=this.cover(e,'card');c.style.opacity=ang>90?1:0;
+    e.style.transform=(dn>0&&up<1)?`scaleX(${Math.max(.02,cs)})`:'';e.style.filter=(dn>0&&up<1)?`brightness(${.7+.3*cs})`:'';const c=this.LIFT.fl?this.cover(e,'card',`<img class="dimg" src="../art/rv/card-${i%2?'green':'red'}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'card');c.style.opacity=ang>90?1:0;
     if(t>=600+i*140)this.once('f'+i,()=>this.fol(st,.45));if(t>=upAt&&i!==o.r)this.once('u'+i,()=>this.fol(st,.3))});
-   if(st==='ad')tiles.forEach((e,i)=>{const c=this.cover(e,'door',`<span>${[24,7,12,19,3,15,9,21][i%8]}</span><em></em>`),at=600+i*140,p=lin(t,at-250,at+150);
-    if(i===o.r&&t>=L-200){const q=eo(lin(t,L-200,L+380));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter=`brightness(${1-.45*q})`;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
+   if(x&&this.LIFT[st]&&['ad','gf','fl','sn','sl'].includes(st)){const n=Math.min(eo(lin(t,150,650)),1-eo(lin(t,L+150,L+900))),W=innerWidth,Hh=innerHeight;if(n>0){
+    x.fillStyle=`rgba(3,6,18,${.72*n})`;x.fillRect(0,0,W,Hh);
+    // the doors and presents stand in the light; the room around them goes to night (feathered with shadowBlur: Safari has no canvas filter)
+    x.save();x.globalCompositeOperation='destination-out';x.shadowColor=`rgba(0,0,0,${n})`;x.shadowBlur=26;x.fillStyle=`rgba(0,0,0,${n})`;
+    const qh=document.querySelector('.qwrap .qhead');const hole=r=>{x.beginPath();x.roundRect?x.roundRect(r.x-3,r.y-3,r.w+6,r.h+6,8):x.rect(r.x-3,r.y-3,r.w+6,r.h+6);x.fill()};R.forEach(hole);
+    x.restore();if(qh){const r=this.rect(qh);x.save();x.globalCompositeOperation='destination-out';x.translate(r.x+r.w*.42,r.cy);x.scale(r.w*.62,r.h*1.05);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(0,0,0,${.6*n})`);g.addColorStop(.7,`rgba(0,0,0,${.45*n})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()}
+    const tb=R.reduce((a,r)=>({l:Math.min(a.l,r.x),t:Math.min(a.t,r.y),r:Math.max(a.r,r.x+r.w),b:Math.max(a.b,r.y+r.h)}),{l:1e9,t:1e9,r:0,b:0}),kx=(tb.l+tb.r)/2,ky=tb.t-Hh*.15;
+    x.save();x.globalCompositeOperation='lighter';const g2=x.createRadialGradient(kx,ky,0,kx,ky+Hh*.3,Hh*.9);g2.addColorStop(0,`rgba(255,214,160,${.12*n})`);g2.addColorStop(1,'rgba(255,214,160,0)');x.fillStyle=g2;x.fillRect(0,0,W,Hh);x.restore();
+    if(st==='sl'){const mx=W*.86,my=Hh*.12,mr=Hh*.045;x.save();x.globalCompositeOperation='lighter';const mg=x.createRadialGradient(mx,my,0,mx,my,mr*7);mg.addColorStop(0,`rgba(255,250,235,${.9*n})`);mg.addColorStop(.14,`rgba(255,236,200,${.55*n})`);mg.addColorStop(.3,`rgba(255,214,150,${.12*n})`);mg.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=mg;x.fillRect(mx-mr*7,my-mr*7,mr*14,mr*14);x.restore()}
+    if(st!=='sn')this.snow(x,t,.55*n,0)}}
+   if(st==='ad')tiles.forEach((e,i)=>{const c=this.LIFT.ad?this.cover(e,'door',`<img class="dimg" src="${this.door(R[i],i)}" alt=""><img class="knob" src="../art/rv/knob.webp" alt=""><span>${[24,7,12,19,3,15,9,21][i%8]}</span><u></u>`):this.cover(e,'door',`<span>${[24,7,12,19,3,15,9,21][i%8]}</span><em></em>`),at=600+i*140,p=lin(t,at-250,at+150);
+    if(i===o.r&&t>=L-200){const q=eo(lin(t,L-200,L+380));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter='';const u=c.querySelector('u');if(u)u.style.opacity=.6*q;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
     else if(i!==o.r&&t>=L+350){const q=lin(t,L+350,L+750);c.style.opacity=1-q;c.style.transform=`scale(${1-.04*q})`}
-    else{c.style.opacity=eo(p);c.style.transform=`scale(${1.06-.06*eo(p)})`;c.style.filter=''}});
-   if(st==='gf')tiles.forEach((e,i)=>{const[ca,cb]=this.tear(o.qi*10+i),c=this.cover(e,'gift',`<i class="h1" style="clip-path:${ca}"></i><i class="h2" style="clip-path:${cb}"></i><b class="bow"></b>`),at=600+i*140,p=lin(t,at-220,at+160);
+    else{c.style.opacity=this.LIFT[st]?Math.min(1,eo(p)*3):eo(p);c.style.transform=`scale(${1.06-.06*eo(p)})`;c.style.filter=''}});
+   if(st==='gf')tiles.forEach((e,i)=>{const[ca,cb]=this.tear(o.qi*10+i),c=this.cover(e,'gift',`<i class="h1" style="clip-path:${ca}${this.LIFT.gf?`;background-image:url(${this.gift(R[i],i)})`:''}"></i><i class="h2" style="clip-path:${cb}${this.LIFT.gf?`;background-image:url(${this.gift(R[i],i)})`:''}"></i><b class="bow"></b>`),at=600+i*140,p=lin(t,at-220,at+160);
     const h1=c.children[0],h2=c.children[1],bow=c.children[2];
     if(i===o.r&&t>=L-160){const q=eo(lin(t,L-160,L+460));h1.style.transform=`translate(${-38*q}%,${18*q}%) rotate(${-24*q}deg)`;h2.style.transform=`translate(${38*q}%,${22*q}%) rotate(${20*q}deg)`;bow.style.transform=`translateY(${-60*q}%) scale(${1-.4*q})`;c.style.opacity=1-lin(t,L+220,L+460);e.style.transform='';this.once('tear',()=>this.fol(st,.75))}
     else if(i!==o.r&&t>=L+380){c.style.opacity=1-lin(t,L+380,L+760);e.style.transform=''}
-    else{c.style.opacity=eo(p);e.style.transform=t>at+150?`rotate(${Math.sin((t-at)/85+i)*1.2*lin(t,at+150,at+450)}deg)`:''}});
+    else{c.style.opacity=this.LIFT[st]?Math.min(1,eo(p)*3):eo(p);e.style.transform=t>at+150?`rotate(${Math.sin((t-at)/85+i)*1.2*lin(t,at+150,at+450)}deg)`:''}});
   }else if(rm)tiles.forEach(e=>{e.style.transform='';e.style.filter='';const c=e.querySelector(':scope>.rvxb');if(c)c.remove()});
   // ---------------- 3. REVEAL (the frame the answer lands) ----------------
   if(t>=L){const lp=lin(t,L,L+520),k=t-L;
    if(!rm){
     if(st!=='fl'||t>=L+100)hero.style.transform=lp<1?`translateY(${-10*eo(lp)}px) scale(${1+.035*this.back(lp)})`:'';
-    const ok=hero.querySelector('.ok');if(ok){const p=lin(t,L+110,L+360);ok.style.opacity=p>0?1:0;ok.style.transform=p<1?`var(--st) scale(${2.3-1.3*eo(p)})`:''}
+    const ok=hero.querySelector('.ok');if(ok){if(this.LIFT.gold&&!ok.classList.contains('rvxg')){const g=this.gold(ok.textContent.trim()+'!');ok.classList.add('rvxg');ok.style.setProperty('--g',`url(${g.u})`);ok.style.setProperty('--ga',g.a)}ok.style.setProperty('--gs',lin(t,L+300,L+1500));const p=lin(t,L+110,L+360);ok.style.opacity=p>0?1:0;ok.style.transform=p<1?`var(--st) scale(${2.3-1.3*eo(p)})`:''}
     tiles.forEach((e,i)=>{if(i!==o.r&&!(st==='fl'&&t<L+600))e.style.opacity=lp<1?1-.45*eo(lp):''});
     if(o.out!=='none')this.burst(x,o,hr.cx,hr.cy,k);
     const sl=lay.querySelector('.rvxsl');if(sl&&k>400)sl.style.opacity=0;if(k>5000){const c=lay.querySelector('canvas');if(c)c.remove()}}
@@ -9914,7 +9974,7 @@ const RVX={
      f.style.transform='';const fr=f.getBoundingClientRect(),dx=hr.x+hr.w*.62-fr.left,dy=hr.y+hr.h*.25-fr.top;
      f.style.opacity=p>0?1:0;f.style.transform=`translate(${dx*(1-eio(p))}px,${dy*(1-eio(p))-110*Math.sin(Math.PI*p)}px) scale(${.6+.4*this.back(p)}) rotate(${(1-p)*-25}deg)`});
     const bn=g.querySelector('.rvxban');if(bn){const at=o.out==='all'?L+900+fs.length*130:L+900,p=lin(t,at,at+380);bn.style.opacity=rm?1:p;bn.style.transform=rm||p>=1?'':`scale(${(o.out==='none'?2.2-1.2*eo(p):.5+.5*this.back(p))})`;
-     if(t>=at)this.once('ban',()=>{if(o.out==='all')this.sfx(['rvs-sweep','fanfare'],.7);else if(o.out==='none')this.sfx(['rvs-none','groan'],.7);else if(o.out==='only')this.sfx(['rvs-only','bells'],.6)})}}
+     if(t>=at)this.once('ban',()=>{if(o.out==='all')this.sfx(['rvs-sweep','fanfare'],.7);else if(o.out==='only')this.sfx(['rvs-only','bells'],.6)})}}
   }
   return !rm&&t<L+5200},
  // ---- the panel at the top right: how many got it and who, or a special ending. It floats over the layout, so nothing moves.
@@ -9928,7 +9988,7 @@ const RVX={
  Host.reveal=function(){const S=this.S,was=S&&S.phase;let st=null;if(S&&was==='question'){st=RVX.pick(this);S.rvxst=st}
   if(!st)return rv0.apply(this,arguments);
   const r0=Snd.roll;Snd.roll=()=>RVX.bed(st,r0);let r;try{r=rv0.apply(this,arguments)}finally{Snd.roll=r0;S.rvxst=null}
-  if(S.phase==='reveal'&&was==='question'){RVX.setup(this,st);const o=S.rvxo,qi=S.qi;
+  if(S.phase==='reveal'&&was==='question'){RVX.pre(st);RVX.setup(this,st);const o=S.rvxo,qi=S.qi;
    if(this.drumUntil>Date.now()){clearTimeout(this.drumT);this.drumT=setTimeout(()=>{RVX.sting(this,o);if(this.S&&this.S.phase==='reveal'&&this.S.qi===qi)this.render()},this.drumUntil-Date.now())}
    this.render();RVX.kick(this)}
   return r}}
@@ -9943,6 +10003,16 @@ const RVX={
   const dk=document.querySelector('.rvxdyk');if(dk){if(RVX.dykQ===S.qi&&Date.now()-RVX.dykT>700)dk.classList.add('still');else if(RVX.dykQ!==S.qi){RVX.dykQ=S.qi;RVX.dykT=Date.now()}}
   if(RVX.apply(this))RVX.kick(this)}else RVX.clear()}catch(e){}return r}}
 {const la0=Host.lampAfter.bind(Host);Host.lampAfter=function(){const S=this.S;if(S&&S.rvxo&&S.rvxo.qi===S.qi&&S.phase==='reveal'){if(this.lampK)this.lampClear();return}return la0.apply(this,arguments)}}
+
+// the sting lands first; Santa names the answer 0.7 s later so the sting never covers him (sounds thread, 22 Dec)
+{const sr0=Santa.reveal.bind(Santa);
+ Santa.reveal=function(H){const S=H&&H.S;if(!S||!S.rvxst||this.fast())return sr0(H);
+  const w=Math.max(0,(H.drumUntil||0)-Date.now()),st0=window.setTimeout;let r;
+  window.setTimeout=function(f,d,...a){return st0(f,(w>0&&d!=null&&Math.abs(d-w)<40)?d+700:d,...a)};
+  try{r=sr0(H)}finally{window.setTimeout=st0}return r}}
+
+// warm the renders a while after the page opens, so the first door or present never pops in
+setTimeout(()=>{try{if(typeof mode!=='undefined'&&mode==='host')RVX.ALL.forEach(st=>RVX.pre(st))}catch(e){}},12000);
 // ================= THE CRACKER (ck.js) =================
 // Lewis, 21 Dec: the cracker sat behind "Get ready" for twenty seconds and lacked oomph. The rules are the same (two people, both pull,
 // the cracker picks one of them by luck), but the TV now stages it: the cracker lands, the prize is hung on it, two people are drawn from the
