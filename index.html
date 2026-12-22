@@ -3398,6 +3398,7 @@ body.svph #app .ph{background:none;color:#fff7e6}body.svph #app .hd,body.svph #a
 .svpg .svb.big{font-size:25px;width:100%;max-width:420px;min-height:76px;white-space:normal;margin-top:10px}
 .svlk{font:700 18px/1.2 var(--body);color:#ffe6ad;background:none;border:0;text-decoration:underline;text-underline-offset:5px;min-height:48px;padding:8px 16px;cursor:pointer}
 .svpg .svic{display:flex;align-items:center;gap:.5em;font-size:23px;font-weight:700}.svic svg{width:1.6em;height:1.6em;flex:none;color:#ffd777}
+.svlks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .svpg.in>*{animation:svup .5s cubic-bezier(.2,1.2,.4,1) backwards}.svpg.in>*:nth-child(2){animation-delay:.08s}.svpg.in>*:nth-child(3){animation-delay:.16s}.svpg.in>*:nth-child(4){animation-delay:.24s}
 @keyframes svup{from{opacity:0;transform:translateY(20px)}}
 @media (prefers-reduced-motion:reduce){.svx *,.svpg *{animation:none!important;transition:none!important}}
@@ -10663,7 +10664,7 @@ const SV={
  look(n=0){clearTimeout(this.lt);if(n>7)return;this.lt=setTimeout(()=>{if(!document.querySelector('#app [data-sv=olds]')||document.querySelector('#modal>*')||[...document.querySelectorAll('#app input')].some(i=>i.value||i===document.activeElement))return;if(this.load(0)||this.load(1))landing();else this.look(n+1)},700)},
  desk:()=>matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWidth>=760,
  land(plain){this.move();const re=this.load(0),pr=this.load(1),me=this.me(),desk=this.desk();document.body.classList.remove('svhome','svph');if(plain===1)return false;
-  if(!desk&&me){this.landPhone(me);return true}
+  if(!desk&&me){goRoom(me.room,true);return true} // a phone that was playing goes straight back to its place: nothing to press (Lewis, 22 Dec)
   const s=re||pr;if(!s){if(!plain)this.look();return false}mode='land';document.body.classList.remove('tv');document.body.classList.add('svhome');goUrl(P.has('dev')?'?dev':'');const w=s.wh||{},o=this.olds().filter(x=>!(x.S.hid===s.hid&&x.S.ts===s.ts)).length;
   $('#app').innerHTML=`<div class="svx in">${this.night()}${this.tree(s,.65)}<div class="svcol home"><img class="svlogo" src="art/title.webp" alt="The Smiths' Christmas Quiz 2026">${this.btn('resume','Resume the quiz','gold big','play',` data-r="${s.reh?1:0}"`)}<div class="svwh">${this.bulbs(w)}<p class="svn">${s.reh?'Practice, ':''}${esc(this.when(s.ts||Date.now()).replace(/^./,c=>s.reh?c:c.toUpperCase()))}</p></div>
    <div class="svds">${re&&pr?this.disc('resume','Practice','play',' data-r="1"'):''}${this.disc('setup','New quiz','plus')}${this.disc('olds',o?'Saved quizzes':'Open a backup','folder')}${this.disc('plain','Join on a phone','phone')}</div></div></div><div id="modal"></div>`;return true},
@@ -10687,17 +10688,18 @@ const SV={
   if(k==='setup'){document.body.classList.remove('svhome');Host.init();return}if(k==='plain'){landing(1);return}
   if(k==='olds')return this.list();if(k==='pick')return this.swap(this.lst[+b.dataset.i].S);if(k==='open'){const f=$('#svf');f.onchange=()=>f.files[0]&&this.read(f.files[0]);f.click();return}
   if(k==='new'){const s=Host.resumeOffer;if(s){this.keep(s,'new');this.file(s)}Host.discOk=1;Host.resumeOffer=null;this.modal('');Host.act(this.after||'open',b);return}
-  if(k==='pjoin'){const m=this.me();if(m)goRoom(m.room,false);return}
   if(k==='pnot'){const m=this.me();if(m){goRoom(m.room,false);Player.editing=true;Player.render()}return}},
  // ----- phones -----
  me(){const m=ls.get('fq-me',null);return m&&typeof m==='object'&&CODE_RX.test(m.room||'')&&m.n&&!m.fin?m:null},
  pm:(n,m)=>`<div class="svm"><i></i>${face(n||'?',m)}</div>`,
- landPhone(m){mode='land';document.body.classList.remove('tv');document.body.classList.add('svph');goUrl(P.has('dev')?'?dev':'');
-  $('#app').innerHTML=`<div class="ph svpg in">${this.pm(m.n,m.m)}<h1>Welcome back, ${esc(m.n)}</h1>${m.sc>0?`<p class="svpt">${fmt(m.sc)} points</p>`:''}<button class="svb gold big" data-sv="pjoin">${this.I.play}<span>Back to the quiz</span></button><button class="svlk" data-sv="pnot">Not ${esc(m.n)}?</button></div>`},
+ // only for a borrowed phone: everyone else can leave it alone
+ notMe:n=>`<button class="svlk" data-sv="pnot">Not ${esc(n)}?</button>`,
  // in the room, while the TV shows the saved or the welcome-back screen
- phone(st,mp){const b=st.sv===2;return`<div class="svpg in">${this.pm(mp.n,mp.m)}<h1>${b?'Welcome back, '+esc(mp.n):'Saved'}</h1><p class="svic">${this.I[b?'tv':'moon']}<span>${b?'Watch the TV':'See you next time'}</span></p></div>`},
+ // opened again after the stop, before the TV is back: the saved state is still on the line, so say what is really going on
+ phone(st,mp){const b=st.sv===2;if(!b&&Player.t0>(+st.svt||Infinity))return this.waits({n:mp.n||Player.me.n,m:mp.m,sc:+mp.s||0});return`<div class="svpg in">${this.pm(mp.n,mp.m)}<h1>${b?'Welcome back, '+esc(mp.n):'Saved'}</h1><p class="svic">${this.I[b?'tv':'moon']}<span>${b?'Watch the TV':'See you next time'}</span></p>${b?this.notMe(mp.n):''}</div>`},
  // this phone has a place in the game but the TV is not on yet
- wait(P1){const m=P1.me;return P1.wantJoin&&m.sc!=null&&!m.fin?`<div class="svpg in">${this.pm(m.n,m.m)}<h1>Waiting for the TV</h1>${m.sc>0?`<p class="svpt">${fmt(m.sc)} points</p>`:''}<p class="svic">${this.I.tv}<span>You join by yourself when it is on</span></p><button class="svlk" data-sv="plain">Type a code instead</button></div>`:''},
+ wait(P1){const m=P1.me;return P1.wantJoin&&m.sc!=null&&!m.fin?this.waits(m):''},
+ waits(m){return`<div class="svpg in">${this.pm(m.n,m.m)}<h1>Waiting for the TV</h1>${m.sc>0?`<p class="svpt">${fmt(m.sc)} points</p>`:''}<p class="svic">${this.I.tv}<span>You’ll join automatically</span></p><div class="svlks">${this.notMe(m.n)}<button class="svlk" data-sv="plain">Type a code</button></div></div>`},
  note(P1){const st=P1.st,m=P1.me;if(!st||P1.left)return;let ch=false;const set=(k,v)=>{if(m[k]!==v){m[k]=v;ch=true}},p=(st.pl||[]).find(x=>x.id===P1.id),end=st.ph==='closed'||st.ph==='final'&&Array.isArray(st.fr)&&+st.fn>0&&st.fr.length>=+st.fn;
   if(p){set('n',p.n);set('m',okM(p.m)?p.m:null);set('sc',['final','tiebreak'].includes(st.ph)?0:+p.s||0)}if(p||st.ph==='closed')set('fin',end?1:0);if(ch)P1.save()},
  rcard:st=>`<div class="card rbrk"><b>${st.sv===1?'Saved'+(st.svt?' at '+SV.clock(+st.svt):''):'Welcome back'}</b><p>${st.sv===1?'Safe to close the laptop.':'Carry on when the room is ready.'}</p></div>`
