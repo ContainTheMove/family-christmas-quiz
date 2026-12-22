@@ -3178,6 +3178,13 @@ body.finp.fn-dark{background:#020307}
 @keyframes fxup{from{opacity:0;transform:translateY(24px) scale(.94)}}
 @keyframes fxbt{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(.95);filter:brightness(.45)}}
 @media (prefers-reduced-motion:reduce){.fxp *,.fxp.in>*,.fxp .bt{animation:none!important}}
+
+/* the bar after the winner, when it would run off the screen */
+body.tv .bar.snug,body.tv .bar.snug .bmain,.bar.snug .hc{gap:5px}
+body.tv .bar.snug .bmain .btn:not(.sm){min-width:0;padding-left:12px;padding-right:12px;font-size:15px}
+.bar.snug .hcb{padding:6px 7px;gap:6px}.bar.snug .hcb small{display:none}
+.bar.snug .bmore,.bar.snug .bmore summary{flex:none;width:max-content;white-space:nowrap}
+.bar.snug .bst{flex:0 100 auto;min-width:0;white-space:nowrap;overflow:hidden}.bar.snug .bst .rehb{display:none}
 </style>
 </head>
 <body>
@@ -10203,9 +10210,10 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  // the main button always says what a press will do
  bar(H){const S=H.S,m=document.querySelector('.bar .bmain');if(!m)return;const b=(a,t,v)=>`<button class="btn" data-a="${a}"${v?` data-v="${v}"`:''}>${t}</button>`;
   if(S.brk){const st=document.querySelector('#app .stage');if(st&&!st.querySelector('.brk')){st.innerHTML=H.brkHtml();st.classList.add('onbrk')}m.innerHTML=b('next','Carry on')}else if(this.due(H))m.innerHTML=b('next','Reveal now')},
- // at the end there are more buttons than a laptop screen is wide: the least urgent go into Settings, so that nothing falls off the edge
- roomy(H){if(!H.endOk()||H.S.brk)return;const B=document.querySelector('.bar'),m=B&&B.querySelector('.bmain'),me=B&&B.querySelector('.bmore .menu');if(!me)return;
-  for(const a of['[data-a=kall]','[data-a=again]','[data-a=xtime]','[data-a=famShow]','.rollc']){const last=B.lastElementChild,over=B.scrollWidth>B.clientWidth+1||last.getBoundingClientRect().right>innerWidth-4;if(!over)break;const e=m.querySelector(a);if(e){e.className='btn ghost sm';me.insertBefore(e,me.firstChild)}}},
+ // at the end there are more buttons than a laptop screen is wide: the least urgent go into Settings, so that nothing falls off the edge.
+ // Only ever after the winner (endOk). The gaps close up first; Next, Pause, Say it again, More time, Undo and Players never move
+ roomy(H){if(!H.endOk()||H.S.brk)return;const B=document.querySelector('.bar'),m=B&&B.querySelector('.bmain'),me=B&&B.querySelector('.bmore .menu');if(!me)return;const bst=B.querySelector('.bst'),over=()=>!!bst&&bst.scrollWidth>bst.clientWidth+1||B.scrollWidth>B.clientWidth+1||B.lastElementChild.getBoundingClientRect().right>innerWidth-4;if(!over())return;B.classList.add('snug');
+  for(const a of['[data-a=kall]','[data-a=again]','[data-a=xtime]','[data-a=famShow]','.rollc']){if(!over())break;const e=m.querySelector(a);if(e){e.className='btn ghost sm';me.insertBefore(e,me.firstChild)}}},
  teamWin(H){const S=H.S;S.tdr=0;this.t=Math.max(this.t,this.T.D);H.saveS();H.render();H.pub();this.teamSay(H)},
  // his words after the result: the winning team, the two pundits, the hand-over, then "every question asked" as the stage goes quiet
  teamSay(H){const w=this.d.tm?this.d.tm.w:-1,k=w<0?'':TEAMS.ab(w);Santa.tell([...(k?[Santa.v('tm-res-'+k),...TEAMS.parts('tm-pd-'+k)]:[Santa.v('tm-res-tie')]),Santa.v('tm-res-hand'),'fin-open'],this.next(1200))},
