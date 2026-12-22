@@ -9111,6 +9111,198 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  Host.startClock=function(){const S=this.S,was=S&&S.hold;const r=sc0();if(S&&S.phase==='question'&&was&&!S.hold){Sfx.play('start');Santa.clock(this);if(was===2&&!S.tapOk&&!Santa.fast()){const id=Santa.pool('phones',4)||Santa.pool('tap',4);if(id)Santa.tell([id])}}return r};
  Host.reveal=function(){const S=this.S,was=S&&S.phase;if(S&&was==='question'){try{Santa.preReveal(this)}catch(e){DRUM=1900}S.dr=DRUM}const r=rv0();if(S&&was==='question'&&S.phase==='reveal')Santa.reveal(this);return r}}
 // higher or lower: the suspense before each card is in gm.js
+// lobby: a hello by name as each person joins (one at a time, never over himself)
+// (Lewis, 21 Dec: sometimes he said hello, sometimes not.) A greeting used to be dropped if he was speaking when the person joined, and
+// was only ever said once per page load. Now greetings queue up and he says each one when he is free, once per person per room.
+Santa.hello=function(p){if(!p)return;const id='hi-'+this.nm(p);if(!this.has(id))return;const S=Host.S,k=(S&&S.hid||'')+'|'+id;this.hq=this.hq||[];
+ if(this.used[k])return;this.used[k]=1;
+ // three greetings each (hi-<name>, -2, -3), taken in turn and remembered on this laptop, so the same one never comes twice running
+ const vs=[id,id+'-2',id+'-3'].filter(x=>this.has(x)),hn=ls.get('fq-hi',{}),n=(+hn[id]||0)%vs.length;hn[id]=n+1;ls.set('fq-hi',hn);this.hq.push(vs[n]);this.helloGo()};
+Santa.helloGo=function(){clearTimeout(this.hqT);const S=Host.S;if(!this.hq||!this.hq.length)return;if(!S||S.phase!=='lobby'){this.hq=[];return}
+ if(this.cur||S.brk||!Snd.on){this.hqT=setTimeout(()=>this.helloGo(),300);return}
+ const id=this.hq.shift();this.say([id],()=>{this.hqT=setTimeout(()=>this.helloGo(),450)});
+ // if this greeting is itself stopped (the quiz starts), the queue is simply dropped by the phase check above
+ if(this.hq.length)this.hqT=setTimeout(()=>this.helloGo(),300)};
+// ---------- Santa reacts: a ledger of every player, and a line picker with kindness rules (reactive engine, 20 Dec) ----------
+// Loaded after santahost.js. It replaces Santa.react (the words after an answer), Santa.clock (the hurry-up), the scoreboard
+// commentary, and adds the "all in" line. Every line is optional: a clip that was not recorded is simply never picked.
+// Clip names (audio/v-<id>.mp3, second takes end in -b):
+//  pr-<name>-1..4 praise, tz-<name>-1..6 tease (Lewis, Jamie, Graham), tl-<name>-1..2 light tease (Keith, Natalie, Tsering),
+//  bb-<name>-1..2 bounce back, li-<name>-1..3 last one in, st5-<name> five in a row, se-<name> streak ended, lt-<name> lightning,
+//  so-<name> spot on, cl-/cl2-<name> climber, sk-/sk2-<name> still on top, t3-<name> back in the top three,
+//  only2-/fast2-/newlead2-/near2-<name> extra versions, allin-q/n/l-<n> all in (quick, normal, last second), allin-h-<n> hand over,
+//  tu-<n> time up, wt-<n> waiting, hd-1..4 hard one, hd-5..8 easy one, rc-1..4 close, rc-5..8 final stretch, rc-9..12 chasing pack,
+//  en-<n> encouragement (nobody named).
+// The rules (agreed with Lewis, 20 Dec):
+//  - only Lewis, Jamie and Graham are teased freely; Keith, Natalie and Tsering once each; everyone else never
+//  - a tease only when most of the room got it right; at most one every 3 questions and 8 a quiz; Lewis 4, Jamie 3, Graham 3
+//  - never tease someone bottom of the table, or on a third miss in a row (they get a bounce-back later instead)
+//  - praise favours whoever has been named least (Keith and Carol a little more); nobody named on two questions running
+//  - "Ease off" (host remote, or E on the TV) stops all teasing at once; praise carries on
+const SR={
+ TEASE:{lewis:4,jamie:3,graham:3,keith:1,natalie:1,tsering:1},
+ FREE:['lewis','jamie','graham'],
+ WARM:{keith:1.5,carol:1.5},
+ GAP:3,MAXT:8,
+ fresh(){return{p:{},teases:0,lastT:-99,used:{},li:{},lead:'',run:0,rank:{},log:[]}},
+ led(L,k){return L.p[k]||(L.p[k]={h:[],teased:0,praised:0,named:0,lastN:-99,owe:0,oweAt:-99})},
+ nums(base,n,from=1){const o=[];for(let i=from;i<from+n;i++)o.push(base+'-'+i);return o},
+ // the takes of a line that exist, preferring one not yet heard this quiz
+ avail(L,has,ids){const all=[];for(const id of ids)for(const v of[id,id+'-b'])if(has(v))all.push(v);if(!all.length)return null;const f=all.filter(x=>!L.used[x]);return f.length?f:all},
+ take(L,has,ids){const c=this.avail(L,has,ids);if(!c)return null;const id=c[Math.random()*c.length|0];L.used[id]=1;return id},
+ canTease(L,k,qi,rank,nPl,ease){if(ease)return false;const cap=this.TEASE[k];if(!cap)return false;const P=this.led(L,k);
+  if(P.teased>=cap||L.teases>=this.MAXT||qi-L.lastT<this.GAP||qi-P.lastN<2)return false;
+  if(rank!=null&&nPl>=3&&rank>=nPl-1)return false;
+  const h=P.h.slice(-2);if(h.length===2&&h.every(x=>!x))return false;
+  return true},
+ // after an answer. c = {qi, num, ease, has, pl:[{k, ok, ms, was (streak before), now (streak after), rank, exact, fast}]}
+ // returns the clip ids to say (the room first, then at most one person by name) and updates the ledger
+ reveal(L,c){const has=c.has,pl=c.pl,n=pl.length,ok=pl.filter(x=>x.ok),r=ok.length,out=[],qi=c.qi;
+  if(n<3){this.book(L,c,null);return out}
+  const frac=r/n,pool=(b,k)=>this.take(L,has,this.nums(b,k));
+  // the room
+  if(c.num)out.push(pool(r?'most':'few',4));
+  else if(r===n)out.push(Math.random()<.3&&this.avail(L,has,this.nums('hd',4,5))?this.take(L,has,this.nums('hd',4,5)):pool('all',4));
+  else if(r===0)out.push(Math.random()<.5&&this.avail(L,has,this.nums('hd',4))?this.take(L,has,this.nums('hd',4)):pool('none',3));
+  else if(r===1||r===n-1);
+  else out.push(frac<=.2&&Math.random()<.5&&this.avail(L,has,this.nums('hd',4))?this.take(L,has,this.nums('hd',4)):pool(frac>=.7?'most':frac>=.4?'some':'few',4));
+  // a person
+  const cand=[],named=Object.values(L.p).map(P=>P.named),avg=named.length?named.reduce((a,b)=>a+b,0)/Math.max(n,named.length):0;
+  const add=(x,ids,score,kind)=>{if(this.avail(L,has,ids))cand.push({x,ids,score,kind})};
+  for(const x of pl){const k=x.k,P=this.led(L,k);
+   if(x.ok){
+    if(r===1)add(x,['only-'+k,'only-'+k+'-2','only2-'+k],10,'praise');
+    if(x.exact)add(x,['so-'+k],9,'praise');
+    if(x.now===5)add(x,['st5-'+k,'st5-'+k+'-2'],9,'praise');
+    if(P.owe&&qi-P.oweAt<=5)add(x,this.nums('bb-'+k,2),8,'bounce');
+    if(x.now===3)add(x,['streak-'+k],7,'praise');
+   if(k==='keith'&&!L.rkB&&!c.num&&frac<=.5&&pl.some(y=>y.k==='graham'&&y.ok))add(x,['rk-both'],9,'both');
+    if(c.num&&r===1)add(x,['near-'+k,'near2-'+k],8,'praise');
+    if(x.ms!=null&&x.ms<3000&&r<n)add(x,['lt-'+k],6,'praise');
+    if(!c.num&&frac<=.6)add(x,this.nums('pr-'+k,6),frac<=1/3?6:4,'praise');
+    if(x.fast&&r>=3&&r<n)add(x,['fast-'+k,'fast-'+k+'-2','fast2-'+k],4,'praise');
+   }else if(!c.num&&n>=4&&frac>=2/3&&this.canTease(L,k,qi,x.rank,n,c.ease)){
+    const free=this.FREE.includes(k),one=r===n-1;
+    add(x,free?this.nums('tz-'+k,8):this.nums('tl-'+k,3),one?9:8,'tease');
+    if(one&&free)add(x,['miss-'+k,'miss-'+k+'-2'],9,'tease');
+    if(free&&x.was>=3)add(x,['se-'+k],7,'tease');
+   }else if(r===n-1&&!c.num&&n>=4&&this.TEASE[x.k]===undefined){/* the only one wrong and never teased: the room line covers it */}
+  }
+  // fairness: the least-named first, the grandparents a little more, nobody two questions running
+  for(const d of cand){const P=this.led(L,d.x.k);d.score+=(avg-P.named)*2.5+(this.WARM[d.x.k]||0)+Math.random()*1.2;if(d.kind!=='tease'&&P.praised<2&&qi>=8)d.score+=4;if(qi-P.lastN<2&&d.score<10)d.score-=6}
+  cand.sort((a,b)=>b.score-a.score);const best=cand[0];
+  let pick=null;if(best&&(best.score>=8||Math.random()<.7))pick=best;
+  // the only one right, or the only one wrong, always gets a line of their own (the room line was left out for them)
+  if(!pick&&(r===1||r===n-1)){out.push(pool(r===1?'few':'most',4))}
+  if(pick){const id=this.take(L,has,pick.ids);out.push(id);if(pick.kind==='both')L.rkB=1;if((r===1||r===n-1)&&pick.kind==='tease'&&!/^miss-/.test(id))out.unshift(pool('most',4));else if(r===n-1&&pick.kind!=='tease')out.unshift(pool('most',4))}
+  this.book(L,c,pick);return out.filter(Boolean)},
+ book(L,c,pick){const qi=c.qi;
+  for(const x of c.pl){const P=this.led(L,x.k);P.h.push(!!x.ok);
+   if(!x.ok){const h=P.h.slice(-3);if(h.length===3&&h.every(v=>!v)&&!P.owe){P.owe=1;P.oweAt=qi}}
+   if(P.owe&&qi-P.oweAt>5)P.owe=0}
+  if(!pick)return;const P=this.led(L,pick.x.k);P.named++;P.lastN=qi;
+  if(pick.kind==='tease'){P.teased++;L.teases++;L.lastT=qi;P.owe=1;P.oweAt=qi}else{P.praised++;if(pick.kind==='bounce')P.owe=0}
+  L.log.push({qi,k:pick.x.k,kind:pick.kind})},
+ // the scoreboard. c = {rows:[{k, score}] best first, left (questions still to come), has}
+ board(L,c){const has=c.has,rows=c.rows,out=[];if(!rows.length||rows[0].score<=0)return out;
+  const a=rows[0],b=rows[1],gap=b?a.score-b.score:null,was=L.lead,k=a.k,rank={};rows.forEach((x,i)=>rank[x.k]=1+rows.filter(y=>y.score>x.score).length);
+  if(gap===0)out.push(this.take(L,has,this.nums('tie',2)));
+  else if(was&&was!==k)out.push(this.take(L,has,['newlead-'+k,'newlead-'+k+'-2','newlead2-'+k,'newlead3-'+k]));
+  else if(was===k&&L.run>=1&&this.avail(L,has,['sk-'+k,'sk2-'+k]))out.push(this.take(L,has,['sk-'+k,'sk2-'+k]));
+  else out.push(this.take(L,has,['lead-'+k,'lead-'+k+'-2']));
+  L.run=was===k?L.run+1:0;L.lead=gap===0?was:k;
+  // the story behind the leader: a climber, someone back in the top three, or how tight it is
+  let story=null;const prev=L.rank;
+  if(Object.keys(prev).length){let up=null;for(const x of rows.slice(1)){const d=(prev[x.k]||rank[x.k])-rank[x.k];if(d>=2&&(!up||d>up.d))up={k:x.k,d}}
+   if(up)story=this.take(L,has,['cl-'+up.k,'cl2-'+up.k]);
+   if(!story){const back=rows.slice(1).find(x=>rank[x.k]<=3&&(prev[x.k]||9)>3);if(back)story=this.take(L,has,['t3-'+back.k])}}
+  if(!story&&gap!=null&&gap>0&&gap<=1000)story=this.take(L,has,this.nums('rc',4));
+  if(!story&&c.left!=null&&c.left<=6)story=this.take(L,has,this.nums('rc',4,5));
+  if(!story&&rows.length>=4&&a.score-rows[3].score<=2000)story=this.take(L,has,this.nums('rc',4,9));
+  if(!story&&Math.random()<.4)story=this.take(L,has,this.nums('en',4));
+  if(!story&&gap!=null&&gap>0)story=gap<=1000?this.take(L,has,this.nums('gapclose',3)):gap>=3000?this.take(L,has,this.nums('gapfar',3)):null;
+  {const rk=this.ranks(L,c);if(rk)story=rk}
+  if(story)out.push(story);L.rank=rank;return out.filter(Boolean)},
+ // Keith is the Brigadier and Graham the Sergeant: who outranks whom tonight
+ ranks(L,c){L.bdN=(L.bdN||0)+1;const g=k=>c.rows.find(x=>x.k===k),a=g('keith'),b=g('graham');
+  if(c.ease||L.bdN<2||(L.rkN||0)>=3||c.rows.length<4||!a||!b||a.score===b.score)return null;
+  const low=Math.min(...c.rows.map(x=>x.score));if(a.score===low||b.score===low)return null;
+  const up=a.score>b.score?'up':'dn';if(L.rk===up)return null;
+  const n=up==='up'?(L.rk?2:1):(L.rkM?2:1),id=this.take(L,c.has,['rk-'+up+'-'+n]);if(!id)return null;
+  L.rk=up;L.rkN=(L.rkN||0)+1;if(up==='dn')L.rkM=1;return id},
+ // during the clock: one left (named only if they can be teased, once each), or nobody yet, or the usual nudge
+ clock(L,c){const has=c.has,left=c.left;
+  if(left.length===1){const k=left[0];if(!c.ease&&this.FREE.includes(k)&&!L.li[k]&&this.avail(L,has,this.nums('li-'+k,4).concat(k==='graham'?['nudge-graham','nudge-graham-2']:[]))){L.li[k]=1;return this.take(L,has,this.nums('li-'+k,4).concat(k==='graham'?['nudge-graham','nudge-graham-2']:[]))}
+   return this.take(L,has,this.nums('wt',3))||this.take(L,has,this.nums('nudge',6))}
+  if(c.none)return this.take(L,has,this.nums('wt',3,4))||this.take(L,has,this.nums('nudge',6));
+  return this.take(L,has,this.nums('nudge',6))},
+ allIn(L,c){const f=c.frac,b=f<.4?'allin-q':f>.9?'allin-l':'allin-n';return this.take(L,c.has,this.nums(b,b==='allin-n'?6:b==='allin-q'?4:3))||this.take(L,c.has,this.nums('allin-n',6))}
+};
+if(typeof module!=='undefined')module.exports=SR;
+if(typeof Santa!=='undefined'&&typeof Host!=='undefined'){
+ Object.assign(Santa,{ease:false,
+  sr(H){const S=H.S;if(!S.sr||S.srQ0!==S.hid){S.sr=SR.fresh();S.srQ0=S.hid}return S.sr},
+  hasf(){return id=>this.has(id)},
+  rankOf(H){const rl=H.rankList(),o={};rl.forEach(([id,p])=>o[id]=1+rl.filter(([,x])=>x.score>p.score).length-1);return o},
+  react(H,q){const S=H.S,qi=S.qi,act=H.active().map(([id])=>id),rk=this.rankOf(H);
+   const okIds=act.filter(id=>{const p=S.players[id];return p.last&&p.last.qi===qi&&p.last.ok});
+   const f=okIds.slice().sort((a,b)=>(S.ans[a]?S.ans[a].ms:9e9)-(S.ans[b]?S.ans[b].ms:9e9))[0];
+   const pl=act.map(id=>{const p=S.players[id],ok=okIds.includes(id),a=S.ans[id];
+    return{k:this.nm(p),ok,ms:a&&isFinite(+a.ms)?+a.ms:null,now:p.streak||0,was:(this.sw&&this.sw[id])||0,rank:rk[id],fast:id===f,
+     exact:q.type==='num'&&ok}}).filter(x=>x.k);
+   const out=SR.reveal(this.sr(H),{qi,num:q.type==='num',ease:this.ease,has:this.hasf(),pl});
+   if(this.dbg)this.dbg('reveal',out);return out},
+  clock(H){const S=H.S,qi=S.qi;clearTimeout(this.nudT);clearInterval(this.allI);if(!S.qEnd)return;
+   // the streak each person had before this question, so a broken run can be noticed after the reveal
+   this.sw={};for(const[id,p]of Object.entries(S.players))this.sw[id]=p.streak||0;
+   const span=S.qEnd-S.qStart;S.allSaid=0;S.allId=null;
+   // everyone in before the clock: one short line straight away, and the reveal waits for him (see Host.reveal below)
+   this.allI=setInterval(()=>{if(H.S!==S||S.phase!=='question'||S.qi!==qi){clearInterval(this.allI);return}
+    if(!S.allAt||S.allSaid||S.hold||S.brk)return;if(this.cur){S.allW=S.allW||Date.now();if(Date.now()-S.allW<6000)return}S.allSaid=1;clearInterval(this.allI);clearTimeout(this.nudT);
+    const id=SR.allIn(this.sr(H),{frac:(S.allAt-S.qStart)/span,has:this.hasf()});if(id){S.allId=id;this.stop&&this.cur&&this.stop();this.tell([id])}},150);
+   this.nudT=setTimeout(()=>{if(H.S!==S||S.phase!=='question'||S.qi!==qi||S.hold||S.brk||this.cur||S.allAt)return;
+    const act=H.active(),left=act.filter(([id])=>!S.ans[id]);if(!left.length||act.length<3)return;
+    const id=SR.clock(this.sr(H),{left:left.map(([,p])=>this.nm(p)),none:left.length===act.length,ease:this.ease,has:this.hasf()});if(id)this.tell([id])},Math.max(4000,span*.6))},
+  // the scoreboard: who leads and the story behind them, then he moves on by himself (as before)
+  board(H){const S=H.S;let k=S.qi+1,left=0;for(;k<H.quiz.length;k++)if(H.isQ(H.quiz[k]))left++;
+   const rows=H.rankList().map(([,p])=>({k:this.nm(p),score:p.score})).filter(x=>x.k);
+   const out=SR.board(this.sr(H),{rows,left,has:this.hasf(),ease:this.ease});
+   const gr=rows.length&&rows[0].k!=='graham'&&rows.some(x=>x.k==='graham')&&Math.random()<.25?this.pool('grb',2):null;
+   if(this.dbg)this.dbg('board',out);return[this.has('tob-1')?null:this.pool('board',6),...out.slice(0,2),out.length<2?gr:null]}
+ });
+ // the board branch of watch() builds its own list; swap in ours by catching the first thing he is told on a new board
+ {const w0=Santa.watch.bind(Santa);
+  Santa.watch=function(H){const S=H.S;const nb=S&&S.phase==='board'&&!S.brk&&S.brdQ!==S.qi;
+   if(!nb)return w0(H);const t0=this.tell;let done=false;
+   this.tell=function(ids,f){if(!done){done=true;this.tell=t0;S.brdQ=S.qi;try{ids=Santa.board(H)}catch(e){}}return t0.call(this,ids,f)};
+   try{return w0(H)}finally{this.tell=t0}}}
+ // the reveal waits (up to 4.5 s) while he says "that's everyone"; then the suspense line, which is sometimes
+ // "here's the answer" after an all-in, or "time's up" when the clock ran out
+ {const rv0=Host.reveal.bind(Host);
+  Host.reveal=function(){const S=this.S;
+   // nothing cuts him off mid-sentence: the reveal waits while he is speaking or his "that's everyone" line is still to come (12 s at most; a deliberate Next goes straight through)
+   if(S&&S.phase==='question'&&!S.hold&&!S.brk&&!this.force&&Snd.on&&!Santa.fast()){const now=Date.now(),pend=S.allAt&&!S.allSaid&&now-S.allAt<6500;
+    if(Santa.cur||pend){S.rvW=S.rvW||now;if(now-S.rvW<12000)return}}
+   return rv0.apply(this,arguments)}}
+ {const pr0=Santa.preReveal.bind(Santa);
+  Santa.preReveal=function(H){pr0(H);const S=H.S,L=this.sr(H),has=this.hasf();if(!this.susId)return;
+   const alt=S.allAt?(Math.random()<.4?SR.take(L,has,SR.nums('allin-h',3)):null):(Math.random()<.5?SR.take(L,has,SR.nums('tu',4)):null);
+   if(alt){this.susId=alt;const a=Clips.get('v-'+alt),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:0;if(d)DRUM=Math.round(Math.min(5000,Math.max(1500,d*1000+250)))}}}
+ // Ease off: E on the TV, or the button on the host's remote
+ Santa.easeSet=function(v){this.ease=v==null?!this.ease:!!v;if(typeof toast==='function')toast(this.ease?'Santa: no more teasing':'Santa: teasing back on')};
+ if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode!=='undefined'&&mode==='host'&&Host.S&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key.toLowerCase()==='e'){e.preventDefault();Santa.easeSet();Host.pub()}});
+ // ?santalog on the host link: a small box in the corner says why he picked each line (rehearsals only)
+ if(typeof SQ0!=='undefined'&&/[?&]santalog\b/.test(SQ0)&&typeof document!=='undefined'){
+  Santa.dbg=function(kind,ids){let b=document.getElementById('srlog');if(!b){b=document.createElement('div');b.id='srlog';b.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99;max-width:34vw;font:12px/1.35 monospace;background:rgba(0,0,0,.75);color:#fff;padding:6px 8px;border-radius:6px;pointer-events:none';document.body.appendChild(b)}
+   const L=Host.S&&Host.S.sr,t=L?Object.entries(L.p).map(([k,P])=>k+' n'+P.named+(P.teased?' t'+P.teased:'')).join(' · '):'';
+   b.textContent=kind+': '+ids.join(', ')+'\n'+t+(Santa.ease?'\nEASE OFF':'');b.style.whiteSpace='pre-wrap'}}
+}
+// ---------- Keepsake ending (20 Dec): "The night in 60 seconds" on the TV, then a letter from Santa on every phone ----------
+// Order at the end of the show: winners and Santa's closing speech, then the recap (by itself once he has finished, or the
+// "The night in 60 seconds" button), then letters go live on the phones, then the credits roll, then the family photos.
+// Everything comes from what really happened tonight (S.log, the final order). Only the top three are ever given a place.
+// Santa's lines are optional clips (rec-*, pred-<h>, pr2-<h>): a missing clip just means a timed card, so it always runs.
+// Nothing here relies on an animation to become visible (iPhone Reduce Motion turns animations off).
 
 // the line from Santa's list for each person, written for the letter (kind, from the approved opening script): [stamp, kind, text]
 const KEEP_NN={
@@ -10235,6 +10427,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
   const lb=label(),then=lb?' \u00b7 then: '+lb:'',held=H.gHeld&&Date.now()-H.gHeld<5000;
   if(S.phase==='question'&&!S.hold){const act=H.active(),got=act.filter(([id])=>S.ans[id]).length;return'Clock running \u00b7 '+Math.max(0,Math.ceil((S.qEnd-Date.now())/1000))+' s left \u00b7 '+got+' of '+act.length+' answered'}
   if(Santa.auto&&Santa.auto>Date.now())return(lb||'Next')+' in '+Math.max(1,Math.ceil((Santa.auto-Date.now())/1000))+' s \u00b7 Pause stops it';
+  if(S.phase==='crk'&&S.crk&&S.crk.step===0&&S.crk.hp&&Santa.cur&&Santa.cur.paused)return'Choosing who pulls the cracker';
   if(S.phase==='crk'&&S.crk&&S.crk.step===0&&!Santa.cur&&!Santa.seq){const c=S.crk,l=c.go-Date.now(),w=c.ids.filter(id=>!(c.pulls||{})[id]&&S.players[id]).map(id=>S.players[id].name);return l>0?'Cracker countdown':c.dec||!w.length?'The cracker is deciding':'Waiting for '+w.join(' and ')+' to pull \u00b7 next: Pull it for them'}
   if(S.phase==='game'&&S.gm&&S.gm.g==='hilo'&&S.gm.step===1){const G=S.gm,w=G.ids.filter(id=>S.players[id]&&!G.v[id]).map(id=>S.players[id].name);if(G.tn)return'The card is about to turn \u00b7 next: turn it now';if(G.sub==='v'&&!Santa.cur&&w.length&&Date.now()>G.go)return'Waiting for '+(w.length>3?w.length+' people':andList(w))+' to call it'+then}
   if(S.phase==='reveal'&&S.fs&&S.fs.qi===S.qi&&Date.now()<S.fs.at+S.fs.land)return'Turning the answers over \u00b7 next: straight to the top answer';
