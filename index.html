@@ -3352,6 +3352,8 @@ body.tv .bar.snug .bmain .btn:not(.sm){min-width:0;padding-left:12px;padding-rig
 .bar.snug .bst{flex:0 100 auto;min-width:0;white-space:nowrap;overflow:hidden}.bar.snug .bst .rehb{display:none}
 
 body.iced #svid{visibility:hidden}body.iced.svpre #app{opacity:1}
+/* the credits run to the foot of the paper, so that their last line is never in the faded edge */
+body.tv .cred{height:85vh}
 </style>
 </head>
 <body>
@@ -11056,6 +11058,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  Hs.endNext=function(){const S=this.S;if(FIN.on(this)&&S.fpub!=null)return FIN.skip(this);if(this.endOk()&&Date.now()-(this.fwAt||0)<4000){toast('One moment: the winner has only just been named.');return}if(this.endOk()&&(this.famShow||S.cred&&!Fam.has())){toast('That is the end of the show. The buttons on the TV have the rest.');return}return en0.apply(this,arguments)};
  const bo0=Hs.brkOk.bind(Hs),bs0=Hs.brkSet.bind(Hs),fl0=Hs.fnextLabel.bind(Hs),ag0=Santa.again.bind(Santa);
  Hs.brkOk=function(){if(FIN.on(this))return!FIN.due(this)&&!FIN.fresh(this);return FIN.coda(this)||bo0()};
+ // the goodbye at the end of the credits always fits its window whole: the type gives way a little on a small screen
+ {const cr=Hs.credRoll.bind(Hs);Hs.credRoll=function(){const b=document.getElementById('cred'),e=document.getElementById('crend');if(b&&e&&!FX.rm&&b.clientHeight){e.style.fontSize=e.style.gap='';for(let k=1;k<12&&e.offsetHeight>b.clientHeight*.82;k++){e.style.fontSize=1-k*.04+'em';e.style.gap=3.2*(1-k*.04)+'vh'}}return cr()}}
  // the credits and the photos can be paused too: the roll goes on from the same line, the photos from the same picture
  FIN.coda=H=>{const S=H.S;return!!S&&S.phase==='final'&&H.endOk()&&!!(S.cred||H.famShow)};
  Hs.brkSet=function(on){const S=this.S;if(!S||!FIN.on(this)&&!FIN.coda(this))return bs0(on);if(!!S.brk===!!on||on&&!this.brkOk())return;S.brk=on?1:0;S.undo=null;if(on)FIN.freeze(this);else if(S.cp!=null){this.credT0=Date.now()-S.cp;S.cp=null}this.saveS();this.render();this.pub();if(!on)FIN.thaw(this)};
@@ -11072,6 +11076,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    else if(this.bf){const f=this.bf;this.bt=setTimeout(()=>{this.bf=null;f()},300)}
    else if(a&&!a._ld){const q=this.seq,p=a.play();if(p&&p.catch)p.catch(()=>{if(!this.iced&&this.seq===q&&q.alt)q.alt()})}
    return true};
+  // Next skips a gap between two of his lines, but while everything is held the same button means Carry on
+  const sg=Santa.skipGap.bind(Santa);Santa.skipGap=function(){return this.iced?false:sg()};
   Bed.set=function(){if(!Santa.iced)return bs.apply(this,arguments)};Bed.kick=function(){if(!Santa.iced)return bk()};
   Clips.bless=function(){if(!Santa.iced)return cb()};Snd.init=function(){if(!Santa.iced)return si()}}
  Hs.fnextLabel=function(){const S=this.S,l=fl0();return FIN.on(this)&&l==='The last two'&&S.tbDone&&S.tbN>1?'Crown the winner':l};
