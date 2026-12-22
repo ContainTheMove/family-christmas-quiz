@@ -6031,7 +6031,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
     const late=setTimeout(()=>{if(mine()&&v.currentTime<.05)bad()},4000);
     v.onplaying=()=>{clearTimeout(slow);clearTimeout(late);const w=document.getElementById('svid');if(w){w.classList.add('on');w.classList.remove('away')}Fuzz.off()};
     const bad=()=>{clearTimeout(slow);clearTimeout(late);if(!mine())return;const at=v.currentTime||0,nearEnd=isFinite(v.duration)&&v.duration-at<1.2;try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null;Fuzz.off();this.vidOff();if(nearEnd)step(i+1);else if(Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)};
-    v.onended=()=>{clearTimeout(slow);clearTimeout(late);if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=bad;{let lt=-1,la=0;const eg=setInterval(()=>{if(!mine()){clearInterval(eg);return}const c=v.currentTime,n=Date.now();if(c!==lt||v.paused){lt=c;la=n;return}if(c>0&&isFinite(v.duration)&&v.duration-c<.25&&n-la>=600){clearInterval(eg);const f=v.onended;v.onended=null;this.lg('video at its end without saying so: '+list[i]);if(f)f()}else if(n-la>=3000){clearInterval(eg);this.lg('video stopped moving, voice instead: '+list[i]);bad()}},200)}v.play().catch(bad);return}
+    v.onended=()=>{clearTimeout(slow);clearTimeout(late);if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=bad;{let lt=-1,la=0;const eg=setInterval(()=>{if(!mine()){clearInterval(eg);return}const c=v.currentTime,n=Date.now();if(c!==lt||v.paused){lt=c;la=n;return}if(c>0&&isFinite(v.duration)&&v.duration-c<.25&&n-la>=600){clearInterval(eg);const f=v.onended;v.onended=null;this.lg('video at its end without saying so: '+list[i]);if(f)f()}else if(n-la>=(c<.05?4500:3000)){clearInterval(eg);this.lg('video stopped moving, voice instead: '+list[i]);bad()}},200)}v.play().catch(bad);return}
    aud(i)};
   step(0);return true},
  frame(){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="../art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><canvas class="svfz" width="225" height="176"></canvas></div><div class="svstamp"></div></div>';document.body.appendChild(w)}return w},
@@ -10766,7 +10766,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  left(){const q=Santa.seq;if(!q)return null;let l=q.list.slice(q.i);if(this.gate&&this.gate.out&&l[0]===this.gate.id)l=l.slice(1);while(l.length&&l[0][0]==='~')l.shift();return{l,done:q.done}},
  freeze(){this.held=this.left();clearTimeout(this.nx);if(/^rec/.test(this.seg))clearTimeout(Keep.t);Keep.quiet=0;Santa.autoStop&&Santa.autoStop();Santa.stop();SHOW.hush(200)},
  thaw(H){const h=this.held;this.held=null;H.music();if(/^rec/.test(this.seg)){Keep.run(H);return}
-  if(h&&h.l.length)Santa.say(h.l,h.done);else if(h&&h.done)h.done(true);else if(this.nxF){clearTimeout(this.nx);this.nx=setTimeout(this.nxF,1500)}},
+  if(h&&h.l.length)Santa.say(h.l,h.done);else if(h&&h.done)h.done(true);else if(this.nxF){clearTimeout(this.nx);this.nx=setTimeout(this.nxF,2500)}},
  again(H){if(this.due(H))return;if(/^rec/.test(this.seg)){Keep.run(H);return}const q=Santa.seq;if(q){let l=q.list.slice(q.i);while(l.length&&l[0][0]==='~')l.shift();Santa.say(l,q.done);return}
   const l=(Santa.last||[]).filter(x=>x[0]!=='~'&&Santa.has(x)),f=this.nxF;clearTimeout(this.nx);if(l.length)Santa.say([l[l.length-1]],()=>{if(f&&this.nxF===f){clearTimeout(this.nx);this.nx=setTimeout(f,1500)}})},
  // the main button always says what a press will do
