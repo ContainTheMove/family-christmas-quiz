@@ -9206,7 +9206,10 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
  // answers and reveal are named after the question AND its answers: several questions share words ("Name the film from the emojis")
  // when each answer starts in his recording: the pause before B, C, D is a long one followed by the letter alone
- otimes(q,n){const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
+ // four recordings where the pauses alone point at the wrong moments (he pauses after "Is it", or between a letter and its answer):
+ // the moment each answer starts, measured from the recording (22 Dec)
+ OTX:{"ca7xbq":[.9,2.33,3.67,5.25,6.73,8.15],"1lulluo":[.9,3.77,6.61,9.12],"obdjme":[.8,2.73,4.61,6.29],"1hzcz0c":[.9,2.08,3.3,4.65,6,7.18,8.4,9.38]},
+ otimes(q,n){const X=this.OTX[this.qid2(q)];if(X&&X.length===n)return X.slice();const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
   if(m===n-1)pick=g.map((_,j)=>j);
   else{const after=j=>(j+1<m?g[j+1][0]:v.d)-g[j][1];let best=-1;
    const go=(j0,left,sum,acc)=>{if(!left){if(sum>best){best=sum;pick=acc.slice()}return}for(let j=j0;j<m-1;j++){if(after(j)>.85)continue;acc.push(j);go(j+2,left-1,sum+g[j][1]-g[j][0],acc);acc.pop()}};
