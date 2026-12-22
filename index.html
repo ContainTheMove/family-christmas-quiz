@@ -2732,7 +2732,7 @@ body.tv.sgone #svid::before{background-image:none}
 #svid .svcap{top:11.2%;height:16.3%;font-size:calc(10.4*var(--u));line-height:1;padding-top:.5%}
 /* 20 Dec (Lewis): the lobby's left side is one centred column: title, then the QR code in the gap, then the names, all on the title's centre line */
 body.tv .lobby2 .l2main{align-items:center}
-body.tv .lobby2 .l2title img{max-height:min(50vh,calc(91.5vh - 50*var(--u)))}
+body.tv .lobby2 .l2title img{max-height:min(50vh,calc(91.5vh - 59*var(--u)))}
 body.tv .lobby2 .l2join{flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(2*var(--u))}
 body.tv .lobby2 .qrbox{flex:1 1 0;min-height:calc(15*var(--u));max-height:calc(40*var(--u));aspect-ratio:1;margin:auto;box-sizing:border-box;display:block}
 body.tv .lobby2 .qrbox .qr{width:100%;height:100%}
@@ -7630,7 +7630,7 @@ ${Spot.html()}`)}
   if(!S.cred)return this.act('fview',{dataset:{v:'cred'}});if(Fam.has())this.act('fview',{dataset:{v:'fam'}})},
  // ----- a short break: a card over wherever the show is (never during a question); Next carries on from exactly there -----
  brkOk(){const S=this.S;if(!S)return false;const p=S.phase;return p==='question'||p==='round'||p==='board'||p==='bets'||(p==='reveal'&&Date.now()>=(this.drumUntil||0))||(p==='game'&&!!S.gm&&S.gm.step!==1)||(p==='crk'&&!!S.crk&&S.crk.step===2)},
- brkSet(on){const S=this.S;if(on&&(S.brk||!this.brkOk()))return;if(!on&&!S.brk)return;S.brk=on?1:0;if(on){S.undo=null;Santa.autoStop&&Santa.autoStop();Santa.holdSeq&&Santa.holdSeq();Santa.stop();Mus.stop&&Mus.stop()}this.saveS();this.render();this.pub();if(!on&&Santa.held&&Santa.resume())return;if(!on&&S.phase==='question'&&S.hold===2)Santa.question(this);else if(!on&&S.phase==='reveal'&&Santa.autoGo){Santa.autoGo(this,S.qi);this.music&&this.music()}else if(!on)this.music&&this.music()},
+ brkSet(on){const S=this.S;if(on&&(S.brk||!this.brkOk()))return;if(!on&&!S.brk)return;S.brk=on?1:0;if(on){S.undo=null;Santa.autoStop&&Santa.autoStop();Santa.holdSeq&&Santa.holdSeq();Santa.stop();Mus.stop&&Mus.stop()}this.saveS();this.render();this.pub();if(!on&&Santa.held&&Santa.resume())return;if(!on&&S.phase==='question'&&S.hold===2)Santa.question(this);else if(!on&&S.phase==='question'&&S.hold===1&&Santa.autoOn()){const qi=S.qi;clearTimeout(Santa.qt);Santa.qt=setTimeout(()=>{if(this.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)this.startClock()},1500);this.music&&this.music()}else if(!on&&S.phase==='reveal'&&Santa.autoGo){Santa.autoGo(this,S.qi);this.music&&this.music()}else if(!on)this.music&&this.music()},
  upNext(){const S=this.S,Q=this.quiz,cur=S.qi>=0?Q[S.qi]:null;let k=S.phase==='round'?S.qi:S.qi+1;while(k<Q.length&&!this.playable(Q[k]))k++;const x=Q[k];
   if(!x)return'The final results';if(x.type==='crk')return'A Christmas cracker';if(x.type==='game')return(GAMES[x.g]||GAMES.blind).t;
   const t=x.r.includes(':')?x.r.slice(x.r.indexOf(':')+1).trim():x.r;return cur&&!this.brk(cur)&&x.r===cur.r&&S.phase!=='round'?t+', continued':t},
@@ -8787,7 +8787,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  question(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),live=()=>H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===2&&!S.brk;
   const n=q.type==='who'?(S.who||[]).length:(q.o||[]).length,fast=this.fast();
   // name that tune: the music gets a few seconds by itself, then he starts the clock (no button needed)
-  const go=()=>{if(!live())return;H.startClock();if(S.hold===1&&this.autoOn())this.qt=setTimeout(()=>{if(H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)H.startClock()},6000)};
+  const go=()=>{if(!live())return;H.startClock();if(S.hold===1&&this.autoOn())this.qt=setTimeout(()=>{if(H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)H.startClock()},1500)};
   const answers=()=>{if(!live())return;const a=Clips.get('v-o-'+this.qid2(q)),d=a&&isFinite(a.duration)&&a.duration>1?a.duration:Math.max(2.4,n*.9);
    // the answers come up when his recording really starts, each one as he says it (S.ot); without timings they are spaced evenly as before
    const ot=fast||!this.has('o-'+this.qid2(q))?null:this.otimes(q,n),v=Clips.voice();let shown=0;
@@ -8894,7 +8894,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     // (Lewis, 20 Dec) nobody is rushed out of an explanation: he asks whether everyone followed, then a visible 8 second
     // countdown runs before the first question. Hold stops it; Say that again repeats the explanation and the countdown starts afresh.
     const wait=()=>{this.last=[rdc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
-    if(!this.tell([this.pool('rdq',3)],wait))wait()},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
+    if(!this.tell((r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',3)),wait))wait()},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
@@ -9907,6 +9907,11 @@ body.tv .brk .hcqr{font-size:max(15px,2.2vh);margin-top:4vh}
 .rvw[data-rv]:not([data-ok]) img{visibility:hidden}
 body.tv #app{transition:opacity .45s}body.svpre #app{opacity:0;transition:none}
 body.tv #app .qwrap:not(.photo)>.qhead{display:flex;flex-direction:column;justify-content:center}
+body.tv #app .qwrap.rv:not(.photo):not(.whoq)>.qhead{padding-right:calc(min(30vw,54vh) + 2vw)!important;min-height:21vh}
+body.tv #app .qwrap.rv:not(.photo):not(.whoq) .rvxdyk{width:min(30vw,54vh)}
+/* the stamp remembers its spot under the clock, but the clock has gone and the answers have moved up by the reveal: it takes the clock's corner instead of landing on answer B */
+body.tv #app .stage.ph-reveal:has(>.qwrap:not(.photo):not(.whoq))>#endst{left:auto!important;right:3.4vw!important;top:9vh!important}
+#ttl,#ttl *{pointer-events:none!important}
 #hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:700 max(17px,2.5vh)/1.2 var(--body);font-variant-numeric:tabular-nums;padding:.4em 1em;border-radius:999px;background:#0b1b3de6;color:#f3ead7;opacity:.95;pointer-events:none;white-space:nowrap;transition:bottom .35s}
 #hcst:empty{display:none}
 body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
