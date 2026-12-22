@@ -7147,7 +7147,7 @@ ${Spot.html()}`)}
   </ul></div></div></div></div>`},
  // ----- room -----
  open(resume){
-  if(resume){const liveS=this.S===resume;/* a reconnect of the running game (tab was hidden, link dropped) is not a reload: it must not go on Hold */this.S=resume;this.set.broker=resume.b||0;if(this.S.fpub!=null){this.S.fpub=null}
+  if(resume){const liveS=this.S===resume;/* a reconnect of the running game (tab was hidden, link dropped) is not a reload: it must not go on Hold */this.S=resume;this.set.broker=resume.b||0;if(this.S.fpub!=null&&(this.S.phase!=='final'||typeof FIN==='undefined'||FX.rm)){this.S.fpub=null}
    // a question whose clock was running: give back the time that was left, and wait on Hold for the host to carry on
    {const S=this.S,dt=Date.now()-(+S.ts||0);if(!liveS&&S.phase==='question'&&!S.hold&&S.qEnd&&S.ts&&dt>0){S.qStart+=dt;S.qEnd+=dt;if(S.allAt)S.allAt+=dt;S.brk=1}}}
   else{const seen=new Set();this.S={room:rid(6),b:this.set.broker,phase:'lobby',qi:-1,seq:0,players:{},ans:{},prev:{},away:{},teams:this.set.teams?this.set.teamNames.slice(0,6).map((n,i)=>cleanTeam(n)||TNAMES[i]):null,
@@ -10859,7 +10859,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(s==='duo')return T.H-.35;
   if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;return/^(close-|fin-thanks)/.test(id)||this.t>=T.I?T.I+6:T.I-.2}
   return 1e9},
- step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg)this.enter(H,seg);if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
+ step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg){/* a quiz stopped during the recap and opened again: the cards are dealt again and this one starts afresh */if(!this.seg&&/^rec/.test(seg))Keep.run(H);this.enter(H,seg)}if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
   if(!/^rec/.test(seg)){const L=this.lim(H);if(this.t<L)this.t=Math.min(L,this.t+dt);
    if(seg==='open'&&!this.told&&this.t>=T.B-.2){this.told=1;Santa.tell(['tm-res-open'],this.next(900))}
    if(seg==='hush'&&!this.told&&(H.teamsOn()||this.t>=T.B-.65)){this.told=1;this.t=T.E;if(!H.teamsOn()||S.ftm===2&&!this.d.tm)Santa.tell(['fin-open'],this.next(1200))}
@@ -11073,14 +11073,16 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  Hs.fnextLabel=function(){const S=this.S,l=fl0();return FIN.on(this)&&l==='The last two'&&S.tbDone&&S.tbN>1?'Crown the winner':l};
  Santa.again=function(){return FIN.on(Host)?FIN.again(Host):ag0()};
  Hs.pubX=function(st){const r=px0.apply(this,arguments);try{FIN.pubx(this,st)}catch(e){}return r};
- Hs.afterX=function(){const r=ax0.apply(this,arguments);try{if(this.S&&this.S.phase!=='lobby'){const w=!SHOW.ok&&!FIN.wl;if(w)FIN.wl=1;const l=SHOW.load();/* after a refresh in the final the art arrives late: the show takes over as soon as it is there */if(w&&l&&l.then)l.then(ok=>{FIN.wl=0;if(ok&&Host.S&&Host.S.phase==='final')Host.render()})}FIN.sync(this);if(this.S)FIN.roomy(this)}catch(e){}return r};
+ Hs.afterX=function(){const r=ax0.apply(this,arguments);try{if(this.S&&this.S.phase!=='lobby'){const w=!SHOW.ok&&!FIN.wl;if(w)FIN.wl=1;const l=SHOW.load();/* after a refresh in the final the art arrives late: the show takes over as soon as it is there */if(w&&l&&l.then)l.then(ok=>{FIN.wl=0;const S=Host.S;if(!S||S.phase!=='final')return;if(!FIN.on(Host)&&S.fpub!=null&&!S.cred){S.fpub=null;Host.pub()}Santa.watch(Host);Host.render()})}FIN.sync(this);if(this.S)FIN.roomy(this)}catch(e){}return r};
  Hs.scene=function(){const S=this.S,x=sc0.apply(this,arguments);if(!x||!S||S.phase!=='final'||!FIN.on(this))return x;const n=S.fr.length;if(S.fstep>=n)return FIN.wm?'winner':'';return n-S.fstep===1?'':'finale'};
  Hs.tplay=function(){if(FIN.on(this))return;return tp0.apply(this,arguments)};
  FX.rain=function(){if(FIN.on(Host))return;return rn0.apply(this,arguments)};
  // while the show is up Santa's lines are given by the show, in step with the picture
- Santa.watch=function(H){if(FIN.on(H)){const S=H.S,k='fin|';if(this.key!==k){this.key=k;this.autoStop();clearTimeout(this.finT);if(!S.brk)Santa.cur&&Santa.stop()}return}
+ Santa.watch=function(H){if(FIN.on(H)){const S=H.S,k='fin|';if(this.key!==k){this.key=k;this.autoStop();clearTimeout(this.finT);if(!S.brk&&!FIN.seg)Santa.cur&&Santa.stop()}return}
+  // while the art is still on its way after a refresh he waits, so that nothing is said twice
+  if(H&&H.S&&H.S.phase==='final'&&FIN.wl&&!SHOW.ok)return;
   // the credits and the photos follow the show: he has already said his goodbyes
-  if(H&&H.S&&H.S.phase==='final'&&(H.S.cred||H.famShow)&&/^fin\|/.test(this.key)){this.autoStop();return}return w0.apply(this,arguments)};
+  if(H&&H.S&&H.S.phase==='final'&&(H.S.cred||H.famShow)){this.autoStop();return}return w0.apply(this,arguments)};
  // the recap cards also carry their words as data, for the prints; the letters reach the phones as the envelopes leave the TV
  Keep.cards=function(H){const l=kc0(H),F=this.facts(H),P=id=>FIN.P(id),one=x=>x?[P(x)]:[],crk=[...new Set(F.crk)];for(const c of l){const v=c.v[0]||'';c.f='card';
    if(v==='rec-open')c.f='open';else if(v==='rec-race')c.f='race';else if(v==='rec-letter'){c.f='letter';if(FIN.on(H))c.ms=Math.max(c.ms,9950)}
@@ -11092,6 +11094,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    else if(v==='rec-pred')Object.assign(c,{k:'Looking ahead',q:'Your predictions for 2027'});
    else if(/^pred-/.test(v)){const d=document.createElement('div');d.innerHTML=c.h;const h=d.querySelector('.kq'),k=d.querySelector('.kicker');Object.assign(c,{k:k?k.textContent:'',q:h?h.textContent:''})}}return l};
  Keep.run=function(H){const S=H.S,R=S.rec;if(!R||!FIN.on(H))return kr0(H);const was=S.lt,r=(()=>{const list=this.list&&this.listFor===S.hid+':'+(S.seq0||'')?this.list:null,c=list&&list[R.k];if(c&&c.lt&&!was){c.lt=0;try{return kr0(H)}finally{c.lt=1}}return kr0(H)})();return r};
+ // a quiz that stopped in the finale: its art is fetched while the Resume button is still on the screen
+ try{const g=savedGame();if(g&&g.phase==='final')SHOW.load()}catch(e){}
  {const u=SHOW.M;FIN.init();FIN.PT={"rim":[[517.7,971.3],[501.9,984.3],[489.8,998.0],[482.1,1012.2],[479.1,1027.0],[481.3,1042.2],[489.1,1057.7],[503.1,1073.5],[523.6,1089.4],[550.9,1105.2],[585.4,1120.8],[627.1,1135.9],[676.2,1150.3],[732.5,1163.8],[795.7,1176.2],[865.4,1187.2],[940.8,1196.5],[1021.1,1204.0],[1105.2,1209.5],[1191.9,1212.9],[1280.0,1214.0],[1368.1,1212.9],[1454.8,1209.5],[1538.9,1204.0],[1619.2,1196.5],[1694.6,1187.2],[1764.3,1176.2],[1827.5,1163.8],[1883.8,1150.3],[1932.9,1135.9],[1974.6,1120.8],[2009.1,1105.2],[2036.4,1089.4],[2056.9,1073.5],[2070.9,1057.7],[2078.7,1042.2],[2080.9,1027.0],[2077.9,1012.2],[2070.2,998.0],[2058.1,984.3],[2042.3,971.3]],"p2":[913.7,761.7],"plate2":[898.0,929.5],"p1":[1280.0,701.5],"plate1":[1280.0,937.0],"p3":[1646.3,808.2],"plate3":[1662.0,929.5],"nau":[[438.0,917.4],[438.0,868.7],[438.0,820.0],[438.0,771.3],[438.0,722.6],[438.0,673.8],[438.0,625.1],[438.0,576.4],[438.0,527.7],[438.0,479.0],[438.0,430.3],[438.0,381.6],[438.0,332.9],[438.0,284.1]],"nic":[[2122.0,917.4],[2122.0,868.7],[2122.0,820.0],[2122.0,771.3],[2122.0,722.6],[2122.0,673.8],[2122.0,625.1],[2122.0,576.4],[2122.0,527.7],[2122.0,479.0],[2122.0,430.3],[2122.0,381.6],[2122.0,332.9],[2122.0,284.1]],"fest":[[524.2,158.3],[582.4,178.3],[640.5,192.6],[698.6,201.2],[756.8,204.0],[814.9,201.2],[873.0,192.6],[931.2,178.3],[989.3,158.3],[1047.5,158.3],[1105.6,178.3],[1163.7,192.6],[1221.9,201.2],[1280.0,204.0],[1338.1,201.2],[1396.3,192.6],[1454.4,178.3],[1512.5,158.3],[1570.7,158.3],[1628.8,178.3],[1687.0,192.6],[1745.1,201.2],[1803.2,204.0],[1861.4,201.2],[1919.5,192.6],[1977.6,178.3],[2035.8,158.3]]};SHOW.img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ROBIN.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" '))).then(i=>{FIN.robin=i;FIN.ec=null}).catch(()=>{})}}
 // ----- the phones: the same moment as the TV, told from where that person stands -----
 if(typeof Player!=='undefined'){const r0=Player.render.bind(Player),CL=['finp','fn-nau','fn-nic','fn-gold','fn-win','fn-dark'];
@@ -11114,7 +11118,7 @@ if(typeof Player!=='undefined'){const r0=Player.render.bind(Player),CL=['finp','
   ph.innerHTML=(hd?hd.outerHTML:'')+`<div class="fxp ${fr?'in':''} ${/late/.test(o[1])&&fr?'late':''}">${o[0]}</div>`+(note?note.outerHTML:'');set(['finp',...o[1].split(' ').filter(c=>CL.includes(c))]);
   if(fr&&navigator.vibrate&&(st.fx.b==='win'||st.fx.b==='thirdn'))try{navigator.vibrate(st.fx.w[0]===this.id?[60,50,60,50,160]:40)}catch(e){}return r}}
 // <<< stage show
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={SHOW,FIN,Keep,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
