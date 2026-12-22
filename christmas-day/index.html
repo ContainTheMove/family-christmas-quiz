@@ -9347,7 +9347,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  cardUp(H){const S=H.S,G=S&&S.gm,ok=()=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===0&&!S.brk;if(!G||!ok())return;G.cd=1;H.saveS();if(!this.autoOn())return;
   const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}const el=document.querySelector('#app .gi2'),n=el?el.innerText.trim().split(/\s+/).length:30;this.countTo(Math.min(18,Math.max(10,Math.ceil(n/3)+1))*1000,ok,()=>H.next())};go()},
  // the same for a round: Santa's film was skipped, or the round card was already up when the quiz was paused or reloaded
- roundUp(H){const S=H.S,qi=S.qi,q=H.quiz[qi],ok=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;S.rcd=qi;H.saveS();this.last=['rd-'+this.qid(q.r)];this.againCb=()=>{if(ok())this.roundUp(H)};if(!this.autoOn())return;
+ roundUp(H){const S=H.S,qi=S.qi,q=H.quiz[qi],ok=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;S.rcd=qi;H.saveS();this.last=['rd-'+this.qid(q.r),'rdx-'+this.qid(q.r)];this.againCb=()=>{if(ok())this.roundUp(H)};if(!this.autoOn())return;
   const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}this.countTo(8000,ok,()=>H.next())};go()},
  autoStop(){clearTimeout(this.autoT);clearInterval(this.autoI);this.auto=0;const b=document.querySelector('.bar [data-a=next]');if(b&&b.dataset.l){b.textContent=b.dataset.l;delete b.dataset.l}},
  autoOn(){return !navigator.webdriver||/[?&]auto\b/.test(SQ0)},
@@ -9356,7 +9356,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   const ok=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   // the last question of all: he says so, tells everyone to put their phones down, and takes us to the results himself
   if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},1500)};if(!this.tell(['nxt-final-1'],go))go()},1500);return}
-  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},700)};this.autoT=setTimeout(()=>{if(!ok())return;const nb=!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},1500);return}
+  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},700)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},1500);return}
   this.auto=Date.now()+4000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
   this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},4000)},
@@ -9391,8 +9391,8 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   let room=null;S.rmN=(S.rmN||0)+(prev===null?0:1);
   if(prev!==null&&!fast&&S.rmN%2===1){S.rmU=S.rmU||{};const here=H.active().map(([id])=>this.nm(S.players[id])).filter(n=>n&&!S.rmU[n]&&this.has('chk-'+n)),r=Math.random();
    if(here.length&&r<.4){const n=here[Math.random()*here.length|0];S.rmU[n]=1;room='chk-'+n}
-   else if(r<.6&&(S.howN||0)<3){S.howN=(S.howN||0)+1;room=this.pool('how',5)}
-   else room=this.pool('room',14)}
+   else if(r<.6&&(S.howN||0)<3){S.howN=(S.howN||0)+1;room=this.pool('how',4)}
+   else{room=this.pool('room',14);if(room==='room-10'&&H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6)room=this.has('room-5')?'room-5':null}}
   // (Lewis, 20 Dec) every so often a ho ho ho, and now and then he is caught chanting Arsenal or humming North London Forever
   // to himself. Rare, each surprise once, never on the same question as the room talk.
   else if(prev!==null&&!fast&&S.rmN%6===4){const sp=['ars-1','nlf-1','ars-2','nlf-2','ars-3'].filter(k=>this.has(k)),k=sp[S.spN||0];if(k){S.spN=(S.spN||0)+1;room=k}}
@@ -9467,21 +9467,21 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     ++n;if(n===1||(n>1&&(n-1)%6===0&&n<=85)){const c=(n-1)/6,id=c%2===0?'lob-2':['lob-3','lob-1','lob-4'][((c-1)/2)%3];if(this.has(id))this.say([id])}},5000)}
   if(S.phase==='round'&&q){const first=!H.quiz.slice(0,S.qi).some(x=>H.isQ(x));const qi=S.qi,still=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;
    // once he has introduced the round he moves on to its first question himself (Hold stops that)
-   const rdg=this.rdG=(this.rdG||0)+1,rdc='rd-'+this.qid(q.r),after=spoke=>{if(!spoke||!still())return;S.rcd=qi;
+   const rdg=this.rdG=(this.rdG||0)+1,rdc='rd-'+this.qid(q.r),rxc='rdx-'+this.qid(q.r),after=(spoke,nj)=>{if(!spoke||!still())return;S.rcd=qi;
     // (Lewis, 20 Dec) nobody is rushed out of an explanation: he asks whether everyone followed, then a visible 8 second
     // countdown runs before the first question. Hold stops it; Say that again repeats the explanation and the countdown starts afresh.
-    const wait=()=>{this.last=[rdc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
+    const wait=()=>{this.last=[rdc,rxc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc,rxc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
-    let ag=0;const ask=()=>{if(still()&&!this.tell((/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b')),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
-    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:[...(S.pk&&!H.reh&&qi===S.pk.at&&this.has('fm-1')?['fm-1','~0.6']:[]),'rd-'+this.qid(q.r)],after);
+    let ag=0;const ask=()=>{if(!still())return;const hx=this.has(rxc),l=[...(hx?[rxc,'~0.8']:[]),...(hx||/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b'))];if(!this.tell(l,wait)){wait();return}if(hx){const fl=[rdc,...l];this.last=fl;this.lastD={l:fl,done:wait,key:this.key};this.againCb=null}},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
+    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!nj&&!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:(this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:[...(S.pk&&!H.reh&&qi===S.pk.at&&this.has('fm-1')?['fm-1','~0.6']:[]),'rd-'+this.qid(q.r)],after)||(Snd.on&&!this.fast()&&!this.has(rdc)&&this.has(rxc)?(after(true,1),true):false));
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(S.rcd===qi){if(!this.held)this.roundUp(H);return}
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
    // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
    const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
-   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?'nxt-game-1':kind==='round'&&Math.random()<.6?(this.pool('nxt-round',2)||this.pool('brdout',4)):this.pool('brdout',4);const fl=kind==='round'?this.floor(H):null;if(!this.tell(fl?[fl,'~0.8',out]:[out],go))go()},spoke?5000:11000)};
+   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',cq=H.quiz[S.qi],mid=!!(nx&&cq&&H.isQ(nx)&&nx.r===cq.r),late=H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6,plain=()=>{const o=mid?(Math.random()<.5?'brdout-2':'brdout-4'):this.pool('brdout',4);return o==='brdout-1'&&late?'brdout-2':o},out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?'nxt-game-1':kind==='round'&&!mid&&nx&&(/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test('rd-'+this.qid(nx.r))||this.has('rdx-'+this.qid(nx.r)))&&Math.random()<.6?(this.pool('nxt-round',2)||plain()):plain();const fl=kind==='round'&&!mid?this.floor(H):null;if(!this.tell(fl?[fl,'~0.8',out]:[out],go))go()},spoke?5000:11000)};
    // who leads (or who has just taken the lead), and how tight it is
    const rl=H.rankList(),a=rl[0],b=rl[1],ln=a?this.nm(a[1]):'',was=S.sl||'',gap=a&&b?a[1].score-b[1].score:null;S.sl=ln;
    const lead=!a||a[1].score<=0?null:gap===0?this.pool('tie',2):this.v(was&&was!==ln&&this.has('newlead-'+ln)?'newlead-'+ln:'lead-'+ln);
@@ -9662,7 +9662,7 @@ const SR={
   if(!story&&gap!=null&&gap>0&&gap<=1000)story=this.take(L,has,this.nums('rc',4));
   if(!story&&c.left!=null&&c.left<=6)story=this.take(L,has,this.nums('rc',4,5));
   if(!story&&rows.length>=4&&a.score-rows[3].score<=2000)story=this.take(L,has,this.nums('rc',4,9));
-  if(!story&&Math.random()<.4)story=this.take(L,has,this.nums('en',4));
+  if(!story&&(c.left==null||c.left>6)&&Math.random()<.4)story=this.take(L,has,this.nums('en',4));
   if(!story&&gap!=null&&gap>0)story=gap<=1000?this.take(L,has,this.nums('gapclose',3)):gap>=3000?this.take(L,has,this.nums('gapfar',3)):null;
   {const rk=this.ranks(L,c)||this.mgmt(L,c);if(rk)story=rk}
   if(story)out.push(story);L.rank=rank;return out.filter(Boolean)},
