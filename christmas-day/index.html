@@ -6033,7 +6033,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
  vidOff(){const w=document.getElementById('svid');if(!w||this.opx)return; /* never during the opening: a greeting that ends just then must not take the scroll away */w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve&&!Santa.opx){w.remove()}},500)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
  skipGap(){const g=this.gap;if(!g)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
- holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&q.list.some(x=>x[0]==='~')){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
+ holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&(q.list.some(x=>x[0]==='~')||(Host.S&&Host.S.phase==='reveal'&&q.done))){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
  resume(){const h=this.held;this.held=null;if(!h)return false;return this.say(h.list,h.done)},
  stop(){if(this.opx)this.opx();this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();if(this.keepV)this.keepV=0;else this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
  fast(){return navigator.webdriver&&!/[?&]santa/.test(SQ0)},
@@ -7164,7 +7164,7 @@ ${Spot.html()}`)}
    else if(m.c==='kick'&&typeof m.a==='string')this.kick(m.a);
    else if(m.c==='undo')this.undo();
    else if(m.c==='again'){if(Santa.again)Santa.again()}
-   else if(m.c==='brk'&&(m.a==='1'||m.a==='0')){if(!!S.brk!==(m.a==='1'))this.brkSet(m.a==='1'?1:0)}
+   else if(m.c==='brk'&&(m.a==='1'||m.a==='0')){if(m.a==='1'&&this.brkAsk)this.brkAsk(1);else if(!!S.brk!==(m.a==='1'))this.brkSet(m.a==='1'?1:0)}
    else if(m.c==='fv'&&['pod','cred','fam'].includes(m.a))this.act('fview',{dataset:{v:m.a}});
    else if(m.c==='xt')this.act('xtime',{dataset:{}});
    return;
@@ -7812,7 +7812,7 @@ ${Spot.html()}`)}
   if(!S.cred)return this.act('fview',{dataset:{v:'cred'}});if(Fam.has())this.act('fview',{dataset:{v:'fam'}})},
  // ----- a short break: a card over wherever the show is (never during a question); Next carries on from exactly there -----
  brkOk(){const S=this.S;if(!S)return false;const p=S.phase;return p==='question'||p==='round'||p==='board'||p==='bets'||(p==='reveal'&&Date.now()>=(this.drumUntil||0))||(p==='game'&&!!S.gm&&S.gm.step!==1)||(p==='crk'&&!!S.crk&&S.crk.step===2)},
- brkSet(on){const S=this.S;if(on&&(S.brk||!this.brkOk()))return;if(!on&&!S.brk)return;S.brk=on?1:0;if(on){S.undo=null;Santa.autoStop&&Santa.autoStop();Santa.holdSeq&&Santa.holdSeq();Santa.stop();Mus.stop&&Mus.stop()}this.saveS();this.render();this.pub();if(!on&&Santa.held&&Santa.resume())return;if(!on&&S.phase==='question'&&S.hold===2)Santa.question(this);else if(!on&&S.phase==='question'&&S.hold===1&&Santa.autoOn()){const qi=S.qi;clearTimeout(Santa.qt);Santa.qt=setTimeout(()=>{if(this.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)this.startClock()},1500);this.music&&this.music()}else if(!on&&S.phase==='reveal'&&Santa.autoGo){Santa.rvBusy=null;Santa.autoGo(this,S.qi);this.music&&this.music()}else if(!on)this.music&&this.music()},
+ brkSet(on){const S=this.S;if(on&&(S.brk||!this.brkOk()))return;if(!on&&!S.brk)return;S.brk=on?1:0;if(on){S.undo=null;Santa.autoStop&&Santa.autoStop();Santa.holdSeq&&Santa.holdSeq();Santa.stop();Mus.stop&&Mus.stop()}this.saveS();this.render();this.pub();if(!on&&Santa.held&&Santa.resume())return;if(!on&&S.phase==='question'&&S.hold===2)Santa.question(this);else if(!on&&S.phase==='question'&&S.hold===1&&Santa.autoOn()){const qi=S.qi;clearTimeout(Santa.qt);Santa.qt=setTimeout(()=>{if(this.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)this.startClock()},1500);this.music&&this.music()}else if(!on&&S.phase==='reveal'&&Santa.rvHeld){const f=Santa.rvHeld;Santa.rvHeld=null;f();this.music&&this.music()}else if(!on&&S.phase==='reveal'&&Santa.autoGo){Santa.rvBusy=null;Santa.autoGo(this,S.qi);this.music&&this.music()}else if(!on)this.music&&this.music()},
  upNext(){const S=this.S,Q=this.quiz,cur=S.qi>=0?Q[S.qi]:null;let k=S.phase==='round'?S.qi:S.qi+1;while(k<Q.length&&!this.playable(Q[k]))k++;const x=Q[k];
   if(!x)return'The final results';if(x.type==='crk')return'A Christmas cracker';if(x.type==='game')return(GAMES[x.g]||GAMES.blind).t;
   const t=x.r.includes(':')?x.r.slice(x.r.indexOf(':')+1).trim():x.r;return cur&&!this.brk(cur)&&x.r===cur.r&&S.phase!=='round'?t+', continued':t},
@@ -7823,7 +7823,7 @@ ${Spot.html()}`)}
   // the remote's break button appears once the drumroll has landed
   if(S.phase==='reveal'&&!S.brk&&Date.now()<(this.drumUntil||0)){clearTimeout(this.bkT);this.bkT=setTimeout(()=>{if(this.S&&this.S.phase==='reveal')this.pub()},this.drumUntil-Date.now()+60)}
   const now=Date.now();st.off=Object.entries(S.players).filter(([,p])=>now-p.seen>=30000).map(([id])=>id);
-  if(S.brk)st.brk=1;else if(this.brkOk())st.bk=1;
+  if(S.brk)st.brk=1;else if(this.brkOk())st.bk=1;else if(this.brkSoon&&this.brkSoon())st.bs=this.brkWant?2:1;
   if(S.phase==='round'&&S.rline)st.rl=S.rline;
   if(S.phase==='reveal'&&q&&q.f&&st.q)st.q.f=q.f;
   if(S.phase==='reveal'&&S.dr)st.dr=S.dr;
@@ -7869,7 +7869,7 @@ ${Spot.html()}`)}
   if(a==='famOff'){Promise.all([Fam.forget(),Round.forget()]).then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
   if(a==='famShow')return this.act('fview',{dataset:{v:this.famShow?'pod':'fam'}});
   if(a==='fview'){const v=b.dataset.v;if(!this.endOk()||(v==='fam'&&!Fam.has()))return;if(v==='cred'&&(this.famShow||!S.cred))this.credT0=Date.now();this.famShow=v==='fam';if(v==='cred')S.cred=1;else if(v==='pod')S.cred=0;this.saveS();this.render();this.pub();return}
-  if(a==='brk'){this.brkSet(S.brk?0:1);return}
+  if(a==='brk'){this.brkAsk?this.brkAsk(S.brk?0:1):this.brkSet(S.brk?0:1);return}
   if(a==='spLogin'){if(!/^[0-9a-f]{32}$/i.test(Spot.cfg.cid||'')){toast('Paste the Client ID first: 32 letters and numbers');return}Spot.login();return}
   if(a==='spDevs'){Spot.refreshDevs().then(()=>this.renderSetup());return}
   if(a==='spOut'){Spot.tok=null;ls.del('fq-spot-tok');Spot.devs=null;Spot.cfg.dev='';Spot.save();this.renderSetup();return}
@@ -9022,7 +9022,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    // the emoji round: he reads the pictures out too, in case anyone cannot see them (a gentle word for Grandad when he is playing)
    let emo=[];if(q.e&&q.big&&this.has(this.ekey(q.e))){const keith=H.active().some(([id])=>this.nm(S.players[id])==='keith');S.emN=(S.emN||0)+1;
     const lead=S.emN===1?(keith?'emo-0':'emo-1'):S.emN===3&&keith?'emo-2':S.emN%2?'emo-3':'emo-4';emo=['~0.6',lead,this.ekey(q.e)]}
-   const said=this.tell([...(room?[room,'~1.6']:[]),pre,pre==='ty-word-0'?'~4.8':null,'q-'+h,...emo],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,900)});
+   const said=this.tell([...(room?[room,'~2']:[]),pre,pre==='ty-word-0'?'~4.8':pre==='ready-2'||pre==='ready-5'?'~1.2':null,'q-'+h,...emo],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,900)});
    if(!said){this.onClip=null;S.tyc=0;if(card)H.render();const ex=!fast&&pre==='ty-word-0'?11500:0;if(ex){FSX.how(H,1);setTimeout(()=>{if(live())FSX.how(H,0)},ex)}this.qt=setTimeout(answers,fast?150:ex+Math.min(9000,Math.max(3000,1500+q.q.length*55)))}};
   for(let k=qi+1;k<H.quiz.length;k++){const x=H.quiz[k];if(H.isQ(x)){const g=this.qid(x.q);Clips.warm(['v-q-'+g,'v-o-'+this.qid2(x)]);break}}
   Clips.warm(['v-r-'+this.qid2(q)]);clearTimeout(this.qt);this.autoStop();ask()},
@@ -9033,14 +9033,14 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    const g=left.length===1&&act.length>=3&&this.nm(left[0][1])==='graham'&&this.has('nudge-graham');this.tell([g?this.v('nudge-graham'):this.pool('nudge',6)])},Math.max(4000,(S.qEnd-S.qStart)*.55))},
  // the reveal: a beat of suspense under the drumroll, then the answer and the did-you-know over the reveal screen, then on we go
  reveal(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),fast=this.fast();clearTimeout(this.nudT);
-  this.rvBusy=qi;const after=()=>{this.rvBusy=null;this.autoGo(H,qi)},live=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
+  this.rvBusy=qi;this.rvHeld=null;const after=()=>{this.rvBusy=null;this.autoGo(H,qi)},live=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   const none=()=>{if(this.autoOn())this.autoT=setTimeout(after,q.f?6500:3500)};
   // the suspense line runs under the drumroll (which was set to its length), and he says the answer at the very moment it lands on the screen
   const h2=this.qid2(q),split=this.has('a-'+h2);
-  const fact=()=>{if(!live())return after();if(S.dyk===0){S.dyk=1;H.render()}
+  const fact=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk){this.rvHeld=fact;return}return after()}if(S.dyk===0){S.dyk=1;H.render()}
    if(!(q.f&&this.has('f-'+h2)))return after();
    if(!this.tell([this.pool('dyk',12),'f-'+h2,Math.random()<.34?this.pool('aft',6):null],after))after()};
-  const answer=()=>{if(!live())return;
+  const answer=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk)this.rvHeld=answer;return}
    if(!split){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell(['r-'+h2],after))none();return}
    if(!this.tell(['a-'+h2,this.has('pr2-'+h2)?this.v('pr2-'+h2):null,...this.react(H,q)],()=>{this.ansT=setTimeout(fact,fast?0:900)}))fact()};
   const wait=Math.max(0,(H.drumUntil||0)-Date.now());clearTimeout(this.ansT);
@@ -10537,9 +10537,12 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
  const IC=(d,f)=>`<svg class="hci" viewBox="0 0 24 24" aria-hidden="true" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const ICON={pause:IC('<path d="M8 5v14M16 5v14"/>'),play:IC('<path d="M8 5l11 7-11 7z"/>',1),again:IC('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>'),more:IC('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),undo:IC('<path d="M9 5L4 10l5 5"/><path d="M4 10h9.500a5.500 5.500 0 0 1 0 11H11"/>'),players:IC('<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.500-5.600s5.900 2 6.500 5.600"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.500c2.600.2 4.200 1.800 4.700 4.500"/>'),cog:IC('<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>')};
  const isHost=()=>typeof mode!=='undefined'&&mode==='host'&&!!Host.S;
- const state=()=>{const S=Host.S;return{brk:!!S.brk,pause:!!S.brk||Host.brkOk(),again:!S.brk&&!!Santa.last,more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo()}};
+ Host.brkSoon=function(){const S=this.S;if(!S||S.brk||S.phase==='lobby'||this.brkOk())return false;return S.phase!=='final'||(typeof FIN!=='undefined'&&!!FIN.on(this))};
+ // Pause is always accepted: where it cannot land yet the press is kept and lands when the moment ends; a second press cancels
+ Host.brkAsk=function(on){const S=this.S;if(!S)return;if(!on){this.brkWant=0;return this.brkSet(0)}if(S.brk)return;if(this.brkWant){this.brkWant=0;this.pub();return}if(this.brkOk())return this.brkSet(1);if(this.brkSoon()){this.brkWant=Date.now();this.pub()}};
+ const state=()=>{const S=Host.S;return{brk:!!S.brk,want:!!Host.brkWant,pause:!!S.brk||Host.brkOk()||Host.brkSoon(),again:!S.brk&&!!Santa.last,more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo()}};
  const row=()=>{const t=state(),B=(a,l,k,d,ok,on,ic)=>`<button class="hcb${on?' on':''}" data-a="${a}" ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
-  return B('brk',t.brk?'Paused':'Pause','P',t.brk?'Carry on unfreezes':'Freezes everything',t.pause&&!t.brk,t.brk,'pause')+B('sayagain','Say it again','R','Santa repeats himself',t.again,0,'again')+B('hcmore','More time','T','Adds 10 seconds',t.more,0,'more')+B('undo','Undo','Z','Back one step',t.undo,0,'undo')+B('players','Players','J','Help someone join',true,0,'players')};
+  return B('brk',t.brk?'Paused':t.want?'Pausing':'Pause','P',t.brk?'Carry on unfreezes':t.want?'When this moment ends':'Freezes everything',t.pause&&!t.brk,t.brk||t.want,'pause')+B('sayagain','Say it again','R','Santa repeats himself',t.again,0,'again')+B('hcmore','More time','T','Adds 10 seconds',t.more,0,'more')+B('undo','Undo','Z','Back one step',t.undo,0,'undo')+B('players','Players','J','Help someone join',true,0,'players')};
  const ax0=Host.afterX;Host.afterX=function(){const r=ax0.apply(this,arguments);try{if(isHost()){const bar=document.querySelector('.bar'),bm=bar&&bar.querySelector('.bmain');if(bm){
    bm.querySelectorAll('[data-a=brk],[data-a=sayagain],[data-a=undo]').forEach(e=>e.remove());
    const sk=bm.querySelector('[data-a=skip]'),menu=bar.querySelector('.bmore .menu');if(sk&&menu){sk.className='btn ghost sm';menu.insertBefore(sk,menu.firstChild)}
@@ -10573,7 +10576,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
  const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))});else document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))}catch(x){}return}return act0.apply(this,arguments)};
  // the status line, and the buttons' on and off states, follow the game a few times a second
  const label=()=>{const b=document.querySelector('.bar [data-a=next]');return b?(b.dataset.l||b.firstChild&&b.firstChild.textContent||b.textContent||'').trim():''};
- const status=()=>{const S=Host.S,H=Host;if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';
+ const status=()=>{const S=Host.S,H=Host;if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';if(H.brkWant)return'Pausing as soon as this moment ends \u00b7 press Pause again to cancel';
   const lb=label(),then=lb?' \u00b7 then: '+lb:'',held=H.gHeld&&Date.now()-H.gHeld<5000;
   if(S.phase==='question'&&!S.hold){const act=H.active(),got=act.filter(([id])=>S.ans[id]).length;return'Clock running \u00b7 '+Math.max(0,Math.ceil((S.qEnd-Date.now())/1000))+' s left \u00b7 '+got+' of '+act.length+' answered'}
   if(Santa.auto&&Santa.auto>Date.now())return(lb||'Next')+' in '+Math.max(1,Math.ceil((Santa.auto-Date.now())/1000))+' s \u00b7 Pause stops it';
@@ -10587,12 +10590,13 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
   return lb?'Waiting for you \u00b7 next: '+lb:''};
  setInterval(()=>{try{let el=document.getElementById('hcst');if(!isHost()){if(el)el.textContent='';return}
    if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
-   const t=status();if(el.textContent!==t)el.textContent=t;
+   if(Host.brkWant){const Z=Host.S;if(Z.brk||Z.phase==='lobby')Host.brkWant=0;else if(Host.brkOk()){Host.brkWant=0;Host.brkSet(1)}}
+    const t=status();if(el.textContent!==t)el.textContent=t;
    const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
  // the phone remote: the same five, always in the same place under the big button
  if(typeof Remote!=='undefined')Remote.hc=function(st,ph){const b=(c,v,l,d,ok,on,ic)=>`<button class="btn ghost rhc${on?' on':''}" data-a="cmd" data-c="${c}"${v!=null?` data-v="${v}"`:''} ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
-  return`<div class="rhcg">`+b('brk',st.brk?0:1,st.brk?'Carry on':'Pause',st.brk?'Unfreezes everything':'Freezes everything',!!(st.brk||st.bk),!!st.brk,st.brk?'play':'pause')+b('again',null,'Say it again','Santa repeats himself',!st.brk&&!!st.bk,0,'again')+b('more',null,'More time','Adds 10 seconds',ph==='question'&&!st.hold&&!st.brk,0,'more')+b('undo',null,'Undo','Back one step',ph==='reveal'&&!!st.undo,0,'undo')+`<button class="btn ghost rhc" data-a="pls" style="grid-column:1/-1">${ICON.players}<span><b>${this.pls?'Hide players':'Players'}</b><small>Help someone join or reconnect</small></span></button></div>`}}
+  return`<div class="rhcg">`+b('brk',st.brk?0:1,st.brk?'Carry on':st.bs===2?'Pausing':'Pause',st.brk?'Unfreezes everything':st.bs===2?'When this moment ends':'Freezes everything',!!(st.brk||st.bk||st.bs),!!st.brk||st.bs===2,st.brk?'play':'pause')+b('again',null,'Say it again','Santa repeats himself',!st.brk&&!!st.bk,0,'again')+b('more',null,'More time','Adds 10 seconds',ph==='question'&&!st.hold&&!st.brk,0,'more')+b('undo',null,'Undo','Back one step',ph==='reveal'&&!!st.undo,0,'undo')+`<button class="btn ghost rhc" data-a="pls" style="grid-column:1/-1">${ICON.players}<span><b>${this.pls?'Hide players':'Players'}</b><small>Help someone join or reconnect</small></span></button></div>`}}
 // test hook (localhost dev mode only)
 // 21 Dec (Lewis: Santa stopped reading when Space was pressed). While he is speaking (any screen), reading a question or giving the answer, the first press of
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
