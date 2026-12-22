@@ -12208,12 +12208,17 @@ const SING={ok:false,on:false,need:false,busy:false,T:0,v:null,sec:'',u:0,
     v.addEventListener('pause',()=>{if(v===this.v&&this.on&&!this.stopping&&!this.held()&&!this.need&&!v.ended&&!v.seeking&&!v.error)Host.brkSet(1)});
     return v}catch(e){er=e;v.oncanplay=v.onerror=null;v.removeAttribute('src');try{v.load()}catch(x){}if(u.startsWith('blob:'))URL.revokeObjectURL(u);try{Santa.lg('singalong player, try '+(n+1)+': '+e.message)}catch(x){}}}
   throw er},
+ // a player that will not move is replaced by a fresh one at the same point
+ fresh(){const o=this.v,p=this.stopping;if(o.readyState&&o.currentTime)this.T=o.currentTime;this.stopping=true;try{o.pause()}catch(e){}this.stopping=p;this.lost().then(()=>{if(o!==this.v)try{o.removeAttribute('src');o.load()}catch(e){}})},
  // the player broke off part-way: a fresh one goes on from the same point, or, if there is none to be had, on with the quiz
  async lost(){if(this.mend)return;const t=this.T;this.mend=true;if(!this.on)this.ok=false;try{Santa.lg('singalong player lost at '+t.toFixed(1))}catch(e){}
   try{if((this.lostN=(this.lostN||0)+1)>8)throw new Error('lost too often');const v=await this.player();this.v=v;this.ok=true;if(this.on){this.seek(this.T);if(!this.held())this.play()}else if(Host.S){Host.render();Host.pub()}}
   catch(e){this.ok=false;this.err=e;if(this.on){toast('The singalong stopped: on with the quiz');this.done()}}this.mend=false},
  // Safari plays sound only from an element the host has started once with a click: any click on this page does it
- bless(){const v=this.v;if(!v||v.blessed||this.on)return;v.blessed=1;v.muted=true;Promise.resolve(v.play()).then(()=>{if(!this.on){v.pause();v.currentTime=0}v.muted=false}).catch(()=>{v.blessed=0;v.muted=false})},
+ // (never by the press that starts the song itself: that press plays it for real, and a silent start going on underneath can jam the player)
+ bless(e){const v=this.v;if(!v||v.blessed||this.on||this.bl)return;if(e&&this.here()&&(Host.S.sg.st||e.type==='keydown'||e.target.closest&&e.target.closest('[data-a=next],[data-sv]')))return;v.blessed=1;v.muted=true;
+  const end=()=>{if(this.on)return;v.pause();if(v.currentTime)v.currentTime=0;v.muted=false};
+  this.bl=Promise.race([Promise.resolve(v.play()),new Promise((k,no)=>setTimeout(()=>no(new Error('slow')),3000))]).then(end,()=>{v.blessed=0;end()}).then(()=>{this.bl=null})},
  // the pictures are unpacked while Higher or lower is being played and let go 20 seconds after the song: the rest of the evening never carries them
  pics(){const S=Host.S;return !!S&&(S.phase==='sing'||this.due(Host))},
  ready(){this.tidy(20000);return TW.load().then(()=>{if(this.here()&&!TW.seen){TW.seen=1;this.sync(Host)}})},
@@ -12222,16 +12227,19 @@ const SING={ok:false,on:false,need:false,busy:false,T:0,v:null,sec:'',u:0,
  held(){const S=Host.S;return !!(S&&S.brk)},
  // the red button on the title, and Carry on after a night's stop: from the saved second
  go(){const H=Host,S=H.S;if(!this.here()||S.brk||this.on)return;
-  if(!this.ok||!TW.open){this.want=1;if(!this.ok)this.load();if(!TW.open)this.ready().then(()=>{if(this.want&&this.ok&&this.here()&&!H.S.brk){this.want=0;this.go()}},()=>{this.want=0;toast('The song could not open. Press the red button to try again, or skip it.');H.render()});H.render();H.pub();return}
-  this.want=0;const T=Math.max(0,+S.sg.T||0);if(!S.sg.back)Santa.stop();S.sg.st=1;this.on=true;this.need=false;this.stopping=false;this.T=T;this.arm=0;this.skT=0;this.sec='';this.lc=-1;this.lcn=0;Bed.set('');
+  if(!this.ok||!TW.open){this.want=1;if(!this.ok)this.load();else this.bless();if(!TW.open)this.ready().then(()=>{if(this.want&&this.ok&&this.here()&&!H.S.brk){this.want=0;this.go()}},()=>{this.want=0;toast('The song could not open. Press the red button to try again, or skip it.');H.render()});H.render();H.pub();return}
+  this.want=0;const T=Math.max(0,+S.sg.T||0);if(!S.sg.back)Santa.stop();S.sg.st=1;this.on=true;this.need=false;this.stopping=false;this.T=T;this.arm=0;this.skT=0;this.sec='';this.lc=-1;this.lcn=this.stN=0;Bed.set('');
   if(typeof Spot!=='undefined'&&Spot.on&&!H.mpaused){this.spot=1;H.act('mpause',{dataset:{}})}
   TW.cast(Object.values(S.players).map(p=>{const k=Santa.nm(p);return{n:k?k[0].toUpperCase()+k.slice(1):'',m:p.m}}).filter(p=>okM(p.m)));
   clearInterval(this.tick);this.tick=setInterval(()=>this.watch(),250);this.v.volume=1;this.seek(T);
-  // from the top, the title goes down to black first, which is how the film opens
-  this.out=T<.05?performance.now():0;clearTimeout(this.oT);if(this.out){this.oT=setTimeout(()=>{this.out=0;if(this.on&&!this.held())this.play()},380)}else this.play();
+  // Safari only plays sound that a press started, so the film starts in the press itself. From the top, the title goes down to black over its first
+  // moment, which is black and silent
+  this.out=T<.05?performance.now():0;clearTimeout(this.oT);if(this.out)this.oT=setTimeout(()=>{this.out=0},380);this.play();
   try{Santa.lg('singalong starts at '+T.toFixed(1))}catch(e){}H.saveS();H.render();H.pub()},
- play(){const v=this.v;if(!v||v.error||this.out)return;v.muted=!Snd.on;const was=this.need;this.need=false;Promise.resolve(v.play()).then(()=>{v.blessed=1;if(was)Host.render()}).catch(()=>{if(v===this.v&&!v.error&&this.on&&!this.held())this.need=true})},
- seek(t){this.T=t;if(Host.S&&Host.S.sg)Host.S.sg.T=t;try{if(!this.v.error)this.v.currentTime=t}catch(e){}},
+ play(){const v=this.v;if(!v||v.error)return;if(this.bl){this.bl.then(()=>{if(this.on&&!this.held())this.play()});return}v.muted=!Snd.on;const was=this.need;this.need=false;this.lcn=0;
+  const no=e=>{if(v===this.v&&!v.error&&this.on&&!this.held()&&!(e&&e.name==='AbortError')){this.need=true;try{Santa.lg('singalong: the browser wants a press ('+(e&&e.name)+')')}catch(x){}Host.render();Host.pub()}};
+  try{Promise.resolve(v.play()).then(()=>{v.blessed=1;if(was){Host.render();Host.pub()}}).catch(no)}catch(e){no(e)}},
+ seek(t){this.T=t;this.lcn=0;if(Host.S&&Host.S.sg)Host.S.sg.T=t;try{if(!this.v.error&&Math.abs(this.v.currentTime-t)>.01)this.v.currentTime=t}catch(e){}},
  // places to jump to: each part of the introduction, each new day, each rest and the end
  marks(){const Q=TW.Q,M=Q.M;return[0,M.whistle,M.conduct,M.lewis,M.g2,M.g3,M.g4,M.g5,M.how,Q.t0-.2,...Q.leads.filter(l=>l[0]!==6&&l[0]!==9).map(l=>l[1]-.1),...Q.rests.map(r=>r[1]+.05),...Q.leads.filter(l=>l[0]===6||l[0]===9).map(l=>l[1]-.1),M.end-.4,M.verdict].sort((a,b)=>a-b)},
  jump(d){if(!this.on)return;const m=this.marks(),t=this.T;let k;if(d>0)k=m.find(x=>x>t+.3);else{k=0;for(const x of m)if(x<t-2.5)k=x}if(k==null)return this.done();this.seek(k);this.sec='';this.watch()},
@@ -12265,13 +12273,16 @@ const SING={ok:false,on:false,need:false,busy:false,T:0,v:null,sec:'',u:0,
   // the place in the song is written down every second, like the question clock
   if(!S.brk&&Date.now()-(+S.ts||0)>1000)SV.beat();
   // a stall that does not clear by itself gets one push
-  if(!S.brk&&!this.need&&!this.mend&&!this.out){if(v.currentTime===this.lc){if(++this.lcn===12)this.play()}else{this.lc=v.currentTime;this.lcn=0}}
+  if(!S.brk&&!this.need&&!this.mend&&!this.out){if(v.currentTime===this.lc){this.lcn++;
+    // 1.5 s without moving: play again. 3 s: a fresh player from the same point. After two of those: ask for a press, and Skip is always there
+    if(this.lcn===6){const n=this.lcn;this.play();this.lcn=n}else if(this.lcn===12){this.stN=(this.stN||0)+1;try{Santa.lg('singalong stuck at '+this.T.toFixed(1)+', time '+this.stN+', ready '+v.readyState+', paused '+v.paused)}catch(e){}this.mv=0;if(this.stN<3)this.fresh();else{this.need=true;this.stN=0;v.pause();H.render();H.pub()}}}
+   else{/* a second of steady playing clears the count */this.mv=v.currentTime>this.lc&&v.currentTime-this.lc<1?(this.mv||0)+1:0;if(this.mv>=4)this.stN=0;this.lc=v.currentTime;this.lcn=0}}
   const w=this.at(this.T);if(w!==this.sec){this.sec=w;H.pub()}},
  // ----- words for the quiz's own bar, its status line and the phones -----
  body(){return`<div class="qread twt"><p class="tyq">Next up</p><h1 class="qtext short">The Twelve Days of Christmas</h1></div>`},
- label(){const S=Host.S;return this.on?'Skip ahead':this.want?'Getting ready':S.sg&&S.sg.st?'Carry on with the song':'Start the Twelve Days'},
+ label(){const S=Host.S;return this.on&&this.need?'Play the song':this.on?'Skip ahead':this.want?'Getting ready':S.sg&&S.sg.st?'Carry on with the song':'Start the Twelve Days'},
  clock(){const f=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');return f(this.T)+' of '+f(TW.Q.M.Z)},
- status(){const S=Host.S;if(this.on)return this.need?'Click anywhere on this screen to start the song':this.at(this.T)+' \u00b7 '+this.clock()+(S.brk?' \u00b7 paused':'');if(S.brk)return'';if(this.want)return'The song is loading \u00b7 it starts by itself';return S.sg&&S.sg.st?'The song stopped at '+this.at(+S.sg.T||0)+' \u00b7 press '+this.label():'Twelve Days is next \u00b7 press '+this.label()},
+ status(){const S=Host.S;if(this.on)return this.need?'The song is waiting \u00b7 click the red button on this screen':this.at(this.T)+' \u00b7 '+this.clock()+(S.brk?' \u00b7 paused':'');if(S.brk)return'';if(this.want)return'The song is loading \u00b7 it starts by itself';return S.sg&&S.sg.st?'The song stopped at '+this.at(+S.sg.T||0)+' \u00b7 press '+this.label():'Twelve Days is next \u00b7 press '+this.label()},
  pub(st){const S=Host.S;if(this.here()){st.sgs=this.on?1:0;st.tws=this.on?this.at(this.T):'';if(!this.on&&!Santa.last)st.na=1;if(Date.now()-(this.arm||0)<4000)st.twa=1}else if(this.can(Host)){st.twk=1;if(Date.now()-(this.armN||0)<4000)st.twa=1}},
  rinfo(st){return st.ph==='sing'?`<div class="rq"><div class="rqt">${esc(st.sgs?String(st.tws||''):'Twelve Days is next')}</div></div>`:''},
  remote(st){const b=(c,t)=>`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="tw" data-v="${c}">${t}</button></div>`;return st.brk?'':st.ph==='sing'?b('x',st.twa?'Tap again to '+(st.sgs?'end':'skip')+' the song':(st.sgs?'End':'Skip')+' the song'):st.twk?b('now',st.twa?'Tap again to start the Twelve Days':'Play the Twelve Days now'):''},
@@ -12283,7 +12294,7 @@ const SING={ok:false,on:false,need:false,busy:false,T:0,v:null,sec:'',u:0,
  const ok0=H.brkOk;H.brkOk=function(){return here()||ok0.apply(this,arguments)};
  // in the song: the same Pause, but nothing of Santa's to hold or give back, and no welcome back, because the room never stopped
  const b0=H.brkSet;H.brkSet=function(on){const S=this.S;if(here()&&on&&!S.brk&&!SING.on&&Santa.cur)S.sg.cut=1;if(!here()||!S.sg.st&&!S.sg.back)return b0.apply(this,arguments);if(!!on===!!S.brk)return;S.brk=on?1:0;if(on)S.brkAt=Date.now();else S.sv=0;S.brkM=0;SING.sync(this);this.saveS();this.render();this.pub();SV.sync();try{Santa.lg('singalong '+(on?'paused':'carries on')+' at '+(+S.sg.T).toFixed(2))}catch(e){}};
- const n0=H.next;H.next=function(){if(!here())return n0.apply(this,arguments);const S=this.S,now=Date.now();if(S.brk)return this.brkSet(0);if(!SING.on){if(now-(SING.en||0)<1500)return;/* a second press meant for the game */return SING.go()}if(SING.need)return SING.play();
+ const n0=H.next;H.next=function(){if(!here())return n0.apply(this,arguments);const S=this.S,now=Date.now();if(S.brk)return this.brkSet(0);if(!SING.on){if(now-(SING.en||0)<1500)return;/* a second press meant for the game */return SING.go()}if(SING.need){if(SING.v&&SING.v.error)return SING.lost();return SING.play()}
   if(now-(SING.skT||0)<5000){SING.skT=now;return SING.jump(1)}SING.skT=now;this.gHeld=now;toast('Everyone is singing. Press again to skip ahead.')};
  const x0=H.act;H.act=function(a){if(a==='twx')return SING.leave();if(a==='twn')return SING.now(this);return x0.apply(this,arguments)};
  const a0=Santa.again;Santa.again=function(){if(here()&&(SING.on||Host.S.sg.st||Host.S.sg.back)){if(SING.on&&!Host.S.brk)SING.jump(-1);return}return a0.apply(this,arguments)};
@@ -12296,8 +12307,8 @@ const SING={ok:false,on:false,need:false,busy:false,T:0,v:null,sec:'',u:0,
  const f0=H.afterX;H.afterX=function(){const r=f0.apply(this,arguments);try{SING.sync(this);const S=this.S;
    if(here()&&!S.brk)document.querySelector('.bar .bmain')?.insertAdjacentHTML('beforeend',`<button class="btn ghost sm" data-a="twx">${Date.now()-(SING.arm||0)<4000?'Press again to '+(SING.on?'end':'skip'):(SING.on?'End':'Skip')} the song</button>`);
    else if(SING.can(this))document.querySelector('.bar .bmore .menu')?.insertAdjacentHTML('afterbegin','<button class="btn ghost sm" data-a="twn">Play the Twelve Days now</button>')}catch(e){try{Santa.lg('singalong sync: '+e.message)}catch(x){}}return r};
- document.addEventListener('click',()=>{if(SING.on&&SING.need)SING.play()},true);
- for(const ev of['pointerdown','keydown'])document.addEventListener(ev,()=>{try{if(typeof mode!=='undefined'&&mode==='host')SING.bless()}catch(e){}},true);
+ document.addEventListener('click',e=>{if(SING.on&&SING.need&&!(e.target.closest&&e.target.closest('.bar')))SING.play()},true);
+ for(const ev of['pointerdown','keydown'])document.addEventListener(ev,e=>{try{if(typeof mode!=='undefined'&&mode==='host')SING.bless(e)}catch(e){}},true);
  // fetched once the room is open and Santa's own voice is in memory, so it never competes with the quiz for the wifi
  let w=0;const t=setInterval(()=>{try{if(typeof mode==='undefined'||mode!=='host'||!H.S)return;if((Clips.aq.length||Clips.an||Clips.vq.length||Clips.vbusy)&&++w<60&&!here())return;clearInterval(t);SING.load()}catch(e){}},2000)}
 // <<< singalong
