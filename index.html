@@ -2716,16 +2716,22 @@ body.tv .lobby2 .qrbox .qr{width:calc(12.5*var(--u));height:calc(12.5*var(--u))}
 @media (prefers-reduced-motion:reduce){#svid .svcap.on{-webkit-mask-image:none;mask-image:none}}
 
 /* 20 Dec opener: the sleigh is its own layer (it used to be painted into the backdrop), so it can fly; the scroll unrolls from rendered frames */
-body.tv::before,#svid::before{content:"";position:fixed;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);background:url(art/sleigh.webp) 1.28% 8.57%/10.42% auto no-repeat;pointer-events:none}
+body.tv::before,#svid::before{content:"";position:fixed;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);background:url(art/sleigh-lob.webp) .651% 10.455%/12.005% auto no-repeat;pointer-events:none}
 body.tv::before{z-index:-1}
 /* the North Pole picture sits on this fixed layer with the sleigh (no background-attachment:fixed, which Safari can size to the whole page) */
-body.tv::before{background:url(art/sleigh.webp) 1.28% 8.57%/10.42% auto no-repeat,#0b1b3d url(art/bg.jpg) center/cover no-repeat}
+body.tv::before{background:url(art/sleigh-lob.webp) .651% 10.455%/12.005% auto no-repeat,#0b1b3d url(art/bg.jpg) center/cover no-repeat}
 body.tv.sgone::before{background-image:none,url(art/bg.jpg)}
 body.tv.sgone #svid::before{background-image:none}
 #svid.fly::before{animation:sleighfly 4.1s cubic-bezier(.42,0,.7,.9) both}
 @keyframes sleighfly{0%{background-position:1.28% 8.57%;background-size:10.42% auto}100%{background-position:128% 1.5%;background-size:15.5% auto}}
 #svid .svun{position:absolute;inset:0;width:100%;height:100%;display:block}
-#svid.op .svarm{background-image:none;transform:none}
+/* the opening film fills the window under the host's buttons (#svid is z 30); the title and the scroll wait until it has finished */
+#svid .svfilm{position:absolute;inset:0;z-index:4;transition:opacity .45s}#svid .svfilm.out{opacity:0}
+#svid .svfilm video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none;background:none}#svid .svfilm.svfilm video{opacity:1}
+#svid .svt{transition:opacity .7s}#svid.film .svt{opacity:0}#svid.film .svarm,#svid.film.on .svarm{transform:translateX(130%)}
+#svid.op .svarm{background-image:none}#svid.op:not(.film) .svarm{transform:none}
+/* the host's bar and its messages stay above the film */
+body.tv:has(#svid .svfilm) .bar{z-index:31}body.tv:has(#svid .svfilm) .toast{z-index:32}body.tv:not(.idle):has(#svid .svfilm) #hcst{z-index:32}
 #svid.op .svf,#svid.op .svcap,#svid.op .svstamp{visibility:hidden}
 /* the handwritten name gets its own band on the scroll: clear of the top rod and clear of Santa's picture (Lewis, 20 Dec) */
 #svid .svf{top:28.5%;bottom:19.5%}
@@ -3547,6 +3553,50 @@ body.svph #app .ph{background:none;color:#fff7e6}body.svph #app .hd,body.svph #a
 @media(max-width:1760px){body.tv .bar{gap:7px}body.tv .bar .hc{gap:5px}.bar .hcb{padding:6px 8px;gap:7px}.bar .hcb b{font-size:14.500px}.bar .hcb small{font-size:10.500px}body.tv .bar .bmain .btn:not(.sm){min-width:150px;padding-left:12px;padding-right:12px}.bar .bst .rehb{display:none}.bar .bst{flex:none;overflow:visible;display:flex;align-items:center}.bar #cst:not(.bad){font-size:0}.bar #cst:not(.bad)::before{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#2e8b57}.bar #cst.bad{position:absolute;right:16px;bottom:calc(100% + 8px);padding:8px 14px;border-radius:8px;background:#9d1c1c;color:#fff;font-size:15px;font-weight:700;white-space:nowrap}.bar .bmore,.bar .bmore summary{flex:none;white-space:nowrap}}
 @media(max-width:1380px){.bar .hcb small{display:none}}
 .rhcg .rhc.on[data-c=stop]:disabled{opacity:1;background:var(--green);border-color:var(--green)}
+</style>
+<style id="photo-css">
+/* ===== Picture questions on the TV (22 Dec; Lewis: "unnecessary overlap when there is lots of empty space anyway") =====
+   The picture sits on the left with a free slot under it. The question, answers and clock sit on the right.
+   The slot takes the "All answers in" stamp during the question and the "Did you know?" card at the answer,
+   so nothing lands on the picture or on the clock, and the picture keeps one size from question to answer. */
+body.tv #app .stage{--pslot:min(17vh,9.6vw);--pfoot:min(7.4vw,13vh)}
+body.tv #app .qwrap.photo{display:grid!important;height:100%!important;min-height:0!important;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) minmax(var(--pfoot),auto)!important;grid-template-areas:none!important;column-gap:2.6vw!important;row-gap:2vh!important;align-content:stretch!important;padding-bottom:2.2vh!important;box-sizing:border-box!important}
+body.tv #app .qwrap.photo>.media{grid-column:1!important;grid-row:1/4!important;align-self:stretch!important;justify-self:stretch!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:3.4vh;min-height:0;margin:0!important;position:relative;contain:size}
+body.tv #app .qwrap.photo>.qhead{grid-column:2!important;grid-row:1!important;padding-right:0!important;min-height:0!important}
+body.tv #app .qwrap.photo>.tiles{grid-column:2!important;grid-row:2!important;align-self:stretch!important;align-content:start!important;align-content:safe center!important;row-gap:3vh!important;margin-top:0!important}
+/* nine names (family baby photos): shorter name tiles so all five rows sit between the question and the clock */
+body.tv #app .qwrap.photo.qt-who>.tiles{row-gap:2.2vh!important}
+body.tv #app .qwrap.photo.qt-who>.tiles .tile{min-height:min(5vw,8.6vh)!important}
+body.tv #app .qwrap.photo.qt-who .tiles.reveal .tile .ok{--st:translateY(-36%) rotate(-6deg)}
+/* every name at the same size: a slimmer face column leaves the name room, so fitNames no longer shrinks Kirstie, Natalie, Graham and Tsering */
+body.tv #app .qwrap.photo.qt-who .tiles .tile{padding-right:.8vw!important;column-gap:.6vw!important}
+body.tv #app .qwrap.photo.qt-who .tiles .tile .k{width:auto!important;min-width:0!important;padding:0 .5vw!important}
+body.tv #app .qwrap.photo.qt-who .tiles .tile .k.av svg{width:min(3.2vw,5.6vh)!important;height:min(3.2vw,5.6vh)!important}
+body.tv #app .qwrap.photo.qt-who .tiles .tile .tx{flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:0!important;padding-left:0!important;padding-right:0!important}
+body.tv #app .qwrap.photo:not(.qt-who)>.tiles:not(.many) .tile{min-height:min(5.8vw,10.2vh)!important}
+body.tv #app .qwrap.photo>.qside>.wrth{order:1}
+body.tv #app .qwrap.photo>.qside>.got{order:2}
+body.tv #app .qwrap.photo>.qside>.ring{order:3}
+body.tv #app .qwrap.photo>.qside{position:static!important;grid-column:2!important;grid-row:3!important;align-self:center!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:1.4vw!important;padding:0!important;margin:0!important;border:0!important;width:auto!important}
+/* the stamp lands in the slot under the picture, not over "Worth" and the clock */
+body.tv #app .stage:has(>.qwrap.photo)>#endst{left:calc(3.2vw + (100% - 9vw) * .3148)!important;right:auto!important;top:auto!important;bottom:calc(6.4vh + var(--pslot) / 2)!important;translate:-50% 50%}
+/* the fact card stands under the picture, the full width of the slot */
+body.tv #app .qwrap.photo .media>.fact.said{position:static!important;flex:none;align-self:stretch;width:auto!important;margin:0!important;padding:0!important}
+body.tv #app .qwrap.photo .media .rvxdyk{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;padding:1.8vh 1.8vw 2vh!important;transform-origin:0 100%!important}
+/* "Correct!" stays clear of the answer below it */
+body.tv #app .qwrap.photo .tiles .tile .ok.rvxg,body.tv #app .qwrap.photo .tiles .tile .ok{font-size:.66em!important}
+/* the small ring beside the fact was a leftover marker with no meaning */
+body.tv #app .rvxdyk::before{display:none!important}
+body.tv #app .rvxdyk{padding-left:1.8vw!important}
+/* the fact card rises into its slot (the side-panel slide-in swept across the answers) */
+@keyframes phdyk{from{opacity:0;transform:translateY(2vh)}to{opacity:1;transform:none}}
+body.tv #app .qwrap.photo .media .rvxdyk:not(.still){animation-name:phdyk!important}
+.rm body.tv #app .qwrap.photo .media .rvxdyk,body.tv.rm #app .qwrap.photo .media .rvxdyk{animation:none!important}
+/* every question type: "Correct!" hangs less far below the right answer, and the rows of answers leave room for it,
+   so it no longer touches the answer underneath */
+body.tv #app .qwrap .tiles.rvx .tile .ok{--st:translateY(32%) rotate(-6deg)}
+body.tv #app .qwrap:not(.photo) .tiles .tile .ok.rvxg{font-size:.62em}
+body.tv #app .qwrap:not(.photo):not(.whoq) .tiles:not(.nl){row-gap:max(3.8vh,26px)!important}
 </style>
 </head>
 <body>
@@ -6133,8 +6183,18 @@ const Clips={man:null,cache:{},
  // fetch Santa's video clips one after another, in the order given, and keep them in memory
  prefetch(ids){for(const id of ids)if(this.has('m-'+id)&&!this.vb[id]&&!this.vq.includes(id))this.vq.push(id);this.pump()},
  async pump(){if(this.vbusy)return;this.vbusy=true;while(this.vq.length){const id=this.vq.shift();if(this.vb[id])continue;
-   for(let k=0;k<3&&!this.vb[id];k++){try{const r=await fetch('video/'+id+'.mp4');if(r.ok){const b=await r.blob();this.vb[id]=URL.createObjectURL(b)}else break}catch(e){await new Promise(z=>setTimeout(z,1500))}}}
+   for(let k=0;k<3&&!this.vb[id];k++){try{const r=await fetch('video/'+id+'.mp4');if(r.ok){const b=await r.blob();this.vb[id]=URL.createObjectURL(b);if(id==='opening')this.filmPrep()}else break}catch(e){await new Promise(z=>setTimeout(z,1500))}}}
   this.vbusy=false},
+ // the opening film has its own video element, loaded in the waiting room, so Start only has to press play. Changing the file on Santa's
+ // element at that moment was slow and sometimes failed in WebKit. A load that fails here is tried again long before anyone sees it.
+ fe:null,feOk:0,feOff:0,feT:0,
+ filmEl(){if(!this.fe){const v=this.fe=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto'}return this.fe},
+ filmReady(){return !!(this.fe&&this.feOk&&!this.feOff&&!this.fe.error)},
+ filmPrep(n=0){if(this.feOff||!this.vb.opening)return;const v=this.filmEl();this.feOk=0;clearTimeout(this.feT);
+  const bad=()=>{if(v!==this.fe||this.feOk)return;clearTimeout(this.feT);if(n<7)this.feT=setTimeout(()=>this.filmPrep(n+1),400*(n+1))};
+  v.onerror=()=>{this.feOk=0;bad()};v.oncanplay=()=>{if(!this.feOk&&Santa.lg)Santa.lg('opening film ready'+(n?' on try '+(n+1):''));this.feOk=1;clearTimeout(this.feT)};
+  v.src=this.vb.opening;v.load();this.feT=setTimeout(bad,5000)},
+ filmDrop(){const v=this.fe;this.feOff=1;this.feOk=0;this.fe=null;clearTimeout(this.feT);if(v)try{v.onerror=v.oncanplay=v.onended=null;v.pause();v.removeAttribute('src');v.load();v.remove()}catch(e){}},
  vready(ids){return ids.filter(id=>this.has('m-'+id)).every(id=>this.vb[id])},
  warm(ids){for(const id of ids)this.get(id)},
  // Santa's voice files are fetched into memory ahead of need and played from there: Safari's own media loading stalled for seconds on each new file (Lewis's log, 21 Dec)
@@ -6152,6 +6212,7 @@ const Clips={man:null,cache:{},
   const one=(a,src)=>{if(!a||a.blessed||a.blessing)return;if(Santa.cur===a||!a.paused){a.blessed=1;return}a.blessing=1;const m=a.muted;a.muted=true;if(src)a.src=src;
    let p;try{p=a.play()}catch(e){}Promise.resolve(p).then(()=>{if(Santa.cur!==a){a.pause();try{a.currentTime=0}catch(e){}}a.blessed=1}).catch(()=>{}).then(()=>{a.blessing=0;if(Santa.cur!==a)setTimeout(()=>{if(Santa.cur!==a){try{if(!a.paused)a.pause()}catch(e){}a.muted=m}},400);else a.muted=false})};
   one(this.voice(),this.SIL);Bed.kick();
+  if(!this.feOff){const f=this.filmEl();if(f.src)one(f);else if(!f.blessed){f.blessed=1;try{const p=f.play();if(p&&p.catch)p.catch(()=>{});f.pause()}catch(e){}}}
   const first=Object.keys(this.man||{}).find(k=>k.startsWith('m-'));if(first)one(this.video(),this.vid(first.slice(2)))}
 };
 if(typeof document!=='undefined')for(const ev of ['pointerdown','keydown','click','touchend'])document.addEventListener(ev,()=>{if(typeof mode!=='undefined'&&mode==='host'&&Clips.man)Clips.bless()},true);
@@ -6257,15 +6318,38 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2700,
  UN:52,unI:null,
  unLoad(){if(this.unI)return;this.unI=[];for(let i=0;i<this.UN;i++){const im=new Image();im.decoding='async';im.src='art/un/'+String(i).padStart(2,'0')+'.webp';this.unI.push(im)}},
  unReady(){return !!this.unI&&this.unI.every(im=>im.complete&&im.naturalWidth>0)},
- opener(done){this.unLoad();const tok=this.tok,T=[],at=(ms,f)=>T.push(setTimeout(()=>{if(tok===this.tok)f()},ms));
+ // the opening film (22 Dec): 17 seconds, rendered in Blender. It starts and ends on the waiting room's own picture, so there is no cut at
+ // either end. It plays from memory on a video element of its own, made ready in the waiting room; if that one is not ready or does not start, Santa's own element is used. If it is not in memory, fails, or has not moved within 5.5 seconds (the waiting room's picture stands meanwhile), today's
+ // sleigh crossing plays instead. Pause keeps the place and Carry on picks the film up there; Next asks once, then skips the opening.
+ filmOk(){return !this.noFilm&&!!Clips.vb.opening&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)},
+ film(done,from){const tok=this.tok,w=this.frame(),own=Clips.filmReady()?Clips.fe:null,v=this.fv=own||Clips.video(),d=document.createElement('div');let over=0,iv=0,t0=0,last=-1,seen=0,rung=from>15.3,far=0;const seek=()=>{try{v.currentTime=Math.min(from,v.duration-.5)}catch(e){}}, seen0=()=>Math.max(far,v.currentTime||0)>(from||0)+.05;
+  w.classList.remove('away','fz');d.className='svfilm';d.appendChild(v);w.appendChild(d);w.classList.add('film');v.muted=false;v.style.background='';
+  const clean=()=>{over=1;clearInterval(iv);v.onended=v.onerror=v.onplaying=null;try{v.pause()}catch(e){}if(this.cur===v)this.cur=null;this.opf=0;this.opx=null;document.body.classList.add('sgone')};
+  const next=how=>{if(over||tok!==this.tok)return;if(this.lg)this.lg('opening film '+how+' at '+far.toFixed(1));const none=how==='failed'&&!from&&far<1;clean();w.classList.remove('film');
+   if(none){this.noFilm=1;document.body.classList.remove('sgone');d.remove();return this.opener(done)}
+   d.classList.add('out');setTimeout(()=>{Clips.filmDrop();if(!d.contains(Clips.ve)||this.cur!==Clips.ve)d.remove()},600);this.opener(done,-1)};
+  // the film's own element did not start: try again on Santa's
+  const swap=why=>{if(over||tok!==this.tok)return;if(this.lg)this.lg('opening film: '+why+' on its own player, using Santa\u2019s');Clips.filmDrop();clean();document.body.classList.remove('sgone');d.remove();this.film(done,from)};
+  this.opf=1;this.opx=()=>{if(over)return;clean();w.classList.remove('film');d.remove();this.vidOff();setTimeout(()=>{if(!this.opf&&!(this.held&&this.held.film))Clips.filmDrop()},3000)};this.cur=v;Host.music();
+  v.onended=()=>next('ended');let tried=0,rt=0;const again=why=>{if(!own&&Clips.filmReady()){clean();document.body.classList.remove('sgone');d.remove();return this.film(done,from)}tried++;rt=Date.now();if(this.lg)this.lg('opening film: '+why+' before it started, try '+(tried+1));
+   setTimeout(()=>{if(over||tok!==this.tok)return;v.src=Clips.vb.opening;if(from>.3)v.addEventListener('loadedmetadata',seek,{once:true});const p=v.play();if(p&&p.catch)p.catch(()=>{})},300)};
+  v.onerror=()=>{if(over||tok!==this.tok)return;if(own&&!seen0())swap('error');else if(!seen0()&&tried<3)again('error');else next('failed')};if(!own)v.src=Clips.vb.opening;else if(Math.abs(v.currentTime-(from||0))>.3)v.currentTime=from||0;
+  if(!own&&from>.3)v.addEventListener('loadedmetadata',seek,{once:true});
+  void w.offsetWidth;w.classList.add('on');
+  setTimeout(()=>{if(over||tok!==this.tok)return;t0=seen=Date.now();const p=v.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){if(own)swap('not allowed');else next('failed')}});
+   iv=setInterval(()=>{if(over||tok!==this.tok){clearInterval(iv);return}const c=v.currentTime,n=Date.now();if(c!==last){last=c;far=Math.max(far,c);if(c>(from||0)+.05)seen=n}if(!rung&&c>=15.17){rung=1;Sfx.play('op-end',1.3)} /* the last chord is its own sound, so it rings on over the scroll */
+    if(own&&!seen0()&&n-t0>1500)return swap('no movement');
+    if(!seen0()&&tried<3&&n-Math.max(t0,rt)>1700)again('no movement');
+    if(n-seen>(seen0()?2500:5500)){if(isFinite(v.duration)&&v.duration-c<1)next('ended');else next('failed')}},50)},from?60:450)},
+ opener(done,from){this.opGo=done;const quick=from===-1;if(!quick&&this.filmOk()){if(this.seq)this.stop(); /* a waiting-room line must not talk over the film, or be what Pause remembers */return this.film(done,from||0)}this.unLoad();const tok=this.tok,T=[],at=(ms,f)=>T.push(setTimeout(()=>{if(tok===this.tok)f()},ms));
   const w=this.frame(),arm=w.querySelector('.svarm'),ok=this.unReady();let cv=null,raf=0,over=false;
   const fin=x=>{if(over)return;over=true;T.forEach(clearTimeout);cancelAnimationFrame(raf);this.opx=null;w.classList.remove('op','fly');document.body.classList.add('sgone');if(cv)cv.remove();if(x!==false){this.keepV=1;done();this.keepV=0}else this.vidOff()};
   // Next or Hold during the opening: it stops cleanly and the scroll is simply there
   this.opx=()=>fin(false);
   if(ok){cv=document.createElement('canvas');cv.className='svun';cv.width=this.unI[0].naturalWidth;cv.height=this.unI[0].naturalHeight;arm.appendChild(cv);cv.getContext('2d').drawImage(this.unI[0],0,0);w.classList.add('op')}
   void w.offsetWidth;w.classList.add('on');
-  at(700,()=>{w.classList.add('fly');if(!Sfx.play('nw-flyby',.8)&&!Sfx.play('ho',.6))Sfx.play('bells',.5)});
-  at(ok?4700:4300,()=>{if(!ok)return fin();if(!Sfx.play('paper',.7))Sfx.play('whoosh',.35);const x=cv.getContext('2d'),t0=performance.now(),n=this.UN;let last=0;
+  if(!quick)at(700,()=>{w.classList.add('fly');if(!Sfx.play('nw-flyby',.8)&&!Sfx.play('ho',.6))Sfx.play('bells',.5)});
+  at(quick?1250:ok?4700:4300,()=>{if(!ok)return fin();if(!Sfx.play('paper',.7))Sfx.play('whoosh',.35);const x=cv.getContext('2d'),t0=performance.now(),n=this.UN;let last=0;
    const draw=t=>{if(tok!==this.tok||over)return;const k=Math.max(0,Math.min(n-1,Math.floor((t-t0)/1000*24)));if(k!==last){last=k;x.clearRect(0,0,cv.width,cv.height);x.drawImage(this.unI[k],0,0)}if(k<n-1)raf=requestAnimationFrame(draw);else at(350,()=>fin())};raf=requestAnimationFrame(draw)});
   // if anything sticks, the opening can never hang the quiz
   at(9500,()=>fin())},
@@ -6280,8 +6364,8 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2700,
  vidOff(){const w=document.getElementById('svid');if(!w||this.opx)return; /* never during the opening: a greeting that ends just then must not take the scroll away */w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve&&!Santa.opx){w.remove()}},750)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
  skipGap(){const g=this.gap;if(!g||Host.S&&Host.S.brk)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
- holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&(q.list.some(x=>x[0]==='~')||(Host.S&&Host.S.phase==='reveal'&&q.done))){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
- resume(){const h=this.held;this.held=null;if(!h)return false;return this.say(h.list,h.done)},
+ holdSeq(){const q=this.seq;this.held=null;if((!q||this.opf)&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi){this.held={list:l,done:this.opDone};/* paused during the film: remember the place */if(this.opf&&this.fv)this.held.film=Math.max(.01,this.fv.currentTime||0)}return}if(q&&(q.list.some(x=>x[0]==='~')||(Host.S&&Host.S.phase==='reveal'&&q.done))){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
+ resume(){const h=this.held;this.held=null;if(!h)return false;if(h.film&&this.opGo){this.stop();this.opHeld=h.list;this.opener(this.opGo,h.film);return true}return this.say(h.list,h.done)},
  stop(){if(this.opx)this.opx();this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);this.bf=null;if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();if(this.keepV)this.keepV=0;else this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
  fast(){return navigator.webdriver&&!/[?&]santa/.test(SQ0)},
 };
@@ -7658,7 +7742,7 @@ ${Spot.html()}`)}
  goldShow(){if(FX.rm)return;$('#gbx')?.remove();const d=document.createElement('div');d.id='gbx';d.setAttribute('aria-hidden','true');d.innerHTML=`<div class="gbroll">${BAUBLE}</div><div class="gbmsg"><span>Golden bauble</span><b>Triple points</b></div>`;document.body.appendChild(d);if(!Sfx.play('nw-gold'))Sfx.play('gold');setTimeout(()=>d.remove(),5200)},
  fitCast(){const bar=$('.bar');if(!bar)return;const lim=this.floorY()-Math.max(12,innerHeight*.018);for(const c of document.querySelectorAll('.gcast,.gstrip')){c.style.zoom='';const low=()=>Math.max(0,...[...c.querySelectorAll('*')].map(e=>e.getBoundingClientRect().bottom));if(low()<=lim)continue;c.classList.add('many');for(const z of[.9,.8,.7]){if(low()<=lim)break;c.style.zoom=z}}},
  fitPhoto(){const im=$('.qwrap.photo .media img.photo'),bar=$('.bar');if(!im||!bar)return;im.style.maxHeight='';const m=im.closest('.media')||im.parentElement,f=m.querySelector('.fact'),g=m.querySelector('.got,.hold');
-  const sg=document.body.classList.contains('tv')&&im.closest('.stage'),top=sg?sg.getBoundingClientRect().top+(parseFloat(getComputedStyle(sg).paddingTop)||0):m.getBoundingClientRect().top,room=this.floorY()-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
+  const sg=document.body.classList.contains('tv')&&im.closest('.stage'),top=sg?sg.getBoundingClientRect().top+(parseFloat(getComputedStyle(sg).paddingTop)||0):m.getBoundingClientRect().top,room=sg?this.floorY()-Math.max(14,innerHeight*.02)-top-innerHeight*.056-Math.max(f?f.offsetHeight:0,Math.min(innerHeight*.17,innerWidth*.096)):this.floorY()-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
   // a name on a "Who's this?" tile is never cut off: if a long name does not fit its tile, its text gets smaller until it does
  fitNames(){for(const t of document.querySelectorAll('.tiles .tile .tx')){t.style.fontSize='';let f=1;while(t.scrollWidth>t.clientWidth+1&&f>.6){f-=.05;t.style.fontSize=f+'em'}}RVX.faces()},
  canUndo(){const S=this.S,u=S&&S.undo;return !!u&&S.phase==='reveal'&&u.qi===S.qi&&Date.now()<u.until},
@@ -7864,7 +7948,7 @@ ${Spot.html()}`)}
  // songs in Name that tune; everything else is the quiz's own music.
  scene(){const S=this.S;if(!S||!this.set.music||!Snd.on||this.mpaused)return'';const q=S.qi>=0?this.quiz[S.qi]:null,ph=S.phase;
   if(ph==='lobby')return'lobby';
-  if(ph==='round')return Santa.opx||(Santa.seq&&Santa.seq.list.includes('list-open2'))?'list':'round';
+  if(ph==='round')return Santa.opf?'':Santa.opx||(Santa.seq&&Santa.seq.list.includes('list-open2'))?'list':'round';
   if(ph==='question'||ph==='reveal')return ph==='question'&&q&&q.cue&&/clip/i.test(q.cue)?'':'think';
   if(ph==='board')return'board';if(ph==='crk'||ph==='game')return'game';if(ph==='tiebreak')return'finale';
   if(ph==='final')return S.fr&&S.fstep>=S.fr.length?'winner':'finale';return'think'},
@@ -9334,7 +9418,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  // everything else, from the state the TV has just published
  watch(H){const S=H.S;if(!S)return;const c=S.crk,G=S.gm;
   if(S.phase!=='reveal')clearTimeout(this.ansT);const key=[S.phase,S.qi,c?c.step:'',G?G.g+G.step+(G.sub||'')+(G.step===2?'':G.k||''):'',S.phase==='final'?S.fstep:'',S.brk?1:0].join('|');
-  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(i=>'v-sus-'+i));Clips.warm(Object.keys(Clips.man||{}).filter(k=>/^v-(allin|tu)-/.test(k)));this.unLoad();Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
+  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(i=>'v-sus-'+i));Clips.warm(Object.keys(Clips.man||{}).filter(k=>/^v-(allin|tu)-/.test(k)));this.unLoad();Clips.prefetch(['opening',...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
   if(this.kq){this.kq=0;this.key=key}if(key===this.key)return;const was=this.key.split('|')[0];this.key=key;this.againCb=null;if(S.brk)return;
   const P=id=>S.players[id],q=H.quiz[S.qi];
   if(S.phase!=='reveal')this.autoStop();
@@ -9351,7 +9435,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
     let ag=0;const ask=()=>{if(still()&&!this.tell((/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b')),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
-    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
+    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
@@ -11076,6 +11160,7 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
   if(typeof FIN!=='undefined'){const w=FIN.why(H);if(w)return w;if(FIN.busy(H)&&!Santa.cur)return'The show is running by itself'}
   const talk=!!Santa.cur||!!Santa.seq||!!Santa.gap||(S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi);
   if(BRD.race(H)&&!Santa.cur)return(held?'The scores are coming in \u00b7 press again to skip':'The scores are coming in')+then;
+  if(Santa.opf)return(held?'The opening is playing \u00b7 press again to skip it':'The opening is playing')+then;
   if(talk)return(held?'Santa is talking \u00b7 press again to skip him':'Santa is talking')+then;
   if(S.phase==='lobby'){const n=Object.keys(S.players).length;return'Waiting room \u00b7 '+n+' joined'+(lb?' \u00b7 next: '+lb:'')}
   return lb?'Waiting for you \u00b7 next: '+lb:''};
@@ -11094,8 +11179,8 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
 {const n0=Host.next.bind(Host);
  Host.next=function(){const S=this.S;
-  if(S&&!S.brk&&!(typeof FIN!=='undefined'&&FIN.due(this))&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur||BRD.race(this))){
-   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':BRD.race(this)&&!Santa.cur?'the scores are racing':'a clip is playing')+')');this.kNextT=now-450;this.gHeld=now;toast(BRD.race(this)&&!Santa.cur?'The scores are coming in. Press again to skip.':'Santa is talking. Press again to skip him.');return}
+  if(S&&!S.brk&&!(typeof FIN!=='undefined'&&FIN.due(this))&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur||Santa.opf||BRD.race(this))){
+   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':BRD.race(this)&&!Santa.cur?'the scores are racing':'a clip is playing')+')');this.kNextT=now-450;this.gHeld=now;toast(Santa.opf?'The opening is playing. Press again to skip it.':BRD.race(this)&&!Santa.cur?'The scores are coming in. Press again to skip.':'Santa is talking. Press again to skip him.');return}
     Santa.lg('Next pressed twice: skipping Santa');
    this.skK=null}
   this.force=1;try{return n0()}finally{this.force=0}}}
