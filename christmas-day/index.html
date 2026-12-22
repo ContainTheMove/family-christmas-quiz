@@ -9845,6 +9845,7 @@ body.tv #app .qwrap.rv:not(.photo):not(.whoq)>.qhead{padding-right:calc(min(30vw
 body.tv #app .qwrap.rv:not(.photo):not(.whoq) .rvxdyk{width:min(30vw,54vh)}
 /* the stamp remembers its spot under the clock, but the clock has gone and the answers have moved up by the reveal: it takes the clock's corner instead of landing on answer B */
 body.tv #app .stage.ph-reveal:has(>.qwrap:not(.photo):not(.whoq))>#endst{left:auto!important;right:3.4vw!important;top:9vh!important}
+#ttl,#ttl *{pointer-events:none!important}
 #hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:700 max(17px,2.5vh)/1.2 var(--body);font-variant-numeric:tabular-nums;padding:.4em 1em;border-radius:999px;background:#0b1b3de6;color:#f3ead7;opacity:.95;pointer-events:none;white-space:nowrap;transition:bottom .35s}
 #hcst:empty{display:none}
 body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
