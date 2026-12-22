@@ -6287,7 +6287,13 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2700,
  // the clip that reads out a row of emojis is named after the emojis themselves
  ekey(e){let h=5381;const s=[...String(e||'')].map(c=>c.codePointAt(0)).filter(n=>n>255&&n!==0xfe0f&&n!==0x200d).map(n=>n.toString(16)).join('');for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return'e-'+h.toString(36)},
  nid(n){return String(n||'').toLowerCase().replace(/[^a-z]/g,'')},
- has(id){return Clips.has('v-'+id)||Clips.has('m-'+id)},
+ GW:['list-natalie6','gw-fl','gw-ok','gw-no','sure-natalie-5'],
+ // a line that refers back to a joke plays only once that joke has been heard to its end in this game (skipped or failed does not count)
+ HEARD:{'list-carol5':'soft','list-carol7':'cake','fl-cake':'cake','pay-5':'cake','list-natalie6':'ear','gw-fl':'ear','pay-7':'form','fm-1':'form'},
+ NEED:{'list-carol7':'soft','sure-lewis-4':'cake','tz-lewis-7':'cake','pay-6':'cake','sure-natalie-5':'ear','gw-ok':'ear','gw-no':'ear','ww-9':'form'},
+ heard(id){const t=this.HEARD[id],S=typeof Host!=='undefined'&&Host.S;if(t&&S)(S.hrd||(S.hrd={}))[t]=1},
+ due(id){const t=this.NEED[id],S=typeof Host!=='undefined'&&Host.S;return !t||!!(S&&S.hrd&&S.hrd[t])},
+ has(id){if(this.GW.includes(id)&&typeof Host!=='undefined'&&Host.set&&Host.set.gw===false)return false;if(id!=='list-carol7'&&!this.due(id))return false;return Clips.has('v-'+id)||Clips.has('m-'+id)},
  // will he introduce this round out loud? Then the jingle waits for him to finish (see after() in Santa.watch)
  introduces(q){return !!(q&&q.r&&Snd.on&&!this.fast()&&this.has('rd-'+this.qid(q.r)))},
  // play clips back to back (missing ones are skipped); done(spoke) runs at the end, or straight away if there was nothing to say
@@ -6299,15 +6305,16 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2700,
   Host.santaOn=true;if(Host.S)Host.music();document.body.classList.add('santa');
   const end=()=>{this.cur=null;Fuzz.off();this.vidOff();Host.santaOn=false;if(Host.S)Host.music();document.body.classList.remove('santa')};
   const nextVid=i=>{let k=i;while(list[k]&&list[k][0]==='~')k++;return !!Clips.vid(list[k]||'')};
-  const aud=(i,from,again)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;const key='v-'+list[i],url='../audio/'+key+'.mp3';this.cur=a;const sn=a._sn=(a._sn||0)+1;if(this.onClip)try{this.onClip(list[i])}catch(e){}let fin=0;a.onended=()=>{if(fin||a._sn!==sn)return;fin=1;const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bf=()=>step(i+1);this.bt=setTimeout(()=>{this.bf=null;step(i+1)},b)};
+  const aud=(i,from,again)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;const key='v-'+list[i],url='../audio/'+key+'.mp3';this.cur=a;const sn=a._sn=(a._sn||0)+1;if(this.onClip)try{this.onClip(list[i])}catch(e){}let fin=0;a.onended=()=>{if(fin||a._sn!==sn)return;fin=1;this.heard(list[i]);const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bf=()=>step(i+1);this.bt=setTimeout(()=>{this.bf=null;step(i+1)},b)};
    // a failed clip reports twice (the error event and the refused play), so only the first report counts
    const fail=e=>{if(fin||this.iced||(this.fz&&e&&e.name==='AbortError'))return;fin=1;const old=tok!==this.tok||a._sn!==sn;if(this.lg)this.lg('clip failed '+list[i]+' '+((e&&e.name)||'error')+(old?' (already replaced, ignored)':again?' (second try)':''));/* one shared element: a clip that was replaced before it started reports its failure late, and must not touch the clip that replaced it */if(old)return;a.onended=a.onerror=null;if(!again&&!(e&&e.name==='NotAllowedError')){clearTimeout(this.bt);this.bt=setTimeout(()=>{if(tok===this.tok)aud(i,from,1)},350)}else step(i+1)};
    let went=0;const go=src=>{if(went)return;went=1;a._ld=0;if(fin||tok!==this.tok||a._sn!==sn)return;a.src=src;if(from>0){const seek=()=>{a.removeEventListener('loadedmetadata',seek);try{if(isFinite(a.duration)&&from<a.duration-.3)a.currentTime=from}catch(e){}};a.addEventListener('loadedmetadata',seek)}a.onerror=()=>fail();if(this.fz){this.fzq=()=>{if(tok===this.tok)a.play().catch(fail)};return}a.play().catch(fail)};
    if(Clips.ab[key])go(Clips.ab[key]);else if(again)go(url+'?r='+Date.now());else{a._ld=1;const f0=Date.now();Clips.afetch(key).then(u=>{if(this.lg)this.lg((u?'fetched ':'could not fetch ')+list[i]+' in '+(Date.now()-f0)+' ms'+(went?' (too late, already playing it the direct way)':''));go(u||url)});setTimeout(()=>go(url),4000)}};
   const step=i=>{if(tok!==this.tok)return;if(this.iced){this.bf=()=>step(i);return}if(this.fz){this.fzq=()=>step(i);return}
    // if a clip sticks, the watchdog calls alt: a video falls back to his voice alone, a voice clip is skipped
-   this.seq={list,i,done,alt:()=>{if(tok!==this.tok)return;const c=this.cur;if(c){c.onended=c.onerror=c.onplaying=null;try{c.pause()}catch(e){}}const wasV=c&&c.tagName==='VIDEO',at=wasV?(c.currentTime||0):0,nearEnd=wasV&&isFinite(c.duration)&&c.duration-at<1.2;if(wasV){Fuzz.off();this.vidOff()}if(wasV&&!nearEnd&&Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)}};
+   this.seq={list,i,done,alt:()=>{if(tok!==this.tok)return;const c=this.cur;if(c){c.onended=c.onerror=c.onplaying=null;try{c.pause()}catch(e){}}const wasV=c&&c.tagName==='VIDEO',at=wasV?(c.currentTime||0):0,nearEnd=wasV&&isFinite(c.duration)&&c.duration-at<1.2;if(wasV){Fuzz.off();this.vidOff()}if(wasV&&!nearEnd&&Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else{if(nearEnd)this.heard(list[i]);step(i+1)}}};
    if(i>=list.length){this.seq=null;end();if(done)done(true);return}
+   if(!this.due(list[i])){step(i+1);return}
    if(list[i][0]==='~'){this.cur=null;let w=document.getElementById('svid');const ms=(+list[i].slice(1)||4)*1000,nxt=list.slice(i+1).find(x=>x[0]!=='~');
     // before his first appearance: the scroll comes up showing old-tape static, then he tunes in
     if(i===0&&nextVid(i+1))Sfx.play('static',.5);if(!w&&nextVid(i+1)){w=this.frame();void w.offsetWidth;w.classList.add('on')}
@@ -6322,8 +6329,8 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2700,
     const slow=setTimeout(()=>{if(mine()&&v.currentTime<.05)Fuzz.on()},350);
     const late=setTimeout(()=>{if(mine()&&v.currentTime<.05)bad()},4000);
     v.onplaying=()=>{clearTimeout(slow);clearTimeout(late);const w=document.getElementById('svid');if(w){w.classList.add('on');w.classList.remove('away')}Fuzz.off()};
-    const bad=()=>{clearTimeout(slow);clearTimeout(late);if(!mine()||this.iced)return;const at=v.currentTime||0,nearEnd=isFinite(v.duration)&&v.duration-at<1.2;try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null;Fuzz.off();this.vidOff();if(nearEnd)step(i+1);else if(Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)};
-    v.onended=()=>{clearTimeout(slow);clearTimeout(late);if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=bad;{let lt=-1,la=0;const eg=setInterval(()=>{if(!mine()){clearInterval(eg);return}const c=v.currentTime,n=Date.now();if(c!==lt||v.paused){lt=c;la=n;return}if(c>0&&isFinite(v.duration)&&v.duration-c<.25&&n-la>=600){clearInterval(eg);const f=v.onended;v.onended=null;this.lg('video at its end without saying so: '+list[i]);if(f)f()}else if(n-la>=(c<.05?4500:3000)){clearInterval(eg);this.lg('video stopped moving, voice instead: '+list[i]);bad()}},200)}v.play().catch(bad);return}
+    const bad=()=>{clearTimeout(slow);clearTimeout(late);if(!mine()||this.iced)return;const at=v.currentTime||0,nearEnd=isFinite(v.duration)&&v.duration-at<1.2;try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null;Fuzz.off();this.vidOff();if(nearEnd){this.heard(list[i]);step(i+1)}else if(Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)};
+    v.onended=()=>{clearTimeout(slow);clearTimeout(late);this.heard(list[i]);if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=bad;{let lt=-1,la=0;const eg=setInterval(()=>{if(!mine()){clearInterval(eg);return}const c=v.currentTime,n=Date.now();if(c!==lt||v.paused){lt=c;la=n;return}if(c>0&&isFinite(v.duration)&&v.duration-c<.25&&n-la>=600){clearInterval(eg);const f=v.onended;v.onended=null;this.lg('video at its end without saying so: '+list[i]);if(f)f()}else if(n-la>=(c<.05?4500:3000)){clearInterval(eg);this.lg('video stopped moving, voice instead: '+list[i]);bad()}},200)}v.play().catch(bad);return}
    aud(i)};
   step(0);return true},
  frame(){let w=document.getElementById('svid');if(!w){w=document.createElement('div');w.id='svid';w.innerHTML='<div class="svt"><img src="../art/title.webp" alt=""></div><div class="svarm"><div class="svcap"></div><div class="svf"><canvas class="svfz" width="225" height="176"></canvas></div><div class="svstamp"></div></div>';document.body.appendChild(w)}return w},
@@ -7285,6 +7292,7 @@ ${Spot.html()}`)}
      <p class="note">Everyone still scores on their own, and a team's score is the average of its players, so a team of 4 can beat a team of 5. Players pick a team on their phone after their mascot. You can move anyone in the lobby (tap their team) or later in More, then Players. Catch-up rounds, bets and party game prizes stay individual and count towards the team average.</p></div>
     <label><input type="checkbox" id="sGold" ${st.gold?'checked':''} style="width:auto;margin-right:8px">Golden bauble: one secret question is worth triple</label>
     <label><input type="checkbox" id="sSlow" ${st.slow?'checked':''} style="width:auto;margin-right:8px">Extra thinking time: every clock runs half as long again</label>
+    <label><input type="checkbox" id="sGw" ${st.gw!==false?'checked':''} style="width:auto;margin-right:8px">Santa's jokes about Natalie's ear and the painkillers</label>
 <h3>Sudden death</h3>    <p class="note">If two people tie for first, they face off with no typing: a blind stopwatch. Each presses the big button on their phone when they think ${TB_S} seconds have passed, with no clock to see. Closest wins. Phones time it themselves, so a slow connection makes no difference.</p>
 `)}
     ${sec('qs','Questions',this.reh?'Practice questions':'Hidden, so you are not spoiled',`<div class="row" style="justify-content:space-between;align-items:center"><p class="note">Tip: add your own family questions. "Family vote" questions use everyone's names as the answers automatically.</p><div class="row"><button class="btn ghost sm" data-a="new">Add question</button><button class="btn ghost sm" data-a="io">Save / load</button><button class="btn ghost sm" data-a="reset">Reset to sample</button></div></div>${!this.reh&&!this.showQ?`<div class="qhide"><p class="muted">The questions are hidden so you don't spoil the answers for yourself.</p><button class="btn ghost sm" data-a="showq">Show the questions (spoilers)</button></div>`:`<div class="qlist">${rows||'<p class="muted">No questions yet. Add one.</p>'}${!this.reh&&Round.has()?`<div class="rhead">${esc(Round.title())} <span class="tag g">Sealed</span></div><div class="qrow sealq"><span class="n" aria-hidden="true"></span><span class="t">${Round.main().length} sealed questions${Round.from()?` from ${Round.from()} people`:''}, added just before the final</span><span class="tag">Sealed</span></div>`:''}</div>`}${this.reh||this.showQ?`<div class="cues"><h3>Name that tune cue sheet</h3>    <p class="note">For your eyes only: queue these up on your phone or speaker. The TV just says "Host: play clip 1" and so on. This list is also on your remote, never on the TV.</p>
@@ -7301,7 +7309,7 @@ ${Spot.html()}`)}
   $('#sTeams').onchange=e=>{st.teams=e.target.checked;this.saveSet();this.renderSetup()};
   $('#sSound').onchange=e=>{st.sound=Snd.on=e.target.checked;this.saveSet()};
   $('#sMusic').onchange=e=>{st.music=e.target.checked;this.saveSet()};
-  $('#sGold').onchange=e=>{st.gold=e.target.checked;this.saveSet()};$('#sSlow').onchange=e=>{st.slow=e.target.checked;this.saveSet()};
+  $('#sGold').onchange=e=>{st.gold=e.target.checked;this.saveSet()};$('#sSlow').onchange=e=>{st.slow=e.target.checked;this.saveSet()};$('#sGw').onchange=e=>{st.gw=e.target.checked;this.saveSet()};
   {const c=Spot.cfg,sv=()=>Spot.save();const ci=$('#spCid');if(ci)ci.oninput=()=>{c.cid=ci.value.trim();sv()};const dv=$('#spDev');if(dv)dv.onchange=()=>{c.dev=dv.value;c.devName=(dv.selectedOptions[0]||{}).textContent||'';Spot.bg=null;Spot.cur='';sv()};
    const pl=$('#spPl');if(pl)pl.oninput=()=>{c.pl=pl.value.trim();Spot.bg=null;Spot.cur='';sv()};const on=$('#spOn');if(on)on.onchange=()=>{c.on=on.checked;sv()};
    if(Spot.linked&&!Spot.devs){Spot.devs=[];Spot.refreshDevs().then(()=>{if(!this.S)this.renderSetup()})}}
@@ -9302,7 +9310,7 @@ Object.assign(Player,{
 //  crk-intro, j-<h> a cracker joke with its punchline (h = qid(joke)), hat-<name>
 //  hilo-intro, hilo-go, hilo-end
 //  fin-open, fin3-<name>, fin-two, fin2-<name>, fin1-<name>, fin-thanks, hi-<name> lobby greeting
-Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','list-graham2','~5','list-jamie0','list-jamie','list-jamie2','~5','list-keith0','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie4','list-natalie2','list-natalie5','~5','list-carol','list-carol2','list-carol3','list-carol4','list-carol5','list-carol6','~5','list-kerry','list-kerry2','list-kerry3','~5','list-kirstie','list-kirstie2','list-kirstie3','~5','list-tsering','list-tsering2','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
+Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','list-graham2','~5','list-jamie0','list-jamie','list-jamie2','~5','list-keith0','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie4','list-natalie6','list-natalie2','list-natalie5','~5','list-carol','list-carol2','list-carol3','list-carol4','list-carol5','list-carol7','list-carol6','~5','list-kerry','list-kerry2','list-kerry3','~5','list-kirstie','list-kirstie2','list-kirstie3','~5','list-tsering','list-tsering2','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
  // one of a numbered pool, never the same one twice running
  pool(base,n){const have=[];for(let i=1;i<=n;i++)if(this.has(base+'-'+i))have.push(base+'-'+i);if(!have.length)return null;
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
@@ -9460,7 +9468,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
     let ag=0;const ask=()=>{if(still()&&!this.tell((/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b')),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
-    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
+    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:[...(S.pk&&!H.reh&&qi===S.pk.at&&this.has('fm-1')?['fm-1','~0.6']:[]),'rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(S.rcd===qi){if(!this.held)this.roundUp(H);return}
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
@@ -9525,16 +9533,17 @@ Santa.tapped=function(H,id,chg){const S=H.S,qi=S.qi,q=H.curQ(),k=this.nm(S.playe
   if(W.c&&Date.now()-W.c.at<6000&&!this.ease)id=free(['chg-'+W.c.k])[0];
   if(!id&&!W.on){W.c=null;return}
   if(W.rm==null)W.rm=n>=4&&Math.random()<.25;
-  if(!id&&(this.ease||W.rm))id=pk(free([1,2,3,4,5,6,7,8].map(i=>'ww-'+i)));
-  if(!id&&!this.ease){const N=S.sureN||(S.sureN={}),c=Object.keys(W.t).map(k=>({k,l:free([1,2,3,4].map(i=>'sure-'+k+'-'+i)),n:N[k]||0})).filter(x=>x.l.length),lo=Math.min(...c.map(x=>x.n)),x=pk(c.filter(x=>x.n===lo)),mn=Math.min(...H.active().map(([,p])=>N[this.nm(p)]||0));
+  if(!id&&(this.ease||W.rm))id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));
+  if(!id&&!this.ease){const N=S.sureN||(S.sureN={}),c=Object.keys(W.t).map(k=>({k,l:free([1,2,3,4,5].map(i=>'sure-'+k+'-'+i)),n:N[k]||0})).filter(x=>x.l.length),lo=Math.min(...c.map(x=>x.n)),x=pk(c.filter(x=>x.n===lo)),mn=Math.min(...H.active().map(([,p])=>N[this.nm(p)]||0));
    // the quickest finger should not get every line: give somebody he has spoken to less a few seconds to tap
-   if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2)id=pk(free([1,2,3,4,5,6,7,8].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=pk(x.l)}}
+   if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=x.l.find(i=>i==='sure-lewis-4'||i==='sure-natalie-5')||pk(x.l)}}
   end();if(!id)return;U[id]=1;const l=this.last;this.tell([id]);this.last=l};
  clearInterval(this.wqT);this.wqT=setInterval(step,250);if(H.active().length<3)step()};
 // between rounds he holds the floor for a moment before the next one: each speech once a quiz, about a person only if they are here,
 // people and general chat taking turns, and the warm one kept for near the end
 Santa.floor=function(H){const S=H.S;if(this.fast())return null;const U=S.flU||(S.flU={}),here=H.active().map(([,p])=>this.nm(p)),ok=x=>this.has(x)&&!U[x];
  const rs=new Set();for(let k=S.qi+1;k<H.quiz.length;k++)if(H.isQ(H.quiz[k]))rs.add(H.quiz[k].r);
+ const nU=Object.keys(U).length,sp=rs.size<=2?null:!nU&&here.includes('natalie')&&ok('gw-fl')?'gw-fl':nU>=2&&here.includes('lewis')&&ok('fl-cake')?'fl-cake':null;if(sp){S.flP=1;U[sp]=1;return sp}
  const P=['carol','kirstie','kerry','natalie','tsering'].filter(n=>here.includes(n)).map(n=>'fl-'+n).filter(ok),G=['fl-1','fl-2','fl-8','fl-9','fl-10','fl-11'].filter(ok);
  let l=rs.size<=2&&ok('fl-12')?['fl-12']:S.flP?(G.length?G:P):(P.length?P:G);if(!l.length)return null;const id=l[Math.random()*l.length|0];S.flP=P.includes(id)?1:0;U[id]=1;return id};
 // lobby: a hello by name as each person joins (one at a time, never over himself)
@@ -9606,11 +9615,12 @@ const SR={
    if(k==='keith'&&!L.rkB&&!c.num&&frac<=.5&&pl.some(y=>y.k==='graham'&&y.ok))add(x,['rk-both'],9,'both');
     if(c.num&&r===1)add(x,['near-'+k,'near2-'+k],8,'praise');
     if(x.ms!=null&&x.ms<3000&&r<n)add(x,['lt-'+k],6,'praise');
+    if(k==='natalie'&&!c.num&&frac<=.6&&!L.used['gw-ok'])add(x,['gw-ok'],9,'praise');
     if(!c.num&&frac<=.6)add(x,this.nums('pr-'+k,8),frac<=1/3?6:4,'praise');
     if(x.fast&&r>=3&&r<n)add(x,['fast-'+k,'fast-'+k+'-2','fast2-'+k],4,'praise');
    }else if(!c.num&&n>=4&&frac>=2/3&&this.canTease(L,k,qi,x.rank,n,c.ease)){
     const free=this.FREE.includes(k),one=r===n-1;
-    add(x,free?this.nums('tz-'+k,8):this.nums('tl-'+k,3),one?9:8,'tease');
+    add(x,k==='lewis'&&has('tz-lewis-7')&&!L.used['tz-lewis-7']?['tz-lewis-7']:k==='natalie'&&has('gw-no')&&!L.used['gw-no']?['gw-no']:free?this.nums('tz-'+k,8):this.nums('tl-'+k,3),one?9:8,'tease');
     if(one&&free)add(x,['miss-'+k,'miss-'+k+'-2'],9,'tease');
     if(free&&x.was>=3)add(x,['se-'+k],7,'tease');
    }else if(r===n-1&&!c.num&&n>=4&&this.TEASE[x.k]===undefined){/* the only one wrong and never teased: the room line covers it */}
@@ -10045,7 +10055,7 @@ const TEAMS={
 // ----- TV hooks -----
 if(typeof Santa!=='undefined'){
  // the list ends with the teams (only once those clips exist; until then it ends as before)
- {const LA=Santa.LIST;Object.defineProperty(Santa,'LIST',{configurable:true,get(){const cn=[3,4,5,6].every(n=>TEAMS.has('list-carol'+n)),L0=LA.filter(x=>cn?x!=='list-carol'&&x!=='list-carol2':!/^list-carol[3456]$/.test(x));if(!TEAMS.has('tm-open-1'))return L0;const i=L0.indexOf('list-end');return i<0?L0:[...L0.slice(0,i),...TEAMS.OPEN,'~2']},set(v){}})}
+ {const LA=Santa.LIST;Object.defineProperty(Santa,'LIST',{configurable:true,get(){const cn=[3,4,5,6].every(n=>TEAMS.has('list-carol'+n)),L0=LA.filter(x=>(x!=='list-natalie6'&&x!=='list-carol7'||Santa.has(x))&&(cn?x!=='list-carol'&&x!=='list-carol2':!/^list-carol[34567]$/.test(x)));if(!TEAMS.has('tm-open-1'))return L0;const i=L0.indexOf('list-end');return i<0?L0:[...L0.slice(0,i),...TEAMS.OPEN,'~2']},set(v){}})}
  // who is speaking: his voice clips call onClip, his videos set the caption
  // (santahost sets and clears its own onClip per question, so ours sits behind a property and calls theirs first)
  {let inner=Santa.onClip||null;const wrap=function(id){if(inner)try{inner.call(this,id)}catch(e){}try{TEAMS.clip(id)}catch(e){}};
@@ -10085,7 +10095,7 @@ if(typeof Santa!=='undefined'){
    if(L.i===0&&T[1]&&L.score>T[1].score)l.push(L.prev===0?'pay-top-2':'pay-top-1');
    else if(L.i===1&&L.score<T[0].score)l.push('pay-two');else if(L.i>=2&&T[0].score-L.score>=1500)l.push('pay-mid-1','pay-mid-2');
    if(t&&t.score>L.score)l.push('pay-ts');
-   let o=l.filter(can);if(!o.length||Math.random()<.4){const g=['pay-1','pay-2','pay-3',...(left<=9?['pay-4']:[])].filter(can);if(g.length)o=g}
+   let o=l.filter(can);if(!o.length||Math.random()<.4){const g=['pay-1','pay-2','pay-3',...(left<=9?['pay-4']:[])].filter(can),z=['pay-5','pay-6','pay-7'].filter(can);if(z.length&&(!g.length||Math.random()<.65))o=z;else if(g.length)o=g}
    if(o.length){pay=use(pk(o));R.pay++;R.payB=R.b}}
   return[rep,pay]}
  // the final: the team result runs first (fstep 0), then the top three exactly as before
@@ -12216,6 +12226,8 @@ PT.PTS={"arch": [[366.5333333333333, 817.8000000000001], [366.1333333333334, 772
 const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
  // ----- where it belongs: between the last round before the family round and the family round itself -----
  due(H){const S=H.S;if(!S||S.ptd||H.reh||!S.pk||S.pk.x||!(S.pk.n>0)||S.qi<0||S.qi>=S.pk.at||S.phase==='panto'||S.phase==='final')return false;let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;return k>=S.pk.at&&k<H.quiz.length},
+ // for trying it out: ?host&dev&at=panto with the rehearsal quiz goes from the waiting room straight to this step, then on into the rehearsal
+ jump(H){return !!H.reh&&typeof P!=='undefined'&&P.has('dev')&&P.get('at')==='panto'},
  here(){const S=Host.S;return !!S&&S.phase==='panto'&&!!S.pto&&typeof mode!=='undefined'&&mode==='host'},
  enter(H){const S=H.S;S.pto={st:0,T:0,rl:-1};S.phase='panto';S.undo=null;Santa.stop();Santa.last=Santa.lastD=Santa.againCb=null;this.u=0;this.arm=0;H.saveS();H.render();H.pub()},
  // ----- fetching: the film waits in memory from the second half of the evening -----
@@ -12234,10 +12246,10 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
     return v}catch(e){er=e;v.oncanplay=v.onerror=null;v.removeAttribute('src');try{v.load()}catch(x){}if(u.startsWith('blob:'))URL.revokeObjectURL(u);try{Santa.lg('panto player, try '+(n+1)+': '+e.message)}catch(x){}}}
   throw er},
  // a player that will not move is replaced by a fresh one at the same point
- fresh(){const o=this.v,p=this.stopping;if(o.readyState&&o.currentTime&&!o.seeking)this.T=o.currentTime;this.stopping=true;try{o.pause()}catch(e){}this.stopping=p;this.lost().then(()=>{if(o!==this.v)try{o.removeAttribute('src');o.load()}catch(e){}})},
+ fresh(){const o=this.v,p=this.stopping;if(o.readyState&&o.currentTime&&!o.seeking)this.T=Math.max(o.currentTime,this.fl||0);this.stopping=true;try{o.pause()}catch(e){}this.stopping=p;this.lost().then(()=>{if(o!==this.v)try{o.removeAttribute('src');o.load()}catch(e){}})},
  // the player broke off part-way: a fresh one goes on from the same point, or, if there is none to be had, on with the quiz
  async lost(){if(this.mend)return;this.mend=true;if(!this.on)this.ok=false;try{Santa.lg('panto player lost at '+this.T.toFixed(1))}catch(e){}
-  try{if((this.lostN=(this.lostN||0)+1)>8)throw new Error('lost too often');const v=await this.player();this.v=v;this.ok=true;if(this.on){this.seek(this.T);if(!this.held()&&!this.wait)this.play()}else if(Host.S){Host.render();Host.pub()}}
+  try{if((this.lostN=(this.lostN||0)+1)>8)throw new Error('lost too often');const v=await this.player();this.v=v;this.ok=true;if(this.on){this.seek(this.T);if(v.seeking)await new Promise(k=>{const t=setTimeout(k,1500);v.addEventListener('seeked',()=>{clearTimeout(t);k()},{once:true})});if(this.on&&!this.held()&&!this.wait)this.play()}else if(Host.S){Host.render();Host.pub()}}
   catch(e){this.ok=false;this.err=e;if(this.on){toast('The panto stopped: on with the quiz');this.done()}}this.mend=false},
  // Safari plays sound only from an element the host has started once with a click: any click on this page does it
  // (never the press that starts the panto itself: that press plays it for real, and a silent start still going on underneath can jam the player)
@@ -12255,23 +12267,24 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
   if(!this.ok||!PT.ok){this.want=1;if(!this.ok)this.load();else this.bless();if(!PT.ok)this.ready().then(()=>{if(this.want&&this.ok&&this.here()&&!H.S.brk){this.want=0;this.go()}},()=>{this.want=0;toast('The panto could not open. Press the red button to try again, or skip it.');H.render()});H.render();H.pub();return}
   this.want=0;const P=S.pto,T=Math.max(0,+P.T||0);P.st=1;this.on=true;this.need=false;this.stopping=false;this.T=T;this.arm=0;this.skT=0;this.lc=-1;this.lcn=this.stN=0;this.wait=0;this.hu=0;this.i=-1;Bed.set('');
   if(typeof Spot!=='undefined'&&Spot.on&&!H.mpaused){this.spot=1;H.act('mpause',{dataset:{}})}
-  this.cast();clearInterval(this.tick);this.tick=setInterval(()=>this.watch(),200);this.v.volume=1;this.seek(T);this.step();if(!this.wait)this.play();
+  this.cast();clearInterval(this.tick);this.tick=setInterval(()=>this.watch(),200);this.v.volume=1;this.fl=0;S.pto.T=T;this.step();if(!this.wait)this.play();if(!this.wait)this.seek(T);
   try{Santa.lg('panto starts at '+T.toFixed(1))}catch(e){}H.saveS();H.render();H.pub()},
  play(){const v=this.v;if(!v||v.error||this.wait)return;if(this.bl){this.bl.then(()=>{if(this.on&&!this.held()&&!this.wait)this.play()});return}v.muted=!Snd.on;const was=this.need;this.need=false;this.lcn=0;
   // the browser wants a press of its own: say so on the screen, on the red button and on the phone
   const no=e=>{if(v===this.v&&!v.error&&this.on&&!this.held()&&!this.wait&&!(e&&e.name==='AbortError')){this.need=true;try{Santa.lg('panto: the browser wants a press ('+(e&&e.name)+')')}catch(x){}Host.render();Host.pub()}};
   try{Promise.resolve(v.play()).then(()=>{v.blessed=1;if(was){Host.render();Host.pub()}}).catch(no)}catch(e){no(e)}},
- seek(t){this.T=t;this.lcn=0;const S=Host.S;if(S&&S.pto)S.pto.T=t;try{if(!this.v.error&&Math.abs(this.v.currentTime-t)>.01)this.v.currentTime=t}catch(e){}},
+ // Safari's player jams when a paused film is moved and started in the same moment, so wherever it both moves and starts it is started first
+ seek(t){this.T=t;this.lcn=0;this.fl=0;const S=Host.S;if(S&&S.pto)S.pto.T=t;try{if(!this.v.error&&Math.abs(this.v.currentTime-t)>.01)this.v.currentTime=t}catch(e){}},
  ix(t){const B=PT.BE;let i=0;while(i<B.length-1&&t>=B[i+1].t0-.02)i++;return i},
  now(){return PT.BE[this.ix(this.T)]},
  // the waiting points: the film stops at the end of the beat and stays there
  step(){if(!this.on||this.mend)return;const S=Host.S,i=this.ix(this.T),b=PT.BE[i],P=S.pto;
-  if(!this.wait){let w=-1;for(let k=Math.max(0,(+P.rl||0)+0);k<=i;k++)if(PT.BE[k].k==='W'&&k>P.rl&&(k<i||this.T>=PT.BE[k].t0+PT.BE[k].d-.09)){w=k;break}
-   if(w>=0){const q=PT.BE[w],t=q.t0+q.d-.06;this.wait=1;this.hu=0;try{this.v.pause()}catch(e){}if(Math.abs(this.T-t)>.05)this.seek(t);else{this.T=t;P.T=t}this.i=w;Host.saveS();Host.render();Host.pub();return}}
+  if(!this.wait){let w=-1;for(let k=Math.max(0,(+P.rl||0)+0);k<=i;k++)if(PT.BE[k].k==='W'&&k>P.rl&&(k<i||this.T>=PT.BE[k].t0+PT.BE[k].d-.2)){w=k;break}
+   if(w>=0){const q=PT.BE[w],t=q.t0+q.d-.2;this.wait=1;this.hu=0;try{this.v.pause()}catch(e){}if(this.v.currentTime<t-.1||this.v.currentTime>q.t0+q.d)this.seek(t);else{this.T=t;P.T=t}this.i=w;Host.saveS();Host.render();Host.pub();return}}
   if(i!==this.i){this.i=i;Host.render();Host.pub()}},
  // on from a waiting point
- let(){const P=Host.S.pto,i=this.ix(this.T);P.rl=i;this.wait=0;this.hu=0;const n=PT.BE[i+1];if(!n)return this.done();this.seek(n.t0);this.i=i+1;this.play();Host.render();Host.pub()},
- to(i){const B=PT.BE,P=Host.S.pto;if(i>=B.length)return this.done();i=Math.max(0,i);let r=-1;for(let k=0;k<i;k++)if(B[k].k==='W')r=k;P.rl=r;this.wait=0;this.hu=0;this.seek(B[i].t0+.01);this.i=i;if(!this.held())this.play();Host.saveS();Host.render();Host.pub()},
+ let(){const P=Host.S.pto,i=this.ix(this.T);P.rl=i;this.wait=0;this.hu=0;const n=PT.BE[i+1];if(!n)return this.done();/* the film is not moved: it plays its last fifth of a second while the next picture is already up */this.T=this.fl=n.t0;P.T=this.T;this.i=i+1;this.play();Host.render();Host.pub()},
+ to(i){const B=PT.BE,P=Host.S.pto;if(i>=B.length)return this.done();i=Math.max(0,i);let r=-1;for(let k=0;k<i;k++)if(B[k].k==='W')r=k;P.rl=r;this.wait=0;this.hu=0;if(!this.held())this.play();this.seek(B[i].t0+.01);this.i=i;Host.saveS();Host.render();Host.pub()},
  // Next: lets go of a waiting point at once, moves on from a shout at once, and asks for a second press before it cuts Santa off
  next(){const H=Host,now=Date.now();if(this.need){if(this.v&&this.v.error)return this.lost();return this.play()}if(this.wait)return this.let();const i=this.ix(this.T),b=PT.BE[i];
   if(b.k==='C'||now-(this.skT||0)<5000){this.skT=b.k==='C'?0:now;return this.to(i+1)}this.skT=now;H.gHeld=now;toast(b.k==='F'?'Watch the stage. Press again to skip ahead.':'Santa is talking. Press again to skip him.')},
@@ -12290,7 +12303,7 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
   if(!this.here()){this.stop();if(b.contains('pton'))this.unhang();if(this.due(H)&&!PT.ok&&!this.pre&&this.ok){this.pre=1;this.ready().catch(()=>{}).then(()=>{this.pre=0})}return}
   if(!PT.ok&&!this.pre){this.pre=1;this.ready().catch(()=>{}).then(()=>{this.pre=0})}
   if(!this.ok&&!this.busy&&!this.err)this.load();
-  if(this.on){const h=!!S.brk,v=this.v;if(h&&!v.paused){if(!this.mend&&!v.error&&v.readyState)this.T=v.currentTime;v.pause();S.pto.T=this.T}else if(!h&&v.paused&&!this.need&&!this.wait&&!v.ended)this.play()}
+  if(this.on){const h=!!S.brk,v=this.v;if(h&&!v.paused){if(!this.mend&&!v.error&&v.readyState)this.T=Math.max(v.currentTime,this.fl||0);v.pause();S.pto.T=this.T}else if(!h&&v.paused&&!this.need&&!this.wait&&!v.ended)this.play()}
   else if(S.pto.st&&!S.brk&&!this.want)setTimeout(()=>{if(this.here()&&H.S.pto.st&&!H.S.brk&&!this.on&&!this.want)this.go()},0);
   const show=PT.ok&&PT.BE.length&&SHOW.ok&&(this.on||!S.brk);
   if(show&&!b.contains('pton')){b.add('pton');this.cast();SHOW.mount('pt',(g,w,dt)=>this.frame(g,dt))}else if(!show&&b.contains('pton'))this.unhang();
@@ -12299,7 +12312,7 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
  unhang(){const b=document.body.classList,c=SHOW.cv;b.remove('pton','ptplay');if(c&&c.width&&!FX.rm)try{const k=document.createElement('canvas');k.className='ptgo';k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);document.body.appendChild(k);k.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'});setTimeout(()=>k.remove(),560)}catch(e){}SHOW.unmount('pt')},
  frame(g,dt){if(!this.here()||!PT.ok)return;if(!this.on){this.u+=dt;const P=Host.S.pto,T=+P.T||0;PT.idle(g,this.u,P.st&&T>1?'We carry on where we stopped':'');return}
   const v=this.v,c=v.currentTime,hold=this.held()||this.need;
-  if(this.wait){if(!hold)this.hu+=dt}else if(this.mend||v.error||!v.readyState||v.seeking){}else if(hold||v.paused)this.T=c;else{this.T+=dt;if(Math.abs(this.T-c)>.15)this.T=c;else this.T+=(c-this.T)*.08}
+  if(this.wait){if(!hold)this.hu+=dt}else if(this.mend||v.error||!v.readyState||v.seeking){}else if(hold||v.paused)this.T=c;else{this.T+=dt;if(Math.abs(this.T-c)>.15)this.T=c;else this.T+=(c-this.T)*.08}if(this.fl){if(c<this.fl)this.T=this.fl;else this.fl=0}
   // Pause freezes everything: once the picture has settled it is not drawn again (unless the window changes size), nor may its sharpness step down
   if(hold){SHOW.slow=0;const k=[SHOW.cv.width,SHOW.cv.height,this.need,this.T].join();if(this.still!==k){this.still=k;this.stillN=0}if(++this.stillN>12)return}else{this.still='';this.step();if(!this.on)return}
   const i=this.wait?this.i:this.ix(this.T),b=PT.BE[i],u=this.wait?b.d+this.hu:Math.max(0,this.T-b.t0);PT.draw(g,i,u,this.T+this.hu);
@@ -12310,6 +12323,8 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
   S.pto.T=this.T;if(!S.brk&&Date.now()-(+S.ts||0)>1000)SV.beat();
   // 1.4 s without moving: play again. 3 s: a fresh player from the same point. After two of those: ask for a press, and Skip is always there
   if(!S.brk&&!this.need&&!this.mend&&!this.wait){if(v.currentTime===this.lc){this.lcn++;
+    // stuck on its very last moment: that is the end
+    if(this.lcn>=5&&v.duration&&v.currentTime>v.duration-1)return this.done();
     if(this.lcn===7){const n=this.lcn;this.play();this.lcn=n}else if(this.lcn===15){this.stN=(this.stN||0)+1;try{Santa.lg('panto stuck at '+this.T.toFixed(1)+', time '+this.stN+', ready '+v.readyState+', paused '+v.paused+', seeking '+v.seeking)}catch(e){}this.mv=0;if(this.stN<3)this.fresh();else{this.need=true;this.stN=0;v.pause();H.render();H.pub()}}}
    else{/* a second of steady playing clears the count */this.mv=v.currentTime>this.lc&&v.currentTime-this.lc<1?(this.mv||0)+1:0;if(this.mv>=5)this.stN=0;this.lc=v.currentTime;this.lcn=0}}},
  // ----- words for the quiz's own bar, its status line and the phones -----
@@ -12328,7 +12343,7 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
 };
 // how it hangs on the quiz. Every hook hands straight on unless the quiz is at this step
 {const H=Host,here=()=>PANTO.here(),g0=H.go;
- H.go=function(){const S=this.S;if(S.phase==='lobby'){S.ptd=0;S.pto=null}else if(PANTO.due(this)){this.logX();return PANTO.enter(this)}return g0.apply(this,arguments)};
+ H.go=function(){const S=this.S;if(S.phase==='lobby'){S.ptd=0;S.pto=null;if(PANTO.jump(this)){S.opn=1;return PANTO.enter(this)}}else if(PANTO.due(this)){this.logX();return PANTO.enter(this)}return g0.apply(this,arguments)};
  const ok0=H.brkOk;H.brkOk=function(){return here()||ok0.apply(this,arguments)};
  // in the panto: the same Pause, but nothing of Santa's to hold or give back
  const b0=H.brkSet;H.brkSet=function(on){const S=this.S;if(!here()||!S.pto.st)return b0.apply(this,arguments);if(!!on===!!S.brk)return;S.brk=on?1:0;if(on)S.brkAt=Date.now();else S.sv=0;S.brkM=0;PANTO.sync(this);this.saveS();this.render();this.pub();SV.sync();try{Santa.lg('panto '+(on?'paused':'carries on')+' at '+(+S.pto.T).toFixed(2))}catch(e){}};
@@ -12346,7 +12361,7 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
  document.addEventListener('click',e=>{if(PANTO.on&&PANTO.need&&!(e.target.closest&&e.target.closest('.bar')))PANTO.next()},true);
  for(const ev of['pointerdown','keydown'])document.addEventListener(ev,e=>{try{if(typeof mode!=='undefined'&&mode==='host')PANTO.bless(e)}catch(e){}},true);
  // fetched once the quiz is under way and Santa's own voice is in memory, so it never competes with the quiz for the wifi
- let w=0;const t=setInterval(()=>{try{if(typeof mode==='undefined'||mode!=='host'||!H.S||!H.S.pk||(H.S.qi<1&&!here()))return;if((Clips.aq.length||Clips.an||Clips.vq.length||Clips.vbusy||(typeof SING!=='undefined'&&(SING.busy||SING.on)))&&++w<200&&!here())return;clearInterval(t);PANTO.load()}catch(e){}},2000)}
+ let w=0;const t=setInterval(()=>{try{if(typeof mode==='undefined'||mode!=='host'||!H.S||(!H.S.pk||H.S.qi<1)&&!here()&&!PANTO.jump(H))return;if((Clips.aq.length||Clips.an||Clips.vq.length||Clips.vbusy||(typeof SING!=='undefined'&&(SING.busy||SING.on)))&&++w<200&&!here()&&!PANTO.jump(H))return;clearInterval(t);PANTO.load()}catch(e){}},2000)}
 // <<< panto
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={PANTO,PT,RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
