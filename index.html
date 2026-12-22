@@ -11190,8 +11190,9 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
  // ----- sound: the quiz's own recordings, each once, from the same clock -----
  sound(u){const B=this.B,s=B.snd,T=this.T,at=(k,t,f)=>{if(!s[k]&&u>=t){s[k]=1;if(u<t+.6)try{f()}catch(e){}}},own=id=>Clips.has('sfx-'+id);if(!B.moved)return;
   // the race, sleigh passes and settled-scores recordings are used once they are in the audio list; until then the quiz's existing ones
-  at('go',T.go,()=>{if(own('nw-race'))SHOW.snd('nw-race',.5);else{SHOW.snd('bells',.55);SHOW.snd('rvs-sweep',.4)}SHOW.snd('rvf-tally',.2)});
-  if(B.isNew&&B.lt!==Infinity)at('lead',B.lt,()=>{if(own('nw-pass'))SHOW.snd('nw-pass',.45);SHOW.snd('rvs-gold',.5);SHOW.snd('rvf-drop',.4)});else if(!B.isNew)at('set',T.end+.1,()=>own('nw-settle')?SHOW.snd('nw-settle',.45):SHOW.snd('rvf-lock',.35))}
+  if(own('nw-race'))at('race',T.go-.4,()=>SHOW.snd('nw-race',1));
+  at('go',T.go,()=>{if(!own('nw-race')){SHOW.snd('bells',.55);SHOW.snd('rvs-sweep',.4)}SHOW.snd('rvf-tally',.2)});
+  if(B.isNew&&B.lt!==Infinity){if(own('nw-pass'))at('pass',B.lt-.25,()=>SHOW.snd('nw-pass',1));at('lead',B.lt,()=>{SHOW.snd('rvs-gold',.5);SHOW.snd('rvf-drop',.4)})}else if(!B.isNew)at('set',T.end+.1,()=>own('nw-settle')?SHOW.snd('nw-settle',1):SHOW.snd('rvf-lock',.35))}
 };
 {const H=Host,ax0=H.afterX.bind(H);H.afterX=function(){const r=ax0.apply(this,arguments);try{BRD.sync(this)}catch(e){console.error('board',e)}return r};
  const p0=Scenes.play.bind(Scenes);Scenes.play=function(root,...a){if(BRD.live||BRD.on(H)){if(root)this.fit(root);return}return p0(root,...a)};
