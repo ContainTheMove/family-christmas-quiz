@@ -3355,6 +3355,42 @@ body.tv .lobby2 .l2join{gap:calc(1.6*var(--u))}
 @keyframes tapin{0%{transform:none}28%{transform:scale(.96);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}100%{transform:none}}
 @keyframes tapok{from{opacity:0;transform:scale(1.9)}}
 @keyframes tapdim{from{opacity:1}}
+/* ---------- Round title card, 22 Dec: the North Pole at night, a garland, gold lettering, one lamp for each question ---------- */
+body.tv #app .stage.ph-round:has(.rcn)::before{display:none}
+body.tv #app .stage.ph-round:has(.rcn){animation:none}
+.rcn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:min(3.4vh,1.9vw);color:#fff6e2;padding-top:8vh;box-sizing:border-box}
+.rcn::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 50%,#050b1fd9 0,#050b1f9e 45%,#050b1f33 75%,transparent)}
+.rcn .rc2k{color:#ffe9b8;font-size:min(3.8vw,6.8vh)}.rcn .rc2k span{color:#ffe9b8}
+.rcn h1{margin:0;font-family:var(--disp);font-weight:900;font-size:min(9vw,16.5vh);line-height:1.02;letter-spacing:-.02em;max-width:13ch;text-wrap:balance}
+.rcn h1 .w{animation:none;display:inline-block;padding:0 .06em .1em;margin:0 -.06em -.1em;color:transparent;background:linear-gradient(105deg,transparent 42%,#fffdf0 50%,transparent 58%) 160% 0/300% 100% no-repeat,linear-gradient(180deg,#fff3c9 12%,#f3c45c 42%,#b9771f 56%,#ffe29a 64%,#d8932f 96%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .035em 0 #3a1f06) drop-shadow(0 .09em .12em #000a)}
+body.tv .rcn .modst p{color:#fff6e2}
+body.tv .rc2.rcn .rc2n{margin:0;font-style:normal;color:#ffe9b8;font-weight:700;font-size:min(2.7vw,4.8vh)}
+.rcg{position:fixed;left:0;right:0;top:0;height:20vh;pointer-events:none}
+.rcg svg{position:absolute;inset:0;width:100%;height:100%}
+.rcg i{position:absolute;width:1.5vh;height:2.2vh;margin:-.2vh 0 0 -.75vh;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;background:radial-gradient(circle at 38% 32%,#fff 0 14%,var(--c) 52%);box-shadow:0 0 1.6vh .5vh color-mix(in srgb,var(--c) 60%,transparent),0 0 5vh 1.4vh color-mix(in srgb,var(--c) 26%,transparent)}
+.rcl{display:flex;justify-content:center;gap:min(1.7vw,3vh)}
+.rcl i{width:2.1vh;height:2.1vh;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fffdf2 0 16%,#ffd76a 50%,#e09a22);box-shadow:0 0 1.4vh .4vh #ffc95099,0 0 4.4vh 1vh #ffb83340}
+@media (prefers-reduced-motion:no-preference){
+.rcn.go .rcg{animation:rcdrop .5s var(--e,0ms) cubic-bezier(.2,.9,.25,1) both}
+.rcn.go .rc2k{animation:rcrise .55s calc(.3s + var(--e,0ms)) cubic-bezier(.2,.9,.25,1) both}
+.rcn.go h1 .w{animation:rcrise .55s calc(.45s + var(--w)*.09s + var(--e,0ms)) cubic-bezier(.2,.9,.25,1) both,rcsweep .8s calc(1.3s + var(--w)*.06s + var(--e,0ms)) cubic-bezier(.4,0,.5,1) both}
+.rcn.go .modst{animation:rcrise .5s calc(1.1s + var(--e,0ms)) cubic-bezier(.2,.9,.25,1) both}
+body.tv .rcn.go .rc2n{animation:rcfade .4s calc(1.2s + var(--e,0ms)) both}
+.rcn.go .rcl i{animation:rclamp .4s calc(1.35s + var(--k)*.1s + var(--e,0ms)) cubic-bezier(.2,1.6,.4,1) both}
+.rcn .rcg i{animation:rctwk 3.6s calc(var(--k)*-1.37s + var(--e,0ms)) ease-in-out infinite}
+}
+.rm .rcn,.rm .rcn *{animation:none!important}
+@keyframes rcdrop{from{transform:translateY(-22vh)}}
+@keyframes rcrise{from{transform:translateY(.6em);opacity:0}}
+@keyframes rcfade{from{opacity:0}}
+@keyframes rcsweep{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
+@keyframes rclamp{from{transform:scale(0);opacity:0}}
+@keyframes rctwk{0%,100%{opacity:1}50%{opacity:.62}}
+/* ---------- the shared move between screens ---------- */
+.jg{position:fixed!important;z-index:5;margin:0!important;pointer-events:none;box-sizing:border-box;visibility:visible!important}
+.jg,.jg *{pointer-events:none!important;animation:none!important;transition:none!important}
+.jg.keep::before{display:none!important}
+.jg.lob{z-index:31}
 </style>
 <style id="cctv-css">#svid.cctv .svarm{filter:none;transform:none}#svid.cctv .svf{position:fixed;left:0;right:0;top:0;bottom:0;border-radius:0;box-shadow:none;z-index:5;background:#000;opacity:1;transform:none}#svid.cctv .svf::after{display:none}#svid.cctv .svf video{object-fit:contain;filter:none;background:#000}#svid.cctv .svcap,#svid.cctv .svstamp{opacity:0}</style><style id="show-css">
 @font-face{font-family:ShowTitle;src:url(art/fin/title.woff2) format('woff2');font-weight:900}
@@ -6721,13 +6757,13 @@ const Spot={
   if(this.mode==='hush'&&(m==='bg'||m==='duck')){this.upT=setTimeout(()=>this.want2(m),2500);return}this.want2(m)},
  want2(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
  async go(m){if(m!==this.mode)return;
-  if(m==='quiet'){await this.pause();this.cur='paused';return}
+  if(m==='quiet'){this.pt=this.cur==='tune'?this.lt:null;await this.pause();this.cur='paused';return}
   // hush = Santa is speaking: music stays on but well under his voice (a device that cannot change volume is paused instead)
   // (Lewis, 20 Dec, second note) no cutting in and out: the music is never paused or dipped for Santa or for a question.
   // It plays at one steady low level; if this device will not take a volume from here it simply keeps playing.
   if(m==='duck'||m==='hush'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(this.cur==='tune'||this.lv!==22){if(await this.vol(22))this.lv=22}return}
-  if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
-   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.lv=85;this.cur='tune';return}}
+  if(m.startsWith('tune:')){if(this.cur==='paused'&&this.pt===m){const r=await this.resume();if(r&&r.ok){this.cur='tune';return}}const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
+   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.lv=85;this.cur='tune';this.lt=m;return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
   if(m==='bg'){let r;if(this.cur==='bg-paused'||(this.cur==='paused'&&this.last==='bg'))r=await this.resume();
    else if(this.cur!=='bg')r=await this.playBg();
@@ -7873,7 +7909,7 @@ ${Spot.html()}`)}
   if(ph==='board')return'board';if(ph==='crk'||ph==='game')return'game';if(ph==='tiebreak')return'finale';
   if(ph==='final')return S.fr&&S.fstep>=S.fr.length?'winner':'finale';return'think'},
  music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;Mus.stop();Bed.set(this.scene());
-  if(Spot.on){const cl=S&&!this.mpaused&&this.set.music&&S.phase==='question'&&q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(cl?'tune:'+cl[1]:'quiet')}},
+  if(Spot.on){const cl=S&&!S.brk&&!this.mpaused&&this.set.music&&S.phase==='question'&&q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(cl?'tune:'+cl[1]:'quiet')}},
  // is the scoreboard due after this reveal? At a round end (the next thing is a cracker or a new round) or after the golden bauble
  boardDue(){const S=this.S;if(S.goldHit&&S.gold===S.qi)return true;const q=this.quiz[S.qi];let k=S.qi+1;while(k<this.quiz.length&&!this.playable(this.quiz[k]))k++;const nx=this.quiz[k];return !nx||this.brk(nx)||!q||nx.r!==q.r},
  // standings in one line, for reveals that are not followed by the scoreboard
@@ -8240,8 +8276,8 @@ ${Spot.html()}`)}
    const ci=q.r.indexOf(':'),rk=ci>0?q.r.slice(0,ci).trim():'',rt=ci>0?q.r.slice(ci+1).trim().replace(/^./,c=>c.toUpperCase()):q.r;
    const rno=this.roundNo(S.qi),md=this.mod(q),cast=this.rankList(),sc=Scenes.pick(rno,cast.length);
    const pc=cast.length,pcols=pc<=1?1:pc<=4?2:pc<=9?3:4,prows=Math.max(1,Math.ceil(pc/pcols)),par=pc&&pc<=16;
-   body=`<div class="rc2"><p class="rc2k">Round ${rno}${rk?` <span>${esc(rk)}</span>`:''}</p><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}
-    <p class="rc2n">${(x=>x+' question'+(x===1?'':'s'))(this.quiz.filter(y=>this.isQ(y)&&y.r===q.r).length)}</p></div>`;nextL='First question';
+   body=`<div class="rc2 rcn">${RCARD.garland()}<p class="rc2k">Round ${rno}${rk?` <span>${esc(rk)}</span>`:''}</p><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}
+    ${(x=>RCARD.lamps(x)+`<p class="rc2n">${x} question${x===1?'':'s'}</p>`)(this.quiz.filter(y=>this.isQ(y)&&y.r===q.r).length)}</div>`;nextL='First question';
   }else if(S.phase==='question'||S.phase==='reveal'){
    const rv=S.phase==='reveal',rd=!rv&&S.hold===2&&!S.rdA,long=q.q.length>90,short=q.q.length<=48;
    // every type has tiles to match the phones' buttons; family says swaps them for the word cloud on the reveal
@@ -9210,7 +9246,10 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
  // answers and reveal are named after the question AND its answers: several questions share words ("Name the film from the emojis")
  // when each answer starts in his recording: the pause before B, C, D is a long one followed by the letter alone
- otimes(q,n){const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
+ // four recordings where the pauses alone point at the wrong moments (he pauses after "Is it", or between a letter and its answer):
+ // the moment each answer starts, measured from the recording (22 Dec)
+ OTX:{"ca7xbq":[.9,2.33,3.67,5.25,6.73,8.15],"1lulluo":[.9,3.77,6.61,9.12],"obdjme":[.8,2.73,4.61,6.29],"1hzcz0c":[.9,2.08,3.3,4.65,6,7.18,8.4,9.38]},
+ otimes(q,n){const X=this.OTX[this.qid2(q)];if(X&&X.length===n)return X.slice();const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
   if(m===n-1)pick=g.map((_,j)=>j);
   else{const after=j=>(j+1<m?g[j+1][0]:v.d)-g[j][1];let best=-1;
    const go=(j0,left,sum,acc)=>{if(!left){if(sum>best){best=sum;pick=acc.slice()}return}for(let j=j0;j<m-1;j++){if(after(j)>.85)continue;acc.push(j);go(j+2,left-1,sum+g[j][1]-g[j][0],acc);acc.pop()}};
@@ -9351,7 +9390,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     const wait=()=>{this.last=[rdc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
-    let ag=0;const ask=()=>{if(still()&&!this.tell((r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
+    let ag=0;const ask=()=>{if(still()&&!this.tell((/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b')),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
     const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
@@ -11013,7 +11052,11 @@ body.tv #app .stage.ph-reveal:has(>.qwrap:not(.photo):not(.whoq))>#endst{left:au
 #ttl,#ttl *{pointer-events:none!important}
 #hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:700 max(17px,2.5vh)/1.2 var(--body);font-variant-numeric:tabular-nums;padding:.4em 1em;border-radius:999px;background:#0b1b3de6;color:#f3ead7;opacity:.95;pointer-events:none;white-space:nowrap;transition:bottom .35s}
 #hcst:empty{display:none}
-body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
+/* the bar also stays up while the mouse rests on it or a button has focus, after the page has gone idle: the pill must stay above it then too */
+body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-within) #hcst{bottom:calc(var(--barh,84px) + 1vh)}
+/* small windows: the bar drops its second lines so Settings stays on the screen, and the pause card's button keeps clear of the pill */
+@media(max-width:1400px){body.tv .bar .hcb small{display:none}body.tv .bar .bmain .btn:not(.sm){min-width:0}}
+@media(max-height:760px){body.tv .bksay{margin-top:.6vh!important}}
 .rhcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .rhcg .rhc .hci{width:26px;height:26px}.rhcg .rhc span{display:block}
 .rhcg .rhc{display:flex;gap:12px;align-items:center;text-align:left;min-height:62px;padding:9px 12px;text-decoration:none;border:2px solid var(--ink);border-radius:10px}
@@ -11081,6 +11124,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
    if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
    if(Host.brkWant){const Z=Host.S;if(Z.brk||Z.phase==='lobby')Host.brkWant=0;else if(Host.brkOk()){Host.brkWant=0;Host.brkSet(1)}}
     const t=status();if(el.textContent!==t)el.textContent=t;
+    const bh=(document.querySelector('.bar')||{}).offsetHeight;if(bh&&el.bh!==bh){el.bh=bh;el.style.setProperty('--barh',bh+'px')}
    const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):BRD.race(Host)?(h?'The scores are coming in: press again to skip':'The scores are coming in'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
  // the phone remote: the same five, always in the same place under the big button
@@ -11574,7 +11618,8 @@ if(typeof Player!=='undefined'){const r0=Player.render.bind(Player),CL=['finp','
 // A new leader stays just behind until Santa says the name (BRD.clip). While he talks about somebody, the light finds them, except
 // whoever is bottom. When a video plays, the board moves to the left and his scroll sits beside it.
 const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120,85],[335,85],[550,85],[765,85],[980,85],[1195,85],[1410,85],[1625,85],[1840,85],[120,971],[335,971],[550,971],[765,971],[980,971],[1195,971],[1410,971],[1625,971],[1840,971]],"fest":[[1500,-25],[1500,11],[1500,46],[1500,80],[1500,114],[1500,147],[1500,180],[1500,212],[1500,243],[1500,274],[1500,304],[1500,334],[1500,363],[1500,392],[1500,420],[1500,447],[1500,474],[1500,500],[1500,526],[1500,551],[1500,575],[1500,599],[1500,623],[1500,646],[1500,668],[1500,689],[1500,710],[1500,731],[1500,751],[1500,770]]},"tree":{"fest":[[550,946],[829,922],[232,901],[849,906],[464,923],[316,908],[860,883],[247,882],[709,898],[723,892],[251,866],[851,859],[337,872],[451,874],[834,850],[255,838],[798,847],[569,854],[292,835],[838,819],[284,822],[609,832],[770,818],[270,800],[822,799],[423,809],[382,801],[821,783],[280,777],[730,785],[655,783],[293,765],[815,757],[335,761],[516,763],[786,748],[292,737],[784,738],[513,742],[346,731],[801,718],[310,716],[649,720],[710,713],[308,700],[790,695],[402,698],[444,694],[780,682],[315,675],[732,676],[594,674],[338,663],[778,655],[349,654],[568,654],[735,645],[329,636],[759,633],[476,633],[401,626],[763,617],[341,613],[669,612],[653,607],[348,599],[754,593],[399,591],[499,587],[736,580],[352,574],[719,570],[547,567],[386,561],[741,555],[373,550],[602,546],[684,541],[367,536],[728,531],[458,526],[454,521],[723,516],[377,512],[671,507],[603,501],[391,497],[717,493],[412,487],[542,481],[691,477],[390,474],[696,468],[516,462],[434,458],[702,454],[404,449],[618,442],[636,438],[407,435],[692,430],[457,423],[499,418],[681,415],[414,411],[658,404],[565,398],[434,395],[679,392],[436,386],[569,378],[646,375],[429,373],[664,368],[503,359],[478,355],[662,354],[440,349],[617,341],[595,335],[448,334],[654,330],[471,323],[533,316],[639,314],[454,312],[633,305],[542,297],[477,294],[639,293],[468,286],[579,278],[605,274],[470,273],[627,268],[507,260],[515,255],[621,254],[479,250],[601,242],[565,236],[490,234],[613,231],[498,224],[552,217],[597,214],[495,212],[599,206],[536,198],[516,195]],"star":[550,97]},"mantel":{"fest":[[56,292],[99,281],[132,294],[176,303],[220,287],[253,281],[297,301],[340,301],[374,280],[417,287],[460,305],[496,293],[538,280],[580,294],[617,303],[659,288],[700,282],[738,298],[779,301],[820,284],[859,284],[900,303],[940,297],[980,279],[1020,292],[1060,305],[1101,288],[1141,281],[1180,299],[1223,301],[1261,284],[1300,285],[1344,301],[1382,298],[1421,282],[1465,289],[1502,305],[1541,292],[1586,279],[1623,296],[1661,304],[1707,284],[1743,283],[1781,302],[1829,298],[1863,282],[-28,322],[-35,364],[-30,406],[-18,448],[-10,490],[-13,532],[-25,574],[-34,616],[-32,658],[1948,322],[1955,364],[1950,406],[1938,448],[1930,490],[1933,532],[1945,574],[1954,616],[1952,658]],"fire":[960,921]}},W:null,
- T:{go:1.5,end:4.1,say:4.5},
+ // the race runs for six seconds (Lewis, 22 Dec: two and a half was over too quickly), then Santa speaks
+ T:{go:1.5,end:7.5,say:7.9},
  // seconds into each clip at which the name is said, where it is not at the start
  SAID:{'newlead3-carol':1.2,'newlead3-keith':1.4,'newlead2-keith':1.3},
  NAMES:{sleigh:'The sleigh dash',tree:'Up the tree',stock:'Stocking fillers',snow:'Snowman builders'},
@@ -11621,10 +11666,10 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
   const p=B.rows.find(r=>w.includes(r.key)),n=B.rows.length;if(p&&(n<3||p.i<n-1)&&!/^(newlead|lead)/.test(b))B.foc=p;
   if(!p)B.team=w.includes('nau')?0:w.includes('nic')?1:-1},
  // ----- scores and places at time u -----
- calc(u){const B=this.B,{sm,lerp,rnd}=SHOW.M,R=B.rows,T=this.T,v=[];for(let i=R.length-1;i>=0;i--){const r=R[i],d=(rnd(i*3.7+R.length)-.5)*.7;let x=r.a===r.b?r.b:lerp(r.a,r.b,sm(T.go+.3+d*.4,T.end-.3+d*.4,u));v[i]=x}
+ calc(u){const B=this.B,{sm,lerp,rnd}=SHOW.M,R=B.rows,T=this.T,v=[];for(let i=R.length-1;i>=0;i--){const r=R[i],d=(rnd(i*3.7+R.length)-.5)*.7;let x=r.a===r.b?r.b:lerp(r.a,r.b,sm(T.go+.4+(d+.35)*.8,T.end-.2-(.35-d)*1.6,u));v[i]=x}
   if(B.isNew){let o=0,nx=0;R.forEach((r,i)=>{if(!B.J.includes(r)){o=Math.max(o,v[i]);nx=Math.max(nx,r.b)}});R.forEach((r,i)=>{if(!B.J.includes(r))return;const h=Math.min(v[i],Math.max(r.a,o-Math.max(1,(r.b-nx)*.2)));v[i]=lerp(h,Math.min(v[i],r.b),B.lt===Infinity?0:sm(B.lt-.1,B.lt+.35,u))})}return v},
  places(u){const B=this.B,R=B.rows,n=R.length;if(u<this.T.go||!B.moved&&!B.isNew)return R.map(r=>u<this.T.go?r.oi:r.i);if(u>this.T.end+.4&&u>B.lt+1&&B.lt!==Infinity)return R.map(r=>r.i);
-  const s=new Array(n).fill(0);let N=0;for(let q=-4;q<=4;q++){const w=u+q*.055,v=this.calc(w);for(let i=0;i<n;i++){let k=0;for(let j=0;j<n;j++)if(j!==i&&(v[j]>v[i]||v[j]===v[i]&&(w<this.T.go+.3?R[j].oi<R[i].oi:j<i)))k++;s[i]+=k}N++}return s.map(x=>x/N)},
+  const s=new Array(n).fill(0);let N=0;const dq=SHOW.M.lerp(.1,.055,SHOW.M.sm(this.T.end-.5,this.T.end,u));for(let q=-4;q<=4;q++){const w=u+q*dq,v=this.calc(w);for(let i=0;i<n;i++){let k=0;for(let j=0;j<n;j++)if(j!==i&&(v[j]>v[i]||v[j]===v[i]&&(w<this.T.go+.4?R[j].oi<R[i].oi:j<i)))k++;s[i]+=k}N++}return s.map(x=>x/N)},
  // the place shown beside a name: shared when scores are level, before the race and once it is settled
  rank(r,p,u){const T=this.T;return u<T.go?r.ka:u>T.end+.4&&u>this.B.lt+.4?r.kb:Math.round(p)+1},
  // ----- one frame -----
@@ -11722,7 +11767,7 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
    // cuff, leg and foot: only the leg stretches with the score. Put together off screen on whole pixels, so there is no seam
    const L=Math.round(len-235),Q=$.sock,q=Q.getContext('2d'),dr=(im,a)=>{q.globalAlpha=a;q.drawImage(im,0,142,345,533,0,95,230,L);q.drawImage(im,0,675,345,225,0,95+L,230,150);q.drawImage(im,0,0,345,142,0,0,230,95)};q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,230,640);dr($['sta'+r.c],1);q.globalCompositeOperation='lighter';dr($['stf'+r.c],.5*fl);if(own>.02)dr($['sta'+r.c],.14*own);
    g.save();g.translate(x,418);g.rotate(sw);g.globalAlpha=(1-drop)*.55;g.drawImage(S$.dark,-85,20,210,len+30);g.globalAlpha=1-drop;g.drawImage(Q,-112,-10);g.globalAlpha=1;this.num(g,B.v[i],-2,58,39,{f:'Ar',w:900,c:'#7c1410',sh:0,a:1-drop});g.restore();
-   if(r.b>r.a)for(let j=0;j<4;j++){const e=(u-(T.go+.1+j*.5+rnd(i*7+j)*.4))/.6;if(e>0&&e<1){g.save();g.translate(x+(rnd(i+j*9)-.5)*26,lerp(150,440,e*e));g.rotate((rnd(i*3+j)-.5)*3*e);g.globalAlpha=cl((1-e)*6)*cl(e*6);g.drawImage($.box[(i+j)%3],-31,-31,62,62);g.restore()}}
+   if(r.b>r.a)for(let j=0;j<8;j++){const e=(u-(T.go+.1+j*.68+rnd(i*7+j)*.4))/.6;if(e>0&&e<1){g.save();g.translate(x+(rnd(i+j*9)-.5)*26,lerp(150,440,e*e));g.rotate((rnd(i*3+j)-.5)*3*e);g.globalAlpha=cl((1-e)*6)*cl(e*6);g.drawImage($.box[(i+j)%3],-31,-31,62,62);g.restore()}}
    const d=116*(1+.12*own),fy=250-drop*300-mv*24*Math.abs(Math.sin(u*9)),a=(1-drop)*lerp(.85,1,l)*(1-.8*mv);if(own>.02)this.glow(g,$.halo,x,fy,150,.6*own);this.face(g,r,x,fy,d,l,mv*.1*Math.sin(u*9));if(lead)this.crown(g,x,fy-d*.42,d,u-B.lt-(r.top-1)*.15);
    late.push(()=>this.tx(g,this.rank(r,p,u),x-62,fy+58,62,{f:'Ar',w:900,gold:1,a}));this.tx(g,r.n,x,386,this.sz(r.n,45,mx,{f:'Ar',w:800}),{f:'Ar',w:800,a,c});if(lead&&B.isNew)this.burst(g,x,fy,u-B.lt,1)});
   late.forEach(f=>f());if(B.isNew)this.foil(g,u-LT,X(0)+60,210);this.heading(g,B,u,0,{sx:690,sy:-62,mx:410});this.strip(g,B,u,1130,84,730,1)},
@@ -11734,7 +11779,7 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
   B.rows.map((r,i)=>({r,i,p:B.r[i],f:lerp(.62,1,B.pg(B.v[i]))})).sort((a,b)=>a.f-b.f).forEach(({r,i,p,f})=>{const l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,x=X(p),mv=Math.min(1,Math.abs(p-Math.round(p))*6),gr=pulse(u,T.go,T.end,.3)*(r.a!==r.b?1:0),In=eo((u-.2-i*.05)/.6),sq=1+.035*gr*Math.sin(u*13+i*2)+(u>T.end?.05*Math.exp(-(u-T.end)*5)*Math.sin((u-T.end)*18):0),k=.66*f*In,y=FY-mv*46*Math.abs(Math.sin(u*8)),w=760*k*(2-sq),h=760*k*sq,c=lead?'#ffdf8f':undefined;if(In<=.01)return;
    g.globalAlpha=.6*In;g.drawImage(S$.dark,x-w*.36,FY-20,w*.72,46);g.globalAlpha=1;
    // snowballs roll in and become part of them
-   if(r.b>r.a)for(let j=0;j<3;j++){const q=(u-(T.go+j*.65+rnd(i*5+j)*.4))/.8;if(q>0&&q<1){const R=lerp(14,34,q);g.globalAlpha=cl((1-q)*5);g.drawImage($['sm'+r.c],197,371,205,174,lerp(x-150,x,q)-R,FY-2*R+6,2*R,2*R);g.globalAlpha=1}}
+   if(r.b>r.a)for(let j=0;j<7;j++){const q=(u-(T.go+j*.72+rnd(i*5+j)*.4))/.8;if(q>0&&q<1){const R=lerp(14,34,q);g.globalAlpha=cl((1-q)*5);g.drawImage($['sm'+r.c],197,371,205,174,lerp(x-150,x,q)-R,FY-2*R+6,2*R,2*R);g.globalAlpha=1}}
    const Y=y-h*(750/760)+6;g.globalAlpha=In;g.drawImage($['sm'+r.c],x-w/2,Y,w,h);g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,(.55+.6*own)*lerp(.6,1,l)*In);g.drawImage($['sk'+r.c],x-w/2,Y,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1;
    const d=112*lerp(.94,1.04,(f-.62)/.38)*(1+.12*own),fy=y-h*(623/760)+6-d*.42,a=In*lerp(.85,1,l)*(1-.8*mv);
    late.push(()=>{if(own>.02)this.glow(g,$.halo,x,fy,170,.6*own);g.globalAlpha=In;this.face(g,r,x,fy,d,l,.03*Math.sin(u*1.3+i)+mv*.1*Math.sin(u*9));g.globalAlpha=1;if(lead)this.crown(g,x,fy-d*.42,d,u-B.lt-(r.top-1)*.15)});late.push(()=>{this.tx(g,this.rank(r,p,u),x-62,fy+58,62,{f:'Ar',w:900,gold:1,a});if(lead&&B.isNew)this.burst(g,x,fy,u-B.lt,1)});
@@ -11743,14 +11788,15 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
  // ----- sound: the quiz's own recordings, each once, from the same clock -----
  sound(u){const B=this.B,s=B.snd,T=this.T,at=(k,t,f)=>{if(!s[k]&&u>=t){s[k]=1;if(u<t+.6)try{f()}catch(e){}}},own=id=>Clips.has('sfx-'+id);if(!B.moved)return;
   // the race, sleigh passes and settled-scores recordings are used once they are in the audio list; until then the quiz's existing ones
-  if(own('nw-race'))at('race',T.go-.4,()=>SHOW.snd('nw-race',1));
+  // the recording lasts three seconds: three passes, overlapping, carry it to the line
+  if(own('nw-race')){at('race',T.go-.4,()=>SHOW.snd('nw-race',1));at('race2',T.go+1.4,()=>SHOW.snd('nw-race',.8,{fi:.3}));at('race3',T.end-2.9,()=>SHOW.snd('nw-race',1,{fi:.3}))}
   at('go',T.go,()=>{if(!own('nw-race')){SHOW.snd('bells',.55);SHOW.snd('rvs-sweep',.4)}SHOW.snd('rvf-tally',.2)});
   if(B.isNew&&B.lt!==Infinity){if(own('nw-pass'))at('pass',B.lt-.25,()=>SHOW.snd('nw-pass',1));at('lead',B.lt,()=>{SHOW.snd('rvs-gold',.5);SHOW.snd('rvf-drop',.4)})}else if(!B.isNew)at('set',T.end+.1,()=>own('nw-settle')?SHOW.snd('nw-settle',1):SHOW.snd('rvf-lock',.35))}
 };
 {const H=Host,ax0=H.afterX.bind(H);H.afterX=function(){const r=ax0.apply(this,arguments);try{BRD.sync(this)}catch(e){console.error('board',e)}return r};
  const p0=Scenes.play.bind(Scenes);Scenes.play=function(root,...a){if(BRD.live||BRD.on(H)){if(root)this.fit(root);return}return p0(root,...a)};
  const c0=TEAMS.clip.bind(TEAMS);TEAMS.clip=function(id){try{BRD.clip(id)}catch(e){}return c0(id)};
- // Santa lets the race run before he speaks (four and a half seconds, or longer if the host asks him to repeat himself), so that he can name a new leader at the right moment
+ // Santa lets the race run before he speaks (about eight seconds, or longer if the host asks him to repeat himself), so that he can name a new leader at the right moment
  const w0=Santa.watch.bind(Santa);Santa.watch=function(h){const S=h&&h.S;if(S&&S.phase==='board'&&!S.brk&&BRD.said!==S.room+':'+S.qi&&BRD.on(h)&&Snd.on&&!this.fast()){const k=S.room+':'+S.qi;if(BRD.due!==k){BRD.due=k;Santa.againCb=Santa.lastD=null;/* Say it again during the race must not go on to what followed the reveal */const qi=S.qi;clearTimeout(BRD.wt0);const t0=Date.now(),talk=()=>{BRD.busy=false;if(h.S!==S||S.qi!==qi||BRD.due!==k)return;if(S.phase==='board'&&S.brk){BRD.due='';return} // paused: the wait starts again with Carry on
    const b=BRD.B,left=b&&b.k===k&&BRD.live&&Date.now()-t0<12000?BRD.T.say-b.u:0;if(left>.08){BRD.wt0=setTimeout(talk,left*1000);return}
    if(S.phase==='board'&&!S.brk&&(Santa.cur||Santa.seq)){BRD.busy=true;BRD.wt0=setTimeout(talk,300);return}BRD.said=k;if(S.phase==='board'&&!S.brk)w0(h)};BRD.wt0=setTimeout(talk,BRD.B&&BRD.B.k===k?Math.max(100,(BRD.T.say-BRD.B.u)*1000):BRD.T.say*1000)}return}return w0(h)};
@@ -11812,7 +11858,62 @@ const REC={"1xroid0":{"o":["Blue","Gold","Green","Red"],"a":"Red"},"oyr27e":{"o"
   BK.wait={t:setTimeout(go,9000)};if(!BK.play(id,go)){clearTimeout(BK.wait.t);BK.wait=null;return bs.apply(this,arguments)}};
  // have the lines in memory before they are wanted
  const op=Host.open;Host.open=function(){const r=op.apply(this,arguments);try{setTimeout(()=>BK.warm(),4000)}catch(e){}return r}}
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+// ===== Lifts, 22 Dec: the round title card and one shared move between screens. TV only, nothing here is in the saved state,
+// no quiz timer is touched, and any fault falls back to a plain cut. JOIN.on=0 turns the moves off, RCARD.on=0 the entrance.
+const RCARD={on:1,q:null,at:0,
+ // wire and bulbs across the top of the screen
+ garland(){const n=15,cols=['#ff5a4a','#5be37d','#5ab4ff','#ffd34d'],sag=x=>{const s=x*3,f=s-Math.floor(s);return 22+4*f*(1-f)*48};let d='',b='';for(let i=0;i<=90;i++){const x=i/90;d+=(i?'L':'M')+(x*100).toFixed(2)+' '+sag(Math.min(x,.9999)).toFixed(2)}
+  for(let k=0;k<n;k++){const x=(k+.5)/n;b+=`<i style="left:${(x*100).toFixed(2)}%;top:${sag(x).toFixed(2)}%;--c:${cols[k%4]};--k:${k}"></i>`}
+  return`<div class="rcg" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#17331f" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>${b}</div>`},
+ // the cast titles used to run unseen beneath Santa's opening; when he is about to open the show they stay out of his way
+ opening(H){const S=H.S;return!!(S&&!S.opn&&Snd.on&&!Santa.fast()&&Clips.vid('hello-1')&&!(H.reh&&H.skipOp))},
+ lamps:n=>`<div class="rcl" aria-hidden="true">${Array.from({length:Math.min(n,12)},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`,
+ hid(){const b=document.body.classList,w=document.getElementById('svid');return b.contains('svpre')||!!document.getElementById('ttl')||!!Santa.opx||!!(w&&w.classList.contains('on'))},
+ // the entrance starts when the card can be seen (Santa's film has gone) and plays once a round; a redraw joins it where it is
+ sync(H){const S=H.S,el=document.querySelector('#app .rcn');clearTimeout(this.t);if(!S||S.phase!=='round'||S.brk||!el||!this.on||FX.rm)return;
+  const key=S.hid+':'+S.qi,now=Date.now();if(this.q!==key){this.q=key;this.at=0}
+  // before and during the opening the card stays out of sight, so it cannot show through while Santa's layer fades in
+  el.style.visibility=Santa.opx||this.opening(H)?'hidden':'';
+  if(this.hid()||this.opening(H)){if(this.at&&now-this.at<2600)this.at=0;el.classList.remove('go')}
+  else{if(!this.at)this.at=now;const e=now-this.at;if(e<4000&&!el.classList.contains('go')){el.style.setProperty('--e',-e+'ms');el.classList.add('go')}}
+  this.t=setTimeout(()=>this.sync(H),this.at?250:40)}};
+const JOIN={on:1,k:null,s:null,p:null,
+ night(){const b=document.body.classList,d=document.documentElement.classList;return b.contains('brdx')||b.contains('finx')||d.contains('ckon')||d.contains('gmon')||!!document.querySelector('#app .stage:is(.ph-lobby,.ph-round:has(.rcn))')},
+ sig(S){return S?[S.phase==='reveal'?'question':S.phase,S.qi,S.phase==='question'&&S.hold===2&&!S.rdA?(S.tyc?'t':'q'):'a',S.phase==='reveal'&&(!S.rvxo||S.rvxo.qi!==S.qi)?'r':'',S.brk?1:0].join(':'):''},
+ head(st){const h=st&&st.querySelector('h1.qtext');if(!h)return null;const R=document.createRange();R.selectNodeContents(h);const r=R.getBoundingClientRect(),f=parseFloat(getComputedStyle(h).fontSize)*(r.width&&h.offsetWidth?h.getBoundingClientRect().width/h.offsetWidth:1);return{h,t:h.textContent,l:r.left,y:r.top,n:Math.round(r.height/f),f}},
+ // a still copy of the screen that is leaving
+ ghost(st,lob){const b=st.getBoundingClientRect(),g=st.cloneNode(true);g.classList.remove('turn');g.classList.add('jg');Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));{const o=st.querySelectorAll('canvas');g.querySelectorAll('canvas').forEach((c,i)=>{try{c.getContext('2d').drawImage(o[i],0,0)}catch(e){}})}if(lob)g.classList.add('lob');g.setAttribute('aria-hidden','true');return g},
+ end(){const p=this.p;this.p=null;if(p&&p.g)p.g.remove()},
+ play(p){const e=performance.now()-p.at,st=document.querySelector('#app .stage:not(.jg)');if(!st)return;const A=(el,k,o)=>{if(!el||e>=o.duration+(o.delay||0))return;const a=el.animate(k,Object.assign({fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'},o));a.currentTime=e};
+  if(p.g&&e<p.gd&&!p.g.isConnected)(p.lob?document.body:document.getElementById('app')).appendChild(p.g);
+  if(p.type==='same'){const n=this.head(st);if(n&&p.from){if(n.n===p.from.n){const b=n.h.getBoundingClientRect(),s=p.from.f/n.f;n.h.style.animation='none';n.h.style.transformOrigin=(n.l-b.left)+'px '+(n.y-b.top)+'px';A(n.h,[{transform:`translate(${p.from.l-n.l}px,${p.from.y-n.y}px) scale(${s})`},{transform:'none'}],{duration:420})}
+     else{n.h.style.animation='none';A(n.h,[{opacity:.6},{opacity:1}],{duration:260})}}
+   A(st.querySelector('.qside'),[{opacity:0},{opacity:1}],{duration:260,delay:160})}
+  else if(p.type==='swap')for(const c of st.querySelectorAll('.qwrap>.media'))A(c,[{opacity:0},{opacity:1}],{duration:260});
+  else if(p.type==='new')for(const c of st.children){if(!c.classList.contains('endst'))A(c,[{opacity:0,transform:'translateY(1.6vh)'},{opacity:1,transform:'none'}],{duration:260,delay:100})}
+  else if(p.type==='day'){st.classList.remove('turn');A(st,[{opacity:0,transform:'translateY(3vh)'},{opacity:1,transform:'none'}],{duration:420})}},
+ wrap(H){const t0=H.titles;H.titles=function(){if(RCARD.opening(this))return;return t0.apply(this,arguments)};const r0=H.render;H.render=function(l){const J=JOIN;let old=null,from=null,was=null,s1='',keep=null;
+   try{s1=J.sig(this.S);old=J.on&&!FX.rm&&!document.hidden&&J.s!==null&&s1!==J.s&&document.querySelector('#app .stage:not(.jg)');if(old&&J.o){const o=J.o;old=o.old;was=o.was;from=o.from;J.o=null;keep=o;J.end()}else if(old){was=J.night()?(this.S&&J.s.startsWith('lobby')?'lobby':'night'):'card';const f=J.head(old);from=f&&{t:f.t,l:f.l,y:f.y,n:f.n,f:f.f};J.end();if(was==='card'||was==='lobby'){old._g=J.ghost(old,was==='lobby')}}}catch(e){old=null}
+   const r=r0.apply(this,arguments);
+   try{RCARD.sync(this);const s0=keep?keep.s0:J.s;J.s=s1;
+    // two screens drawn in one go: the first was never seen, so the move starts from the one before it and nothing of it is shown
+    if(old&&s0!==s1){const o=J.o={s0,was,from,old,g:keep?keep.g:old._g};old._g=o.g;requestAnimationFrame(()=>setTimeout(()=>{if(J.o===o)J.o=null},0))}
+    if(old&&s0!==s1){const pz=/:1$/,nt=J.night(),st=document.querySelector('#app .stage:not(.jg)'),g=old._g;old._g=null;
+     if(!pz.test(s0)&&!pz.test(s1)&&st){const a=s0.split(':'),b=s1.split(':'),n=J.head(st);let p=null;
+      if(was==='lobby')p={type:'lob',g,gd:340,lob:1};
+      else if(was==='night')p=nt?null:{type:'day'};
+      else if(nt)p={type:'night',g,gd:320};
+      else if(from&&n&&n.t===from.t&&a[1]===b[1])p=a[2]!==b[2]?{type:'same',from}:!old.querySelector('.qwrap>.media')&&st.querySelector('.qwrap>.media')?{type:'swap'}:null;
+      else{g.classList.add('keep');p={type:'new',g,gd:160}}
+      if(p){p.at=performance.now();J.p=p;if(p.g){const E='cubic-bezier(.4,0,1,1)';(p.lob?document.body:document.getElementById('app')).appendChild(p.g);
+        if(p.type==='new')p.g.animate([{opacity:1},{opacity:0}],{duration:160,easing:E,fill:'forwards'});
+        else if(p.type==='night')p.g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3vh) scale(.94)'}],{duration:320,easing:E,fill:'forwards'});
+        else{p.g.animate([{opacity:1},{opacity:0}],{duration:340,easing:E,fill:'forwards'});const m=p.g.querySelector('.l2main');if(m)m.animate([{transform:'none'},{transform:'translateY(3vh)'}],{duration:340,easing:E,fill:'forwards'})}}
+       if(p.g)setTimeout(()=>p.g.remove(),p.gd+30);setTimeout(()=>{if(J.p===p)J.end();else if(p.g)p.g.remove()},620);J.play(p)}}}
+    else if(J.p&&performance.now()-J.p.at<600)J.play(J.p)}catch(e){J.end()}
+   return r}}};
+JOIN.wrap(Host);
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
