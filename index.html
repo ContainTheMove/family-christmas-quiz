@@ -11854,7 +11854,7 @@ const JOIN={on:1,k:null,s:null,p:null,
         if(p.type==='new')p.g.animate([{opacity:1},{opacity:0}],{duration:160,easing:E,fill:'forwards'});
         else if(p.type==='night')p.g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3vh) scale(.94)'}],{duration:320,easing:E,fill:'forwards'});
         else{p.g.animate([{opacity:1},{opacity:0}],{duration:340,easing:E,fill:'forwards'});const m=p.g.querySelector('.l2main');if(m)m.animate([{transform:'none'},{transform:'translateY(3vh)'}],{duration:340,easing:E,fill:'forwards'})}}
-       setTimeout(()=>{if(J.p===p)J.end();else if(p.g)p.g.remove()},620);J.play(p)}}}
+       if(p.g)setTimeout(()=>p.g.remove(),p.gd+30);setTimeout(()=>{if(J.p===p)J.end();else if(p.g)p.g.remove()},620);J.play(p)}}}
     else if(J.p&&performance.now()-J.p.at<600)J.play(J.p)}catch(e){J.end()}
    return r}}};
 JOIN.wrap(Host);
