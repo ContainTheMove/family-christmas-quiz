@@ -7409,7 +7409,7 @@ ${Spot.html()}`)}
   if(S.phase==='crk'){const c=S.crk;if(c.step===0){if(!c.ids.length)return this.go();const now=Date.now();if(c.dec)return;
    // while Santa explains, Next goes straight to 3, 2, 1; after "Pull!" it pulls for whoever has not
    if((c.go||0)-now>CRK_CD+300){c.at=Math.min(c.at,now-CKX.plan(c.vo).dr);c.dr=Math.min(c.dr,now);c.go=now+CRK_CD;Santa.stop();this.render();this.pub();return}
-   if(now<c.go)return;this.crkForce()}else if(c.step===1){c.step=2;if(!c.ja||c.ja>Date.now())c.ja=Date.now();Snd.reveal();this.render();this.pub()}else this.go();return}
+   if(now<c.go)return;this.crkForce()}else if(c.step===1){c.step=2;if(!c.ja||c.ja>Date.now())c.ja=Date.now();this.render();this.pub()}else this.go();return}
   if(S.phase==='tiebreak'){const tb=S.tb;if(tb.step===0)return this.tbStart();if(tb.step===1)return this.tbReveal();return this.tbDone()}
   if(S.phase==='game'){const G=S.gm;if(G.step===0){const a=this.active().map(([id])=>id);return this.gmGo(G,a.length?a:Object.keys(S.players))}
    if(G.step===1){if(isGS(G.g))return this.gsNext(G);if(Date.now()<G.go)return;if(G.g==='hilo'){if(G.sub==='v')return this.hiloFlip(G);G.at=0;return this.gmTick(G)}return this.gmEnd(G)}return this.go()}
@@ -9001,8 +9001,8 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     // the 3-2-1 waits for him: "Get ready" stays up while he explains, and the countdown starts when he has finished
     const fire=()=>{if(H.S===S&&S.phase==='crk'&&S.crk===c&&c.step===0&&!c.first&&!c.dec&&c.go-Date.now()>CRK_CD){c.go=Math.max(Date.now(),c.dr)+CRK_CD;H.render();H.pub()}};
     const ci=this.has('crk-intro2')?'crk-intro2':'crk-intro';if(Snd.on&&this.has(ci)&&!this.fast()){c.vo=1;c.dr=c.at+CKX.plan(1).dr;c.go=Date.now()+60000;H.render();H.pub();if(!this.tell([ci],fire))fire();this.againCb=fire}else this.tell([ci])}
-   else if(c.step===1){const f=on(2200),hat='hat-'+this.nm(P(c.win)),jk=c.j?'j-'+this.qid(c.j):null,ha=this.has(hat)?Clips.get('v-'+hat):null,hd=ha&&isFinite(ha.duration)&&ha.duration>.4?ha.duration*1000:2600,wait=Math.max(0,(c.bang||0)+1150-Date.now());
-    c.ja=(c.bang||Date.now())+Math.max(3500,1150+hd);const go=()=>{if(H.S!==S||S.phase!=='crk'||S.crk!==c||c.step!==1||S.brk)return;if(!this.tell([hat,jk],f))f(false)};if(this.fast())go();else this.crkT=setTimeout(go,wait)}
+   else if(c.step===1){const f=on(2200),hat='hat-'+this.nm(P(c.win)),jk=c.j?'j-'+this.qid(c.j):null,ha=this.has(hat)?Clips.get('v-'+hat):null,hd=ha&&isFinite(ha.duration)&&ha.duration>.4?ha.duration*1000:2600,wait=Math.max(0,(c.bang||0)+2950-Date.now());
+    c.ja=(c.bang||Date.now())+Math.max(3500,2950+hd);const go=()=>{if(H.S!==S||S.phase!=='crk'||S.crk!==c||c.step!==1||S.brk)return;if(!this.tell([hat,jk],f))f(false)};if(this.fast())go();else this.crkT=setTimeout(go,wait)}
    else if(c.step===2){const f=on(5000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
   else if(S.phase==='game'&&G&&G.g==='hilo'){const okG=st=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===st&&!S.brk,auto=(st,ms)=>spoke=>{if(!this.autoOn())return;clearTimeout(this.gmT);this.gmT=setTimeout(()=>{if(okG(st)&&!this.cur)H.next()},spoke?ms:ms+6000)};
    clearTimeout(this.gmT);this.spoke=0;
@@ -9886,7 +9886,7 @@ const CKX={
   const jx=(Math.random()-.5)*jit*2,jy=(Math.random()-.5)*jit*2;
   // ---- sounds and bursts, each once
   this.ev('fall',T,250,()=>Snd.whoosh());this.ev('land',T,pl.land-170,()=>{this.boom(.5);this.sfx(['stamp','card'],.8);this.sparks(960,600,26,700);this.sh=t});
-  this.ev('seal',T,pl.seal,()=>this.sfx(['rvs-gold','gold','bells'],.55));
+  this.ev('seal',T,pl.seal,()=>this.sfx(['rvs-gold','gold','bells'],c.vo?.3:.55));
   this.ev('pop',t,c.bang||9e15,()=>{Snd.bang();this.boom(.9,1);this.blow(960+dx,470);this.sh=t+60;this.cnt=0});
   this.ev('fan',t,(c.bang||9e15)+420,()=>Snd.fanfare());this.ev('hatl',t,(c.bang||9e15)+1500,()=>this.sfx(['rvf-pop','tile'],.7));
   this.ev('fly',t,(c.bang||9e15)+2050,()=>Snd.whoosh());this.ev('cnt',t,(c.bang||9e15)+2450,()=>{this.sfx(['right','rvf-tally'],.7);const x=wi?1620:300;this.sparks(x,610,34,600)});
