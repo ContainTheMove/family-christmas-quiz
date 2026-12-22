@@ -12122,7 +12122,8 @@ const SING={ok:false,on:false,hold:false,need:false,busy:false,T:0,v:null,bed:nu
   if(X.cv)X.cv.remove();X.cv=s.cv;X.g=s.g;X.q=s.q;X.id=m?m.id:s.id;X.fn=m?m.fn:s.fn;X.tc=new Map();if(!X.fn){cancelAnimationFrame(X.raf);X.raf=0;clearInterval(X.iv);X.iv=0}else X.size();
   document.getElementById('twbar')?.remove();document.body.classList.remove('twon');try{Santa.lg('singalong over at '+this.T.toFixed(1))}catch(e){}
   if(this.spot){this.spot=0;if(H.mpaused)H.act('mpause',{dataset:{}})}
-  if(H.S&&H.S.brk&&!keep)H.brkSet(0);else{H.render();H.pub()}if(H.music)H.music()},
+  // the song runs longer than three minutes, but nobody has been away: take the quiz's own way past Santa's welcome back
+  if(H.S&&H.S.brk&&!keep){if(H.BK)H.BK.wait={t:0};H.brkSet(0)}else{H.render();H.pub()}if(H.music)H.music()},
  // the film's own position, smoothed between its steps
  frame(g,dt){const v=this.v,c=v.currentTime;if(this.mend||v.error||!v.readyState){}else if(this.hold||this.need||v.paused)this.T=c;else{this.T+=dt;if(Math.abs(this.T-c)>.15)this.T=c;else this.T+=(c-this.T)*.08}
   // Pause freezes everything: once the picture has settled it is not drawn again (unless the window changes size), nor may its sharpness step down
