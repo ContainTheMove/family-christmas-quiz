@@ -7330,6 +7330,7 @@ ${Spot.html()}`)}
    else if(m.c==='brk'&&(m.a==='1'||m.a==='0')){if(m.a==='1'&&this.brkAsk)this.brkAsk(1);else if(!!S.brk!==(m.a==='1'))this.brkSet(m.a==='1'?1:0)}
    else if(m.c==='fv'&&['pod','cred','fam'].includes(m.a))this.act('fview',{dataset:{v:m.a}});
    else if(m.c==='xt')this.act('xtime',{dataset:{}});
+   else if(m.c==='bks')this.act('brksay',{dataset:{}});
    return;
   }
   if(m.t==='join'){const had=!!S.players[m.id],wasN=had?S.players[m.id].name:'';this.join(m);if((!had||(S.players[m.id]&&S.players[m.id].name!==wasN))&&S.players[m.id]&&S.phase==='lobby'&&Santa.hello)try{if(had)delete Santa.used[(S.hid||'')+'|hi-'+Santa.nm(S.players[m.id])];Santa.hello(S.players[m.id])}catch(e){}}
@@ -9158,9 +9159,9 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    if(ot){v.addEventListener('playing',show);setTimeout(show,1500)}else show();
    // the phones light up at the moment he starts "on your phones" (they used to wait until he had finished the sentence);
    // the clock is longer by the length of that sentence, so nobody loses thinking time to it
-   const tap=Math.random()<.6?(this.pool('tap',4)||this.pool('phones',4)):this.pool('phones',4);
+   const tap=Math.random()<.6?(this.pool('tap',8)||this.pool('phones',8)):this.pool('phones',8);
    if(tap&&!fast&&this.has(tap)&&!H.isHold(q))this.onClip=id=>{if(id!==tap)return;this.onClip=null;if(!live())return;S.tapOk=1;
-    const x=({"phones-1":1.23,"phones-2":1.72,"phones-3":1.57,"phones-4":1.49,"tap-1":4.21,"tap-2":4.75,"tap-3":4.21,"tap-4":5.64})[tap]||2.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
+    const x=({"phones-1":1.23,"phones-2":1.72,"phones-3":1.57,"phones-4":1.49,"tap-1":4.21,"tap-2":4.75,"tap-3":4.21,"tap-4":5.64,"phones-5":1.49,"phones-6":1.57,"phones-7":1.72,"phones-8":1.49,"tap-5":1.07,"tap-6":1.88,"tap-7":1.23,"tap-8":1.65})[tap]||2.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
    if(!this.tell(['o-'+this.qid2(q),tap],()=>{this.onClip=null;S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
@@ -9226,11 +9227,11 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   if(st.length&&Math.random()<.7)out.push('streak-'+nm(st[Math.random()*st.length|0]));
   else if(r>=3&&r<n&&Math.random()<.3){const f=ok.slice().sort((a,b)=>(S.ans[a]?S.ans[a].ms:9e9)-(S.ans[b]?S.ans[b].ms:9e9))[0];if(this.has('fast-'+nm(f)))out.push(this.v('fast-'+nm(f)))}
   return out},
- preReveal(H){const q=H.curQ(),S=H.S;this.susId=this.pool('sus',6);DRUM=1900;S.dyk=1;S.dyv=0;
+ preReveal(H){const q=H.curQ(),S=H.S;this.susId=this.pool('sus',16);DRUM=1900;S.dyk=1;S.dyv=0;
   // how the clock ended: everyone in early (quick / normal / at the last second) or time up. One short line says so before the suspense.
   // (Hook for the reactive engine: S.endW and S.endF; the pools are allin-q, allin-n, allin-l and tu.)
   {const allIn=!!S.allAt&&!!S.qEnd&&S.allAt<S.qEnd,fr=allIn?(S.allAt-S.qStart)/Math.max(1,S.qEnd-S.qStart):1;S.endW=allIn?'all':'time';S.endF=allIn?(fr<.4?'q':fr>.9?'l':'n'):'t';
-   this.endId=allIn?(this.pool('allin-'+S.endF,4)||this.pool('allin-n',4)):this.pool('tu',4);
+   this.endId=allIn?(this.pool('allin-'+S.endF,S.endF==='n'?18:4)||this.pool('allin-n',18)):this.pool('tu',4);
    // with the reactive engine loaded (santareact.js) he has already said the all-in line as the last answer arrived, and it picks the time's-up line itself
    if(typeof SR!=='undefined')this.endId=null}if(!q||!Snd.on||!this.susId||!(this.has('r-'+this.qid2(q))||this.has('a-'+this.qid2(q))))return;
   // the did-you-know card waits for him when it has its own clip
@@ -9242,7 +9243,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  // everything else, from the state the TV has just published
  watch(H){const S=H.S;if(!S)return;const c=S.crk,G=S.gm;
   if(S.phase!=='reveal')clearTimeout(this.ansT);const key=[S.phase,S.qi,c?c.step:'',G?G.g+G.step+(G.sub||'')+(G.step===2?'':G.k||''):'',S.phase==='final'?S.fstep:'',S.brk?1:0].join('|');
-  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6].map(i=>'v-sus-'+i));Clips.warm(Object.keys(Clips.man||{}).filter(k=>/^v-(allin|tu)-/.test(k)));this.unLoad();Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
+  if(!this.pre){this.pre=1;Clips.warm([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(i=>'v-sus-'+i));Clips.warm(Object.keys(Clips.man||{}).filter(k=>/^v-(allin|tu)-/.test(k)));this.unLoad();Clips.prefetch([...this.LIST,'welcome',...Object.keys(Clips.man||{}).filter(k=>k.startsWith('m-')).map(k=>k.slice(2))])}
   if(this.kq){this.kq=0;this.key=key}if(key===this.key)return;const was=this.key.split('|')[0];this.key=key;this.againCb=null;if(S.brk)return;
   const P=id=>S.players[id],q=H.quiz[S.qi];
   if(S.phase!=='reveal')this.autoStop();
@@ -9258,7 +9259,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     const wait=()=>{this.last=[rdc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
-    let ag=0;const ask=()=>{if(still()&&!this.tell((r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',3)),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
+    let ag=0;const ask=()=>{if(still()&&!this.tell((r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
     Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
@@ -9307,7 +9308,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
 // hooks: the question and the clock are driven directly; the rest follows what the TV publishes
 {const pub0=Host.pub.bind(Host),sc0=Host.startClock.bind(Host),rv0=Host.reveal.bind(Host);
  Host.pub=function(){const r=pub0.apply(this,arguments);try{Santa.watch(this)}catch(e){}return r};
- Host.startClock=function(){const S=this.S,was=S&&S.hold;const r=sc0();if(S&&S.phase==='question'&&was&&!S.hold){Santa.clock(this);if(was===2&&!S.tapOk&&!Santa.fast()){const id=Santa.pool('phones',4)||Santa.pool('tap',4);if(id)Santa.tell([id])}}return r};
+ Host.startClock=function(){const S=this.S,was=S&&S.hold;const r=sc0();if(S&&S.phase==='question'&&was&&!S.hold){Santa.clock(this);if(was===2&&!S.tapOk&&!Santa.fast()){const id=Santa.pool('phones',8)||Santa.pool('tap',8);if(id)Santa.tell([id])}}return r};
  Host.reveal=function(){const S=this.S,was=S&&S.phase;if(S&&was==='question'){try{Santa.preReveal(this)}catch(e){DRUM=1900}S.dr=DRUM}const r=rv0();if(S&&was==='question'&&S.phase==='reveal')Santa.reveal(this);return r}}
 // higher or lower: the suspense before each card is in gm.js
 // while the answers come in (Lewis, 21 Dec: "are you sure, X?"): one line a question at most, on about two questions in three.
@@ -9467,7 +9468,7 @@ const SR={
    return this.take(L,has,this.nums('wt',3))||this.take(L,has,this.nums('nudge',6))}
   if(c.none)return this.take(L,has,this.nums('wt',3,4))||this.take(L,has,this.nums('nudge',6));
   return this.take(L,has,this.nums('nudge',6))},
- allIn(L,c){const f=c.frac,b=f<.4?'allin-q':f>.9?'allin-l':'allin-n';return this.take(L,c.has,this.nums(b,b==='allin-n'?6:b==='allin-q'?4:3))||this.take(L,c.has,this.nums('allin-n',6))}
+ allIn(L,c){const f=c.frac,b=f<.4?'allin-q':f>.9?'allin-l':'allin-n';return this.take(L,c.has,this.nums(b,b==='allin-n'?18:b==='allin-q'?4:3))||this.take(L,c.has,this.nums('allin-n',18))}
 };
 if(typeof module!=='undefined')module.exports=SR;
 if(typeof Santa!=='undefined'&&typeof Host!=='undefined'){
@@ -11678,6 +11679,43 @@ const REC={"1xroid0":{"o":["Blue","Gold","Green","Red"],"a":"Red"},"oyr27e":{"o"
  Host.recN=function(){if(this.reh||!(Clips.st===1||Clips.st===2))return 0;let n=0;for(const q of this.quiz||[]){if(!this.isQ(q)||!q.q)continue;const B=this.recState(q);if(!ch.call(Clips,'v-q-'+Santa.qid(q.q))||(B&&(B.o||B.a)))n++}return n};
  Host.recLine=function(){const n=this.recN();return n?n+' question'+(n>1?'s':'')+' on this laptop differ from what Santa recorded: he will stay quiet on '+(n>1?'those':'that one')+'. Open Questions and restore the built-in set':'Your own saved questions loaded (Santa\u2019s recordings still match)'};
  const nt=Clips.note;Clips.note=function(){nt.call(this);try{const b=document.querySelector('.chk li[data-rq] button');if(b){const n=Host.recN();b.parentNode.className=n?'warn':'info';b.textContent=Host.recLine()}}catch(e){}}}
+// ===== Santa's break lines (flow owner, 22 Dec; lines approved by Lewis 10:58 and 11:13) =====
+// "Announce a break" on the pause card and the phone remote, a welcome back when Carry on follows a pause of three minutes or more
+// (a Boxing Day one when the quiz was stopped on an earlier day), and a goodbye when Save and stop has saved.
+// These play on the sound-effects path, never on Santa's own player: a pause holds his place there and nothing here may disturb it.
+{const BK={buf:{},src:null,id:'',wait:null,
+  ld:{},get(id){if(this.buf[id])return Promise.resolve(this.buf[id]);return this.ld[id]||(this.ld[id]=(async()=>{try{const c=Snd.ctx;if(!c)throw 0;const r=await fetch('../audio/v-'+id+'.mp3');if(!r.ok)throw 0;const ab=await r.arrayBuffer();this.buf[id]=await new Promise((ok,no)=>c.decodeAudioData(ab,ok,no))}catch(e){}delete this.ld[id];return this.buf[id]||null})())},
+  warm(){try{for(const k of Object.keys(Clips.man||{})){const m=/^v-((?:brk|back|back-day)-\d+|stop-1)$/.exec(k);if(m)this.get(m[1])}}catch(e){}},
+  stop(){const s=this.src;this.src=null;this.id='';if(s){try{s.onended=null;s.stop()}catch(e){}}},
+  // true when the line has started; done runs once, when it ends or is stopped by end()
+  play(id,done){this.stop();const b=this.buf[id],c=Snd.ctx;if(!Snd.on||!b||!c||c.state!=='running')return false;
+   try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=1;s.connect(g).connect(c.destination);s.onended=()=>{if(this.src===s){this.src=null;this.id='';if(done)done()}};s.start();this.src=s;this.id=id;if(Santa.lg)Santa.lg('break line '+id);return true}catch(e){return false}},
+  pick(base,n){try{return Santa.pool(base,n)}catch(e){return null}}};
+ Host.BK=BK;
+ const IC='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.2em;height:1.2em;flex:none"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const can=()=>{const S=Host.S;return !!S&&!!S.brk&&!S.sv&&Snd.on&&Clips.has('v-brk-1')};
+ // the pause card on the TV
+ const bh=Host.brkHtml;Host.brkHtml=function(){const h=bh.apply(this,arguments);try{if(!can())return h;BK.warm();return h.replace(/<\/div>\s*$/,`<button class="btn ghost bksay" data-a="brksay" style="display:inline-flex;gap:.5em;align-items:center;margin-top:3vh">${IC}<span>${BK.src&&/^brk/.test(BK.id)?'Santa is announcing it':'Announce a break'}</span></button></div>`)}catch(e){return h}};
+ const say=function(){if(!can())return;if(BK.src){BK.stop();Host.render();Host.pub();return}const id=BK.pick('brk',3);if(!id)return;BK.get(id).then(()=>{if(can()&&BK.play(id,()=>{try{Host.render();Host.pub()}catch(e){}})){Host.render();Host.pub()}})};
+ const ac=Host.act;Host.act=function(a,b,e){if(a==='brksay')return say();const r=ac.apply(this,arguments);
+  // Save and stop: once it has saved, he says goodnight
+  if(a==='svstop')try{const S=this.S;let n=0;const t=setInterval(()=>{if(++n>100||this.S!==S){clearInterval(t);return}if(S.sv===1){clearInterval(t);if(this.svOk!==false)BK.get('stop-1').then(()=>{if(this.S===S&&S.sv===1)BK.play('stop-1')})}},250)}catch(x){}
+  return r};
+ // the phone remote
+ const px=Host.pubX;Host.pubX=function(st){const r=px.apply(this,arguments);try{if(can())st.bka=BK.src&&/^brk/.test(BK.id)?2:1}catch(e){}return r};
+ if(typeof Remote!=='undefined'&&Remote.hc){const rh=Remote.hc;Remote.hc=function(st,ph){const h=rh.apply(this,arguments);try{if(!st.bka)return h;return h.replace(/^<div class="rhcg">/,`<div class="rhcg"><button class="btn ghost rhc${st.bka===2?' on':''}" data-a="cmd" data-c="bks" style="grid-column:1/-1">${IC}<span><b>${st.bka===2?'Santa is announcing it':'Announce a break'}</b><small>Santa tells the room it is break time</small></span></button>`)}catch(e){return h}}}
+ // Carry on after a long pause: he welcomes the room back first, then everything resumes from the exact point as before
+ const LONG=180000,bs=Host.brkSet;Host.brkSet=function(on){const S=this.S;
+  if(on||!S||!S.brk){if(on)BK.wait=null;return bs.apply(this,arguments)}
+  const go=()=>{const w=BK.wait;BK.wait=null;if(w)clearTimeout(w.t);BK.stop();if(this.S===S&&S.brk)return bs.call(this,0)};
+  if(BK.wait)return go();                                   // a second press skips his welcome
+  if(BK.src)BK.stop();
+  const away=Date.now()-(+S.brkAt||Date.now());if(away<LONG||!Snd.on)return bs.apply(this,arguments);
+  const d0=new Date(+S.brkAt),d1=new Date(),other=d0.toDateString()!==d1.toDateString(),id=(other&&d1.getMonth()===11&&d1.getDate()===26&&BK.pick('back-day',2))||BK.pick('back',3);
+  if(!id||!BK.buf[id]){if(id)BK.get(id);return bs.apply(this,arguments)}
+  BK.wait={t:setTimeout(go,9000)};if(!BK.play(id,go)){clearTimeout(BK.wait.t);BK.wait=null;return bs.apply(this,arguments)}};
+ // have the lines in memory before they are wanted
+ const op=Host.open;Host.open=function(){const r=op.apply(this,arguments);try{setTimeout(()=>BK.warm(),4000)}catch(e){}return r}}
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
