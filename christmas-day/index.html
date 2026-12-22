@@ -12233,12 +12233,17 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
     v.addEventListener('pause',()=>{if(v===this.v&&this.on&&!this.stopping&&!this.held()&&!this.need&&!this.wait&&!v.ended&&!v.seeking&&!v.error)Host.brkSet(1)});
     return v}catch(e){er=e;v.oncanplay=v.onerror=null;v.removeAttribute('src');try{v.load()}catch(x){}if(u.startsWith('blob:'))URL.revokeObjectURL(u);try{Santa.lg('panto player, try '+(n+1)+': '+e.message)}catch(x){}}}
   throw er},
+ // a player that will not move is replaced by a fresh one at the same point
+ fresh(){const o=this.v,p=this.stopping;if(o.readyState&&o.currentTime&&!o.seeking)this.T=o.currentTime;this.stopping=true;try{o.pause()}catch(e){}this.stopping=p;this.lost().then(()=>{if(o!==this.v)try{o.removeAttribute('src');o.load()}catch(e){}})},
  // the player broke off part-way: a fresh one goes on from the same point, or, if there is none to be had, on with the quiz
  async lost(){if(this.mend)return;this.mend=true;if(!this.on)this.ok=false;try{Santa.lg('panto player lost at '+this.T.toFixed(1))}catch(e){}
-  try{if((this.lostN=(this.lostN||0)+1)>8)throw new Error('lost too often');this.v=await this.player();this.ok=true;if(this.on){try{this.v.currentTime=this.T}catch(e){}if(!this.held()&&!this.wait)this.play()}}
+  try{if((this.lostN=(this.lostN||0)+1)>8)throw new Error('lost too often');const v=await this.player();this.v=v;this.ok=true;if(this.on){this.seek(this.T);if(!this.held()&&!this.wait)this.play()}else if(Host.S){Host.render();Host.pub()}}
   catch(e){this.ok=false;this.err=e;if(this.on){toast('The panto stopped: on with the quiz');this.done()}}this.mend=false},
  // Safari plays sound only from an element the host has started once with a click: any click on this page does it
- bless(){const v=this.v;if(!v||v.blessed||this.on)return;v.blessed=1;v.muted=true;Promise.resolve(v.play()).then(()=>{if(!this.on){v.pause();v.currentTime=0}v.muted=false}).catch(()=>{v.blessed=0;v.muted=false})},
+ // (never the press that starts the panto itself: that press plays it for real, and a silent start still going on underneath can jam the player)
+ bless(e){const v=this.v;if(!v||v.blessed||this.on||this.bl)return;if(e&&this.here()&&(Host.S.pto.st||e.type==='keydown'||e.target.closest&&e.target.closest('[data-a=next],[data-sv]')))return;v.blessed=1;v.muted=true;
+  const end=()=>{if(this.on)return;v.pause();if(v.currentTime)v.currentTime=0;v.muted=false};
+  this.bl=Promise.race([Promise.resolve(v.play()),new Promise((k,no)=>setTimeout(()=>no(new Error('slow')),3000))]).then(end,()=>{v.blessed=0;end()}).then(()=>{this.bl=null})},
  // the pictures are unpacked when the act before it is on its last leaderboard and let go 20 seconds after the curtain
  pics(){const S=Host.S;return !!S&&(S.phase==='panto'||this.due(Host))},
  ready(){this.tidy();return PT.load().then(()=>{if(!PT.BE.length)PT.plan(PT.story(PT.DATA,PT.FILM));if(this.here()&&!this.seen){this.seen=1;this.sync(Host)}})},
@@ -12247,13 +12252,16 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
  // ----- playing -----
  held(){const S=Host.S;return !!(S&&S.brk)},
  go(){const H=Host,S=H.S;if(!this.here()||S.brk||this.on)return;
-  if(!this.ok||!PT.ok){this.want=1;if(!this.ok)this.load();if(!PT.ok)this.ready().then(()=>{if(this.want&&this.ok&&this.here()&&!H.S.brk){this.want=0;this.go()}},()=>{this.want=0;toast('The panto could not open. Press the red button to try again, or skip it.');H.render()});H.render();H.pub();return}
-  this.want=0;const P=S.pto,T=Math.max(0,+P.T||0);P.st=1;this.on=true;this.need=false;this.stopping=false;this.T=T;this.arm=0;this.skT=0;this.lc=-1;this.lcn=0;this.wait=0;this.hu=0;this.i=-1;Bed.set('');
+  if(!this.ok||!PT.ok){this.want=1;if(!this.ok)this.load();else this.bless();if(!PT.ok)this.ready().then(()=>{if(this.want&&this.ok&&this.here()&&!H.S.brk){this.want=0;this.go()}},()=>{this.want=0;toast('The panto could not open. Press the red button to try again, or skip it.');H.render()});H.render();H.pub();return}
+  this.want=0;const P=S.pto,T=Math.max(0,+P.T||0);P.st=1;this.on=true;this.need=false;this.stopping=false;this.T=T;this.arm=0;this.skT=0;this.lc=-1;this.lcn=this.stN=0;this.wait=0;this.hu=0;this.i=-1;Bed.set('');
   if(typeof Spot!=='undefined'&&Spot.on&&!H.mpaused){this.spot=1;H.act('mpause',{dataset:{}})}
   this.cast();clearInterval(this.tick);this.tick=setInterval(()=>this.watch(),200);this.v.volume=1;this.seek(T);this.step();if(!this.wait)this.play();
   try{Santa.lg('panto starts at '+T.toFixed(1))}catch(e){}H.saveS();H.render();H.pub()},
- play(){const v=this.v;if(!v||v.error||this.wait)return;v.muted=!Snd.on;const was=this.need;this.need=false;Promise.resolve(v.play()).then(()=>{v.blessed=1;if(was)Host.render()}).catch(()=>{if(v===this.v&&!v.error&&this.on&&!this.held()&&!this.wait)this.need=true})},
- seek(t){this.T=t;const S=Host.S;if(S&&S.pto)S.pto.T=t;try{if(!this.v.error)this.v.currentTime=t}catch(e){}},
+ play(){const v=this.v;if(!v||v.error||this.wait)return;if(this.bl){this.bl.then(()=>{if(this.on&&!this.held()&&!this.wait)this.play()});return}v.muted=!Snd.on;const was=this.need;this.need=false;this.lcn=0;
+  // the browser wants a press of its own: say so on the screen, on the red button and on the phone
+  const no=e=>{if(v===this.v&&!v.error&&this.on&&!this.held()&&!this.wait&&!(e&&e.name==='AbortError')){this.need=true;try{Santa.lg('panto: the browser wants a press ('+(e&&e.name)+')')}catch(x){}Host.render();Host.pub()}};
+  try{Promise.resolve(v.play()).then(()=>{v.blessed=1;if(was){Host.render();Host.pub()}}).catch(no)}catch(e){no(e)}},
+ seek(t){this.T=t;this.lcn=0;const S=Host.S;if(S&&S.pto)S.pto.T=t;try{if(!this.v.error&&Math.abs(this.v.currentTime-t)>.01)this.v.currentTime=t}catch(e){}},
  ix(t){const B=PT.BE;let i=0;while(i<B.length-1&&t>=B[i+1].t0-.02)i++;return i},
  now(){return PT.BE[this.ix(this.T)]},
  // the waiting points: the film stops at the end of the beat and stays there
@@ -12265,7 +12273,7 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
  let(){const P=Host.S.pto,i=this.ix(this.T);P.rl=i;this.wait=0;this.hu=0;const n=PT.BE[i+1];if(!n)return this.done();this.seek(n.t0);this.i=i+1;this.play();Host.render();Host.pub()},
  to(i){const B=PT.BE,P=Host.S.pto;if(i>=B.length)return this.done();i=Math.max(0,i);let r=-1;for(let k=0;k<i;k++)if(B[k].k==='W')r=k;P.rl=r;this.wait=0;this.hu=0;this.seek(B[i].t0+.01);this.i=i;if(!this.held())this.play();Host.saveS();Host.render();Host.pub()},
  // Next: lets go of a waiting point at once, moves on from a shout at once, and asks for a second press before it cuts Santa off
- next(){const H=Host,now=Date.now();if(this.need)return this.play();if(this.wait)return this.let();const i=this.ix(this.T),b=PT.BE[i];
+ next(){const H=Host,now=Date.now();if(this.need){if(this.v&&this.v.error)return this.lost();return this.play()}if(this.wait)return this.let();const i=this.ix(this.T),b=PT.BE[i];
   if(b.k==='C'||now-(this.skT||0)<5000){this.skT=b.k==='C'?0:now;return this.to(i+1)}this.skT=now;H.gHeld=now;toast(b.k==='F'?'Watch the stage. Press again to skip ahead.':'Santa is talking. Press again to skip him.')},
  // Say it again: the last thing said, from its beginning; pressed again at once, the one before that
  again(){if(!this.on||this.held())return;const B=PT.BE;let i=this.ix(this.T);if((B[i].k==='S'||B[i].k==='B')&&this.T-B[i].t0<1.6&&!this.wait)i--;while(i>0&&B[i].k!=='S'&&B[i].k!=='B')i--;this.to(i)},
@@ -12300,15 +12308,17 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
   // a window that is covered up is not drawn, but the waiting points must still hold
   if(!S.brk&&!this.wait&&!this.mend&&!v.seeking&&v.readyState&&Math.abs(v.currentTime-this.T)>.3){this.T=v.currentTime;this.step()}
   S.pto.T=this.T;if(!S.brk&&Date.now()-(+S.ts||0)>1000)SV.beat();
-  // a stall that does not clear by itself gets one push
-  if(!S.brk&&!this.need&&!this.mend&&!this.wait){if(v.currentTime===this.lc){if(++this.lcn===12)this.play()}else{this.lc=v.currentTime;this.lcn=0}}},
+  // 1.4 s without moving: play again. 3 s: a fresh player from the same point. After two of those: ask for a press, and Skip is always there
+  if(!S.brk&&!this.need&&!this.mend&&!this.wait){if(v.currentTime===this.lc){this.lcn++;
+    if(this.lcn===7){const n=this.lcn;this.play();this.lcn=n}else if(this.lcn===15){this.stN=(this.stN||0)+1;try{Santa.lg('panto stuck at '+this.T.toFixed(1)+', time '+this.stN+', ready '+v.readyState+', paused '+v.paused+', seeking '+v.seeking)}catch(e){}this.mv=0;if(this.stN<3)this.fresh();else{this.need=true;this.stN=0;v.pause();H.render();H.pub()}}}
+   else{/* a second of steady playing clears the count */this.mv=v.currentTime>this.lc&&v.currentTime-this.lc<1?(this.mv||0)+1:0;if(this.mv>=5)this.stN=0;this.lc=v.currentTime;this.lcn=0}}},
  // ----- words for the quiz's own bar, its status line and the phones -----
  body(){return`<div class="qread ptt"><p class="tyq">Next up</p><h1 class="qtext short">The Night Santa\u2019s Sleigh Broke Down</h1></div>`},
- label(){const S=Host.S;if(!this.on)return this.want?'Getting ready':S.pto&&S.pto.st?'Carry on with the panto':'Start the panto';return this.wait?'Next':this.now()&&this.now().k==='C'?'Next':'Skip ahead'},
+ label(){const S=Host.S;if(!this.on)return this.want?'Getting ready':S.pto&&S.pto.st?'Carry on with the panto':'Start the panto';return this.need?'Play the panto':this.wait?'Next':this.now()&&this.now().k==='C'?'Next':'Skip ahead'},
  // who is on, for the host: at a waiting point this is the whole instruction
  at(){const b=this.now();if(!b)return'';const w=PT.PART[b.who]||b.who==='Everybody'?b.who:'Whoever Carol pointed at';return b.k==='W'?w+': '+b.words:b.k==='C'?w+': \u201c'+b.words+'\u201d':b.k==='F'?'On stage':(b.k==='B'?'Blitzen':'Santa')+' is talking'},
- status(){const S=Host.S;if(this.on){if(this.need)return'Click anywhere on this screen to start the panto';const n=PT.BE.length?'Scene '+this.now().sc+' of 10':'';return this.at()+(S.brk?' \u00b7 paused':this.wait?' \u00b7 waiting for you: press Next when they have finished':' \u00b7 '+n)}if(S.brk)return'';if(this.want)return'The panto is loading \u00b7 it starts by itself';return'Waiting for you \u00b7 a good place for a break \u00b7 next: '+this.label()},
- pub(st){if(!this.here())return;st.pts=this.on?1:0;st.ptw=this.on?this.at():'';st.pth=this.wait?1:0;if(!this.on)st.na=1;if(this.canUndo())st.undo=1;if(Date.now()-(this.arm||0)<4000)st.pta=1},
+ status(){const S=Host.S;if(this.on){if(this.need)return'The panto is waiting \u00b7 click the red button on this screen';const n=PT.BE.length?'Scene '+this.now().sc+' of 10':'';return this.at()+(S.brk?' \u00b7 paused':this.wait?' \u00b7 waiting for you: press Next when they have finished':' \u00b7 '+n)}if(S.brk)return'';if(this.want)return'The panto is loading \u00b7 it starts by itself';return'Waiting for you \u00b7 a good place for a break \u00b7 next: '+this.label()},
+ pub(st){if(!this.here())return;st.pts=this.on?1:0;st.ptw=this.on?this.need?'Click the red button on the Mac':this.at():'';st.pth=this.wait?1:0;if(!this.on)st.na=1;if(this.canUndo())st.undo=1;if(Date.now()-(this.arm||0)<4000)st.pta=1},
  rinfo(st){return st.ph==='panto'?`<div class="rq"><div class="rqt">${esc(st.pts?(st.pth?'Waiting for you. ':'')+String(st.ptw||''):'The family panto. A good place for a break')}</div></div>`:''},
  remote(st){return st.brk||st.ph!=='panto'?'':`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="pt" data-v="x">${st.pta?'Tap again to '+(st.pts?'end':'skip')+' the panto':(st.pts?'End':'Skip')+' the panto'}</button></div>`},
  cmd(a){if(a==='x')this.leave()},
@@ -12333,8 +12343,8 @@ const PANTO={ok:false,on:false,need:false,busy:false,T:0,v:null,wait:0,hu:0,u:0,
  const p0=H.pubX;H.pubX=function(st){const r=p0.apply(this,arguments);try{PANTO.pub(st)}catch(e){}return r};
  const f0=H.afterX;H.afterX=function(){const r=f0.apply(this,arguments);try{PANTO.sync(this);const S=this.S;
    if(here()&&!S.brk)document.querySelector('.bar .bmain')?.insertAdjacentHTML('beforeend',`<button class="btn ghost sm" data-a="ptx">${Date.now()-(PANTO.arm||0)<4000?'Press again to '+(PANTO.on?'end':'skip'):(PANTO.on?'End':'Skip')+' the panto'}</button>`)}catch(e){try{Santa.lg('panto sync: '+e.message)}catch(x){}}return r};
- document.addEventListener('click',()=>{if(PANTO.on&&PANTO.need)PANTO.play()},true);
- for(const ev of['pointerdown','keydown'])document.addEventListener(ev,()=>{try{if(typeof mode!=='undefined'&&mode==='host')PANTO.bless()}catch(e){}},true);
+ document.addEventListener('click',e=>{if(PANTO.on&&PANTO.need&&!(e.target.closest&&e.target.closest('.bar')))PANTO.next()},true);
+ for(const ev of['pointerdown','keydown'])document.addEventListener(ev,e=>{try{if(typeof mode!=='undefined'&&mode==='host')PANTO.bless(e)}catch(e){}},true);
  // fetched once the quiz is under way and Santa's own voice is in memory, so it never competes with the quiz for the wifi
  let w=0;const t=setInterval(()=>{try{if(typeof mode==='undefined'||mode!=='host'||!H.S||!H.S.pk||(H.S.qi<1&&!here()))return;if((Clips.aq.length||Clips.an||Clips.vq.length||Clips.vbusy||(typeof SING!=='undefined'&&(SING.busy||SING.on)))&&++w<200&&!here())return;clearInterval(t);PANTO.load()}catch(e){}},2000)}
 // <<< panto
