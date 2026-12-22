@@ -6717,13 +6717,13 @@ const Spot={
   if(this.mode==='hush'&&(m==='bg'||m==='duck')){this.upT=setTimeout(()=>this.want2(m),2500);return}this.want2(m)},
  want2(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
  async go(m){if(m!==this.mode)return;
-  if(m==='quiet'){await this.pause();this.cur='paused';return}
+  if(m==='quiet'){this.pt=this.cur==='tune'?this.lt:null;await this.pause();this.cur='paused';return}
   // hush = Santa is speaking: music stays on but well under his voice (a device that cannot change volume is paused instead)
   // (Lewis, 20 Dec, second note) no cutting in and out: the music is never paused or dipped for Santa or for a question.
   // It plays at one steady low level; if this device will not take a volume from here it simply keeps playing.
   if(m==='duck'||m==='hush'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(this.cur==='tune'||this.lv!==22){if(await this.vol(22))this.lv=22}return}
-  if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
-   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.lv=85;this.cur='tune';return}}
+  if(m.startsWith('tune:')){if(this.cur==='paused'&&this.pt===m){const r=await this.resume();if(r&&r.ok){this.cur='tune';return}}const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
+   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.lv=85;this.cur='tune';this.lt=m;return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
   if(m==='bg'){let r;if(this.cur==='bg-paused'||(this.cur==='paused'&&this.last==='bg'))r=await this.resume();
    else if(this.cur!=='bg')r=await this.playBg();
@@ -7869,7 +7869,7 @@ ${Spot.html()}`)}
   if(ph==='board')return'board';if(ph==='crk'||ph==='game')return'game';if(ph==='tiebreak')return'finale';
   if(ph==='final')return S.fr&&S.fstep>=S.fr.length?'winner':'finale';return'think'},
  music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;Mus.stop();Bed.set(this.scene());
-  if(Spot.on){const cl=S&&!this.mpaused&&this.set.music&&S.phase==='question'&&q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(cl?'tune:'+cl[1]:'quiet')}},
+  if(Spot.on){const cl=S&&!S.brk&&!this.mpaused&&this.set.music&&S.phase==='question'&&q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(cl?'tune:'+cl[1]:'quiet')}},
  // is the scoreboard due after this reveal? At a round end (the next thing is a cracker or a new round) or after the golden bauble
  boardDue(){const S=this.S;if(S.goldHit&&S.gold===S.qi)return true;const q=this.quiz[S.qi];let k=S.qi+1;while(k<this.quiz.length&&!this.playable(this.quiz[k]))k++;const nx=this.quiz[k];return !nx||this.brk(nx)||!q||nx.r!==q.r},
  // standings in one line, for reveals that are not followed by the scoreboard
@@ -9350,7 +9350,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     const wait=()=>{this.last=[rdc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
-    let ag=0;const ask=()=>{if(still()&&!this.tell((r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
+    let ag=0;const ask=()=>{if(still()&&!this.tell((/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b')),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
     const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
