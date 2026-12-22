@@ -3200,7 +3200,7 @@ html.ckon body.tv .crkw{visibility:hidden}
 html.gmon body.tv #app .stage>*{visibility:hidden}
 .ckp .fsb{font:900 min(100px,25vw,15vh)/1 var(--disp);letter-spacing:-.03em;color:#ffd76a}
 
-#rvxl{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;pointer-events:none;z-index:60;overflow:hidden;background:none!important;border:0!important}
+#rvxl{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;pointer-events:none;z-index:8;overflow:hidden;background:none!important;border:0!important}
 #rvxl>div{position:absolute;left:0;top:0}
 #rvxl>canvas{position:absolute;inset:0;width:100%;height:100%}
 #rvxl .rvxsl img{display:block;width:100%;filter:drop-shadow(0 0 10px rgba(255,220,140,.35))}
@@ -3279,6 +3279,30 @@ html.gmon body.tv #app .stage>*{visibility:hidden}
 @keyframes rvxpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 .rm .rvxpts,.rm .rvxst,.rm .rvxtv i{animation:none}
 .tiles.rvx .tile .ok{top:auto;bottom:0;--st:translateY(62%) rotate(-6deg);z-index:6}
+/* ---- finale standard (22 Dec): rendered doors and presents, gold lettering, medallion faces ---- */
+.tiles.rvxv2 .tile .rvxb.door{background:#5e1410;box-shadow:0 .3em .7em #000a,0 .05em .12em #0008}
+.tiles.rvxv2 .tile .rvxb.door em{display:none}
+.tiles.rvxv2 .tile .rvxb.door::after{display:none}
+.tiles.rvxv2 .tile .rvxb.door img.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:inherit;pointer-events:none}
+.tiles.rvxv2 .tile .rvxb.door img.knob{position:absolute;right:4.5%;top:50%;height:22%;aspect-ratio:1;margin-top:-5.5%;transform:translateY(-50%);filter:drop-shadow(0 .06em .08em #0009)}
+.tiles.rvxv2 .tile .rvxb.door img.knob{margin-top:0}
+.tiles.rvxv2 .tile .rvxb.door span{position:relative;font-size:1.9em;background:linear-gradient(180deg,#fff3c9 0%,#f3c45c 38%,#b9771f 52%,#ffe29a 60%,#d8932f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .045em 0 #3a1f06) drop-shadow(0 .12em .2em #0007)}
+.tiles.rvxv2 .tile .rvxb.door u{position:absolute;inset:0;background:linear-gradient(90deg,#000c,#0006);opacity:0;border-radius:inherit;text-decoration:none}
+.tiles.rvxv2 .tile .rvxb.gift>i{background-size:100% 100%!important;background-repeat:no-repeat!important;background-color:transparent!important;box-shadow:0 .25em .6em #0009}
+.tiles.rvxv2 .tile .rvxb.gift>.bow{display:none}
+body.rvxgold .tiles.rvx .tile .ok.rvxg{background:var(--g) center/contain no-repeat;color:transparent;border:0;outline:0;padding:0;height:1.9em;width:calc(1.9em * var(--ga,3.5));font-size:.72em;box-shadow:none;filter:drop-shadow(0 .08em .14em #0008);overflow:hidden}
+body.rvxgold .tiles.rvx .tile .ok.rvxg::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fffbe8 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:calc(150% - 200% * var(--gs,1)) 0;-webkit-mask:var(--g) center/contain no-repeat;mask:var(--g) center/contain no-repeat;mix-blend-mode:screen;opacity:.9}
+body.rvxgold .rvxgot .rvxn b{background:linear-gradient(180deg,#fff3c9 0%,#f3c45c 38%,#b9771f 52%,#ffe29a 60%,#d8932f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .04em 0 #3a1f06)}
+body.rvxgold .rvxgot .rvxf>span::after{content:"";position:absolute;inset:-16%;background:url(art/fin/medal.webp) center/contain no-repeat;pointer-events:none}
+body.rvxgold .rvxgot .rvxf>span::before{content:"";position:absolute;inset:0;border-radius:50%;background:url(art/fin/glassdome.webp) center/contain no-repeat;mix-blend-mode:screen;opacity:.6;z-index:2;pointer-events:none}
+body.rvxgold .rvxgot .rvxf{gap:1.4vh 1.1vw}
+.tiles.rvxv2 .tile .rvxb.card{background:#5e1410;box-shadow:0 .25em .6em #0009}
+.tiles.rvxv2 .tile .rvxb.card::after{display:none}
+.tiles.rvxv2 .tile .rvxb.card img.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:inherit}
+.tiles.rvxv2 .tile .rvxb.snow{background:none!important;box-shadow:none!important;-webkit-mask:none!important;mask:none!important;filter:drop-shadow(0 .2em .3em #1a2a4a55)!important;top:auto!important;bottom:-2%;height:138%;border-radius:0}
+.tiles.rvxv2 .tile .rvxb.snow img.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.tiles.rvxv2 .tile .rvxb.bulbs{border-top-color:transparent}
+.tiles.rvxv2 .tile .rvxb.bulbs b{box-shadow:0 0 .25em .05em var(--bc,#f6d66b);background:radial-gradient(circle at 35% 30%,#fff 0 14%,color-mix(in srgb,var(--bc,#f6d66b) 70%,#fff) 30%,var(--bc,#f6d66b) 70%)}
 
 </style>
 <style id="cctv-css">#svid.cctv .svarm{filter:none;transform:none}#svid.cctv .svf{position:fixed;left:0;right:0;top:0;bottom:0;border-radius:0;box-shadow:none;z-index:5;background:#000;opacity:1;transform:none}#svid.cctv .svf::after{display:none}#svid.cctv .svf video{object-fit:contain;filter:none;background:#000}#svid.cctv .svcap,#svid.cctv .svstamp{opacity:0}</style><style id="show-css">
@@ -3325,6 +3349,8 @@ body.tv .bar.snug .bmain .btn:not(.sm){min-width:0;padding-left:12px;padding-rig
 .bar.snug .hcb{padding:6px 7px;gap:6px}.bar.snug .hcb small{display:none}
 .bar.snug .bmore,.bar.snug .bmore summary{flex:none;width:max-content;white-space:nowrap}
 .bar.snug .bst{flex:0 100 auto;min-width:0;white-space:nowrap;overflow:hidden}.bar.snug .bst .rehb{display:none}
+
+body.iced #svid{visibility:hidden}body.iced.svpre #app{opacity:1}
 </style>
 </head>
 <body>
@@ -5997,12 +6023,12 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
   Host.santaOn=true;if(Host.S)Host.music();document.body.classList.add('santa');
   const end=()=>{this.cur=null;Fuzz.off();this.vidOff();Host.santaOn=false;if(Host.S)Host.music();document.body.classList.remove('santa')};
   const nextVid=i=>{let k=i;while(list[k]&&list[k][0]==='~')k++;return !!Clips.vid(list[k]||'')};
-  const aud=(i,from,again)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;const key='v-'+list[i],url='audio/'+key+'.mp3';this.cur=a;const sn=a._sn=(a._sn||0)+1;if(this.onClip)try{this.onClip(list[i])}catch(e){}let fin=0;a.onended=()=>{if(fin||a._sn!==sn)return;fin=1;const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bt=setTimeout(()=>step(i+1),b)};
+  const aud=(i,from,again)=>{if(!Clips.has('v-'+list[i])){step(i+1);return}const a=Clips.voice();a.muted=false;const key='v-'+list[i],url='audio/'+key+'.mp3';this.cur=a;const sn=a._sn=(a._sn||0)+1;if(this.onClip)try{this.onClip(list[i])}catch(e){}let fin=0;a.onended=()=>{if(fin||a._sn!==sn)return;fin=1;const nx=list[i+1],b=nx&&nx[0]!=='~'&&!this.fast()?this.beat:0;if(!b)return step(i+1);this.bf=()=>step(i+1);this.bt=setTimeout(()=>{this.bf=null;step(i+1)},b)};
    // a failed clip reports twice (the error event and the refused play), so only the first report counts
-   const fail=e=>{if(fin)return;fin=1;const old=tok!==this.tok||a._sn!==sn;if(this.lg)this.lg('clip failed '+list[i]+' '+((e&&e.name)||'error')+(old?' (already replaced, ignored)':again?' (second try)':''));/* one shared element: a clip that was replaced before it started reports its failure late, and must not touch the clip that replaced it */if(old)return;a.onended=a.onerror=null;if(!again&&!(e&&e.name==='NotAllowedError')){clearTimeout(this.bt);this.bt=setTimeout(()=>{if(tok===this.tok)aud(i,from,1)},350)}else step(i+1)};
+   const fail=e=>{if(fin||this.iced)return;fin=1;const old=tok!==this.tok||a._sn!==sn;if(this.lg)this.lg('clip failed '+list[i]+' '+((e&&e.name)||'error')+(old?' (already replaced, ignored)':again?' (second try)':''));/* one shared element: a clip that was replaced before it started reports its failure late, and must not touch the clip that replaced it */if(old)return;a.onended=a.onerror=null;if(!again&&!(e&&e.name==='NotAllowedError')){clearTimeout(this.bt);this.bt=setTimeout(()=>{if(tok===this.tok)aud(i,from,1)},350)}else step(i+1)};
    let went=0;const go=src=>{if(went)return;went=1;a._ld=0;if(fin||tok!==this.tok||a._sn!==sn)return;a.src=src;if(from>0){const seek=()=>{a.removeEventListener('loadedmetadata',seek);try{if(isFinite(a.duration)&&from<a.duration-.3)a.currentTime=from}catch(e){}};a.addEventListener('loadedmetadata',seek)}a.onerror=()=>fail();a.play().catch(fail)};
    if(Clips.ab[key])go(Clips.ab[key]);else if(again)go(url+'?r='+Date.now());else{a._ld=1;const f0=Date.now();Clips.afetch(key).then(u=>{if(this.lg)this.lg((u?'fetched ':'could not fetch ')+list[i]+' in '+(Date.now()-f0)+' ms'+(went?' (too late, already playing it the direct way)':''));go(u||url)});setTimeout(()=>go(url),4000)}};
-  const step=i=>{if(tok!==this.tok)return;
+  const step=i=>{if(tok!==this.tok)return;if(this.iced){this.bf=()=>step(i);return}
    // if a clip sticks, the watchdog calls alt: a video falls back to his voice alone, a voice clip is skipped
    this.seq={list,i,done,alt:()=>{if(tok!==this.tok)return;const c=this.cur;if(c){c.onended=c.onerror=c.onplaying=null;try{c.pause()}catch(e){}}const wasV=c&&c.tagName==='VIDEO',at=wasV?(c.currentTime||0):0,nearEnd=wasV&&isFinite(c.duration)&&c.duration-at<1.2;if(wasV){Fuzz.off();this.vidOff()}if(wasV&&!nearEnd&&Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)}};
    if(i>=list.length){this.seq=null;end();if(done)done(true);return}
@@ -6013,14 +6039,14 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
     // just before he comes back the next name is written on the scroll by hand, then the stamp lands
     if(w){w.classList.add('away');Fuzz.on();this.capClear()}const pre=()=>{if(nxt&&Clips.vid(nxt))this.capSet(nxt)};
     const go=()=>{if(this.gap)clearTimeout(this.gap.p);this.gap=null;pre();if(w)w.classList.remove('away');if(!nextVid(i+1))Fuzz.off();step(i+1)};
-    this.gap={go,t:setTimeout(go,ms),p:setTimeout(pre,Math.max(0,ms-2100))};return}
+    this.gap={go,pre,z:Date.now()+ms,t:setTimeout(go,ms),p:setTimeout(pre,Math.max(0,ms-2100))};return}
    // a set piece with Santa on video: he appears in a frame over the screen and speaks; otherwise it is his voice alone
    const src=Clips.vid(list[i]);if(src){document.body.classList.add('svpre');const v=this.vidOn(src);/* the rooftop CCTV cutaway fills the screen; every other clip sits in the scroll */{const cc=list[i]==='cctv';this.frame().classList.toggle('cctv',cc);if(cc)v.style.background='#000'}this.capSet(list[i]);this.cur=v;const my=this.vtok=(this.vtok||0)+1,mine=()=>this.cur===v&&this.vtok===my&&tok===this.tok;
     // the fuzz stays up until the picture is really moving, so a slow start is never a frozen or empty frame
     const slow=setTimeout(()=>{if(mine()&&v.currentTime<.05)Fuzz.on()},350);
     const late=setTimeout(()=>{if(mine()&&v.currentTime<.05)bad()},4000);
     v.onplaying=()=>{clearTimeout(slow);clearTimeout(late);const w=document.getElementById('svid');if(w){w.classList.add('on');w.classList.remove('away')}Fuzz.off()};
-    const bad=()=>{clearTimeout(slow);clearTimeout(late);if(!mine())return;const at=v.currentTime||0,nearEnd=isFinite(v.duration)&&v.duration-at<1.2;try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null;Fuzz.off();this.vidOff();if(nearEnd)step(i+1);else if(Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)};
+    const bad=()=>{clearTimeout(slow);clearTimeout(late);if(!mine()||this.iced)return;const at=v.currentTime||0,nearEnd=isFinite(v.duration)&&v.duration-at<1.2;try{v.pause()}catch(e){}v.onended=v.onerror=v.onplaying=null;Fuzz.off();this.vidOff();if(nearEnd)step(i+1);else if(Clips.has('v-'+list[i]))aud(i,at>.4?at:0);else step(i+1)};
     v.onended=()=>{clearTimeout(slow);clearTimeout(late);if(!nextVid(i+1))this.vidOff();step(i+1)};v.onerror=bad;{let lt=-1,la=0;const eg=setInterval(()=>{if(!mine()){clearInterval(eg);return}const c=v.currentTime,n=Date.now();if(c!==lt||v.paused){lt=c;la=n;return}if(c>0&&isFinite(v.duration)&&v.duration-c<.25&&n-la>=600){clearInterval(eg);const f=v.onended;v.onended=null;this.lg('video at its end without saying so: '+list[i]);if(f)f()}else if(n-la>=(c<.05?4500:3000)){clearInterval(eg);this.lg('video stopped moving, voice instead: '+list[i]);bad()}},200)}v.play().catch(bad);return}
    aud(i)};
   step(0);return true},
@@ -6054,9 +6080,9 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
  vidOff(){const w=document.getElementById('svid');if(!w||this.opx)return; /* never during the opening: a greeting that ends just then must not take the scroll away */w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve&&!Santa.opx){w.remove()}},500)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
  skipGap(){const g=this.gap;if(!g)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
- holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&q.list.some(x=>x[0]==='~')){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
+ holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&(q.list.some(x=>x[0]==='~')||(Host.S&&Host.S.phase==='reveal'&&q.done))){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
  resume(){const h=this.held;this.held=null;if(!h)return false;return this.say(h.list,h.done)},
- stop(){if(this.opx)this.opx();this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();if(this.keepV)this.keepV=0;else this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
+ stop(){if(this.opx)this.opx();this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);this.bf=null;if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();if(this.keepV)this.keepV=0;else this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
  fast(){return navigator.webdriver&&!/[?&]santa/.test(SQ0)},
 };
 
@@ -7185,7 +7211,7 @@ ${Spot.html()}`)}
    else if(m.c==='kick'&&typeof m.a==='string')this.kick(m.a);
    else if(m.c==='undo')this.undo();
    else if(m.c==='again'){if(Santa.again)Santa.again()}
-   else if(m.c==='brk'&&(m.a==='1'||m.a==='0')){if(!!S.brk!==(m.a==='1'))this.brkSet(m.a==='1'?1:0)}
+   else if(m.c==='brk'&&(m.a==='1'||m.a==='0')){if(m.a==='1'&&this.brkAsk)this.brkAsk(1);else if(!!S.brk!==(m.a==='1'))this.brkSet(m.a==='1'?1:0)}
    else if(m.c==='fv'&&['pod','cred','fam'].includes(m.a))this.act('fview',{dataset:{v:m.a}});
    else if(m.c==='xt')this.act('xtime',{dataset:{}});
    return;
@@ -7833,7 +7859,7 @@ ${Spot.html()}`)}
   if(!S.cred)return this.act('fview',{dataset:{v:'cred'}});if(Fam.has())this.act('fview',{dataset:{v:'fam'}})},
  // ----- a short break: a card over wherever the show is (never during a question); Next carries on from exactly there -----
  brkOk(){const S=this.S;if(!S)return false;const p=S.phase;return p==='question'||p==='round'||p==='board'||p==='bets'||(p==='reveal'&&Date.now()>=(this.drumUntil||0))||(p==='game'&&!!S.gm&&S.gm.step!==1)||(p==='crk'&&!!S.crk&&S.crk.step===2)},
- brkSet(on){const S=this.S;if(on&&(S.brk||!this.brkOk()))return;if(!on&&!S.brk)return;S.brk=on?1:0;if(on){S.undo=null;Santa.autoStop&&Santa.autoStop();Santa.holdSeq&&Santa.holdSeq();Santa.stop();Mus.stop&&Mus.stop()}this.saveS();this.render();this.pub();if(!on&&Santa.held&&Santa.resume())return;if(!on&&S.phase==='question'&&S.hold===2)Santa.question(this);else if(!on&&S.phase==='question'&&S.hold===1&&Santa.autoOn()){const qi=S.qi;clearTimeout(Santa.qt);Santa.qt=setTimeout(()=>{if(this.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)this.startClock()},1500);this.music&&this.music()}else if(!on&&S.phase==='reveal'&&Santa.autoGo){Santa.rvBusy=null;Santa.autoGo(this,S.qi);this.music&&this.music()}else if(!on)this.music&&this.music()},
+ brkSet(on){const S=this.S;if(on&&(S.brk||!this.brkOk()))return;if(!on&&!S.brk)return;S.brk=on?1:0;if(on){S.undo=null;Santa.autoStop&&Santa.autoStop();Santa.holdSeq&&Santa.holdSeq();Santa.stop();Mus.stop&&Mus.stop()}this.saveS();this.render();this.pub();if(!on&&Santa.held&&Santa.resume())return;if(!on&&S.phase==='question'&&S.hold===2)Santa.question(this);else if(!on&&S.phase==='question'&&S.hold===1&&Santa.autoOn()){const qi=S.qi;clearTimeout(Santa.qt);Santa.qt=setTimeout(()=>{if(this.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)this.startClock()},1500);this.music&&this.music()}else if(!on&&S.phase==='reveal'&&Santa.rvHeld){const f=Santa.rvHeld;Santa.rvHeld=null;f();this.music&&this.music()}else if(!on&&S.phase==='reveal'&&Santa.autoGo){Santa.rvBusy=null;Santa.autoGo(this,S.qi);this.music&&this.music()}else if(!on)this.music&&this.music()},
  upNext(){const S=this.S,Q=this.quiz,cur=S.qi>=0?Q[S.qi]:null;let k=S.phase==='round'?S.qi:S.qi+1;while(k<Q.length&&!this.playable(Q[k]))k++;const x=Q[k];
   if(!x)return'The final results';if(x.type==='crk')return'A Christmas cracker';if(x.type==='game')return(GAMES[x.g]||GAMES.blind).t;
   const t=x.r.includes(':')?x.r.slice(x.r.indexOf(':')+1).trim():x.r;return cur&&!this.brk(cur)&&x.r===cur.r&&S.phase!=='round'?t+', continued':t},
@@ -7844,7 +7870,7 @@ ${Spot.html()}`)}
   // the remote's break button appears once the drumroll has landed
   if(S.phase==='reveal'&&!S.brk&&Date.now()<(this.drumUntil||0)){clearTimeout(this.bkT);this.bkT=setTimeout(()=>{if(this.S&&this.S.phase==='reveal')this.pub()},this.drumUntil-Date.now()+60)}
   const now=Date.now();st.off=Object.entries(S.players).filter(([,p])=>now-p.seen>=30000).map(([id])=>id);
-  if(S.brk)st.brk=1;else if(this.brkOk())st.bk=1;
+  if(S.brk)st.brk=1;else if(this.brkOk())st.bk=1;else if(this.brkSoon&&this.brkSoon())st.bs=this.brkWant?2:1;
   if(S.phase==='round'&&S.rline)st.rl=S.rline;
   if(S.phase==='reveal'&&q&&q.f&&st.q)st.q.f=q.f;
   if(S.phase==='reveal'&&S.dr)st.dr=S.dr;
@@ -7890,7 +7916,7 @@ ${Spot.html()}`)}
   if(a==='famOff'){Promise.all([Fam.forget(),Round.forget()]).then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
   if(a==='famShow')return this.act('fview',{dataset:{v:this.famShow?'pod':'fam'}});
   if(a==='fview'){const v=b.dataset.v;if(!this.endOk()||(v==='fam'&&!Fam.has()))return;if(v==='cred'&&(this.famShow||!S.cred))this.credT0=Date.now();this.famShow=v==='fam';if(v==='cred')S.cred=1;else if(v==='pod')S.cred=0;this.saveS();this.render();this.pub();return}
-  if(a==='brk'){this.brkSet(S.brk?0:1);return}
+  if(a==='brk'){this.brkAsk?this.brkAsk(S.brk?0:1):this.brkSet(S.brk?0:1);return}
   if(a==='spLogin'){if(!/^[0-9a-f]{32}$/i.test(Spot.cfg.cid||'')){toast('Paste the Client ID first: 32 letters and numbers');return}Spot.login();return}
   if(a==='spDevs'){Spot.refreshDevs().then(()=>this.renderSetup());return}
   if(a==='spOut'){Spot.tok=null;ls.del('fq-spot-tok');Spot.devs=null;Spot.cfg.dev='';Spot.save();this.renderSetup();return}
@@ -9043,7 +9069,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    // the emoji round: he reads the pictures out too, in case anyone cannot see them (a gentle word for Grandad when he is playing)
    let emo=[];if(q.e&&q.big&&this.has(this.ekey(q.e))){const keith=H.active().some(([id])=>this.nm(S.players[id])==='keith');S.emN=(S.emN||0)+1;
     const lead=S.emN===1?(keith?'emo-0':'emo-1'):S.emN===3&&keith?'emo-2':S.emN%2?'emo-3':'emo-4';emo=['~0.6',lead,this.ekey(q.e)]}
-   const said=this.tell([...(room?[room,'~1.6']:[]),pre,pre==='ty-word-0'?'~4.8':null,'q-'+h,...emo],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,900)});
+   const said=this.tell([...(room?[room,'~2']:[]),pre,pre==='ty-word-0'?'~4.8':pre==='ready-2'||pre==='ready-5'?'~1.2':null,'q-'+h,...emo],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,900)});
    if(!said){this.onClip=null;S.tyc=0;if(card)H.render();const ex=!fast&&pre==='ty-word-0'?11500:0;if(ex){FSX.how(H,1);setTimeout(()=>{if(live())FSX.how(H,0)},ex)}this.qt=setTimeout(answers,fast?150:ex+Math.min(9000,Math.max(3000,1500+q.q.length*55)))}};
   for(let k=qi+1;k<H.quiz.length;k++){const x=H.quiz[k];if(H.isQ(x)){const g=this.qid(x.q);Clips.warm(['v-q-'+g,'v-o-'+this.qid2(x)]);break}}
   Clips.warm(['v-r-'+this.qid2(q)]);clearTimeout(this.qt);this.autoStop();ask()},
@@ -9054,14 +9080,14 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    const g=left.length===1&&act.length>=3&&this.nm(left[0][1])==='graham'&&this.has('nudge-graham');this.tell([g?this.v('nudge-graham'):this.pool('nudge',6)])},Math.max(4000,(S.qEnd-S.qStart)*.55))},
  // the reveal: a beat of suspense under the drumroll, then the answer and the did-you-know over the reveal screen, then on we go
  reveal(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),fast=this.fast();clearTimeout(this.nudT);
-  this.rvBusy=qi;const after=()=>{this.rvBusy=null;this.autoGo(H,qi)},live=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
+  this.rvBusy=qi;this.rvHeld=null;const after=()=>{this.rvBusy=null;this.autoGo(H,qi)},live=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   const none=()=>{if(this.autoOn())this.autoT=setTimeout(after,q.f?6500:3500)};
   // the suspense line runs under the drumroll (which was set to its length), and he says the answer at the very moment it lands on the screen
   const h2=this.qid2(q),split=this.has('a-'+h2);
-  const fact=()=>{if(!live())return after();if(S.dyk===0){S.dyk=1;H.render()}
+  const fact=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk){this.rvHeld=fact;return}return after()}if(S.dyk===0){S.dyk=1;H.render()}
    if(!(q.f&&this.has('f-'+h2)))return after();
    if(!this.tell([this.pool('dyk',12),'f-'+h2,Math.random()<.34?this.pool('aft',6):null],after))after()};
-  const answer=()=>{if(!live())return;
+  const answer=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk)this.rvHeld=answer;return}
    if(!split){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell(['r-'+h2],after))none();return}
    if(!this.tell(['a-'+h2,this.has('pr2-'+h2)?this.v('pr2-'+h2):null,...this.react(H,q)],()=>{this.ansT=setTimeout(fact,fast?0:900)}))fact()};
   const wait=Math.max(0,(H.drumUntil||0)-Date.now());clearTimeout(this.ansT);
@@ -9155,7 +9181,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
 {const say0=Santa.say.bind(Santa);
  Santa.say=function(ids,done){let fired=false;const d=x=>{if(fired)return;fired=true;clearInterval(wd);if(done)done(x)};
   const tok0=this.tok+1;let t0=Date.now(),lastT=-1,lastAt=t0,lastA=null;
-  const wd=setInterval(()=>{if(fired||this.tok!==tok0){clearInterval(wd);return}const a=this.cur;if(this.gap){t0=lastAt=Date.now();return}if(!a){if(Date.now()-t0>6000){this.stop();d(false)}return}
+  const wd=setInterval(()=>{if(fired||this.tok!==tok0){clearInterval(wd);return}const a=this.cur;if(this.gap||this.iced){t0=lastAt=Date.now();return}if(!a){if(Date.now()-t0>6000){this.stop();d(false)}return}
    if(a!==lastA){lastA=a;lastT=-1;lastAt=Date.now()}if(a._ld){lastAt=Date.now();return}
    if(a.currentTime!==lastT){lastT=a.currentTime;lastAt=Date.now()}else if((!a.paused||a.ended)&&Date.now()-lastAt>(a.ended?2500:a.tagName==='VIDEO'?8000:5000)){lastAt=t0=Date.now();if(this.lg)this.lg('watchdog: clip '+(a.ended?'ended but nothing followed':'stuck')+', moving on');if(this.seq&&this.seq.alt)this.seq.alt();else{this.stop();d(false)}}},1000);
   const r=say0(ids,d);if(!r)clearInterval(wd);return r}}
@@ -9476,7 +9502,7 @@ const Keep={
  run(H){const S=H.S,R=S.rec;clearTimeout(this.t);if(!R)return;this.list=this.list&&this.listFor===S.hid+':'+(S.seq0||'')?this.list:this.cards(H);this.listFor=S.hid+':'+(S.seq0||'');
   const c=this.list[R.k];if(!c){this.finish(H);return}
   if(c.lt)S.lt=1;H.saveS();H.render();H.pub();
-  const t0=Date.now(),go=()=>{if(H.S!==S||S.rec!==R||R.k!==R.at)return;this.t=setTimeout(()=>this.next(H,R),Math.max(c.ms-(Date.now()-t0),2500))};R.at=R.k;
+  this.off=0;this.tf=null;const t0=Date.now(),go=()=>{if(H.S!==S||S.rec!==R||R.k!==R.at)return;const w=Math.max(c.ms-(Date.now()-t0-this.off),2500);this.tz=Date.now()+w;this.tf=()=>this.next(H,R);this.t=setTimeout(this.tf,w)};R.at=R.k;
   // manual: the cards wait for Next (tools/keeptest.js steps through them this way, so a slow machine cannot skip one)
   if(this.manual)return;
   if(!(Snd.on&&Santa.tell&&Santa.tell(c.v.map(id=>Santa.v(id)).filter(id=>Santa.has(id)),go)))go()},
@@ -9793,6 +9819,8 @@ if(typeof window!=='undefined')setTimeout(()=>{if(window.__qb)window.__qb.TEAMS=
 // Only multiple choice, true or false and "who is it" with one right answer get a style; closest-wins and family says keep their
 // own reveals and get the new sting.
 const RVX={
+ // finale-standard look per style (22 Dec). Set a style to 0 to go back to the 21 Dec look for it; gold:0 restores the red stamp and plain faces.
+ LIFT:{sp:1,ad:1,gf:1,fl:1,sn:1,fy:1,sl:1,xo:1,vt:1,gold:1},
  ALL:['sp','xo','vt','fl','ad','sn','sl','fy','gf'],
  force:null,raf:0,fired:{},
  rr(a,b){const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)},
@@ -9812,11 +9840,25 @@ const RVX={
  // ---- sound: the new ElevenLabs effects when they are in the manifest, the old ones until then
  sfx(ids,v){for(const id of ids)if(Sfx.play(id,v))return true;return false},
  once(k,f){if(this.fired[k])return;this.fired[k]=1;f()},
- bed(st,r0){if(!this.sfx(['rvb-'+st],.8))r0.call(Snd)},
- FOL:{sp:['rvf-hop','tick'],xo:['rvf-ink','tile'],vt:['rvf-tally','tick'],fl:['rvf-flip','card'],ad:['rvf-door','card'],sn:['rvf-gust','whoosh'],sl:['rvf-drop','whoosh'],fy:['rvf-click','tick'],gf:['rvf-tear','paper']},
+ bed(st,r0){if(!this.sfx((st==='sl'||st==='fy'?['rvb-'+st+'2']:[]).concat(['rvb-'+st]),.8))r0.call(Snd)},// sl2/fy2: newer beds from the sounds thread, used once they ship
+ FOL:{sp:['rvf-hop','tick'],xo:['rvf-ink','tile'],vt:['rvf-tally','tick'],fl:['rvf-flip','card'],ad:['rvf-door','card'],sn:['rvf-gust','whoosh'],sl:['rvf-drop2','rvf-drop','whoosh'],fy:['rvf-click','tick'],gf:['rvf-tear','paper']},
+ img(src){const c=this._im||(this._im={});if(!c[src]){const i=new Image();i.decoding='async';i.src=src;c[src]=i}return c[src]},
+ // gold lettering in the finale's recipe (Fraunces 900, five-stop gradient, dark drop, pale edge), drawn once per word
+ gold(txt){const c=this._gd||(this._gd={});if(c[txt])return c[txt];const fs=120,cv=document.createElement('canvas'),x=cv.getContext('2d'),f=`900 ${fs}px ShowTitle, Fraunces, Georgia, serif`,fok=!document.fonts||document.fonts.check(f);if(!fok&&document.fonts&&!this._gfl)this._gfl=document.fonts.load(f).then(l=>{if(l&&l.length)this._gd={}}).catch(()=>{});// ShowTitle comes with the finale kit (PR 45); Fraunces is too wide on a canvas in Safari
+x.font=f;
+  const w=Math.ceil(x.measureText(txt).width+fs*.3),h=Math.ceil(fs*1.25);cv.width=w;cv.height=h;x.font=f;x.textBaseline='alphabetic';const bx=fs*.15,by=fs*.95;
+  x.fillStyle='#3a1f06';x.fillText(txt,bx,by+fs*.045);const g=x.createLinearGradient(0,by-fs*.78,0,by+fs*.08);[[0,'#fff3c9'],[.38,'#f3c45c'],[.52,'#b9771f'],[.6,'#ffe29a'],[1,'#d8932f']].forEach(([p,k])=>g.addColorStop(p,k));
+  x.fillStyle=g;x.fillText(txt,bx,by);x.lineWidth=fs*.012;x.strokeStyle='rgba(255,246,214,.7)';x.strokeText(txt,bx,by);return c[txt]={u:cv.toDataURL(),a:w/h}},
+ warmBeam(){if(this._wb)return this._wb;const i=this.img('art/fin/beam1.webp');if(!i.complete||!i.naturalWidth)return null;const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#fff6e2');g.addColorStop(1,'#ffd9a0');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';x.globalAlpha=.5;x.drawImage(i,0,0);return this._wb=c},
+ rgba(h,a){const n=parseInt(h.replace('#',''),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a.toFixed(3)})`},
+ asp(r){const a=r.w/Math.max(1,r.h);return [2.2,2.9,3.6,4.6].reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,2.9)},
+ door(r,i){const a=r.w/Math.max(1,r.h),k=[2.2,2.9,3.6,4.6].reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,2.9);return `art/rv/door-${i%2?'green':'red'}-${k}.webp`},
+ gift(r,i){const a=r.w/Math.max(1,r.h),k=[2.2,2.9,3.6,4.6].reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,2.9);return `art/rv/gift-${(i+1)%3?'red':'green'}-${k}.webp`},
+ pre(st){if(st==='fl')['red','green'].forEach(c=>[2.2,2.9,3.6,4.6].forEach(k=>this.img(`art/rv/card-${c}-${k}.webp`)));if(st==='sn')[3,7].forEach(c=>[2.2,2.9,3.6,4.6].forEach(k=>this.img(`art/rv/drift-${c}-${k}.webp`)));if(st==='sp')this.img('art/fin/beam1.webp');if(st==='ad'||st==='gf')['red','green'].forEach(c=>[2.2,2.9,3.6,4.6].forEach(k=>this.img(`art/rv/${st==='ad'?'door':'gift'}-${c}-${k}.webp`)));if(st==='ad')this.img('art/rv/knob.webp')},
  fol(st,v){if(!Snd.on)return;this.sfx(this.FOL[st]||[],v||.6)},
  sting(H,o){if(o.out==='gold'){if(!this.sfx(['rvs-gold'],.9)){Snd.reveal();setTimeout(()=>Snd.fanfare(),700)}return}
-  const k=['rvs-ok-a','rvs-ok-b','rvs-ok-c','rvs-ok-d'][o.qi%4];if(!this.sfx([k],.85))Snd.reveal()},
+  if(o.out==='none'){this.sfx(['rvs-none','groan'],.7);return}// nobody got it: the trombone alone, never a happy sting first
+  const k=['rvs-ok-a','rvs-ok-b','rvs-ok-c','rvs-ok-d'][o.qi%4];this.sfx(['nw-hit'],1);if(!this.sfx([k],.85))Snd.reveal()},// nw-hit: low impact under the sting (sounds thread; silent until it ships)
  // ---- after Host.reveal has scored the question: who got it, and which special ending (if any)
  setup(H,st){const S=H.S,q=H.curQ(),qi=S.qi,act=H.active().map(([id])=>id);
   const right=q.type==='who'?S.whoAns:q.a,ok=act.filter(id=>{const p=S.players[id];return p&&p.last&&p.last.qi===qi&&p.last.ok});
@@ -9846,9 +9888,14 @@ const RVX={
   x.save();x.translate(cx,cy);x.scale(rx,ry);g=x.createRadialGradient(0,-.1,0,0,0,1);g.addColorStop(0,`rgba(255,196,120,${.1*dark})`);g.addColorStop(.7,`rgba(255,170,90,${.16*dark})`);g.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.2);x.restore();
   if(!beam)return;
   const sx=W*.5+Math.sin(t/900)*W*.01,sy=-Hh*.08;
-  x.save();x.globalCompositeOperation='lighter';x.filter='blur(10px)';
-  g=x.createLinearGradient(sx,sy,cx,cy);g.addColorStop(0,`rgba(255,240,205,${.42*beam*fl})`);g.addColorStop(.6,`rgba(255,232,190,${.2*beam*fl})`);g.addColorStop(.92,`rgba(255,226,180,${.1*beam})`);g.addColorStop(1,'rgba(255,226,180,0)');
-  x.fillStyle=g;x.beginPath();x.moveTo(sx-W*.012,sy);x.lineTo(sx+W*.012,sy);x.lineTo(cx+rx*.92,cy);x.lineTo(cx-rx*.92,cy);x.closePath();x.fill();x.filter='none';
+  {const bi=this.LIFT.sp?this.warmBeam():null,dx=cx-sx,dy=cy-sy,dist=Math.hypot(dx,dy),bw=rx*2.1;
+   x.save();x.globalCompositeOperation='lighter';x.translate(sx,sy);x.rotate(Math.atan2(dy,dx)-Math.PI/2);
+   if(bi){x.globalAlpha=Math.min(1,.75*beam*fl);x.drawImage(bi,-bw/2,0,bw,dist*1.04);x.globalAlpha=.5*beam;x.drawImage(bi,-bw*.35,0,bw*.7,dist)}
+   else{const g2=x.createLinearGradient(0,0,0,dist);g2.addColorStop(0,`rgba(255,240,205,${.35*beam})`);g2.addColorStop(1,'rgba(255,226,180,0)');x.fillStyle=g2;x.beginPath();x.moveTo(-W*.012,0);x.lineTo(W*.012,0);x.lineTo(bw/2,dist);x.lineTo(-bw/2,dist);x.closePath();x.fill()}
+   x.restore();x.save();x.globalCompositeOperation='lighter';
+   // the lamp itself: a hot lens with a soft bloom
+   let lg=x.createRadialGradient(sx,sy+Hh*.02,0,sx,sy+Hh*.02,Hh*.16);lg.addColorStop(0,`rgba(255,250,235,${.95*beam})`);lg.addColorStop(.1,`rgba(255,214,150,${.55*beam})`);lg.addColorStop(.4,`rgba(255,190,95,${.12*beam})`);lg.addColorStop(1,'rgba(255,190,95,0)');x.fillStyle=lg;x.fillRect(sx-Hh*.2,sy-Hh*.2,Hh*.4,Hh*.45);x.restore();
+   x.save();x.globalCompositeOperation='lighter';}
   // warm wash in the pool
   x.translate(cx,cy);x.scale(rx,ry);g=x.createRadialGradient(0,-.15,0,0,0,1);g.addColorStop(0,`rgba(255,214,150,${.07*beam})`);g.addColorStop(.9,`rgba(255,214,150,${.04*beam})`);g.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=g;x.fillRect(-1.1,-1.1,2.2,2.2);x.setTransform(.5,0,0,.5,0,0);
   // dust turning in the beam
@@ -9887,7 +9934,7 @@ const RVX={
   const now=Date.now(),D=o.dr,t=now-(o.at-D),L=D,rm=FX.rm,st=o.st,tiles=[...ts.children].filter(e=>e.classList.contains('tile')),hero=tiles[o.r];
   if(!hero)return false;
   {const es=document.getElementById('endst');if(es)es.style.opacity=t<L+5200?1-this.lin(t,450,850):''}// the All answers in / Time's up stamp has done its job once the tension starts
-  ts.classList.add('rvx','rvx-'+st);const lay=this.layer(),x=rm||t>L+5000?null:this.ctx(),hr=this.rect(hero);
+  ts.classList.add('rvx','rvx-'+st);ts.classList.toggle('rvxv2',!!this.LIFT[st]);document.body.classList.toggle('rvxgold',!!this.LIFT.gold);const lay=this.layer(),x=rm||t>L+5000?null:this.ctx(),hr=this.rect(hero);
   const wrong=tiles.map((_,i)=>i).filter(i=>i!==o.r),seq=wrong.slice().sort((a,b)=>this.rr(o.qi,a)-this.rr(o.qi,b));
   const lin=this.lin,eo=this.eo,eio=this.eio,R=tiles.map(e=>this.rect(e));
   // the hunting path for the spotlight and the fairy lights: slows down, lands on the right answer at the end
@@ -9903,16 +9950,21 @@ const RVX={
     if(dOut>0)this.spot(x,t,L,{cx:t>=L?hr.cx:cx,cy:t>=L?hr.cy:cy,rx,ry},.86*Math.min(dIn,dOut),Math.min(dIn,1-eo(lin(t,L-60,L+300))))}
    if(st==='fy'){const on=Math.min(eo(lin(t,250,600)),1-eo(lin(t,L+200,L+700))),lit=t<L?(t>=T0?path[hj]:-1):o.r,b=lit>=0?R[lit]:hr;
     if(t>=T0&&t<L)this.once('h'+hj,()=>this.fol(st,.45));
+    if(on>0&&x&&this.LIFT.fy){x.fillStyle=`rgba(3,6,18,${.4*on})`;x.fillRect(0,0,innerWidth,innerHeight)}
     if(on>0)this.spot(x,t,L,{cx:b.cx,cy:b.cy,rx:b.w*.62,ry:b.h*.95},.5*on,0);
     tiles.forEach((e,i)=>{e.classList.toggle('rvxlit',i===lit);const c=this.cover(e,'bulbs','<b></b>'.repeat(11));
      [...c.children].forEach((k,n)=>{const tw=Math.sin(t/150+n*1.9+i*2.7)>.2;k.style.opacity=i===lit?(t>=L?(Math.sin(t/110+n)>-.7?1:.7):1):t<L?(tw?.9:.3):(1-lin(t,L,L+250))*.3})})}
+   if(x&&st==='fy'&&this.LIFT.fy&&t<L+900){const fade=1-lin(t,L+200,L+900);x.save();
+    tiles.forEach((e,i)=>{const c=e.querySelector(':scope>.rvxb.bulbs');if(!c)return;const bs=[...c.children].map(b=>{const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.55,t:r.top,w:r.width,o:+(b.style.opacity||1),c:getComputedStyle(b).getPropertyValue('--bc').trim()||'#ffd34d'}});if(!bs.length)return;
+     x.globalCompositeOperation='source-over';x.strokeStyle=`rgba(20,40,24,${.95*fade})`;x.lineWidth=2.2;x.beginPath();x.moveTo(bs[0].x-bs[0].w*2,bs[0].t);for(let k=0;k<bs.length;k++){const a=k?bs[k-1]:{x:bs[0].x-bs[0].w*2,t:bs[0].t};x.quadraticCurveTo((a.x+bs[k].x)/2,Math.max(a.t,bs[k].t)+bs[k].w*.9,bs[k].x,bs[k].t)}x.stroke();
+     x.globalCompositeOperation='lighter';bs.forEach(b=>{if(b.o<.05)return;const rr=b.w*3.2,g=x.createRadialGradient(b.x,b.y,0,b.x,b.y,rr),a=b.o*fade;g.addColorStop(0,`rgba(255,250,235,${.95*a})`);g.addColorStop(.1,this.rgba(b.c,.95*a));g.addColorStop(.3,this.rgba(b.c,.28*a));g.addColorStop(.6,this.rgba(b.c,.07*a));g.addColorStop(1,this.rgba(b.c,0));x.fillStyle=g;x.fillRect(b.x-rr,b.y-rr,rr*2,rr*2)})});x.restore()}
    if(st==='sn'){const a=Math.min(eo(lin(t,200,700)),1-lin(t,L+500,L+1000)),gust=eio(lin(t,L-150,L+700));this.snow(x,t,a,gust);
-    tiles.forEach((e,i)=>{const c=this.cover(e,'snow');if(t<L-150||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
+    tiles.forEach((e,i)=>{const c=this.LIFT.sn?this.cover(e,'snow',`<img class="dimg" src="art/rv/drift-${(i+o.qi)%2?7:3}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'snow');if(t<L-150||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
      else if(i===o.r){const p=eio(lin(t,L-150,L+350));c.style.transform=`translateX(${130*p}%) skewX(${-22*p}deg)`;c.style.opacity=1-p}
      else c.style.opacity=1-lin(t,L+400,L+1100)});if(t>=L-150)this.once('gust',()=>this.fol(st,.8))}
    if(st==='sl'){// night falls; the sleigh crosses left to right with a trail of sparkles; the star leaves it above the right answer
     const W=innerWidth,Hh=innerHeight,night=Math.min(eo(lin(t,200,700)),1-eo(lin(t,L+100,L+600)));
-    x.fillStyle=`rgba(8,16,38,${.42*night})`;x.fillRect(0,0,W,Hh);
+    if(!this.LIFT.sl){x.fillStyle=`rgba(8,16,38,${.42*night})`;x.fillRect(0,0,W,Hh)}
     const iw=Math.min(W*.36,Hh*.66),ih=iw*200/520,rel=L-700,v=W*1.25/Math.max(1300,L-400),ty=Math.max(Hh*.05,hr.y-Hh*.42);
     const pos=tt=>{const sxl=hr.cx-iw*.14+v*(tt-rel);return {x:sxl,y:ty+(1-(sxl+iw)/(W+iw))*Hh*.1}};
     const p=pos(t),im=this.el(lay,'rvxsl',`<img src="art/sleigh.webp" alt="">`);im.style.width=iw+'px';im.style.transform=`translate(${p.x}px,${p.y}px) rotate(-6deg)`;im.style.opacity=t>350&&t<L+400?1-lin(t,L,L+400):0;
@@ -9931,23 +9983,33 @@ const RVX={
     if(b){if(b.dataset.s==null)b.dataset.s=(b.style.transform.match(/[\d.]+/)||[0])[0];b.style.transform=`scaleX(${(t>=L?1:p)*(+b.dataset.s||0)})`}
     const pk=e.querySelector('.pk');if(pk)pk.style.opacity=t>=L?'':lin(t,700+i*120,1000+i*120);if(t>=700+i*200&&t<1900)this.once('v'+i,()=>this.fol(st,.45))});
    if(st==='fl')tiles.forEach((e,i)=>{const dn=eio(lin(t,600+i*140,940+i*140)),upAt=i===o.r?L-260:L+220+seq.indexOf(i)*90,up=eio(lin(t,upAt,upAt+340)),ang=180*dn-180*up,cs=Math.abs(Math.cos(ang*Math.PI/180));
-    e.style.transform=(dn>0&&up<1)?`scaleX(${Math.max(.02,cs)})`:'';e.style.filter=(dn>0&&up<1)?`brightness(${.7+.3*cs})`:'';const c=this.cover(e,'card');c.style.opacity=ang>90?1:0;
+    e.style.transform=(dn>0&&up<1)?`scaleX(${Math.max(.02,cs)})`:'';e.style.filter=(dn>0&&up<1)?`brightness(${.7+.3*cs})`:'';const c=this.LIFT.fl?this.cover(e,'card',`<img class="dimg" src="art/rv/card-${i%2?'green':'red'}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'card');c.style.opacity=ang>90?1:0;
     if(t>=600+i*140)this.once('f'+i,()=>this.fol(st,.45));if(t>=upAt&&i!==o.r)this.once('u'+i,()=>this.fol(st,.3))});
-   if(st==='ad')tiles.forEach((e,i)=>{const c=this.cover(e,'door',`<span>${[24,7,12,19,3,15,9,21][i%8]}</span><em></em>`),at=600+i*140,p=lin(t,at-250,at+150);
-    if(i===o.r&&t>=L-200){const q=eo(lin(t,L-200,L+380));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter=`brightness(${1-.45*q})`;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
+   if(x&&this.LIFT[st]&&['ad','gf','fl','sn','sl'].includes(st)){const n=Math.min(eo(lin(t,150,650)),1-eo(lin(t,L+150,L+900))),W=innerWidth,Hh=innerHeight;if(n>0){
+    x.fillStyle=`rgba(3,6,18,${.72*n})`;x.fillRect(0,0,W,Hh);
+    // the doors and presents stand in the light; the room around them goes to night (feathered with shadowBlur: Safari has no canvas filter)
+    x.save();x.globalCompositeOperation='destination-out';x.shadowColor=`rgba(0,0,0,${n})`;x.shadowBlur=26;x.fillStyle=`rgba(0,0,0,${n})`;
+    const qh=document.querySelector('.qwrap .qhead');const hole=r=>{x.beginPath();x.roundRect?x.roundRect(r.x-3,r.y-3,r.w+6,r.h+6,8):x.rect(r.x-3,r.y-3,r.w+6,r.h+6);x.fill()};R.forEach(hole);
+    x.restore();if(qh){const r=this.rect(qh);x.save();x.globalCompositeOperation='destination-out';x.translate(r.x+r.w*.42,r.cy);x.scale(r.w*.62,r.h*1.05);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(0,0,0,${.6*n})`);g.addColorStop(.7,`rgba(0,0,0,${.45*n})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()}
+    const tb=R.reduce((a,r)=>({l:Math.min(a.l,r.x),t:Math.min(a.t,r.y),r:Math.max(a.r,r.x+r.w),b:Math.max(a.b,r.y+r.h)}),{l:1e9,t:1e9,r:0,b:0}),kx=(tb.l+tb.r)/2,ky=tb.t-Hh*.15;
+    x.save();x.globalCompositeOperation='lighter';const g2=x.createRadialGradient(kx,ky,0,kx,ky+Hh*.3,Hh*.9);g2.addColorStop(0,`rgba(255,214,160,${.12*n})`);g2.addColorStop(1,'rgba(255,214,160,0)');x.fillStyle=g2;x.fillRect(0,0,W,Hh);x.restore();
+    if(st==='sl'){const mx=W*.86,my=Hh*.12,mr=Hh*.045;x.save();x.globalCompositeOperation='lighter';const mg=x.createRadialGradient(mx,my,0,mx,my,mr*7);mg.addColorStop(0,`rgba(255,250,235,${.9*n})`);mg.addColorStop(.14,`rgba(255,236,200,${.55*n})`);mg.addColorStop(.3,`rgba(255,214,150,${.12*n})`);mg.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=mg;x.fillRect(mx-mr*7,my-mr*7,mr*14,mr*14);x.restore()}
+    if(st!=='sn')this.snow(x,t,.55*n,0)}}
+   if(st==='ad')tiles.forEach((e,i)=>{const c=this.LIFT.ad?this.cover(e,'door',`<img class="dimg" src="${this.door(R[i],i)}" alt=""><img class="knob" src="art/rv/knob.webp" alt=""><span>${[24,7,12,19,3,15,9,21][i%8]}</span><u></u>`):this.cover(e,'door',`<span>${[24,7,12,19,3,15,9,21][i%8]}</span><em></em>`),at=600+i*140,p=lin(t,at-250,at+150);
+    if(i===o.r&&t>=L-200){const q=eo(lin(t,L-200,L+380));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter='';const u=c.querySelector('u');if(u)u.style.opacity=.6*q;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
     else if(i!==o.r&&t>=L+350){const q=lin(t,L+350,L+750);c.style.opacity=1-q;c.style.transform=`scale(${1-.04*q})`}
-    else{c.style.opacity=eo(p);c.style.transform=`scale(${1.06-.06*eo(p)})`;c.style.filter=''}});
-   if(st==='gf')tiles.forEach((e,i)=>{const[ca,cb]=this.tear(o.qi*10+i),c=this.cover(e,'gift',`<i class="h1" style="clip-path:${ca}"></i><i class="h2" style="clip-path:${cb}"></i><b class="bow"></b>`),at=600+i*140,p=lin(t,at-220,at+160);
+    else{c.style.opacity=this.LIFT[st]?Math.min(1,eo(p)*3):eo(p);c.style.transform=`scale(${1.06-.06*eo(p)})`;c.style.filter=''}});
+   if(st==='gf')tiles.forEach((e,i)=>{const[ca,cb]=this.tear(o.qi*10+i),c=this.cover(e,'gift',`<i class="h1" style="clip-path:${ca}${this.LIFT.gf?`;background-image:url(${this.gift(R[i],i)})`:''}"></i><i class="h2" style="clip-path:${cb}${this.LIFT.gf?`;background-image:url(${this.gift(R[i],i)})`:''}"></i><b class="bow"></b>`),at=600+i*140,p=lin(t,at-220,at+160);
     const h1=c.children[0],h2=c.children[1],bow=c.children[2];
     if(i===o.r&&t>=L-160){const q=eo(lin(t,L-160,L+460));h1.style.transform=`translate(${-38*q}%,${18*q}%) rotate(${-24*q}deg)`;h2.style.transform=`translate(${38*q}%,${22*q}%) rotate(${20*q}deg)`;bow.style.transform=`translateY(${-60*q}%) scale(${1-.4*q})`;c.style.opacity=1-lin(t,L+220,L+460);e.style.transform='';this.once('tear',()=>this.fol(st,.75))}
     else if(i!==o.r&&t>=L+380){c.style.opacity=1-lin(t,L+380,L+760);e.style.transform=''}
-    else{c.style.opacity=eo(p);e.style.transform=t>at+150?`rotate(${Math.sin((t-at)/85+i)*1.2*lin(t,at+150,at+450)}deg)`:''}});
+    else{c.style.opacity=this.LIFT[st]?Math.min(1,eo(p)*3):eo(p);e.style.transform=t>at+150?`rotate(${Math.sin((t-at)/85+i)*1.2*lin(t,at+150,at+450)}deg)`:''}});
   }else if(rm)tiles.forEach(e=>{e.style.transform='';e.style.filter='';const c=e.querySelector(':scope>.rvxb');if(c)c.remove()});
   // ---------------- 3. REVEAL (the frame the answer lands) ----------------
   if(t>=L){const lp=lin(t,L,L+520),k=t-L;
    if(!rm){
     if(st!=='fl'||t>=L+100)hero.style.transform=lp<1?`translateY(${-10*eo(lp)}px) scale(${1+.035*this.back(lp)})`:'';
-    const ok=hero.querySelector('.ok');if(ok){const p=lin(t,L+110,L+360);ok.style.opacity=p>0?1:0;ok.style.transform=p<1?`var(--st) scale(${2.3-1.3*eo(p)})`:''}
+    const ok=hero.querySelector('.ok');if(ok){if(this.LIFT.gold&&!ok.classList.contains('rvxg')){const g=this.gold(ok.textContent.trim()+'!');ok.classList.add('rvxg');ok.style.setProperty('--g',`url(${g.u})`);ok.style.setProperty('--ga',g.a)}ok.style.setProperty('--gs',lin(t,L+300,L+1500));const p=lin(t,L+110,L+360);ok.style.opacity=p>0?1:0;ok.style.transform=p<1?`var(--st) scale(${2.3-1.3*eo(p)})`:''}
     tiles.forEach((e,i)=>{if(i!==o.r&&!(st==='fl'&&t<L+600))e.style.opacity=lp<1?1-.45*eo(lp):''});
     if(o.out!=='none')this.burst(x,o,hr.cx,hr.cy,k);
     const sl=lay.querySelector('.rvxsl');if(sl&&k>400)sl.style.opacity=0;if(k>5000){const c=lay.querySelector('canvas');if(c)c.remove()}}
@@ -9959,7 +10021,7 @@ const RVX={
      f.style.transform='';const fr=f.getBoundingClientRect(),dx=hr.x+hr.w*.62-fr.left,dy=hr.y+hr.h*.25-fr.top;
      f.style.opacity=p>0?1:0;f.style.transform=`translate(${dx*(1-eio(p))}px,${dy*(1-eio(p))-110*Math.sin(Math.PI*p)}px) scale(${.6+.4*this.back(p)}) rotate(${(1-p)*-25}deg)`});
     const bn=g.querySelector('.rvxban');if(bn){const at=o.out==='all'?L+900+fs.length*130:L+900,p=lin(t,at,at+380);bn.style.opacity=rm?1:p;bn.style.transform=rm||p>=1?'':`scale(${(o.out==='none'?2.2-1.2*eo(p):.5+.5*this.back(p))})`;
-     if(t>=at)this.once('ban',()=>{if(o.out==='all')this.sfx(['rvs-sweep','fanfare'],.7);else if(o.out==='none')this.sfx(['rvs-none','groan'],.7);else if(o.out==='only')this.sfx(['rvs-only','bells'],.6)})}}
+     if(t>=at)this.once('ban',()=>{if(o.out==='all')this.sfx(['rvs-sweep','fanfare'],.7);else if(o.out==='only')this.sfx(['rvs-only','bells'],.6)})}}
   }
   return !rm&&t<L+5200},
  // ---- the panel at the top right: how many got it and who, or a special ending. It floats over the layout, so nothing moves.
@@ -9973,7 +10035,7 @@ const RVX={
  Host.reveal=function(){const S=this.S,was=S&&S.phase;let st=null;if(S&&was==='question'){st=RVX.pick(this);S.rvxst=st}
   if(!st)return rv0.apply(this,arguments);
   const r0=Snd.roll;Snd.roll=()=>RVX.bed(st,r0);let r;try{r=rv0.apply(this,arguments)}finally{Snd.roll=r0;S.rvxst=null}
-  if(S.phase==='reveal'&&was==='question'){RVX.setup(this,st);const o=S.rvxo,qi=S.qi;
+  if(S.phase==='reveal'&&was==='question'){RVX.pre(st);RVX.setup(this,st);const o=S.rvxo,qi=S.qi;
    if(this.drumUntil>Date.now()){clearTimeout(this.drumT);this.drumT=setTimeout(()=>{RVX.sting(this,o);if(this.S&&this.S.phase==='reveal'&&this.S.qi===qi)this.render()},this.drumUntil-Date.now())}
    this.render();RVX.kick(this)}
   return r}}
@@ -9988,6 +10050,16 @@ const RVX={
   const dk=document.querySelector('.rvxdyk');if(dk){if(RVX.dykQ===S.qi&&Date.now()-RVX.dykT>700)dk.classList.add('still');else if(RVX.dykQ!==S.qi){RVX.dykQ=S.qi;RVX.dykT=Date.now()}}
   if(RVX.apply(this))RVX.kick(this)}else RVX.clear()}catch(e){}return r}}
 {const la0=Host.lampAfter.bind(Host);Host.lampAfter=function(){const S=this.S;if(S&&S.rvxo&&S.rvxo.qi===S.qi&&S.phase==='reveal'){if(this.lampK)this.lampClear();return}return la0.apply(this,arguments)}}
+
+// the sting lands first; Santa names the answer 0.7 s later so the sting never covers him (sounds thread, 22 Dec)
+{const sr0=Santa.reveal.bind(Santa);
+ Santa.reveal=function(H){const S=H&&H.S;if(!S||!S.rvxst||this.fast())return sr0(H);
+  const w=Math.max(0,(H.drumUntil||0)-Date.now()),st0=window.setTimeout;let r;
+  window.setTimeout=function(f,d,...a){return st0(f,(w>0&&d!=null&&Math.abs(d-w)<40)?d+700:d,...a)};
+  try{r=sr0(H)}finally{window.setTimeout=st0}return r}}
+
+// warm the renders a while after the page opens, so the first door or present never pops in
+setTimeout(()=>{try{if(typeof mode!=='undefined'&&mode==='host')RVX.ALL.forEach(st=>RVX.pre(st))}catch(e){}},12000);
 // ================= THE CRACKER (ck.js) =================
 // Lewis, 21 Dec: the cracker sat behind "Get ready" for twenty seconds and lacked oomph. The rules are the same (two people, both pull,
 // the cracker picks one of them by luck), but the TV now stages it: the cracker lands, the prize is hung on it, two people are drawn from the
@@ -10512,9 +10584,12 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
  const IC=(d,f)=>`<svg class="hci" viewBox="0 0 24 24" aria-hidden="true" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
  const ICON={pause:IC('<path d="M8 5v14M16 5v14"/>'),play:IC('<path d="M8 5l11 7-11 7z"/>',1),again:IC('<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>'),more:IC('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),undo:IC('<path d="M9 5L4 10l5 5"/><path d="M4 10h9.500a5.500 5.500 0 0 1 0 11H11"/>'),players:IC('<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.500-5.600s5.900 2 6.500 5.600"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.500c2.600.2 4.200 1.800 4.700 4.500"/>'),cog:IC('<circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>')};
  const isHost=()=>typeof mode!=='undefined'&&mode==='host'&&!!Host.S;
- const state=()=>{const S=Host.S;return{brk:!!S.brk,pause:!!S.brk||Host.brkOk(),again:!S.brk&&!!Santa.last&&!(typeof FIN!=='undefined'&&FIN.due(Host)),more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo()}};
+ Host.brkSoon=function(){const S=this.S;if(!S||S.brk||S.phase==='lobby'||this.brkOk())return false;return S.phase!=='final'||(typeof FIN!=='undefined'&&!!FIN.on(this))};
+ // Pause is always accepted: where it cannot land yet the press is kept and lands when the moment ends; a second press cancels
+ Host.brkAsk=function(on){const S=this.S;if(!S)return;if(!on){this.brkWant=0;return this.brkSet(0)}if(S.brk)return;if(this.brkWant){this.brkWant=0;this.pub();return}if(this.brkOk())return this.brkSet(1);if(this.brkSoon()){this.brkWant=Date.now();this.pub()}};
+ const state=()=>{const S=Host.S;return{brk:!!S.brk,want:!!Host.brkWant,pause:!!S.brk||Host.brkOk()||Host.brkSoon(),again:!S.brk&&!!Santa.last&&!(typeof FIN!=='undefined'&&FIN.due(Host)),more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo()}};
  const row=()=>{const t=state(),B=(a,l,k,d,ok,on,ic)=>`<button class="hcb${on?' on':''}" data-a="${a}" ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
-  return B('brk',t.brk?'Paused':'Pause','P',t.brk?'Carry on unfreezes':'Freezes everything',t.pause&&!t.brk,t.brk,'pause')+B('sayagain','Say it again','R','Santa repeats himself',t.again,0,'again')+B('hcmore','More time','T','Adds 10 seconds',t.more,0,'more')+B('undo','Undo','Z','Back one step',t.undo,0,'undo')+B('players','Players','J','Help someone join',true,0,'players')};
+  return B('brk',t.brk?'Paused':t.want?'Pausing':'Pause','P',t.brk?'Carry on unfreezes':t.want?'When this moment ends':'Freezes everything',t.pause&&!t.brk,t.brk||t.want,'pause')+B('sayagain','Say it again','R','Santa repeats himself',t.again,0,'again')+B('hcmore','More time','T','Adds 10 seconds',t.more,0,'more')+B('undo','Undo','Z','Back one step',t.undo,0,'undo')+B('players','Players','J','Help someone join',true,0,'players')};
  const ax0=Host.afterX;Host.afterX=function(){const r=ax0.apply(this,arguments);try{if(isHost()){const bar=document.querySelector('.bar'),bm=bar&&bar.querySelector('.bmain');if(bm){
    bm.querySelectorAll('[data-a=brk],[data-a=sayagain],[data-a=undo]').forEach(e=>e.remove());
    const sk=bm.querySelector('[data-a=skip]'),menu=bar.querySelector('.bmore .menu');if(sk&&menu){sk.className='btn ghost sm';menu.insertBefore(sk,menu.firstChild)}
@@ -10548,7 +10623,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
  const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))});else document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))}catch(x){}return}return act0.apply(this,arguments)};
  // the status line, and the buttons' on and off states, follow the game a few times a second
  const label=()=>{const b=document.querySelector('.bar [data-a=next]');return b?(b.dataset.l||b.firstChild&&b.firstChild.textContent||b.textContent||'').trim():''};
- const status=()=>{const S=Host.S,H=Host;if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';
+ const status=()=>{const S=Host.S,H=Host;if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';if(H.brkWant)return'Pausing as soon as this moment ends \u00b7 press Pause again to cancel';
   const lb=label(),then=lb?' \u00b7 then: '+lb:'',held=H.gHeld&&Date.now()-H.gHeld<5000;
   if(S.phase==='question'&&!S.hold){const act=H.active(),got=act.filter(([id])=>S.ans[id]).length;return'Clock running \u00b7 '+Math.max(0,Math.ceil((S.qEnd-Date.now())/1000))+' s left \u00b7 '+got+' of '+act.length+' answered'}
   if(Santa.auto&&Santa.auto>Date.now())return(lb||'Next')+' in '+Math.max(1,Math.ceil((Santa.auto-Date.now())/1000))+' s \u00b7 Pause stops it';
@@ -10563,12 +10638,13 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
   return lb?'Waiting for you \u00b7 next: '+lb:''};
  setInterval(()=>{try{let el=document.getElementById('hcst');if(!isHost()){if(el)el.textContent='';return}
    if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
-   const t=status();if(el.textContent!==t)el.textContent=t;
+   if(Host.brkWant){const Z=Host.S;if(Z.brk||Z.phase==='lobby')Host.brkWant=0;else if(Host.brkOk()){Host.brkWant=0;Host.brkSet(1)}}
+    const t=status();if(el.textContent!==t)el.textContent=t;
    const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
  // the phone remote: the same five, always in the same place under the big button
  if(typeof Remote!=='undefined')Remote.hc=function(st,ph){const b=(c,v,l,d,ok,on,ic)=>`<button class="btn ghost rhc${on?' on':''}" data-a="cmd" data-c="${c}"${v!=null?` data-v="${v}"`:''} ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
-  return`<div class="rhcg">`+b('brk',st.brk?0:1,st.brk?'Carry on':'Pause',st.brk?'Unfreezes everything':'Freezes everything',!!(st.brk||st.bk),!!st.brk,st.brk?'play':'pause')+b('again',null,'Say it again','Santa repeats himself',!st.brk&&!!st.bk,0,'again')+b('more',null,'More time','Adds 10 seconds',ph==='question'&&!st.hold&&!st.brk,0,'more')+b('undo',null,'Undo','Back one step',ph==='reveal'&&!!st.undo,0,'undo')+`<button class="btn ghost rhc" data-a="pls" style="grid-column:1/-1">${ICON.players}<span><b>${this.pls?'Hide players':'Players'}</b><small>Help someone join or reconnect</small></span></button></div>`}}
+  return`<div class="rhcg">`+b('brk',st.brk?0:1,st.brk?'Carry on':st.bs===2?'Pausing':'Pause',st.brk?'Unfreezes everything':st.bs===2?'When this moment ends':'Freezes everything',!!(st.brk||st.bk||st.bs),!!st.brk||st.bs===2,st.brk?'play':'pause')+b('again',null,'Say it again','Santa repeats himself',!st.brk&&!!st.bk,0,'again')+b('more',null,'More time','Adds 10 seconds',ph==='question'&&!st.hold&&!st.brk,0,'more')+b('undo',null,'Undo','Back one step',ph==='reveal'&&!!st.undo,0,'undo')+`<button class="btn ghost rhc" data-a="pls" style="grid-column:1/-1">${ICON.players}<span><b>${this.pls?'Hide players':'Players'}</b><small>Help someone join or reconnect</small></span></button></div>`}}
 // test hook (localhost dev mode only)
 // 21 Dec (Lewis: Santa stopped reading when Space was pressed). While he is speaking (any screen), reading a question or giving the answer, the first press of
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
@@ -10722,7 +10798,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  // ----- which stretch of the timeline the quiz is in -----
  segOf(H){const S=H.S,n=S.fr.length,k=S.fstep;if(Keep.recOn(H))return'rec'+S.rec.k;if(k>=n)return'win';if(k===0)return S.ftm===1&&H.teamsOn()?'team':S.ftm===2||!H.teamsOn()?'hush':'open';return n-k===1?'duo':n-k===0?'win':'third'},
  enter(H,seg){const T=this.T,S=H.S,was=this.seg,first=!was;this.seg=seg;this.su=0;this.gate=null;const ser=++this.ser;SHOW.hush();clearTimeout(this.nx);this.nxF=null;this.held=null;this.data(H);this.dk=0;
-  const same=()=>H.S===S&&this.ser===ser&&!S.brk&&this.on(H),next=ms=>spoke=>{if(!spoke||!Santa.autoOn())return;clearTimeout(this.nx);this.nxF=()=>{if(same()&&!Santa.cur){this.nxF=null;H.next()}};this.nx=setTimeout(this.nxF,ms)};this.next=next;this.same=same;
+  const same=()=>H.S===S&&this.ser===ser&&!S.brk&&this.on(H),next=ms=>spoke=>{if(!spoke||!Santa.autoOn())return;clearTimeout(this.nx);this.nxF=()=>{if(same()&&!Santa.cur){this.nxF=null;H.next()}};this.nxGo(ms)};this.next=next;this.same=same;
   const p=this.d.p;
   if(seg==='open'){this.t=first||this.t>T.B?0:this.t;this.told=0;this.wm=0}
   else if(seg==='team'){if(S.tdr){this.t=T.C;S.tdr=Date.now()+9e5}else{this.t=T.D+6;this.teamSay(H)}}
@@ -10750,14 +10826,20 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  // ----- the host's buttons -----
  // a name is on its way: Pause and Say it again wait those few seconds, and the status line says so
  due(H){return this.on(H)&&(!!H.S.tdr||H.S.fpub!=null||!!this.gate&&!this.gate.out)},
- why(H){return this.on(H)&&!H.S.brk&&this.due(H)?'Revealing now \u00b7 Pause works again in a moment':''},
- // Pause: the clock, the sounds and Santa all stop. Carry on: his current line starts again and the rest follows
+ why(H){return this.on(H)&&!H.S.brk&&this.due(H)?'Revealing now \u00b7 Pause will land straight after':''},
+ // for a few seconds after a name lands the picture is still opening up: a press of Pause is kept (Host.brkSoon) and lands after that
+ fresh(H){const G=this.gate,T=this.T;return this.on(H)&&(this.seg==='team'&&this.t>=T.D&&this.t<T.D+3||!!G&&G.out===1&&this.t<G.at+(G.at===T.N?5:3))},
+ // Pause: the clock, the music, every sound and Santa stop where they are, and Carry on starts each of them again from that same point.
+ // held is only for the case where his clip was lost during the pause: then he says that line again
  left(){const q=Santa.seq;if(!q)return null;let l=q.list.slice(q.i);if(this.gate&&this.gate.out&&l[0]===this.gate.id)l=l.slice(1);while(l.length&&l[0][0]==='~')l.shift();return{l,done:q.done}},
- freeze(){this.held=this.left();clearTimeout(this.nx);if(/^rec/.test(this.seg))clearTimeout(Keep.t);Keep.quiet=0;Santa.autoStop&&Santa.autoStop();Santa.stop();SHOW.hush(200)},
- thaw(H){const h=this.held;this.held=null;H.music();if(/^rec/.test(this.seg)){Keep.run(H);return}
-  if(h&&h.l.length)Santa.say(h.l,h.done);else if(h&&h.done)h.done(true);else if(this.nxF){clearTimeout(this.nx);this.nx=setTimeout(this.nxF,2500)}},
+ freeze(H){const S=H.S,n=Date.now();this.held=this.left();clearTimeout(this.nx);clearTimeout(Keep.t);const z=this.fz={at:n,nx:this.nxF?Math.max(0,this.nxAt-n):0,kt:Keep.recOn(H)&&Keep.tf?Math.max(0,Keep.tz-n):-1};if(S.cred&&H.credT0)S.cp=n-H.credT0;Santa.ice();return z},
+ thaw(H){const S=H.S,z=this.fz,h=this.held;this.fz=this.held=null;if(!z){H.music();if(Keep.recOn(H)&&this.seg)Keep.run(H);return}
+  Keep.off=(Keep.off||0)+Date.now()-z.at;const same=Santa.melt();H.music();
+  if(z.kt>=0&&Keep.recOn(H)){Keep.tz=Date.now()+z.kt;Keep.t=setTimeout(Keep.tf,z.kt)}
+  if(same)return;if(h&&h.l.length)Santa.say(h.l,h.done);else if(h&&h.done)h.done(true);else if(this.nxF)this.nxGo(Math.max(z.nx,2500))},
+ nxGo(ms){clearTimeout(this.nx);this.nxAt=Date.now()+ms;this.nx=setTimeout(this.nxF,ms)},
  again(H){if(this.due(H))return;if(/^rec/.test(this.seg)){Keep.run(H);return}const q=Santa.seq;if(q){let l=q.list.slice(q.i);while(l.length&&l[0][0]==='~')l.shift();Santa.say(l,q.done);return}
-  const l=(Santa.last||[]).filter(x=>x[0]!=='~'&&Santa.has(x)),f=this.nxF;clearTimeout(this.nx);if(l.length)Santa.say([l[l.length-1]],()=>{if(f&&this.nxF===f){clearTimeout(this.nx);this.nx=setTimeout(f,1500)}})},
+  const l=(Santa.last||[]).filter(x=>x[0]!=='~'&&Santa.has(x)),f=this.nxF;clearTimeout(this.nx);if(l.length)Santa.say([l[l.length-1]],()=>{if(f&&this.nxF===f)this.nxGo(1500)})},
  // the main button always says what a press will do
  bar(H){const S=H.S,m=document.querySelector('.bar .bmain');if(!m)return;const b=(a,t,v)=>`<button class="btn" data-a="${a}"${v?` data-v="${v}"`:''}>${t}</button>`;
   if(S.brk){const st=document.querySelector('#app .stage');if(st&&!st.querySelector('.brk')){st.innerHTML=H.brkHtml();st.classList.add('onbrk')}m.innerHTML=b('next','Carry on')}else if(this.due(H))m.innerHTML=b('next','Reveal now')},
@@ -10777,7 +10859,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(s==='duo')return T.H-.35;
   if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;return/^(close-|fin-thanks)/.test(id)||this.t>=T.I?T.I+6:T.I-.2}
   return 1e9},
- step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(S.brk){if(this.seg)return;/* a refresh while paused: carry on from the start of this beat */S.brk=0;H.render();H.pub()}const seg=this.segOf(H);if(seg!==this.seg)this.enter(H,seg);if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
+ step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg)this.enter(H,seg);if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
   if(!/^rec/.test(seg)){const L=this.lim(H);if(this.t<L)this.t=Math.min(L,this.t+dt);
    if(seg==='open'&&!this.told&&this.t>=T.B-.2){this.told=1;Santa.tell(['tm-res-open'],this.next(900))}
    if(seg==='hush'&&!this.told&&(H.teamsOn()||this.t>=T.B-.65)){this.told=1;this.t=T.E;if(!H.teamsOn()||S.ftm===2&&!this.d.tm)Santa.tell(['fin-open'],this.next(1200))}
@@ -10934,14 +11016,14 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   else L.forEach((p,i)=>{const v=u-spl-i*.07,a=n>1?(i-(n-1)/2)/((n-1)/2):0,k=eo(v/.7),dn=cl((v-1.7)/.75),x=960+a*lerp(60,Math.min(800,n*100),k)*(1+dn*.12),y=lerp(560,520+Math.abs(a)*60,k)+dn*dn*(SHOW.B.y1-180);if(dn<1)this.env(g,x,y,lerp(700,Math.min(192,1720/n),k),a*.2*k+.03*Math.sin(w*3+i),p.n)});
   SHOW.snow(g,w,[],.8);tx('Check your phones',960,190,150,{gold:1,a:sm(2.2,2.8,u),sweep:(u-2.6)/1.2});tx('Santa has written each of you a letter',960,940,54,{a:sm(2.8,3.4,u),w:600,it:1});SHOW.fill(g,`rgba(0,0,0,${sm(9.2,9.9,u)})`)},
  // ----- one frame: the scene, and a short cross-fade when it changes -----
- draw(g,w,dt){const H=Host;if(!this.on(H)){this.sync(H);return}this.step(H,dt);const s=this.seg,c=this.card||{},v=!/^rec/.test(s)?'stage':c.f==='open'||c.f==='race'?'race':c.f==='letter'?'letter':'cards';
+ draw(g,w,dt){const H=Host;if(!this.on(H)){this.sync(H);return}this.step(H,dt);if(!this.seg)return;const s=this.seg,c=this.card||{},v=!/^rec/.test(s)?'stage':c.f==='open'||c.f==='race'?'race':c.f==='letter'?'letter':'cards';
   if(v!==this.v){this.v0=this.v;this.v=v;this.xt=this.v0?0:1}if(this.xt<1){this.xt=Math.min(1,this.xt+dt/.55);const q=this.q2&&this.q2.width===SHOW.cv.width&&this.q2.height===SHOW.cv.height?this.q2:(this.q2=SHOW.mk(SHOW.cv.width,SHOW.cv.height)),x=q.getContext('2d');
    // the old scene is kept as the picture it last was, so only one scene is worked out at a time
    if(this.xt<=dt/.55+1e-6){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(SHOW.cv,0,0)}this[v](g);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-SHOW.M.sm(0,1,this.xt);g.drawImage(q,0,0);g.restore();return}
   this[v](g)},
  // put the show up, or take it away (credits, family photos, calm motion, a new game)
  busy(H){return this.on(H)&&!H.S.brk&&(/^rec/.test(this.seg)||this.seg==='open'&&!this.told||!!H.S.tdr||!!this.gate&&!this.gate.out||this.seg==='win'&&this.t<this.T.N+8)},
- sync(H){const on=this.on(H),B=document.body.classList;B.toggle('finpz',on&&!!H.S.brk);if(on)this.bar(H);if(on&&!B.contains('finx')){B.add('finx');SHOW.mount('fin',(g,w,dt)=>this.draw(g,w,dt))}else if(!on&&B.contains('finx')){B.remove('finx');SHOW.side(false);SHOW.unmount('fin');SHOW.hush(400);clearTimeout(this.nx);this.seg='';this.v='';this.ser++;this.gate=null;this.cp=this.ci=null}},
+ sync(H){const on=this.on(H),B=document.body.classList;B.toggle('finpz',on&&!!H.S.brk);if(on||H.S&&H.S.brk&&this.coda(H))this.bar(H);if(on&&!B.contains('finx')){B.add('finx');SHOW.mount('fin',(g,w,dt)=>this.draw(g,w,dt))}else if(!on&&B.contains('finx')){B.remove('finx');SHOW.side(false);SHOW.unmount('fin');SHOW.hush(400);clearTimeout(this.nx);this.seg='';this.v='';this.ser++;this.gate=null;this.cp=this.ci=null}},
  // ----- what the phones are told: only what the TV has already shown -----
  pubx(H,st){const S=H.S;if(!S||S.phase!=='final'||!Array.isArray(S.fr)||!S.fr.length)return;const n=S.fr.length,k=S.fpub??S.fstep,i=n-k;let b,w;const ab=()=>S.fr.slice(0,2).sort((x,y)=>this.P(x).n.localeCompare(this.P(y).n));
   if(S.fstep===0||k===0&&S.fpub==null){const tm=H.teamsOn();if(!tm)b='hush';else if(!S.ftm)b='open';else if(S.ftm===1){if(S.tdr>Date.now())b='race';else{b='team';const x=H.tWin();w=x?x.w.map(q=>q.i):[]}}else b='hush'}
@@ -10969,8 +11051,25 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  // no press is ever swallowed without a word
  Hs.endNext=function(){const S=this.S;if(FIN.on(this)&&S.fpub!=null)return FIN.skip(this);if(this.endOk()&&Date.now()-(this.fwAt||0)<4000){toast('One moment: the winner has only just been named.');return}if(this.endOk()&&(this.famShow||S.cred&&!Fam.has())){toast('That is the end of the show. The buttons on the TV have the rest.');return}return en0.apply(this,arguments)};
  const bo0=Hs.brkOk.bind(Hs),bs0=Hs.brkSet.bind(Hs),fl0=Hs.fnextLabel.bind(Hs),ag0=Santa.again.bind(Santa);
- Hs.brkOk=function(){return FIN.on(this)?!FIN.due(this):bo0()};
- Hs.brkSet=function(on){const S=this.S;if(!S||!FIN.on(this))return bs0(on);if(!!S.brk===!!on||on&&!this.brkOk())return;S.brk=on?1:0;S.undo=null;if(on)FIN.freeze();this.saveS();this.render();this.pub();if(!on)FIN.thaw(this)};
+ Hs.brkOk=function(){if(FIN.on(this))return!FIN.due(this)&&!FIN.fresh(this);return FIN.coda(this)||bo0()};
+ // the credits and the photos can be paused too: the roll goes on from the same line, the photos from the same picture
+ FIN.coda=H=>{const S=H.S;return!!S&&S.phase==='final'&&H.endOk()&&!!(S.cred||H.famShow)};
+ Hs.brkSet=function(on){const S=this.S;if(!S||!FIN.on(this)&&!FIN.coda(this))return bs0(on);if(!!S.brk===!!on||on&&!this.brkOk())return;S.brk=on?1:0;S.undo=null;if(on)FIN.freeze(this);else if(S.cp!=null){this.credT0=Date.now()-S.cp;S.cp=null}this.saveS();this.render();this.pub();if(!on)FIN.thaw(this)};
+ // everything that makes a sound, stopped where it is and started again from there
+ {const hold=a=>{if(a&&!a._ic){a._ic=1;a.addEventListener('play',()=>{if(Santa.iced)a.pause()})}},bs=Bed.set.bind(Bed),bk=Bed.kick.bind(Bed),cb=Clips.bless.bind(Clips),si=Snd.init.bind(Snd);
+  Santa.ice=function(){if(this.iced)return;const n=Date.now(),g=this.gap,a=this.cur,b=Bed.a(),z=this.iced={tok:this.tok,seq:this.seq,g:g?Math.max(0,g.z-n):0,bed:!b.paused&&!!Bed.want};hold(Clips.voice());hold(Clips.video());document.body.classList.add('iced');
+   clearTimeout(this.bt);if(g){clearTimeout(g.t);clearTimeout(g.p)}if(a&&!a.ended)try{a.pause()}catch(e){}
+   if(z.bed)Bed.fade(0,250,()=>{if(this.iced)b.pause()});const c=Snd.ctx;if(c&&c.state==='running')c.suspend().catch(()=>{})};
+  // true when he goes on from where he was (or in the silence between two lines)
+  Santa.melt=function(){const z=this.iced;if(!z)return false;this.iced=null;document.body.classList.remove('iced');const c=Snd.ctx;if(c&&c.state!=='running')c.resume().catch(()=>{});
+   if(z.bed){const w=Bed.want;if(Bed.cur!==w){Bed.want='\u2026';Bed.set(w)}else{const p=Bed.a().play();if(p&&p.catch)p.catch(()=>{});Bed.fade(Bed.lv(w),500)}}
+   if(!z.seq||this.tok!==z.tok||!this.seq)return false;const g=this.gap,a=this.cur;
+   if(g){g.z=Date.now()+z.g;g.t=setTimeout(g.go,z.g);if(z.g>2100)g.p=setTimeout(g.pre,z.g-2100)}
+   else if(this.bf){const f=this.bf;this.bt=setTimeout(()=>{this.bf=null;f()},300)}
+   else if(a&&!a._ld){const q=this.seq,p=a.play();if(p&&p.catch)p.catch(()=>{if(!this.iced&&this.seq===q&&q.alt)q.alt()})}
+   return true};
+  Bed.set=function(){if(!Santa.iced)return bs.apply(this,arguments)};Bed.kick=function(){if(!Santa.iced)return bk()};
+  Clips.bless=function(){if(!Santa.iced)return cb()};Snd.init=function(){if(!Santa.iced)return si()}}
  Hs.fnextLabel=function(){const S=this.S,l=fl0();return FIN.on(this)&&l==='The last two'&&S.tbDone&&S.tbN>1?'Crown the winner':l};
  Santa.again=function(){return FIN.on(Host)?FIN.again(Host):ag0()};
  Hs.pubX=function(st){const r=px0.apply(this,arguments);try{FIN.pubx(this,st)}catch(e){}return r};
