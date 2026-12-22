@@ -10685,7 +10685,7 @@ const SV={
   if(k==='go')return this.go();if(k==='x')return this.modal('');
   if(k==='file')return this.file(Host.S||this.load(0)||this.load(1));
   if(k==='resume')return this.resume(b.dataset.r==='1'?1:0);if(k==='unlock')return this.unlock(b);if(k==='force')return this.resume(0,1);
-  if(k==='setup'){document.body.classList.remove('svhome');Host.init();return}if(k==='plain'){landing(1);return}
+  if(k==='setup'){document.body.classList.remove('svhome');Host.init();return}if(k==='plain'){if(mode==='player'){Player.leave();urlRoom=''}landing(1);return}
   if(k==='olds')return this.list();if(k==='pick')return this.swap(this.lst[+b.dataset.i].S);if(k==='open'){const f=$('#svf');f.onchange=()=>f.files[0]&&this.read(f.files[0]);f.click();return}
   if(k==='new'){const s=Host.resumeOffer;if(s){this.keep(s,'new');this.file(s)}Host.discOk=1;Host.resumeOffer=null;this.modal('');Host.act(this.after||'open',b);return}
   if(k==='pnot'){const m=this.me();if(m){goRoom(m.room,false);Player.editing=true;Player.render()}return}},
