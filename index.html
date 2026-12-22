@@ -6032,7 +6032,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
   c.classList.remove('on','off');void c.offsetWidth;c.classList.add('on');st.classList.add('on');if(!Sfx.play('quill',.6))Fuzz.scratch();clearTimeout(this.stT);this.stT=setTimeout(()=>{if(c.dataset.k===ck)Sfx.play('stamp',.7)},1800)},
  vidOff(){const w=document.getElementById('svid');if(!w||this.opx)return; /* never during the opening: a greeting that ends just then must not take the scroll away */w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve&&!Santa.opx){w.remove()}},500)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
- skipGap(){const g=this.gap;if(!g)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
+ skipGap(){const g=this.gap;if(!g||Host.S&&Host.S.brk)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
  holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&(q.list.some(x=>x[0]==='~')||(Host.S&&Host.S.phase==='reveal'&&q.done))){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
  resume(){const h=this.held;this.held=null;if(!h)return false;return this.say(h.list,h.done)},
  stop(){if(this.opx)this.opx();this.tok++;clearTimeout(this.qt);clearTimeout(this.bt);if(this.gap){clearTimeout(this.gap.t);clearTimeout(this.gap.p);this.gap=null}this.seq=null;Fuzz.off();if(this.keepV)this.keepV=0;else this.vidOff();if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null;Host.santaOn=false;document.body.classList.remove('santa');if(Host.S)Host.music()}},
@@ -8964,8 +8964,8 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  v(id){return id&&this.has(id+'-2')&&Math.random()<.5?id+'-2':id},
  nm(p){return p?this.nid(String(p.name||'').split(/\s+/)[0]):''},
  // say and remember, so "Say that again" can repeat the last thing he said
- tell(ids,done){const l=(Array.isArray(ids)?ids:[ids]).filter(Boolean);if(!Snd.on||!l.some(id=>this.has(id)))return false;this.last=l;return this.say(l,done)},
- again(){if(this.last&&this.last.length){const cb=this.againCb,l=this.last;this.autoStop();this.say(l,()=>{if(cb&&this.againCb===cb)cb()})}},
+ tell(ids,done){const l=(Array.isArray(ids)?ids:[ids]).filter(Boolean);if(!Snd.on||!l.some(id=>this.has(id)))return false;this.last=l;this.lastD={l,done,key:this.key};return this.say(l,done)},
+ again(){if(this.last&&this.last.length){const cb=this.againCb,l=this.last,D=this.lastD;this.autoStop();this.say(l,()=>{if(cb){if(this.againCb===cb)cb()}else if(D&&D.l===l&&D.done&&D.key===this.key)D.done(true)})}},
  // a visible countdown on the Next button, then go (Hold or any press cancels it)
  countTo(ms,ok,fn){this.autoStop();this.auto=Date.now()+ms;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);this.autoT=setTimeout(()=>{this.autoStop();if(ok())fn()},ms)},
