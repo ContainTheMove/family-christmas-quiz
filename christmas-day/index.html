@@ -11012,7 +11012,11 @@ body.tv #app .stage.ph-reveal:has(>.qwrap:not(.photo):not(.whoq))>#endst{left:au
 #ttl,#ttl *{pointer-events:none!important}
 #hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:700 max(17px,2.5vh)/1.2 var(--body);font-variant-numeric:tabular-nums;padding:.4em 1em;border-radius:999px;background:#0b1b3de6;color:#f3ead7;opacity:.95;pointer-events:none;white-space:nowrap;transition:bottom .35s}
 #hcst:empty{display:none}
-body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
+/* the bar also stays up while the mouse rests on it or a button has focus, after the page has gone idle: the pill must stay above it then too */
+body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-within) #hcst{bottom:calc(var(--barh,84px) + 1vh)}
+/* small windows: the bar drops its second lines so Settings stays on the screen, and the pause card's button keeps clear of the pill */
+@media(max-width:1400px){body.tv .bar .hcb small{display:none}body.tv .bar .bmain .btn:not(.sm){min-width:0}}
+@media(max-height:760px){body.tv .bksay{margin-top:.6vh!important}}
 .rhcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .rhcg .rhc .hci{width:26px;height:26px}.rhcg .rhc span{display:block}
 .rhcg .rhc{display:flex;gap:12px;align-items:center;text-align:left;min-height:62px;padding:9px 12px;text-decoration:none;border:2px solid var(--ink);border-radius:10px}
@@ -11079,6 +11083,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
    if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
    if(Host.brkWant){const Z=Host.S;if(Z.brk||Z.phase==='lobby')Host.brkWant=0;else if(Host.brkOk()){Host.brkWant=0;Host.brkSet(1)}}
     const t=status();if(el.textContent!==t)el.textContent=t;
+    const bh=(document.querySelector('.bar')||{}).offsetHeight;if(bh&&el.bh!==bh){el.bh=bh;el.style.setProperty('--barh',bh+'px')}
    const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):BRD.race(Host)?(h?'The scores are coming in: press again to skip':'The scores are coming in'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
  // the phone remote: the same five, always in the same place under the big button
