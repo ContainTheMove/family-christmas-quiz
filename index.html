@@ -5986,8 +5986,11 @@ const Snd={ctx:null,on:true,
   init(){try{this.ctx=this.ctx||new (window.AudioContext||window.webkitAudioContext)();if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{})}catch(e){}},
   nbuf(){const c=this.ctx;if(!this.nb){const n=c.sampleRate;this.nb=c.createBuffer(1,n,n);const x=this.nb.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1}return this.nb},
   tone(f,d,type='sine',v=.15,when=0){if(!this.on||!this.ctx||Sfx.have)return;const t=this.ctx.currentTime+when;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+d)},
-  tick(){if(Sfx.play('tick'))return;this.tone(880,.08,'square',.05)},
-  join(){if(Sfx.play('join'))return;this.tone(1318,.15,'triangle',.12);this.tone(1760,.2,'triangle',.1,.08)},
+  tick(){if(Sfx.play('nw-tick')||Sfx.play('tick'))return;this.tone(880,.08,'square',.05)},
+  // two door chimes, turn about
+  join(){this.jn=!this.jn;if(Sfx.play(this.jn?'nw-join1':'nw-join2')||Sfx.play('join'))return;this.tone(1318,.15,'triangle',.12);this.tone(1760,.2,'triangle',.1,.08)},
+  // the answers are open: its own cue (start() still opens the games and the final)
+  live(){if(!Sfx.play('nw-live'))this.start()},
   start(){if(Sfx.play('start'))return;[784,988,1175].forEach((f,i)=>this.tone(f,.25,'triangle',.12,i*.09))},
   reveal(){if(Sfx.play('reveal'))return;[523,659,784,1047].forEach((f,i)=>this.tone(f,.35,'triangle',.13,i*.08))},
   noise(d,v=.2,when=0,f=1800,q=.8){if(!this.on||!this.ctx||Sfx.have)return;const c=this.ctx;
@@ -6139,12 +6142,13 @@ const Fuzz={raf:0,src:null,g:null,t0:0,
    let x=t;[.16,.2,.13,.24,.17,.21,.19].forEach((d,i)=>{g.gain.linearRampToValueAtTime(.045+.02*(i%3),x+.03);bp.frequency.setValueAtTime(2800+((i*977)%1500),x);g.gain.linearRampToValueAtTime(.004,x+d);x+=d+.03});
    g.gain.linearRampToValueAtTime(.0001,x+.05);s.connect(bp).connect(g).connect(c.destination);s.start(t);s.stop(x+.1)}catch(e){}},
  hiss(on){try{const c=Snd.ctx;if(!c||!Snd.on)return;const t=c.currentTime;
-   if(on){if(this.src)return;const s=c.createBufferSource();s.buffer=Snd.nbuf();s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=420;
+   if(on){if(this.src)return;const tp=Sfx.buf['nw-tape'];if(tp){const s=c.createBufferSource(),g=c.createGain();s.buffer=tp;s.loop=true;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+.25);s.connect(g).connect(c.destination);s.start();this.src=s;this.g=g;this.lfo=null;return}
+    const s=c.createBufferSource();s.buffer=Snd.nbuf();s.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=420;
     const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.25);
     // slow wobble, like a worn tape
     const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.7;lg.gain.value=.012;lfo.connect(lg).connect(g.gain);lfo.start();
     s.connect(hp).connect(lp).connect(g).connect(c.destination);s.start();this.src=s;this.g=g;this.lfo=lfo}
-   else if(this.src){const s=this.src,g=this.g,l=this.lfo;this.src=this.g=this.lfo=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.06);setTimeout(()=>{try{s.stop();l.stop()}catch(e){}},400)}}catch(e){}}};
+   else if(this.src){const s=this.src,g=this.g,l=this.lfo;this.src=this.g=this.lfo=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.06);setTimeout(()=>{try{s.stop();if(l)l.stop()}catch(e){}},400)}}catch(e){}}};
 // The soundtrack (Lewis, 20 Dec): one continuous bed of recorded music that follows the screen, at a steady LOW level.
 // It never dips or cuts for Santa. A change of scene fades the old piece out and the new one in. One element, started by
 // the first click or key press on the TV page, so Safari lets it change piece by itself afterwards.
@@ -6165,7 +6169,7 @@ const Bed={el:null,cur:'',want:'',LV:{list:.1,winner:.11,finale:.12},
  // a click or key press: if the music should be playing and the browser held it back, start it now
  kick(){const a=this.el;if(a&&this.want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.fade(this.lv(this.want),900)}}};
 const SQ0=location.search; // as the page was opened: the address bar is rewritten once a room is open
-const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
+const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2700,
  // a question's clip is named after its words, so questions can move about or be edited without re-recording the rest
  qid(t){let h=5381;const s=String(t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)},
  // the clip that reads out a row of emojis is named after the emojis themselves
@@ -6224,7 +6228,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
   this.opx=()=>fin(false);
   if(ok){cv=document.createElement('canvas');cv.className='svun';cv.width=this.unI[0].naturalWidth;cv.height=this.unI[0].naturalHeight;arm.appendChild(cv);cv.getContext('2d').drawImage(this.unI[0],0,0);w.classList.add('op')}
   void w.offsetWidth;w.classList.add('on');
-  at(700,()=>{w.classList.add('fly');if(!Sfx.play('ho',.6))Sfx.play('bells',.5)});
+  at(700,()=>{w.classList.add('fly');if(!Sfx.play('nw-flyby',.8)&&!Sfx.play('ho',.6))Sfx.play('bells',.5)});
   at(ok?4700:4300,()=>{if(!ok)return fin();if(!Sfx.play('paper',.7))Sfx.play('whoosh',.35);const x=cv.getContext('2d'),t0=performance.now(),n=this.UN;let last=0;
    const draw=t=>{if(tok!==this.tok||over)return;const k=Math.max(0,Math.min(n-1,Math.floor((t-t0)/1000*24)));if(k!==last){last=k;x.clearRect(0,0,cv.width,cv.height);x.drawImage(this.unI[k],0,0)}if(k<n-1)raf=requestAnimationFrame(draw);else at(350,()=>fin())};raf=requestAnimationFrame(draw)});
   // if anything sticks, the opening can never hang the quiz
@@ -7071,7 +7075,7 @@ const Host={
  tkey(q){if(!q)return'mc';if(q.img&&q.type!=='who'){const k=RV.kind(q,this.S.qi,this.quiz);return'pic-'+(k||'none')}if(q.type==='who')return'who';if(q.e&&q.big)return'emoji';if(q.clue)return'clue';if(/\bclip\b/i.test(q.cue||'')||/tune/i.test(q.r||''))return'tune';return q.type==='tf'?'tf':q.type==='num'?'num':q.type==='word'?'word':'mc'},
  tlabel(q){const k=this.tkey(q);return k.startsWith('pic-')?'Picture':{who:'About the family',emoji:'Emoji film',clue:'Clues',tune:'Name that tune',tf:'True or false',num:'Closest wins',word:'Family says',mc:'Multiple choice'}[k]},
  isHold(q){return !!q&&!this.brk(q)&&(q.hold===1||(q.hold!==0&&/\bclip\b/i.test(q.cue||'')))},
- startClock(){$('#gbx')?.remove();const S=this.S,q=this.curQ();if(S.phase!=='question'||!S.hold)return;if(S.hold===2){Santa.stop();S.hold=this.isHold(q)?1:0;if(S.hold){this.render();this.pub();return}}S.hold=0;S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;Snd.start();this.render();this.pub();
+ startClock(){$('#gbx')?.remove();const S=this.S,q=this.curQ();if(S.phase!=='question'||!S.hold)return;if(S.hold===2){Santa.stop();S.hold=this.isHold(q)?1:0;if(S.hold){this.render();this.pub();return}}S.hold=0;S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;Snd.live();this.render();this.pub();
   // the moment the answers open is said three times: a phone that misses one message must not sit on Listen while others tap
   {const qi=S.qi;[700,1700].forEach(d=>setTimeout(()=>{const Z=this.S;if(Z&&Z.phase==='question'&&!Z.hold&&Z.qi===qi)this.pub()},d))}},
  // round twists (set per round in the editor): double, speed or catch-up. Never on a wager question.
@@ -7576,7 +7580,7 @@ ${Spot.html()}`)}
    const over=Date.now()-S.qEnd;
    if(over>=0&&hp.length&&over<10000+GRACE){const g=$('#got');const t=`Waiting for ${hp.length} more`;if(g&&g.textContent!==t){g.textContent=t;g.classList.add('hw')}}
    else if(over>=GRACE)this.reveal();
-   else if(all&&!S.allAt){S.allAt=Date.now();Sfx.play('allin',.6);if(!$('#endst'))$('.stage')?.insertAdjacentHTML('beforeend','<div class="endst" id="endst">All answers in</div>');this.placeEnd();this.pub()}
+   else if(all&&!S.allAt){S.allAt=Date.now();if(!Sfx.play('nw-allin',.8))Sfx.play('allin',.6);if(!$('#endst'))$('.stage')?.insertAdjacentHTML('beforeend','<div class="endst" id="endst">All answers in</div>');this.placeEnd();this.pub()}
    else if(all&&Date.now()-S.allAt>3000)this.reveal();
   }
   document.body.classList.toggle('rpair-on',!!$('#modal .rpair'));
@@ -7615,7 +7619,7 @@ ${Spot.html()}`)}
  // a row of players under a game (the cast) never runs under the bar: tighter, then smaller
  // on the TV the bar hides, so the floor is the bottom of the card's content; elsewhere it sits above the bar
  floorY(){const s=document.body.classList.contains('tv')&&$('.stage');if(s&&!s.classList.contains('ph-lobby')){const r=s.getBoundingClientRect();if(r.height)return Math.round(r.bottom-(parseFloat(getComputedStyle(s).paddingBottom)||0)+Math.max(14,innerHeight*.02))}return Math.round(innerHeight*.925)},
- goldShow(){if(FX.rm)return;$('#gbx')?.remove();const d=document.createElement('div');d.id='gbx';d.setAttribute('aria-hidden','true');d.innerHTML=`<div class="gbroll">${BAUBLE}</div><div class="gbmsg"><span>Golden bauble</span><b>Triple points</b></div>`;document.body.appendChild(d);Sfx.play('gold');setTimeout(()=>d.remove(),5200)},
+ goldShow(){if(FX.rm)return;$('#gbx')?.remove();const d=document.createElement('div');d.id='gbx';d.setAttribute('aria-hidden','true');d.innerHTML=`<div class="gbroll">${BAUBLE}</div><div class="gbmsg"><span>Golden bauble</span><b>Triple points</b></div>`;document.body.appendChild(d);if(!Sfx.play('nw-gold'))Sfx.play('gold');setTimeout(()=>d.remove(),5200)},
  fitCast(){const bar=$('.bar');if(!bar)return;const lim=this.floorY()-Math.max(12,innerHeight*.018);for(const c of document.querySelectorAll('.gcast,.gstrip')){c.style.zoom='';const low=()=>Math.max(0,...[...c.querySelectorAll('*')].map(e=>e.getBoundingClientRect().bottom));if(low()<=lim)continue;c.classList.add('many');for(const z of[.9,.8,.7]){if(low()<=lim)break;c.style.zoom=z}}},
  fitPhoto(){const im=$('.qwrap.photo .media img.photo'),bar=$('.bar');if(!im||!bar)return;im.style.maxHeight='';const m=im.closest('.media')||im.parentElement,f=m.querySelector('.fact'),g=m.querySelector('.got,.hold');
   const sg=document.body.classList.contains('tv')&&im.closest('.stage'),top=sg?sg.getBoundingClientRect().top+(parseFloat(getComputedStyle(sg).paddingTop)||0):m.getBoundingClientRect().top,room=this.floorY()-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
@@ -9278,7 +9282,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  preReveal(H){const q=H.curQ(),S=H.S;this.susId=this.pool('sus',16);DRUM=1900;S.dyk=1;S.dyv=0;
   // how the clock ended: everyone in early (quick / normal / at the last second) or time up. One short line says so before the suspense.
   // (Hook for the reactive engine: S.endW and S.endF; the pools are allin-q, allin-n, allin-l and tu.)
-  {const allIn=!!S.allAt&&!!S.qEnd&&S.allAt<S.qEnd,fr=allIn?(S.allAt-S.qStart)/Math.max(1,S.qEnd-S.qStart):1;S.endW=allIn?'all':'time';S.endF=allIn?(fr<.4?'q':fr>.9?'l':'n'):'t';
+  {const allIn=!!S.allAt&&!!S.qEnd&&S.allAt<S.qEnd,fr=allIn?(S.allAt-S.qStart)/Math.max(1,S.qEnd-S.qStart):1;S.endW=allIn?'all':'time';if(!allIn&&S.qEnd&&Date.now()>S.qEnd-300)Sfx.play('nw-timeup',.6);S.endF=allIn?(fr<.4?'q':fr>.9?'l':'n'):'t';
    this.endId=allIn?(this.pool('allin-'+S.endF,S.endF==='n'?18:4)||this.pool('allin-n',18)):this.pool('tu',4);
    // with the reactive engine loaded (santareact.js) he has already said the all-in line as the last answer arrived, and it picks the time's-up line itself
    if(typeof SR!=='undefined')this.endId=null}if(!q||!Snd.on||!this.susId||!(this.has('r-'+this.qid2(q))||this.has('a-'+this.qid2(q))))return;
@@ -9308,7 +9312,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
     let ag=0;const ask=()=>{if(still()&&!this.tell((r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
-    Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
+    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
