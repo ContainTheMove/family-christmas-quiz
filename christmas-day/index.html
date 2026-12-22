@@ -11591,15 +11591,23 @@ const SING={ok:false,on:false,hold:false,need:false,busy:false,T:0,v:null,bed:nu
  // everything is fetched into memory first; until then the button does not exist
  async load(){if(this.ok||this.busy)return;this.busy=true;try{
    let b=null;for(let n=0;!b;n++){try{const r=await fetch('../video/twelve.mp4');if(!r.ok)throw new Error('video '+r.status);b=await r.blob()}catch(e){if(n>3)throw e;await new Promise(z=>setTimeout(z,3000*(n+1)))}}
-   await TW.load();const v=this.v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.disableRemotePlayback=true;
-   await new Promise((ok,no)=>{v.oncanplay=ok;v.onerror=()=>no(new Error('video cannot play'));v.src=URL.createObjectURL(b);v.load()});v.oncanplay=v.onerror=null;
-   TW.video=()=>v.readyState>=2?v:null;
-   v.addEventListener('ended',()=>{if(this.on)this.end()});
-   v.addEventListener('error',()=>{if(this.on){toast('The singalong stopped: back to the quiz');this.end()}});
-   // if the browser itself stops the sound (headphones out, the lid closed), that is a pause like any other
-   v.addEventListener('pause',()=>{if(this.on&&!this.hold&&!this.need&&!v.ended&&!v.seeking)this.set(true)});
+   this.b=b;await TW.load();TW.video=()=>this.v&&this.v.readyState>=2?this.v:null;this.v=await this.player();
    this.ok=true;if(Host.S&&(Host.S.phase==='board'||Host.S.phase==='round')){Host.render();Host.pub()}
   }catch(e){this.err=e;try{Santa.lg('singalong not loaded: '+e.message)}catch(x){}}this.busy=false},
+ // Its own player, never the one Santa uses. A browser can refuse a file once and take it the next time, so it is tried again on a fresh player;
+ // the last tries read the file straight from the site instead of from memory
+ async player(){let er;for(let n=0;n<6;n++){if(n)await new Promise(z=>setTimeout(z,300*n));const v=document.createElement('video'),u=n<4?URL.createObjectURL(this.b):'../video/twelve.mp4';v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.disableRemotePlayback=true;
+   try{await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('video too slow to open')),20000);v.oncanplay=()=>{clearTimeout(t);ok()};v.onerror=()=>{clearTimeout(t);no(new Error('video cannot play, code '+(v.error&&v.error.code)))};v.src=u;v.load()});v.oncanplay=v.onerror=null;
+    v.addEventListener('ended',()=>{if(this.on&&v===this.v)this.end()});
+    v.addEventListener('error',()=>{if(v===this.v)this.lost()});
+    // if the browser itself stops the sound (headphones out, the lid closed), that is a pause like any other
+    v.addEventListener('pause',()=>{if(v===this.v&&this.on&&!this.hold&&!this.need&&!v.ended&&!v.seeking&&!v.error)this.set(true)});
+    return v}catch(e){er=e;v.oncanplay=v.onerror=null;v.removeAttribute('src');try{v.load()}catch(x){}if(u.startsWith('blob:'))URL.revokeObjectURL(u);try{Santa.lg('singalong player, try '+(n+1)+': '+e.message)}catch(x){}}}
+  throw er},
+ // the player broke off part-way: a fresh one goes on from the same point, or, if there is none to be had, back to the quiz
+ async lost(){if(this.mend)return;const was=this.on,t=this.T;this.mend=true;if(!was)this.ok=false;try{Santa.lg('singalong player lost at '+t.toFixed(1))}catch(e){}
+  try{if((this.lostN=(this.lostN||0)+1)>8)throw new Error('lost too often');const v=await this.player();this.v=v;this.ok=true;if(this.on){this.seek(this.T);if(!this.hold)this.play()}else if(was===false&&Host.S){Host.render();Host.pub()}}
+  catch(e){this.ok=false;this.err=e;if(this.on){toast('The singalong stopped: back to the quiz');this.end()}}this.mend=false},
  // Safari plays sound only from an element the host has started once with a click: any click on this page does it
  bless(){const v=this.v;if(!v||v.blessed||this.on)return;v.blessed=1;v.muted=true;Promise.resolve(v.play()).then(()=>{if(!this.on){v.pause();v.currentTime=0}v.muted=false}).catch(()=>{v.blessed=0;v.muted=false})},
  start(){const H=Host,S=H.S;if(!this.usable(H))return;H.brkSet(1);if(!S.brk)return;
@@ -11609,10 +11617,10 @@ const SING={ok:false,on:false,hold:false,need:false,busy:false,T:0,v:null,bed:nu
   const X=SHOW,c=document.createElement('canvas');c.id='twcv';document.body.appendChild(c);this.sv={cv:X.cv,g:X.g,id:X.id,fn:X.fn,q:X.q};this.sh=null;X.cv=c;X.g=c.getContext('2d',{alpha:false});X.id='tw';X.fn=(g,w,dt)=>this.frame(g,dt);X.size();if(!X.raf)X.loop();
   document.body.classList.add('twon');this.bar();this.tick=setInterval(()=>this.watch(),250);
   this.v.volume=1;this.seek(0);this.play();try{Santa.lg('singalong started')}catch(e){}H.pub()},
- play(){const v=this.v;v.muted=!Snd.on;this.need=false;Promise.resolve(v.play()).then(()=>{v.blessed=1}).catch(()=>{if(this.on&&!this.hold){this.need=true;this.bar()}})},
- seek(t){this.T=t;try{this.v.currentTime=t}catch(e){}},
+ play(){const v=this.v;if(v.error)return;v.muted=!Snd.on;this.need=false;Promise.resolve(v.play()).then(()=>{v.blessed=1}).catch(()=>{if(v===this.v&&!v.error&&this.on&&!this.hold){this.need=true;this.bar()}})},
+ seek(t){this.T=t;try{if(!this.v.error)this.v.currentTime=t}catch(e){}},
  // Pause and Carry on: the film stops on its frame and starts again from the same one
- set(on){if(!this.on||on===this.hold)return;this.hold=on;if(on){this.v.pause();this.T=this.v.currentTime}else this.play();try{Santa.lg('singalong '+(on?'paused':'carries on')+' at '+this.T.toFixed(2))}catch(e){}this.bar();Host.pub()},
+ set(on){if(!this.on||on===this.hold)return;this.hold=on;if(on){this.v.pause();if(!this.mend&&!this.v.error&&this.v.readyState)this.T=this.v.currentTime}else this.play();try{Santa.lg('singalong '+(on?'paused':'carries on')+' at '+this.T.toFixed(2))}catch(e){}this.bar();Host.pub()},
  // places to jump to: each part of the introduction, each new day, each rest and the end
  marks(){const Q=TW.Q,M=Q.M;return[0,M.whistle,M.conduct,M.lewis,M.g2,M.g3,M.g4,M.g5,M.how,Q.t0-.2,...Q.leads.filter(l=>l[0]!==6&&l[0]!==9).map(l=>l[1]-.1),...Q.rests.map(r=>r[1]+.05),...Q.leads.filter(l=>l[0]===6||l[0]===9).map(l=>l[1]-.1),M.end-.4,M.verdict].sort((a,b)=>a-b)},
  jump(d){if(!this.on)return;const m=this.marks(),t=this.T;let k;if(d>0)k=m.find(x=>x>t+.3);else{k=0;for(const x of m)if(x<t-2.5)k=x}if(k==null)return this.end();this.seek(k);this.sec='';this.bar()},
@@ -11625,12 +11633,12 @@ const SING={ok:false,on:false,hold:false,need:false,busy:false,T:0,v:null,bed:nu
   if(this.spot){this.spot=0;if(H.mpaused)H.act('mpause',{dataset:{}})}
   if(H.S&&H.S.brk)H.brkSet(0);else{H.render();H.pub()}if(H.music)H.music()},
  // the film's own position, smoothed between its steps
- frame(g,dt){const v=this.v,c=v.currentTime;if(this.hold||this.need||v.paused)this.T=c;else{this.T+=dt;if(Math.abs(this.T-c)>.15)this.T=c;else this.T+=(c-this.T)*.08}
+ frame(g,dt){const v=this.v,c=v.currentTime;if(this.mend||v.error||!v.readyState){}else if(this.hold||this.need||v.paused)this.T=c;else{this.T+=dt;if(Math.abs(this.T-c)>.15)this.T=c;else this.T+=(c-this.T)*.08}
   TW.draw(g,this.T);if(this.hold||this.need){const S=SHOW,s=this.need?'Click anywhere on this screen to start':'Paused',w=S.wide(s,54,{f:'Ar',w:800});g.save();g.fillStyle='rgba(4,8,28,.92)';g.strokeStyle='#ffdf98';g.lineWidth=4;g.beginPath();g.roundRect(28,28,w+92,96,48);g.fill();g.stroke();g.restore();S.text(g,s,74,95,54,{f:'Ar',w:800,al:'left',c:'#ffdf98'})}},
  watch(){if(!this.on)return;const v=this.v,H=Host;if(!H.S||typeof mode==='undefined'||mode!=='host'){return this.end()}
   if(v.muted!==!Snd.on)v.muted=!Snd.on;
   // a stall that does not clear by itself gets one push
-  if(!this.hold&&!this.need){if(v.currentTime===this.lc){if(++this.lcn===12)this.play()}else{this.lc=v.currentTime;this.lcn=0}}
+  if(!this.hold&&!this.need&&!this.mend){if(v.currentTime===this.lc){if(++this.lcn===12)this.play()}else{this.lc=v.currentTime;this.lcn=0}}
   const w=this.where();if(w!==this.sec){this.sec=w;H.pub()}const el=document.querySelector('#twbar .tws');if(el){const f=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),t=(this.need?'Click anywhere to start':this.hold?'Paused':w)+' \u00b7 '+f(this.T)+' of '+f(TW.Q.M.Z);if(el.textContent!==t)el.textContent=t}},
  bar(){let b=document.getElementById('twbar');if(!this.on)return;if(!b){b=document.createElement('div');b.id='twbar';document.body.appendChild(b)}const armed=Date.now()-(this.arm||0)<4000,B=(c,t,gh)=>`<button class="btn ${gh?'ghost':''}" data-tw="${c}">${t}</button>`;
   b.className=this.hold||this.need?'held':'';b.innerHTML=B(this.hold||this.need?'play':'pause',this.hold||this.need?'Carry on':'Pause')+B('back','Back a bit',1)+B('skip','Skip ahead',1)+B('leave',armed?'Press again to leave':'Back to the quiz',1)+'<span class="tws"></span>'},
