@@ -3349,6 +3349,42 @@ body.tv .lobby2 .l2join{gap:calc(1.6*var(--u))}
 @keyframes tapin{0%{transform:none}28%{transform:scale(.96);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}100%{transform:none}}
 @keyframes tapok{from{opacity:0;transform:scale(1.9)}}
 @keyframes tapdim{from{opacity:1}}
+/* ---------- Round title card, 22 Dec: the North Pole at night, a garland, gold lettering, one lamp for each question ---------- */
+body.tv #app .stage.ph-round:has(.rcn)::before{display:none}
+body.tv #app .stage.ph-round:has(.rcn){animation:none}
+.rcn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:min(3.4vh,1.9vw);color:#fff6e2;padding-top:8vh;box-sizing:border-box}
+.rcn::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 50%,#050b1fd9 0,#050b1f9e 45%,#050b1f33 75%,transparent)}
+.rcn .rc2k{color:#ffe9b8;font-size:min(3.8vw,6.8vh)}.rcn .rc2k span{color:#ffe9b8}
+.rcn h1{margin:0;font-family:var(--disp);font-weight:900;font-size:min(9vw,16.5vh);line-height:1.02;letter-spacing:-.02em;max-width:13ch;text-wrap:balance}
+.rcn h1 .w{animation:none;display:inline-block;padding:0 .06em .1em;margin:0 -.06em -.1em;color:transparent;background:linear-gradient(105deg,transparent 42%,#fffdf0 50%,transparent 58%) 160% 0/300% 100% no-repeat,linear-gradient(180deg,#fff3c9 12%,#f3c45c 42%,#b9771f 56%,#ffe29a 64%,#d8932f 96%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .035em 0 #3a1f06) drop-shadow(0 .09em .12em #000a)}
+body.tv .rcn .modst p{color:#fff6e2}
+body.tv .rc2.rcn .rc2n{margin:0;font-style:normal;color:#ffe9b8;font-weight:700;font-size:min(2.7vw,4.8vh)}
+.rcg{position:fixed;left:0;right:0;top:0;height:20vh;pointer-events:none}
+.rcg svg{position:absolute;inset:0;width:100%;height:100%}
+.rcg i{position:absolute;width:1.5vh;height:2.2vh;margin:-.2vh 0 0 -.75vh;border-radius:45% 45% 50% 50%/35% 35% 65% 65%;background:radial-gradient(circle at 38% 32%,#fff 0 14%,var(--c) 52%);box-shadow:0 0 1.6vh .5vh color-mix(in srgb,var(--c) 60%,transparent),0 0 5vh 1.4vh color-mix(in srgb,var(--c) 26%,transparent)}
+.rcl{display:flex;justify-content:center;gap:min(1.7vw,3vh)}
+.rcl i{width:2.1vh;height:2.1vh;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fffdf2 0 16%,#ffd76a 50%,#e09a22);box-shadow:0 0 1.4vh .4vh #ffc95099,0 0 4.4vh 1vh #ffb83340}
+@media (prefers-reduced-motion:no-preference){
+.rcn.go .rcg{animation:rcdrop .5s var(--e,0ms) cubic-bezier(.2,.9,.25,1) both}
+.rcn.go .rc2k{animation:rcrise .55s calc(.3s + var(--e,0ms)) cubic-bezier(.2,.9,.25,1) both}
+.rcn.go h1 .w{animation:rcrise .55s calc(.45s + var(--w)*.09s + var(--e,0ms)) cubic-bezier(.2,.9,.25,1) both,rcsweep .8s calc(1.3s + var(--w)*.06s + var(--e,0ms)) cubic-bezier(.4,0,.5,1) both}
+.rcn.go .modst{animation:rcrise .5s calc(1.1s + var(--e,0ms)) cubic-bezier(.2,.9,.25,1) both}
+body.tv .rcn.go .rc2n{animation:rcfade .4s calc(1.2s + var(--e,0ms)) both}
+.rcn.go .rcl i{animation:rclamp .4s calc(1.35s + var(--k)*.1s + var(--e,0ms)) cubic-bezier(.2,1.6,.4,1) both}
+.rcn .rcg i{animation:rctwk 3.6s calc(var(--k)*-1.37s + var(--e,0ms)) ease-in-out infinite}
+}
+.rm .rcn,.rm .rcn *{animation:none!important}
+@keyframes rcdrop{from{transform:translateY(-22vh)}}
+@keyframes rcrise{from{transform:translateY(.6em);opacity:0}}
+@keyframes rcfade{from{opacity:0}}
+@keyframes rcsweep{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
+@keyframes rclamp{from{transform:scale(0);opacity:0}}
+@keyframes rctwk{0%,100%{opacity:1}50%{opacity:.62}}
+/* ---------- the shared move between screens ---------- */
+.jg{position:fixed!important;z-index:5;margin:0!important;pointer-events:none;box-sizing:border-box;visibility:visible!important}
+.jg,.jg *{pointer-events:none!important;animation:none!important;transition:none!important}
+.jg.keep::before{display:none!important}
+.jg.lob{z-index:31}
 </style>
 <style id="cctv-css">#svid.cctv .svarm{filter:none;transform:none}#svid.cctv .svf{position:fixed;left:0;right:0;top:0;bottom:0;border-radius:0;box-shadow:none;z-index:5;background:#000;opacity:1;transform:none}#svid.cctv .svf::after{display:none}#svid.cctv .svf video{object-fit:contain;filter:none;background:#000}#svid.cctv .svcap,#svid.cctv .svstamp{opacity:0}</style><style id="show-css">
 @font-face{font-family:ShowTitle;src:url(../art/fin/title.woff2) format('woff2');font-weight:900}
@@ -8200,8 +8236,8 @@ ${Spot.html()}`)}
    const ci=q.r.indexOf(':'),rk=ci>0?q.r.slice(0,ci).trim():'',rt=ci>0?q.r.slice(ci+1).trim().replace(/^./,c=>c.toUpperCase()):q.r;
    const rno=this.roundNo(S.qi),md=this.mod(q),cast=this.rankList(),sc=Scenes.pick(rno,cast.length);
    const pc=cast.length,pcols=pc<=1?1:pc<=4?2:pc<=9?3:4,prows=Math.max(1,Math.ceil(pc/pcols)),par=pc&&pc<=16;
-   body=`<div class="rc2"><p class="rc2k">Round ${rno}${rk?` <span>${esc(rk)}</span>`:''}</p><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}
-    <p class="rc2n">${(x=>x+' question'+(x===1?'':'s'))(this.quiz.filter(y=>this.isQ(y)&&y.r===q.r).length)}</p></div>`;nextL='First question';
+   body=`<div class="rc2 rcn">${RCARD.garland()}<p class="rc2k">Round ${rno}${rk?` <span>${esc(rk)}</span>`:''}</p><h1>${rt.split(' ').map((w,i)=>`<span class="w" style="--w:${i}">${esc(w)}</span>`).join(' ')}</h1>${md?`<div class="modst"><span class="stampx">${esc(MODS[md].t)}</span><p>${esc(MODS[md].d)}</p></div>`:''}
+    ${(x=>RCARD.lamps(x)+`<p class="rc2n">${x} question${x===1?'':'s'}</p>`)(this.quiz.filter(y=>this.isQ(y)&&y.r===q.r).length)}</div>`;nextL='First question';
   }else if(S.phase==='question'||S.phase==='reveal'){
    const rv=S.phase==='reveal',rd=!rv&&S.hold===2&&!S.rdA,long=q.q.length>90,short=q.q.length<=48;
    // every type has tiles to match the phones' buttons; family says swaps them for the word cloud on the reveal
@@ -11773,7 +11809,62 @@ const REC={"1xroid0":{"o":["Blue","Gold","Green","Red"],"a":"Red"},"oyr27e":{"o"
   BK.wait={t:setTimeout(go,9000)};if(!BK.play(id,go)){clearTimeout(BK.wait.t);BK.wait=null;return bs.apply(this,arguments)}};
  // have the lines in memory before they are wanted
  const op=Host.open;Host.open=function(){const r=op.apply(this,arguments);try{setTimeout(()=>BK.warm(),4000)}catch(e){}return r}}
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+// ===== Lifts, 22 Dec: the round title card and one shared move between screens. TV only, nothing here is in the saved state,
+// no quiz timer is touched, and any fault falls back to a plain cut. JOIN.on=0 turns the moves off, RCARD.on=0 the entrance.
+const RCARD={on:1,q:null,at:0,
+ // wire and bulbs across the top of the screen
+ garland(){const n=15,cols=['#ff5a4a','#5be37d','#5ab4ff','#ffd34d'],sag=x=>{const s=x*3,f=s-Math.floor(s);return 22+4*f*(1-f)*48};let d='',b='';for(let i=0;i<=90;i++){const x=i/90;d+=(i?'L':'M')+(x*100).toFixed(2)+' '+sag(Math.min(x,.9999)).toFixed(2)}
+  for(let k=0;k<n;k++){const x=(k+.5)/n;b+=`<i style="left:${(x*100).toFixed(2)}%;top:${sag(x).toFixed(2)}%;--c:${cols[k%4]};--k:${k}"></i>`}
+  return`<div class="rcg" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#17331f" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>${b}</div>`},
+ // the cast titles used to run unseen beneath Santa's opening; when he is about to open the show they stay out of his way
+ opening(H){const S=H.S;return!!(S&&!S.opn&&Snd.on&&!Santa.fast()&&Clips.vid('hello-1')&&!(H.reh&&H.skipOp))},
+ lamps:n=>`<div class="rcl" aria-hidden="true">${Array.from({length:Math.min(n,12)},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`,
+ hid(){const b=document.body.classList,w=document.getElementById('svid');return b.contains('svpre')||!!document.getElementById('ttl')||!!Santa.opx||!!(w&&w.classList.contains('on'))},
+ // the entrance starts when the card can be seen (Santa's film has gone) and plays once a round; a redraw joins it where it is
+ sync(H){const S=H.S,el=document.querySelector('#app .rcn');clearTimeout(this.t);if(!S||S.phase!=='round'||S.brk||!el||!this.on||FX.rm)return;
+  const key=S.hid+':'+S.qi,now=Date.now();if(this.q!==key){this.q=key;this.at=0}
+  // before and during the opening the card stays out of sight, so it cannot show through while Santa's layer fades in
+  el.style.visibility=Santa.opx||this.opening(H)?'hidden':'';
+  if(this.hid()||this.opening(H)){if(this.at&&now-this.at<2600)this.at=0;el.classList.remove('go')}
+  else{if(!this.at)this.at=now;const e=now-this.at;if(e<4000&&!el.classList.contains('go')){el.style.setProperty('--e',-e+'ms');el.classList.add('go')}}
+  this.t=setTimeout(()=>this.sync(H),this.at?250:40)}};
+const JOIN={on:1,k:null,s:null,p:null,
+ night(){const b=document.body.classList,d=document.documentElement.classList;return b.contains('brdx')||b.contains('finx')||d.contains('ckon')||d.contains('gmon')||!!document.querySelector('#app .stage:is(.ph-lobby,.ph-round:has(.rcn))')},
+ sig(S){return S?[S.phase==='reveal'?'question':S.phase,S.qi,S.phase==='question'&&S.hold===2&&!S.rdA?(S.tyc?'t':'q'):'a',S.phase==='reveal'&&(!S.rvxo||S.rvxo.qi!==S.qi)?'r':'',S.brk?1:0].join(':'):''},
+ head(st){const h=st&&st.querySelector('h1.qtext');if(!h)return null;const R=document.createRange();R.selectNodeContents(h);const r=R.getBoundingClientRect(),f=parseFloat(getComputedStyle(h).fontSize)*(r.width&&h.offsetWidth?h.getBoundingClientRect().width/h.offsetWidth:1);return{h,t:h.textContent,l:r.left,y:r.top,n:Math.round(r.height/f),f}},
+ // a still copy of the screen that is leaving
+ ghost(st,lob){const b=st.getBoundingClientRect(),g=st.cloneNode(true);g.classList.remove('turn');g.classList.add('jg');Object.assign(g.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});g.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));{const o=st.querySelectorAll('canvas');g.querySelectorAll('canvas').forEach((c,i)=>{try{c.getContext('2d').drawImage(o[i],0,0)}catch(e){}})}if(lob)g.classList.add('lob');g.setAttribute('aria-hidden','true');return g},
+ end(){const p=this.p;this.p=null;if(p&&p.g)p.g.remove()},
+ play(p){const e=performance.now()-p.at,st=document.querySelector('#app .stage:not(.jg)');if(!st)return;const A=(el,k,o)=>{if(!el||e>=o.duration+(o.delay||0))return;const a=el.animate(k,Object.assign({fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'},o));a.currentTime=e};
+  if(p.g&&e<p.gd&&!p.g.isConnected)(p.lob?document.body:document.getElementById('app')).appendChild(p.g);
+  if(p.type==='same'){const n=this.head(st);if(n&&p.from){if(n.n===p.from.n){const b=n.h.getBoundingClientRect(),s=p.from.f/n.f;n.h.style.animation='none';n.h.style.transformOrigin=(n.l-b.left)+'px '+(n.y-b.top)+'px';A(n.h,[{transform:`translate(${p.from.l-n.l}px,${p.from.y-n.y}px) scale(${s})`},{transform:'none'}],{duration:420})}
+     else{n.h.style.animation='none';A(n.h,[{opacity:.6},{opacity:1}],{duration:260})}}
+   A(st.querySelector('.qside'),[{opacity:0},{opacity:1}],{duration:260,delay:160})}
+  else if(p.type==='swap')for(const c of st.querySelectorAll('.qwrap>.media'))A(c,[{opacity:0},{opacity:1}],{duration:260});
+  else if(p.type==='new')for(const c of st.children){if(!c.classList.contains('endst'))A(c,[{opacity:0,transform:'translateY(1.6vh)'},{opacity:1,transform:'none'}],{duration:260,delay:100})}
+  else if(p.type==='day'){st.classList.remove('turn');A(st,[{opacity:0,transform:'translateY(3vh)'},{opacity:1,transform:'none'}],{duration:420})}},
+ wrap(H){const t0=H.titles;H.titles=function(){if(RCARD.opening(this))return;return t0.apply(this,arguments)};const r0=H.render;H.render=function(l){const J=JOIN;let old=null,from=null,was=null,s1='',keep=null;
+   try{s1=J.sig(this.S);old=J.on&&!FX.rm&&!document.hidden&&J.s!==null&&s1!==J.s&&document.querySelector('#app .stage:not(.jg)');if(old&&J.o){const o=J.o;old=o.old;was=o.was;from=o.from;J.o=null;keep=o;J.end()}else if(old){was=J.night()?(this.S&&J.s.startsWith('lobby')?'lobby':'night'):'card';const f=J.head(old);from=f&&{t:f.t,l:f.l,y:f.y,n:f.n,f:f.f};J.end();if(was==='card'||was==='lobby'){old._g=J.ghost(old,was==='lobby')}}}catch(e){old=null}
+   const r=r0.apply(this,arguments);
+   try{RCARD.sync(this);const s0=keep?keep.s0:J.s;J.s=s1;
+    // two screens drawn in one go: the first was never seen, so the move starts from the one before it and nothing of it is shown
+    if(old&&s0!==s1){const o=J.o={s0,was,from,old,g:keep?keep.g:old._g};old._g=o.g;requestAnimationFrame(()=>setTimeout(()=>{if(J.o===o)J.o=null},0))}
+    if(old&&s0!==s1){const pz=/:1$/,nt=J.night(),st=document.querySelector('#app .stage:not(.jg)'),g=old._g;old._g=null;
+     if(!pz.test(s0)&&!pz.test(s1)&&st){const a=s0.split(':'),b=s1.split(':'),n=J.head(st);let p=null;
+      if(was==='lobby')p={type:'lob',g,gd:340,lob:1};
+      else if(was==='night')p=nt?null:{type:'day'};
+      else if(nt)p={type:'night',g,gd:320};
+      else if(from&&n&&n.t===from.t&&a[1]===b[1])p=a[2]!==b[2]?{type:'same',from}:!old.querySelector('.qwrap>.media')&&st.querySelector('.qwrap>.media')?{type:'swap'}:null;
+      else{g.classList.add('keep');p={type:'new',g,gd:160}}
+      if(p){p.at=performance.now();J.p=p;if(p.g){const E='cubic-bezier(.4,0,1,1)';(p.lob?document.body:document.getElementById('app')).appendChild(p.g);
+        if(p.type==='new')p.g.animate([{opacity:1},{opacity:0}],{duration:160,easing:E,fill:'forwards'});
+        else if(p.type==='night')p.g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(3vh) scale(.94)'}],{duration:320,easing:E,fill:'forwards'});
+        else{p.g.animate([{opacity:1},{opacity:0}],{duration:340,easing:E,fill:'forwards'});const m=p.g.querySelector('.l2main');if(m)m.animate([{transform:'none'},{transform:'translateY(3vh)'}],{duration:340,easing:E,fill:'forwards'})}}
+       if(p.g)setTimeout(()=>p.g.remove(),p.gd+30);setTimeout(()=>{if(J.p===p)J.end();else if(p.g)p.g.remove()},620);J.play(p)}}}
+    else if(J.p&&performance.now()-J.p.at<600)J.play(J.p)}catch(e){J.end()}
+   return r}}};
+JOIN.wrap(Host);
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
