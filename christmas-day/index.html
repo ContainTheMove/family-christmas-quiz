@@ -5822,7 +5822,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,
     const go=()=>{if(this.gap)clearTimeout(this.gap.p);this.gap=null;pre();if(w)w.classList.remove('away');if(!nextVid(i+1))Fuzz.off();step(i+1)};
     this.gap={go,t:setTimeout(go,ms),p:setTimeout(pre,Math.max(0,ms-2100))};return}
    // a set piece with Santa on video: he appears in a frame over the screen and speaks; otherwise it is his voice alone
-   const src=Clips.vid(list[i]);if(src){const v=this.vidOn(src);/* the rooftop CCTV cutaway fills the screen; every other clip sits in the scroll */{const cc=list[i]==='cctv';this.frame().classList.toggle('cctv',cc);if(cc)v.style.background='#000'}this.capSet(list[i]);this.cur=v;const my=this.vtok=(this.vtok||0)+1,mine=()=>this.cur===v&&this.vtok===my&&tok===this.tok;
+   const src=Clips.vid(list[i]);if(src){document.body.classList.add('svpre');const v=this.vidOn(src);/* the rooftop CCTV cutaway fills the screen; every other clip sits in the scroll */{const cc=list[i]==='cctv';this.frame().classList.toggle('cctv',cc);if(cc)v.style.background='#000'}this.capSet(list[i]);this.cur=v;const my=this.vtok=(this.vtok||0)+1,mine=()=>this.cur===v&&this.vtok===my&&tok===this.tok;
     // the fuzz stays up until the picture is really moving, so a slow start is never a frozen or empty frame
     const slow=setTimeout(()=>{if(mine()&&v.currentTime<.05)Fuzz.on()},350);
     const late=setTimeout(()=>{if(mine()&&v.currentTime<.05)bad()},4000);
@@ -7849,7 +7849,7 @@ ${Spot.html()}`)}
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
    const hold=!rv&&S.hold===1?`<div class="hold"><b>Listen...</b><span>The clock starts in a moment</span></div>`:'';
    const bdg=`<div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">The final question</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${S.goldHit&&S.gold===S.qi?`<span class="golden gbadge">${BAUBLE}Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}</div>`;
-   if(rd&&S.tyc)body=`<div class="qread tycard"><p class="tyk">Coming up</p><h1 class="tyt">${esc(this.tlabel(q))}</h1></div>`;else
+   if(rd&&S.tyc)body=`<div class="qread tycard">${(()=>{let fq=true;for(let k=S.qi-1;k>=0;k--){const x=this.quiz[k];if(this.isQ(x)){fq=x.r!==q.r;break}}return fq&&q.r?`<p class="tyk">${esc(q.r)}</p><h1 class="tyt">First question</h1>`:`<p class="tyk">Coming up</p><h1 class="tyt">${esc(this.tlabel(q))}</h1>`})()}</div>`;else
    if(rd)body=`<div class="qread"><p class="tyq">${esc(this.tlabel(q))}</p>${bdg}<h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1>${q.e&&!q.clue?`<div class="emo ${q.big?'big':''}">${esc(q.e)}</div>`:''}</div>`;else
    body=`<div class="qwrap ${rd?'rd':''} ${drum?'drumq':''} ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} ${rv&&!q.f&&!photo&&q.type!=='who'&&(!ansT||String(ansT).split(/\s+/).every(w=>w.length<=8))?'nofact':''} qt-${q.type}"><div class="qhead">${bdg}<h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
     <div class="media">${wide}${hold}</div>${tiles}</div>`;
@@ -8798,7 +8798,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    // the clock is longer by the length of that sentence, so nobody loses thinking time to it
    const tap=Math.random()<.6?(this.pool('tap',4)||this.pool('phones',4)):this.pool('phones',4);
    if(tap&&!fast&&this.has(tap)&&!H.isHold(q))this.onClip=id=>{if(id!==tap)return;this.onClip=null;if(!live())return;S.tapOk=1;
-    const c=Clips.get('v-'+tap),x=c&&isFinite(c.duration)&&c.duration>.5?c.duration:4.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
+    const x=({"phones-1":1.23,"phones-2":1.72,"phones-3":1.57,"phones-4":1.49,"tap-1":4.21,"tap-2":4.75,"tap-3":4.21,"tap-4":5.64})[tap]||2.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
    if(!this.tell(['o-'+this.qid2(q),tap],()=>{this.onClip=null;S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
@@ -9904,6 +9904,9 @@ body.tv .brk .hcqr{font-size:max(15px,2.2vh);margin-top:4vh}
 #hkx{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;font:800 17px/1.1 var(--body);min-height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink)}
 #hkx.need{background:var(--red);color:var(--paper);border-color:var(--red)}
 #hko iframe{flex:1;width:100%;border:0}
+.rvw[data-rv]:not([data-ok]) img{visibility:hidden}
+body.tv #app{transition:opacity .45s}body.svpre #app{opacity:0;transition:none}
+body.tv #app .qwrap:not(.photo)>.qhead{display:flex;flex-direction:column;justify-content:center}
 #hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:700 max(17px,2.5vh)/1.2 var(--body);font-variant-numeric:tabular-nums;padding:.4em 1em;border-radius:999px;background:#0b1b3de6;color:#f3ead7;opacity:.95;pointer-events:none;white-space:nowrap;transition:bottom .35s}
 #hcst:empty{display:none}
 body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
@@ -9942,6 +9945,13 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
     if(!ok){if(b)b.remove();const o=document.getElementById('hko');if(o)o.remove();return}
     if(!b){b=document.createElement('button');b.id='hkb';b.innerHTML=ICON.cog+'<span>Host controls</span>';b.addEventListener('click',()=>open(true));document.body.appendChild(b)}
     const st=Player.st,x=document.getElementById('hkx');if(x){const need=!!st&&st.ph==='question'&&!st.hold&&!st.brk&&Player.picked[st.qi]==null;x.classList.toggle('need',need);const sp=x.querySelector('span'),tx=need?'Your answer is waiting: back to my answers':'Back to my answers';if(sp.textContent!==tx)sp.textContent=tx}}catch(e){}},500)}
+ // hidden pictures (blur, zoom, pixel, tiles, spotlight): the effect was put on by a timer every 80 ms, so each redraw of the question
+ // (every answer coming in) showed the bare picture for a few frames. Now the picture stays invisible until its effect is on, and the
+ // effect goes on in the same turn as the redraw, before the browser paints.
+ if(typeof RV!=='undefined'&&RV.tick){const rt0=RV.tick;RV.tick=function(){rt0.apply(this,arguments);for(const el of document.querySelectorAll('.rvw[data-rv]:not([data-ok])')){if(el.dataset.rv==='pixel'){const c=el.querySelector('canvas');if(!c||!(c.hidden||c.dataset.ok))continue}el.dataset.ok='1'}};
+  const arm=()=>{const a=document.getElementById('app');if(!a)return;new MutationObserver(()=>{if(document.querySelector('.rvw[data-rv]:not([data-ok])'))try{RV.tick()}catch(e){}}).observe(a,{childList:true,subtree:true})};
+  if(document.getElementById('app'))arm();else document.addEventListener('DOMContentLoaded',arm)}
+ {let off=0;setInterval(()=>{try{const B=document.body;if(!B.classList.contains('svpre'))return;const w=document.getElementById('svid'),up=(w&&w.classList.contains('on'))||(Santa.cur&&Santa.cur.tagName==='VIDEO');if(up){off=0;return}if(!off){off=Date.now();return}if(Date.now()-off>=450){off=0;B.classList.remove('svpre')}}catch(e){}},120)}
  const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))});else document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))}catch(x){}return}return act0.apply(this,arguments)};
  // the status line, and the buttons' on and off states, follow the game a few times a second
  const label=()=>{const b=document.querySelector('.bar [data-a=next]');return b?(b.dataset.l||b.firstChild&&b.firstChild.textContent||b.textContent||'').trim():''};
@@ -9990,7 +10000,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
  if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode==='undefined'||mode!=='host'||e.key!=='L'||!e.shiftKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const t=Santa.logText();
   const box=()=>{let a=document.getElementById('slogbox');if(!a){a=document.createElement('textarea');a.id='slogbox';a.readOnly=true;a.style.cssText='position:fixed;inset:8vh 8vw;z-index:99999;font:12px/1.4 monospace;padding:12px;background:#fff;color:#000';a.addEventListener('keydown',x=>{if(x.key==='Escape')a.remove()});document.body.appendChild(a)}a.value=t;a.focus();a.select();toast('Copy this text (Cmd+C), then press Esc')};
   try{navigator.clipboard.writeText(t).then(()=>toast('Santa\u2019s log copied. Paste it to Claude.'),box)}catch(x){box()}})}
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
