@@ -6717,13 +6717,13 @@ const Spot={
   if(this.mode==='hush'&&(m==='bg'||m==='duck')){this.upT=setTimeout(()=>this.want2(m),2500);return}this.want2(m)},
  want2(m){if(!this.on||m===this.mode)return;this.mode=m;this.q=(this.q||Promise.resolve()).then(()=>this.go(m)).catch(()=>{})},
  async go(m){if(m!==this.mode)return;
-  if(m==='quiet'){await this.pause();this.cur='paused';return}
+  if(m==='quiet'){this.pt=this.cur==='tune'?this.lt:null;await this.pause();this.cur='paused';return}
   // hush = Santa is speaking: music stays on but well under his voice (a device that cannot change volume is paused instead)
   // (Lewis, 20 Dec, second note) no cutting in and out: the music is never paused or dipped for Santa or for a question.
   // It plays at one steady low level; if this device will not take a volume from here it simply keeps playing.
   if(m==='duck'||m==='hush'){if(this.cur==='paused'&&this.last==='bg'){await this.resume();this.cur='bg'}if(this.cur==='tune'||this.lv!==22){if(await this.vol(22))this.lv=22}return}
-  if(m.startsWith('tune:')){const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
-   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.lv=85;this.cur='tune';return}}
+  if(m.startsWith('tune:')){if(this.cur==='paused'&&this.pt===m){const r=await this.resume();if(r&&r.ok){this.cur='tune';return}}const t=NAME_THAT_TUNE.find(x=>String(x.clip)===m.slice(5));const u=t&&await this.find(t.song,t.artist.replace(/ feat\..*$/,''));
+   if(u){const r=await this.play({uris:[u],position_ms:(+t.from||0)*1000});if(r.ok){await this.vol(85);this.lv=85;this.cur='tune';this.lt=m;return}}
    this.err='Spotify could not find '+(t?t.song:'that song');return}
   if(m==='bg'){let r;if(this.cur==='bg-paused'||(this.cur==='paused'&&this.last==='bg'))r=await this.resume();
    else if(this.cur!=='bg')r=await this.playBg();
@@ -7869,7 +7869,7 @@ ${Spot.html()}`)}
   if(ph==='board')return'board';if(ph==='crk'||ph==='game')return'game';if(ph==='tiebreak')return'finale';
   if(ph==='final')return S.fr&&S.fstep>=S.fr.length?'winner':'finale';return'think'},
  music(){const S=this.S,q=S&&S.qi>=0?this.quiz[S.qi]:null;Mus.stop();Bed.set(this.scene());
-  if(Spot.on){const cl=S&&!this.mpaused&&this.set.music&&S.phase==='question'&&q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(cl?'tune:'+cl[1]:'quiet')}},
+  if(Spot.on){const cl=S&&!S.brk&&!this.mpaused&&this.set.music&&S.phase==='question'&&q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue);Spot.want(cl?'tune:'+cl[1]:'quiet')}},
  // is the scoreboard due after this reveal? At a round end (the next thing is a cracker or a new round) or after the golden bauble
  boardDue(){const S=this.S;if(S.goldHit&&S.gold===S.qi)return true;const q=this.quiz[S.qi];let k=S.qi+1;while(k<this.quiz.length&&!this.playable(this.quiz[k]))k++;const nx=this.quiz[k];return !nx||this.brk(nx)||!q||nx.r!==q.r},
  // standings in one line, for reveals that are not followed by the scoreboard
@@ -9206,7 +9206,10 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
  // answers and reveal are named after the question AND its answers: several questions share words ("Name the film from the emojis")
  // when each answer starts in his recording: the pause before B, C, D is a long one followed by the letter alone
- otimes(q,n){const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
+ // four recordings where the pauses alone point at the wrong moments (he pauses after "Is it", or between a letter and its answer):
+ // the moment each answer starts, measured from the recording (22 Dec)
+ OTX:{"ca7xbq":[.9,2.33,3.67,5.25,6.73,8.15],"1lulluo":[.9,3.77,6.61,9.12],"obdjme":[.8,2.73,4.61,6.29],"1hzcz0c":[.9,2.08,3.3,4.65,6,7.18,8.4,9.38]},
+ otimes(q,n){const X=this.OTX[this.qid2(q)];if(X&&X.length===n)return X.slice();const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
   if(m===n-1)pick=g.map((_,j)=>j);
   else{const after=j=>(j+1<m?g[j+1][0]:v.d)-g[j][1];let best=-1;
    const go=(j0,left,sum,acc)=>{if(!left){if(sum>best){best=sum;pick=acc.slice()}return}for(let j=j0;j<m-1;j++){if(after(j)>.85)continue;acc.push(j);go(j+2,left-1,sum+g[j][1]-g[j][0],acc);acc.pop()}};
@@ -9347,7 +9350,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     const wait=()=>{this.last=[rdc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
-    let ag=0;const ask=()=>{if(still()&&!this.tell((r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
+    let ag=0;const ask=()=>{if(still()&&!this.tell((/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b')),wait))wait()},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
     const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:['rd-'+this.qid(q.r)],after);
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
@@ -11009,7 +11012,11 @@ body.tv #app .stage.ph-reveal:has(>.qwrap:not(.photo):not(.whoq))>#endst{left:au
 #ttl,#ttl *{pointer-events:none!important}
 #hcst{position:fixed;left:1.2vw;bottom:1vh;z-index:10;font:700 max(17px,2.5vh)/1.2 var(--body);font-variant-numeric:tabular-nums;padding:.4em 1em;border-radius:999px;background:#0b1b3de6;color:#f3ead7;opacity:.95;pointer-events:none;white-space:nowrap;transition:bottom .35s}
 #hcst:empty{display:none}
-body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
+/* the bar also stays up while the mouse rests on it or a button has focus, after the page has gone idle: the pill must stay above it then too */
+body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-within) #hcst{bottom:calc(var(--barh,84px) + 1vh)}
+/* small windows: the bar drops its second lines so Settings stays on the screen, and the pause card's button keeps clear of the pill */
+@media(max-width:1400px){body.tv .bar .hcb small{display:none}body.tv .bar .bmain .btn:not(.sm){min-width:0}}
+@media(max-height:760px){body.tv .bksay{margin-top:.6vh!important}}
 .rhcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .rhcg .rhc .hci{width:26px;height:26px}.rhcg .rhc span{display:block}
 .rhcg .rhc{display:flex;gap:12px;align-items:center;text-align:left;min-height:62px;padding:9px 12px;text-decoration:none;border:2px solid var(--ink);border-radius:10px}
@@ -11076,6 +11083,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
    if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
    if(Host.brkWant){const Z=Host.S;if(Z.brk||Z.phase==='lobby')Host.brkWant=0;else if(Host.brkOk()){Host.brkWant=0;Host.brkSet(1)}}
     const t=status();if(el.textContent!==t)el.textContent=t;
+    const bh=(document.querySelector('.bar')||{}).offsetHeight;if(bh&&el.bh!==bh){el.bh=bh;el.style.setProperty('--barh',bh+'px')}
    const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):BRD.race(Host)?(h?'The scores are coming in: press again to skip':'The scores are coming in'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
  // the phone remote: the same five, always in the same place under the big button
@@ -11750,7 +11758,9 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
  // Santa lets the race run before he speaks (about eight seconds, or longer if the host asks him to repeat himself), so that he can name a new leader at the right moment
  const w0=Santa.watch.bind(Santa);Santa.watch=function(h){const S=h&&h.S;if(S&&S.phase==='board'&&!S.brk&&BRD.said!==S.room+':'+S.qi&&BRD.on(h)&&Snd.on&&!this.fast()){const k=S.room+':'+S.qi;if(BRD.due!==k){BRD.due=k;Santa.againCb=Santa.lastD=null;/* Say it again during the race must not go on to what followed the reveal */const qi=S.qi;clearTimeout(BRD.wt0);const t0=Date.now(),talk=()=>{BRD.busy=false;if(h.S!==S||S.qi!==qi||BRD.due!==k)return;if(S.phase==='board'&&S.brk){BRD.due='';return} // paused: the wait starts again with Carry on
    const b=BRD.B,left=b&&b.k===k&&BRD.live&&Date.now()-t0<12000?BRD.T.say-b.u:0;if(left>.08){BRD.wt0=setTimeout(talk,left*1000);return}
-   if(S.phase==='board'&&!S.brk&&(Santa.cur||Santa.seq)){BRD.busy=true;BRD.wt0=setTimeout(talk,300);return}BRD.said=k;if(S.phase==='board'&&!S.brk)w0(h)};BRD.wt0=setTimeout(talk,BRD.B&&BRD.B.k===k?Math.max(100,(BRD.T.say-BRD.B.u)*1000):BRD.T.say*1000)}return}return w0(h)};
+   if(S.phase==='board'&&!S.brk&&(Santa.cur||Santa.seq)){BRD.busy=true;BRD.wt0=setTimeout(talk,300);return}BRD.said=k;if(S.phase==='board'&&!S.brk)w0(h)};BRD.wt0=setTimeout(talk,BRD.B&&BRD.B.k===k?Math.max(100,(BRD.T.say-BRD.B.u)*1000):BRD.T.say*1000)}return}
+  // the pictures were not in yet (the first board after the page loads), so he speaks at once: this board's talk is under way, and must not be set up a second time when they arrive
+  if(S&&S.phase==='board'&&!S.brk)BRD.said=S.room+':'+S.qi;return w0(h)};
  // Pause on a board: Carry on picks up at the line (or half-time video) he was on, instead of announcing the leader again and losing the rest
  const b0=Host.brkSet.bind(Host);Host.brkSet=function(on){const S=this.S,q=Santa.seq;let h=null;if(S&&S.phase==='board'){if(on&&!S.brk&&q&&q.list){const l=q.list.slice(q.i);while(l.length&&l[0][0]==='~')l.shift();if(l.length)h={list:l,done:q.done,bd:S.qi}}}
   if(!on&&Santa.held&&Santa.held.bd!=null&&!(S&&S.phase==='board'&&S.qi===Santa.held.bd))Santa.held=null;
