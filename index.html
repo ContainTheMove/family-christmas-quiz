@@ -10016,7 +10016,7 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
 {const n0=Host.next.bind(Host);
  Host.next=function(){const S=this.S;
-  if(S&&!S.brk&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur)){
+  if(S&&!S.brk&&!(typeof FIN!=='undefined'&&FIN.due(this))&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur)){
    const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':'a clip is playing')+')');this.kNextT=now-450;this.gHeld=now;toast('Santa is talking. Press again to skip him.');return}
     Santa.lg('Next pressed twice: skipping Santa');
    this.skK=null}
