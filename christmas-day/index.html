@@ -3097,7 +3097,7 @@ body:has(#tmov.on) #tmchr.on{transform:translate(-50%,0)}
 @keyframes ckpun{from{transform:scale(.3) rotate(-5deg);opacity:0}}
 #ckx .cb{font:800 34px/1 var(--body);background:#fff6e2;color:var(--ink);border-radius:99px;padding:12px 24px;white-space:nowrap;box-shadow:0 6px 18px #0007}
 #ckx .fl{width:1920px;height:1080px;background:#fff8e4;opacity:0}
-html.ckon body.tv .crkw{visibility:hidden}
+html.ckon body.tv #app .stage{visibility:hidden}
 /* ----- the cracker on the phones ----- */
 .ckp{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2vh);padding:58px 20px max(20px,env(safe-area-inset-bottom));text-align:center;color:#fff6e2;background:radial-gradient(ellipse at 50% 42%,#7d1712,#3a0c12 55%,#12101f);overflow:hidden;box-sizing:border-box;width:100%;border:0;font-family:var(--body)}
 .ckp h1,.ckp .pw{font-family:var(--disp);font-weight:900;font-size:min(56px,15vw,8vh);line-height:1;letter-spacing:-.02em;margin:0;color:inherit}
@@ -3197,7 +3197,7 @@ html.ckon body.tv .crkw{visibility:hidden}
 .ckp .fsr{display:grid;gap:10px;width:100%;max-width:360px;margin:6px 0 0;padding:0;list-style:none}
 .ckp .fsr li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff6e2;color:#1d1a16;border-radius:16px;padding:min(13px,1.7vh) 18px;font:700 min(21px,3.1vh)/1.15 var(--body);text-align:left}
 .ckp .fsr b{font:900 min(26px,3.9vh)/1 var(--disp);white-space:nowrap;color:#c62b1f;flex:none}
-html.gmon body.tv #app .stage>*{visibility:hidden}
+html.gmon body.tv #app .stage{visibility:hidden}
 .ckp .fsb{font:900 min(100px,25vw,15vh)/1 var(--disp);letter-spacing:-.03em;color:#ffd76a}
 
 #rvxl{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;pointer-events:none;z-index:8;overflow:hidden;background:none!important;border:0!important}
@@ -3206,7 +3206,7 @@ html.gmon body.tv #app .stage>*{visibility:hidden}
 #rvxl .rvxsl img{display:block;width:100%;filter:drop-shadow(0 0 10px rgba(255,220,140,.35))}
 #rvxl .rvxdim{inset:0;width:100%;height:100%}
 .tiles.rvx .tile,.tiles.rvx .tile .ok{animation:none!important}
-.tiles.rvx .tile{will-change:transform}
+.tiles.rvx .tile{will-change:transform;transition:none}
 .tiles.rvx.drum:not(.rvx-vt) .tile :is(.pk,.cnt,.bar2){display:none}
 .tiles.rvx-vt.drum .tile :is(.pk,.cnt,.bar2){visibility:visible;display:revert}
 .tiles.rvx-vt.drum .tile .pk{display:flex}
@@ -3274,8 +3274,9 @@ html.gmon body.tv #app .stage>*{visibility:hidden}
 .rvxtv i{position:absolute;inset:5px;border-radius:3px;background:#efd395;animation:rvxtv .9s ease-in-out infinite alternate}
 @keyframes rvxtv{from{opacity:.35}to{opacity:1}}
 .rvxyo{margin:10px 0 0;font-size:20px;opacity:.85}.rvxyo b{font-weight:800}
-.rvxpts{margin:0 0 6px;font-family:var(--disp);font-weight:900;font-size:clamp(52px,16vw,84px);line-height:1;color:#f0b93a;animation:rvxpop .55s .15s cubic-bezier(.2,1.6,.4,1) both}
-.rvxst{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:20px;background:#d9a12b;color:#1d1a16;font-weight:800;font-size:18px;animation:rvxpop .45s .6s cubic-bezier(.2,1.6,.4,1) both}
+.rvxpts{margin:0 0 6px;font-family:var(--disp);font-weight:900;font-size:clamp(52px,16vw,84px);line-height:1;color:#f0b93a;animation:rvxpop .55s calc(.15s + var(--e,0ms)) cubic-bezier(.2,1.6,.4,1) both}
+.ph .center p.rvxpts{font-size:clamp(52px,16vw,84px)}
+.rvxst{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:20px;background:#d9a12b;color:#1d1a16;font-weight:800;font-size:18px;animation:rvxpop .45s calc(.6s + var(--e,0ms)) cubic-bezier(.2,1.6,.4,1) both}
 @keyframes rvxpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 .rm .rvxpts,.rm .rvxst,.rm .rvxtv i{animation:none}
 .tiles.rvx .tile .ok{top:auto;bottom:0;--st:translateY(62%) rotate(-6deg);z-index:6}
@@ -3304,6 +3305,50 @@ body.rvxgold .rvxgot .rvxf{gap:1.4vh 1.1vw}
 .tiles.rvxv2 .tile .rvxb.bulbs{border-top-color:transparent}
 .tiles.rvxv2 .tile .rvxb.bulbs b{box-shadow:0 0 .25em .05em var(--bc,#f6d66b);background:radial-gradient(circle at 35% 30%,#fff 0 14%,color-mix(in srgb,var(--bc,#f6d66b) 70%,#fff) 30%,var(--bc,#f6d66b) 70%)}
 
+/* ---------- Animation repairs, 22 Dec ---------- */
+/* TV: the answered count keeps its place from the first frame, so the answers never move when the phones light up */
+body.tv .qside .got:empty{display:block}
+body.tv #app .qside .got{min-height:1.3em;line-height:1.3}
+.got.gin{animation:gotin .25s ease-out both}
+@keyframes gotin{from{opacity:0}}
+/* TV: the question, the clock and the answers keep the same places and sizes from the first word to the fact card. The right-hand
+   column is as wide as the panel that takes the clock's place at the reveal, and the count's space is there from the start */
+body.tv #app .qwrap.qwrap:not(.photo):not(.whoq):not(.noside):not(.rd){grid-template-columns:minmax(0,1fr) min(30vw,54vh)!important;column-gap:2vw}
+body.tv #app .qwrap.qwrap:not(.photo):not(.whoq):not(.noside)>.qhead{min-height:min(21vh,11.8vw)!important;padding-right:0!important}
+body.tv #app .qwrap.qwrap:not(.photo):not(.whoq):is(.qt-num,:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.qhead{min-height:min(33vh,18.6vw)!important}
+body.tv #app .qwrap.qwrap:not(.photo):not(.whoq):not(.noside)>.qside{padding-left:0}
+body.tv #app .qwrap.qwrap:not(.photo):not(.whoq):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child))>.tiles{padding-top:2.6vh}
+body.tv #app .qwrap.rv:not(.photo):not(.whoq):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child)) .tile{font-size:min(3.7vw,6.6vh)}
+body.tv #app .qwrap.rv.qt-tf:not(.photo):has(>.tiles):is(:has(>.media:empty),:has(>.media>.emo:not(.big):not(.typ):only-child)) .tile{font-size:min(4.6vw,8.2vh)}
+body.tv #app .qwrap:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{content:"";flex:none;width:1.2em;margin-left:auto}
+body.tv #app .qwrap.rv:not(.whoq) .tiles .tile .cnt{flex:none;width:1.2em;text-align:right;margin-left:auto}
+body.tv #app .qwrap.rv .tiles.drum:not(.rvx-vt) .tile .cnt{display:revert;visibility:hidden}
+body.tv #app .qwrap.rv .tiles.drum:not(.rvx-vt) .tile .pk{display:none}
+body.tv #app .qwrap.rv:not(.photo) .media .emo.big{font-size:min(7.6vw,14vh)!important}
+/* TV: who picked what sits under the words, never beside them, so no answer is squeezed. The right answer shows its number only while
+   the same faces are in the panel; an answer that needs two lines keeps its number and does without the faces */
+body.tv #app .qwrap.rv:not(.photo) .tiles:not(.nl):not(.who) .tile .pk{position:absolute;left:calc(var(--kw) + clamp(14px,1.4vw,28px));bottom:max(6px,.9vh);margin:0;font-size:.36em}
+body.tv #app .qwrap.rv .tiles .tile.pkno .pk{display:none!important}
+body.tv #app .qwrap.rv:has(.rvxgot):not(:has(.rvxdyk)) .tiles .tile.yes .pk{display:none}
+/* TV: on picture questions the fact card stands on the foot of the picture instead of running off the screen */
+body.tv #app .qwrap.photo>.media{position:relative;align-self:start}
+body.tv #app .qwrap.photo .fact.said{position:static}
+body.tv #app .qwrap.photo .rvxdyk{left:1.6vw;right:auto;top:auto;bottom:3.4vh;width:min(40vw,72vh);transform-origin:0 100%}
+/* TV waiting room: who is missing is one line beside the count (their faces are below it), so the card, and the code above it, never change size */
+body.tv .lobby2 .casth{flex-wrap:nowrap;align-items:center;min-height:min(9.4cqw,6vh)}
+body.tv .lobby2 .casth>*{white-space:nowrap;line-height:1.15}
+body.tv .lobby2 .l2title img{max-height:min(50vh,calc(91.5vh - 62*var(--u)))}
+body.tv .lobby2 .l2join{gap:calc(1.6*var(--u))}
+/* phones: the tap */
+.pgo .pdo{min-height:2.2em;display:grid;align-content:center}
+.pgo .pbtns button,.pgo .names.wq button{position:relative}
+.pgo.has .sel::after{content:"";position:absolute;right:-7px;top:-9px;width:34px;height:34px;border-radius:50%;z-index:2;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M9 18l6 6 11-13' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;box-shadow:0 0 0 3px var(--paper)}
+.pgo.tap1 .sel,.pgo.tap2 .sel{animation:tapin .25s var(--e,0ms) both!important}
+.pgo.tap1 .sel::after,.pgo.tap2 .sel::after{animation:tapok .2s calc(70ms + var(--e,0ms)) cubic-bezier(.2,1.7,.4,1) both}
+.pgo.tap1 [data-a=pick]:not(.sel),.pgo.tap2 .was{animation:tapdim .2s var(--e,0ms) ease-out both!important}
+@keyframes tapin{0%{transform:none}28%{transform:scale(.96);animation-timing-function:cubic-bezier(.2,1.6,.4,1)}100%{transform:none}}
+@keyframes tapok{from{opacity:0;transform:scale(1.9)}}
+@keyframes tapdim{from{opacity:1}}
 </style>
 <style id="cctv-css">#svid.cctv .svarm{filter:none;transform:none}#svid.cctv .svf{position:fixed;left:0;right:0;top:0;bottom:0;border-radius:0;box-shadow:none;z-index:5;background:#000;opacity:1;transform:none}#svid.cctv .svf::after{display:none}#svid.cctv .svf video{object-fit:contain;filter:none;background:#000}#svid.cctv .svcap,#svid.cctv .svstamp{opacity:0}</style></head>
 <body>
@@ -6030,7 +6075,7 @@ const Santa={cur:null,tok:0,qt:0,beat:550,JGAP:2300,
   if(!k||!mt&&!(k in this.LISTED)){if(c.dataset.k)this.capClear();return}
   const ck=nk||k;if(c.dataset.k===ck)return;c.dataset.k=ck;const nice=mt?mt[1]:this.LISTED[k];c.textContent=nk||k[0].toUpperCase()+k.slice(1);st.innerHTML='<span>'+(mt?(nice?'Team Nice':'Team Naughty'):nice?'Nice list':'Naughty list')+'</span>';st.className='svstamp '+(nice?'nice':'naughty');
   c.classList.remove('on','off');void c.offsetWidth;c.classList.add('on');st.classList.add('on');if(!Sfx.play('quill',.6))Fuzz.scratch();clearTimeout(this.stT);this.stT=setTimeout(()=>{if(c.dataset.k===ck)Sfx.play('stamp',.7)},1800)},
- vidOff(){const w=document.getElementById('svid');if(!w||this.opx)return; /* never during the opening: a greeting that ends just then must not take the scroll away */w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve&&!Santa.opx){w.remove()}},500)},
+ vidOff(){const w=document.getElementById('svid');if(!w||this.opx)return; /* never during the opening: a greeting that ends just then must not take the scroll away */w.classList.remove('on');setTimeout(()=>{if(!w.classList.contains('on')&&Santa.cur!==Clips.ve&&!Santa.opx){w.remove()}},750)},
  // Next during a laughter pause moves straight on; Hold remembers where he was so he can pick up again
  skipGap(){const g=this.gap;if(!g)return false;clearTimeout(g.t);clearTimeout(g.p);g.go();return true},
  holdSeq(){const q=this.seq;this.held=null;if(!q&&this.opHeld){const Z=Host.S,l=this.opHeld;this.opHeld=null;if(Z&&Z.phase==='round'&&Z.qi===this.opQi)this.held={list:l,done:this.opDone};return}if(q&&(q.list.some(x=>x[0]==='~')||(Host.S&&Host.S.phase==='reveal'&&q.done))){const k=this.gap?q.i+1:q.i;if(k<q.list.length)this.held={list:q.list.slice(k),done:q.done}}},
@@ -7396,11 +7441,11 @@ ${Spot.html()}`)}
  // long questions with a picture-emoji, a clue or the ruler can push the answers under the bar: shrink the question and
  // the middle a step at a time until everything clears the bar with room to spare (photos have their own fit)
  fitQ(){const w=$('.qwrap'),bar=$('.bar');if(!w||!bar)return;const photo=w.classList.contains('photo'),parts=[w.querySelector('.qhead'),w.querySelector(photo?'.tiles':'.media')].filter(Boolean);parts.forEach(p=>p.style.zoom='');
-  const lim=this.floorY()-Math.max(14,innerHeight*.02),low=()=>Math.max(0,...[...w.querySelectorAll('*')].map(e=>{const v=e.parentElement&&e.parentElement.closest('.rvw');if(v)return 0;const r=e.getBoundingClientRect();return r.height?r.bottom:0}));
+  const lim=this.floorY()-Math.max(14,innerHeight*.02),low=()=>Math.max(0,...[...w.querySelectorAll('*')].map(e=>{const v=(e.parentElement&&e.parentElement.closest('.rvw'))||e.closest('.ok,.rvxb,.pk,.rvxdyk,.rvxgot');if(v)return 0;const r=e.getBoundingClientRect();return r.height?r.bottom:0}));
   // a photo shrinks first (fitPhoto's first guess misses the frame and the hint), then the words if that is not enough
   const im=photo&&w.querySelector('.media img.photo');if(im&&!im.complete){im.addEventListener('load',()=>this.fitQ(),{once:true});return}
   // beside a picture the words and answers have their own column: that column is made to fit first, so a tall list never costs the picture its size
-  if(photo){const col=()=>Math.max(0,...[...w.querySelectorAll('.qhead,.tiles,.qside')].map(e=>e.getBoundingClientRect().bottom));for(const z of[.92,.85,.78,.72,.66,.6,.54]){if(col()<=lim)break;parts.forEach(p=>p.style.zoom=z)}}
+  if(photo){const col=()=>Math.max(0,...[...w.querySelectorAll('.qhead,.tiles,.qside')].map(e=>e.getBoundingClientRect().bottom));const S=this.S,k=S&&S.phase==='reveal'&&this.pz&&this.pz.q===S.qi?this.pz.z:1;let zz=k;if(k<1)parts.forEach(p=>p.style.zoom=k);for(const z of[.92,.85,.78,.72,.66,.6,.54]){if(col()<=lim)break;if(z<zz){zz=z;parts.forEach(p=>p.style.zoom=z)}}if(S&&S.phase==='question')this.pz={q:S.qi,z:zz}}
   const lowM=()=>{const m=w.querySelector('.media');return m?Math.max(0,...[m,...m.children].map(e=>e.getBoundingClientRect().bottom)):0};if(im)for(let k=0;k<6&&lowM()>lim;k++){const h=im.offsetHeight;if(h<=130)break;im.style.maxHeight=Math.max(120,Math.floor(h*.9))+'px'}
   if(!photo)for(const z of[.92,.85,.78,.72,.66]){if(low()<=lim)break;parts.forEach(p=>p.style.zoom=z)}},
  // a row of players under a game (the cast) never runs under the bar: tighter, then smaller
@@ -7411,7 +7456,7 @@ ${Spot.html()}`)}
  fitPhoto(){const im=$('.qwrap.photo .media img.photo'),bar=$('.bar');if(!im||!bar)return;im.style.maxHeight='';const m=im.closest('.media')||im.parentElement,f=m.querySelector('.fact'),g=m.querySelector('.got,.hold');
   const sg=document.body.classList.contains('tv')&&im.closest('.stage'),top=sg?sg.getBoundingClientRect().top+(parseFloat(getComputedStyle(sg).paddingTop)||0):m.getBoundingClientRect().top,room=this.floorY()-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
   // a name on a "Who's this?" tile is never cut off: if a long name does not fit its tile, its text gets smaller until it does
- fitNames(){for(const t of document.querySelectorAll('.tiles .tile .tx')){t.style.fontSize='';let f=1;while(t.scrollWidth>t.clientWidth+1&&f>.6){f-=.05;t.style.fontSize=f+'em'}}},
+ fitNames(){for(const t of document.querySelectorAll('.tiles .tile .tx')){t.style.fontSize='';let f=1;while(t.scrollWidth>t.clientWidth+1&&f>.6){f-=.05;t.style.fontSize=f+'em'}}RVX.faces()},
  canUndo(){const S=this.S,u=S&&S.undo;return !!u&&S.phase==='reveal'&&u.qi===S.qi&&Date.now()<u.until},
  onSig(){const now=Date.now();return Object.entries(this.S.players).map(([id,p])=>now-p.seen<30000?1:0).join('')},
  pub(){clearTimeout(this.pubT);this.pubT=setTimeout(()=>this.pubNow(),120)},
@@ -7511,7 +7556,7 @@ ${Spot.html()}`)}
   if(S.phase==='crk'){const c=S.crk;if(c.step===0){if(!c.ids.length)return this.go();const now=Date.now();if(c.dec)return;
    // while Santa explains, Next goes straight to 3, 2, 1; after "Pull!" it pulls for whoever has not
    if((c.go||0)-now>CRK_CD+300){c.at=Math.min(c.at,now-CKX.plan(c.vo).dr);c.dr=Math.min(c.dr,now);c.go=now+CRK_CD;Santa.stop();this.render();this.pub();return}
-   if(now<c.go)return;this.crkForce()}else if(c.step===1){c.step=2;if(!c.ja||c.ja>Date.now())c.ja=Date.now();this.render();this.pub()}else this.go();return}
+   if(now<c.go)return;this.crkForce()}else if(c.step===1){if(c.bang&&Date.now()-c.bang<3000)return;/* let the bang and the winner land */c.step=2;if(!c.ja||c.ja>Date.now())c.ja=Date.now();this.render();this.pub()}else this.go();return}
   if(S.phase==='tiebreak'){const tb=S.tb;if(tb.step===0)return this.tbStart();if(tb.step===1)return this.tbReveal();return this.tbDone()}
   if(S.phase==='game'){const G=S.gm;if(G.step===0){const a=this.active().map(([id])=>id);return this.gmGo(G,a.length?a:Object.keys(S.players))}
    if(G.step===1){if(isGS(G.g))return this.gsNext(G);if(Date.now()<G.go)return;if(G.g==='hilo'){if(G.sub==='v'){if(G.tn){Santa.stop();G.tf=Date.now()}return this.hiloFlip(G)}G.at=0;return this.gmTick(G)}return this.gmEnd(G)}return this.go()}
@@ -7928,7 +7973,7 @@ ${Spot.html()}`)}
   if(a==='end'){if(b.dataset.sure){Mus.stop();Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){}this.cli.pub('s',{v:2,hid:S.hid,closed:1},true);clearInterval(this.tk);this.cli.end();ls.del('fq-host');this.S=null;if(this.quiz0){this.quiz=this.quiz0;this.quiz0=null}this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to close room'}return}
   if(a==='fs'){const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{});return}
  },
- updGot(){const el=$('#got');if(el){const n=Object.keys(this.S.ans).length,t=this.active().length||Object.keys(this.S.players).length;el.textContent=`${n} of ${t} answered`}
+ updGot(){const el=$('#got');if(el){const n=Object.keys(this.S.ans).length,t=this.active().length||Object.keys(this.S.players).length;if((!el.textContent||el.textContent==='Listen...')&&Date.now()-(this.S.qStart||0)<900)el.classList.add('gin');el.textContent=`${n} of ${t} answered`}
   const bl=$('#blobs');if(bl){const n=Object.keys(this.S.ans).length;while(bl.children.length<n){const b=document.createElement('i');const i=bl.children.length;b.className='c'+(i%8);b.style.cssText=`--r:${(Math.random()-.5)*10}deg`;bl.appendChild(b)}}},
  // lobby chips: every roster name (grey until claimed), then any guests
  chips(){const S=this.S,seen=this._cs||(this._cs=new Set()),now=Date.now(),ents=Object.entries(S.players);
@@ -7938,7 +7983,7 @@ ${Spot.html()}`)}
  // the lobby's team key: each team, its colour and how many are in it
  tlegend(){const S=this.S,pl=Object.values(S.players),pk=pl.filter(p=>!this.okT(p.team)).length;return S.teams.map((n,i)=>{const c=pl.filter(p=>p.team===i).length;return`<span style="--tc:${TCOL[i]}"><i class="tsw"></i>${esc(n)}<b>${c}</b></span>`}).join('')+(pk?`<span class="tpk2">${pk} picking a team</span>`:'')+(pl.length?'<small>Tap a dot to move someone</small>':'')},
  waiting(){const S=this.S,ents=Object.values(S.players);const w=S.ros.filter((r,i)=>!S.away[i]&&!ents.some(p=>p.ri===i)).map(r=>r.n);
-  if(!S.ros.length)return'';if(!w.length)return`<span class="all">Everyone's here.</span>`;return w.length>4?`Still waiting for <b>${w.length} more</b>`:`Still waiting for <b>${esc(andList(w))}</b>`},
+  if(!S.ros.length)return'';if(!w.length)return`<span class="all">Everyone's here.</span>`;return w.length>1?`Waiting for <b>${w.length} more</b>`:`Waiting for <b>${esc(w[0])}</b>`},
  // opening titles (TV only, plays once when the quiz starts): a red listings page with the title and the cast, over the Round 1 card.
  // A pure overlay outside #app: nothing in the state changes, the host's buttons stay live, and any phase change or click removes it.
  titles(bk){const S=this.S;this.ttlOff(true);
@@ -8029,10 +8074,10 @@ ${Spot.html()}`)}
    // while he tells it. With no voice (sound off, clip missing) the answer and the fact are written out as before.
    const factH=!rv?'':S.dyv?`<div class="fact said">${q.f?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${esc(q.f)}</p></div>`:''}`:''}</div>`
     :(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
-   const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${drum?'':RVX.got(this,q,photo)}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}${S.hold?'':'<div class="got" id="got"></div>'}${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
+   const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${drum?'':RVX.got(this,q,photo)}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}<div class="got" id="got">${S.hold===1&&!photo?'Listen...':''}</div>${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
-   const hold=!rv&&S.hold===1?`<div class="hold"><b>Listen...</b><span>The clock starts in a moment</span></div>`:'';
-   const bdg=`<div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">The final question</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${S.goldHit&&S.gold===S.qi?`<span class="golden gbadge">${BAUBLE}Golden bauble: triple points</span>`:''}${q.cue&&!rv?`<span class="cue">${esc(q.cue)}</span>`:''}</div>`;
+   const hold=!rv&&S.hold===1&&photo?`<div class="hold"><b>Listen...</b><span>The clock starts in a moment</span></div>`:'';
+   const bdg=`<div class="badges">${!rv&&S.lc?'<span class="lcall">Last call!</span>':''}${q.w?`<span class="golden">The final question</span>`:q.g?`<span class="golden">Double points</span>`:''}${this.mod(q)?`<span class="golden mod">${esc(MODS[this.mod(q)].t)}</span>`:''}${this.mod(q)==='catch'&&S.cu&&S.cu.length&&!rv?`<span class="cu">1.5x points for ${esc(andList(S.cu.map(id=>S.players[id]?.name).filter(Boolean)))}</span>`:''}${S.goldHit&&S.gold===S.qi?`<span class="golden gbadge">${BAUBLE}Golden bauble: triple points</span>`:''}${q.cue?`<span class="cue" ${rv?'style="visibility:hidden"':''}>${esc(q.cue)}</span>`:''}</div>`;
    if(rd&&S.tyc)body=`<div class="qread tycard">${(()=>{let fq=true;for(let k=S.qi-1;k>=0;k--){const x=this.quiz[k];if(this.isQ(x)){fq=x.r!==q.r;break}}return fq&&q.r?`<p class="tyk">${esc(q.r)}</p><h1 class="tyt">First question</h1>`:`<p class="tyk">Coming up</p><h1 class="tyt">${esc(this.tlabel(q))}</h1>`})()}</div>`;else
    if(rd)body=`<div class="qread"><p class="tyq">${esc(this.tlabel(q))}</p>${bdg}<h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1>${q.e&&!q.clue?`<div class="emo ${q.big?'big':''}">${esc(q.e)}</div>`:''}</div>`;else
    body=`<div class="qwrap ${rd?'rd':''} ${drum?'drumq':''} ${photo?'photo':''} ${photo&&q.type!=='who'?'pmc':''} ${photo&&rv&&(q.f||q.type==='who')?'pfact':''} ${q.type==='who'&&!photo?'whoq':''} ${tiles?'':'notiles'} ${side?'':'noside'} ${rv?'rv':''} ${rv&&!q.f&&!photo&&q.type!=='who'&&(!ansT||String(ansT).split(/\s+/).every(w=>w.length<=8))?'nofact':''} qt-${q.type}"><div class="qhead">${bdg}<h1 class="qtext ${long?'long':short?'short':''}">${esc(q.q)}</h1></div>${side?`<div class="qside">${side}</div>`:''}
@@ -8114,13 +8159,13 @@ ${Spot.html()}`)}
   if(S.brk){body=this.brkHtml();nextL='Carry on'}
   const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+(this.xtOk()?`<button class="btn ghost xtb" data-a="xtime">${this.armed('xtime')?'Tap again for extra time':'Extra time'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<span class="bst">${this.reh?'<b class="rehb">Rehearsal</b>':''}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music':'Pause the music'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>Settings</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
-  const turned=this.lastPh!==S.phase;
+  const turned=this.lastPh!==S.phase,CARD=['round','question','reveal'],same=CARD.includes(this.lastPh)&&CARD.includes(S.phase);/* card to card: the paper stays still, only its words change */
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
   const keepModal=$('#modal')?.innerHTML||'';
   document.body.classList.add('tv');
   const ttlBk=this.ttlGo&&S.phase==='round'?($('.stage')||{}).outerHTML||'':'';
   const endst=S.phase==='reveal'&&Date.now()<(this.drumUntil||0)?`<div class="endst ${S.endW==='time'?'tu':''}" id="endst">${S.endW==='time'?"Time's up":'All answers in'}</div>`:S.phase==='question'&&S.allAt&&!S.hold?'<div class="endst" id="endst">All answers in</div>':'';
-  $('#app').innerHTML=top+`<div class="stage ${turned?'turn':''} ph-${S.phase}">${body}${endst}</div>`+bar+`<div id="asks" class="asks" aria-live="assertive">${this.asksHtml()}</div><div id="modal">${keepModal}</div>`;
+  $('#app').innerHTML=top+`<div class="stage ${turned&&!same?'turn':''} ph-${S.phase}">${body}${endst}</div>`+bar+`<div id="asks" class="asks" aria-live="assertive">${this.asksHtml()}</div><div id="modal">${keepModal}</div>`;
     this.music();if(endst){this.placeEnd();requestAnimationFrame(()=>this.placeEnd());setTimeout(()=>this.placeEnd(),350)}
   if(S.phase==='question'&&!S.hold)this.updGot();
   this.fitPhoto();this.fitQ();this.fitCast();this.fitNames();this.gsAfter();this.afterX();
@@ -8313,7 +8358,7 @@ const Player={
   if(a==='cancel'){this.editing=false;this.render();return}
   if(a==='change'){this.editing=true;this.faces=false;this.render();return}
   if((a==='pick'||a==='word'||a==='num'||a==='5050')&&this.late()){this.render();return}
-  if(a==='pick'){const qi=this.st.qi;if(this.st.ph!=='question'||this.picked[qi]===+b.dataset.v||b.classList.contains('cut'))return;const v=+b.dataset.v;this.picked[qi]=v;this.send({t:'ans',q:qi,a:v});
+  if(a==='pick'){const qi=this.st.qi;if(this.st.ph!=='question'||this.picked[qi]===+b.dataset.v||b.classList.contains('cut'))return;const v=+b.dataset.v;this.tap={qi,v,o:this.picked[qi]??null,at:Date.now()};this.freshAt=performance.now();this.picked[qi]=v;this.send({t:'ans',q:qi,a:v});
    // said twice more, in case the first is lost on the way: the TV ignores repeats
    for(const ms of [600,1500])setTimeout(()=>{if(this.st&&this.st.ph==='question'&&this.st.qi===qi&&this.picked[qi]===v)this.send({t:'ans',q:qi,a:v})},ms);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){};this.render();return}
   // the blind stopwatch: the time is taken from this phone's own Go! to the moment of the tap, on this phone's clock
@@ -8422,7 +8467,7 @@ const Player={
   clearInterval(this.timer);this.busy=false;
   const st=this.st,me=this.me,mp=st&&st.pl&&st.pl.find(p=>p.id===this.id),big=this.bigOn(mp),hd=`<div class="hd"><span></span><span class="${this.conn?'':'off'}">${this.conn?(mp?`${mp.hat?'<span class="hmw">':''}${face(mp.n,mp.m,'hm',st.teams&&this.okT(mp.tm)?TCOL[mp.tm]:undefined)}${mp.hat?'<i class="hat" role="img" aria-label="in a paper hat"></i></span>':''}${esc(mp.n)}`:''):'Connecting...'}</span><button class="aa" data-a="big" aria-pressed="${big}" aria-label="Bigger text">Aa</button></div>`;
   // view key: entrance animations only play when the screen actually changes, not on every state update
-  const vk=[!!st,st&&st.ph,st&&st.rd,Date.now()<(this.drumUntil||0),st&&st.qi,st&&st.crk&&[st.crk.st,Date.now()>=(this.crkDr||0),Date.now()>=(this.crkBi||0)].join(),st&&st.tb&&st.tb.st,st&&st.gm&&[st.gm.st,st.gm.k,st.gm.sub,st.gm.lk,Date.now()>=(this.hlR||0)].join()+(st.fh||''),this.gr&&[this.gr.r,this.gr.done,performance.now()>=this.gr.go].join(),st&&st.fr&&st.fr.some(x=>x[0]===this.id),this.inRoom(),this.editing,this.other,st&&this.picked[st.qi]!=null,this.wantJoin,this.me.pk===urlRoom,this.pickM,this.sheet,this.wchange,this.pickT,this.me.tk===urlRoom,this.stab].join('|'),fresh=vk!==this._vk;this._vk=vk;
+  const vk=[!!st,st&&st.ph,st&&st.rd,Date.now()<(this.drumUntil||0),st&&st.qi,st&&st.crk&&[st.crk.st,Date.now()>=(this.crkDr||0),Date.now()>=(this.crkBi||0)].join(),st&&st.tb&&st.tb.st,st&&st.gm&&[st.gm.st,st.gm.k,st.gm.sub,st.gm.lk,Date.now()>=(this.hlR||0)].join()+(st.fh||''),this.gr&&[this.gr.r,this.gr.done,performance.now()>=this.gr.go].join(),st&&st.fr&&st.fr.some(x=>x[0]===this.id),this.inRoom(),this.editing,this.other,this.wantJoin,this.me.pk===urlRoom,this.pickM,this.sheet,this.wchange,this.pickT,this.me.tk===urlRoom,this.stab].join('|'),fresh=vk!==this._vk;this._vk=vk;
   // tap guard: a tap in the first 400 ms after the screen changes is ignored (a shaky double tap must not land on the next screen)
   if(fresh)this.freshAt=performance.now();
   let b='',fx=null,rx=false,qm=false;
@@ -8473,7 +8518,7 @@ const Player={
       :`${q.type==='num'?'<p class="pich">Spot on 1,000, next door 300</p>':q.type==='word'&&!q.k?'<p class="pich">Pick what most of the family will pick. Top answer: 500 points</p>':''}${this.optsHtml(q,cut,can5050)}`;
      // the question is clamped to a few lines (the TV has it in full; tap it to read the rest); the emoji clue is on the TV only
      const live=FX.once(urlRoom+'live'+st.qi);if(live&&navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}
-     b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?(st.ai?'All answers in. Look at the TV':'Got it. Look at the TV'):'Tap your answer'}</p><h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}${mine!=null&&!st.ai?'<p class="pchg">Tap another to change</p>':''}</div>`;qm=true;
+     b=`<div class="pgo ${live?'golive':''} ${mine!=null?'has':''}" data-pk="${mine??''}">${this.tbarHtml()}<p class="pdo">${mine!=null?(st.ai?'All answers in. Look at the TV':'Got it. Look at the TV'):'Tap your answer'}</p><h2 class="qh pq" data-a="qx">${esc(q.q)}</h2>${q.e&&q.big?`<div class="pemo" aria-hidden="true">${esc(q.e)}</div>`:''}${ui}<p class="pchg" ${mine!=null&&!st.ai?'':'style="visibility:hidden"'}>Tap another to change</p></div>`;qm=true;
      const T=q.t*1000+(helper?10000:0);this.timer=setInterval(()=>this.tickBar(T),200);
     }
    }else if(st.ph==='reveal'&&Date.now()<(this.drumUntil||0)){{const pk=this.picked[st.qi],qq=st.q,yo=pk!=null&&qq&&Array.isArray(qq.o)&&qq.o[pk]!=null?String(qq.o[pk]):'';
@@ -8500,7 +8545,7 @@ const Player={
     const head=q?.type==='word'?(st.wk?(ok?'Correct!':'Not this time'):ok?'Great minds!':res&&res.cl?'Not bad':res&&res.w?'Original!':'No answer'):q?.type==='who'&&q.k?(ok?'Spot on!':(played?'Not this time':"Time's up")):q?.type==='who'?(ok?'You read the room':!played?'No vote this time':'Interesting choice'):q?.type==='num'?(ok?'Spot on!':res&&res.cl?'Close!':played?'Not this time':"Time's up"):(ok?'Correct!':(played?'Not this time':"Time's up"));
     if(st.ph==='reveal'&&cls==='ok'){fx='ok';this.fxSt=res&&ok?+res.st||0:0}
     const fn=String(mp&&mp.n||me.n||'').trim().split(/\s+/)[0],praise=st.ph==='reveal'&&ok&&fn?`<p class="praise">${['Well done','Lovely stuff','Nice one','Brilliant','Good going'][(+st.qi||0)%5]}, ${esc(fn)}!</p>`:'';
-    b=st.ph==='reveal'?`<div class="center watch res1 ${cls}"><div><h1>${lost?"The TV didn't get your answer":head}</h1>${!lost&&pts>0?`<p class="rvxpts">+${fmt(pts)}</p>`:''}${!lost&&ok&&res&&+res.st>=2?`<p class="rvxst">${+res.st} in a row</p>`:''}${msg&&!lost?`<p class="r1m">${msg}</p>`:''}<p class="wtv">Watch the TV</p></div></div>`:this.watch();
+    b=st.ph==='reveal'?`<div class="center watch res1 ${cls}" style="--e:${-(Date.now()-(this.rsK===urlRoom+st.qi?this.rsAt:(this.rsK=urlRoom+st.qi,this.rsAt=Date.now())))}ms"><div><h1>${lost?"The TV didn't get your answer":head}</h1>${!lost&&pts>0?`<p class="rvxpts">+${fmt(pts)}</p>`:''}${!lost&&ok&&res&&+res.st>=2?`<p class="rvxst">${+res.st} in a row</p>`:''}${msg&&!lost?`<p class="r1m">${msg}</p>`:''}<p class="wtv">Watch the TV</p></div></div>`:this.watch();
    }else if(st.ph==='final'){
     const fr=st.fr||[],mine=fr.find(x=>x[0]===this.id);
     if(!mine){b=`<div class="center"><div><div class="bav">${face(mp?mp.n:me.n,mp?mp.m:null)}</div><div class="kicker">The final countdown</div><h1 style="margin-top:8px">Waiting for your place...</h1><p class="muted">${fr.length>=(+st.fn||0)&&fr.length?'The scores were counted before you joined. Watch the TV!':fr.length?`${fr.length} of ${+st.fn||0} revealed on the TV. Fingers crossed.`:'Eyes on the TV. Places are revealed from the bottom up.'}</p>${this.teamFinal(mp)}</div></div>`}
@@ -8545,6 +8590,9 @@ const Player={
   if(foc&&!fresh){const el=document.getElementById(foc.id);if(el){el.focus();try{el.setSelectionRange(foc.s,foc.e)}catch(e){}}}
   this.fit();this.fitRx();
   if(fresh)this.announce(st&&st.ph==='question'&&qm&&st.q?st.q:null);
+  // the tapped answer presses in, gets its tick and stays; the rest dim. Timed from the tap, so an update from the TV never replays it
+  {const pg=$('.ph .pgo.has');if(pg){const T=this.tap,el=v=>pg.querySelector(`[data-a=pick][data-v="${v}"]`),sel=el(pg.dataset.pk),a=T&&st&&T.qi===st.qi&&String(T.v)===pg.dataset.pk?Date.now()-T.at:1e9;if(sel)sel.classList.add('sel');
+   if(a<450){pg.classList.add(T.o==null?'tap1':'tap2');pg.style.setProperty('--e',-a+'ms');const o=T.o!=null&&el(T.o);if(o)o.classList.add('was')}}}
   const qh=$('.ph .qh[data-a=qx]');if(qh&&qh.scrollHeight>qh.clientHeight+2)qh.classList.add('clamped');
   if(fx==='win'&&FX.once(urlRoom+st.ph+st.qi+'win'))setTimeout(()=>FX.rain(1800),400)
   // a right answer: a gentle "ta-da" buzz, the box stamps down, and a little burst of the three inks on a run of 3 or more. Once per answer; nothing on a wrong one.
@@ -9018,7 +9066,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   else if(prev!==null&&!fast&&S.rmN%6===2)room=this.pool('ho',6);
   const ask=()=>{if(!live())return;
    {const c0=(card||(!!room&&!fast))?1:0;if(c0!==(S.tyc||0)){S.tyc=c0;H.render()}}
-   this.onClip=id=>{if(id==='ty-word-0'&&pre===id)FSX.how(H,1);else if(id==='q-'+h)FSX.how(H,0);if(id===pre&&card){S.tyc=1;if(live())H.render()}else if(id==='q-'+h){this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}}};
+   this.onClip=id=>{if(id==='ty-word-0'&&pre===id)FSX.how(H,1);else if(id==='q-'+h)FSX.how(H,0);if(id===pre&&card){if(!S.tyc){S.tyc=1;if(live())H.render()}}else if(id==='q-'+h){this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}}};
    // the emoji round: he reads the pictures out too, in case anyone cannot see them (a gentle word for Grandad when he is playing)
    let emo=[];if(q.e&&q.big&&this.has(this.ekey(q.e))){const keith=H.active().some(([id])=>this.nm(S.players[id])==='keith');S.emN=(S.emN||0)+1;
     const lead=S.emN===1?(keith?'emo-0':'emo-1'):S.emN===3&&keith?'emo-2':S.emN%2?'emo-3':'emo-4';emo=['~0.6',lead,this.ekey(q.e)]}
@@ -9668,7 +9716,7 @@ const TEAMS={
   const k='tmseen:'+(typeof urlRoom!=='undefined'?urlRoom:'');let t0=0;try{t0=+sessionStorage.getItem(k)||0}catch(e){t0=P.tmT||0}
   if(!t0){t0=Date.now();P.tmT=t0;try{sessionStorage.setItem(k,String(t0))}catch(e){}setTimeout(()=>P.render(),50100)}
   if(Date.now()-t0>50000)return'';const i=mp.tm,mates=(st.pl||[]).filter(p=>p.tm===i&&p.id!==P.id).map(p=>p.n);
-  return`<div class="tmph ${i?'tmg':'tmn'}"><i class="tmi">${i?this.STAR:this.COAL}</i><p class="tmy">You're on the</p><h1>${i?'Nice':'Naughty'} team</h1>${mates.length?`<p class="tmm">with ${esc(andList(mates))}</p>`:''}</div>`},
+  return`<div class="tmph ${i?'tmg':'tmn'}" style="animation-delay:${t0-Date.now()}ms"><i class="tmi">${i?this.STAR:this.COAL}</i><p class="tmy">You're on the</p><h1>${i?'Nice':'Naughty'} team</h1>${mates.length?`<p class="tmm">with ${esc(andList(mates))}</p>`:''}</div>`},
  // the line on each phone letter about how their team did
  letter(won,i){return i===0?(won?"And your Naughty team only went and won. I'm moving you up to the slightly-less-naughty list.":"Your Naughty team fought hard and lost. There's always next year, and there's always coal.")
   :(won?'Your Nice team won, as good behaviour always should.':"Your Nice team were pipped by the naughty lot this year. Between us, I'm backing you for next year.")}
@@ -9827,6 +9875,7 @@ x.font=f;
   const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,innerWidth,innerHeight);x.globalCompositeOperation='source-over';x.filter='none';x.globalAlpha=1;return x},
  clear(){const l=document.getElementById('rvxl');if(l)l.innerHTML='';cancelAnimationFrame(this.raf);this.raf=0},
  kick(H){if(this.raf)return;const f=()=>{this.raf=0;if(this.apply(H))this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)},
+ faces(){if(document.querySelector('.qwrap.photo'))return;for(const t of document.querySelectorAll('.qwrap.rv .tiles:not(.nl):not(.who) .tile')){const x=t.querySelector('.tx'),k=t.querySelector('.pk');if(!x||!k)continue;const g=document.createRange();g.selectNodeContents(x);const h=g.getBoundingClientRect().height,f=parseFloat(getComputedStyle(k).fontSize)*2;t.classList.toggle('pkno',(t.offsetHeight-h)/2<f)}},
  cover(t,cls,html){let c=t.querySelector(':scope>.rvxb');if(!c||!c.classList.contains(cls)){if(c)c.remove();c=document.createElement('i');c.className='rvxb '+cls;c.setAttribute('aria-hidden','true');if(html)c.innerHTML=html;t.appendChild(c)}return c},
  rect(e){const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,cx:r.left+r.width/2,cy:r.top+r.height/2}},
  // ---------- painters ----------
@@ -9895,7 +9944,7 @@ x.font=f;
    for(let j=0;j<N;j++){if(j){let v,k=0;do v=Math.floor(this.rr(o.qi,20+j+k++)*tiles.length);while(v===c&&tiles.length>1&&k<9);c=v}path.push(c)}path[N-1]=o.r}
   let hj=0;for(let j=0;j<N;j++)if(t>=hop(j))hj=j;
   // ---------------- 2. TENSION ----------------
-  if(!rm&&x){
+  if(!rm&&(x||st==='xo'||st==='fy')){
    if(st==='sp'){const dIn=eo(lin(t,250,700)),dOut=1-eo(lin(t,L+60,L+520));
     const a=R[path[Math.max(0,hj-1)]],b=R[path[hj]],m=t<T0?1:eio(lin(t,hop(hj),hop(hj)+230)),cx=a.cx+(b.cx-a.cx)*m,cy=a.cy+(b.cy-a.cy)*m;
     const iris=t<L?1-.16*eio(lin(t,L-260,L)):1+.5*eo(lin(t,L,L+520)),rx=Math.max(b.w*.62,150)*iris,ry=Math.max(b.h*.95,110)*iris;
@@ -9906,11 +9955,22 @@ x.font=f;
     if(on>0&&x&&this.LIFT.fy){x.fillStyle=`rgba(3,6,18,${.4*on})`;x.fillRect(0,0,innerWidth,innerHeight)}
     if(on>0)this.spot(x,t,L,{cx:b.cx,cy:b.cy,rx:b.w*.62,ry:b.h*.95},.5*on,0);
     tiles.forEach((e,i)=>{e.classList.toggle('rvxlit',i===lit);const c=this.cover(e,'bulbs','<b></b>'.repeat(11));
-     [...c.children].forEach((k,n)=>{const tw=Math.sin(t/150+n*1.9+i*2.7)>.2;k.style.opacity=i===lit?(t>=L?(Math.sin(t/110+n)>-.7?1:.7):1):t<L?(tw?.9:.3):(1-lin(t,L,L+250))*.3})})}
+     [...c.children].forEach((k,n)=>{const tw=Math.sin(t/150+n*1.9+i*2.7)>.2;k.style.opacity=i===lit?(t>=L&&t<L+4500?(Math.sin(t/110+n)>-.7?1:.7):1):t<L?(tw?.9:.3):(1-lin(t,L,L+250))*.3})})}
    if(x&&st==='fy'&&this.LIFT.fy&&t<L+900){const fade=1-lin(t,L+200,L+900);x.save();
     tiles.forEach((e,i)=>{const c=e.querySelector(':scope>.rvxb.bulbs');if(!c)return;const bs=[...c.children].map(b=>{const r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*.55,t:r.top,w:r.width,o:+(b.style.opacity||1),c:getComputedStyle(b).getPropertyValue('--bc').trim()||'#ffd34d'}});if(!bs.length)return;
      x.globalCompositeOperation='source-over';x.strokeStyle=`rgba(20,40,24,${.95*fade})`;x.lineWidth=2.2;x.beginPath();x.moveTo(bs[0].x-bs[0].w*2,bs[0].t);for(let k=0;k<bs.length;k++){const a=k?bs[k-1]:{x:bs[0].x-bs[0].w*2,t:bs[0].t};x.quadraticCurveTo((a.x+bs[k].x)/2,Math.max(a.t,bs[k].t)+bs[k].w*.9,bs[k].x,bs[k].t)}x.stroke();
      x.globalCompositeOperation='lighter';bs.forEach(b=>{if(b.o<.05)return;const rr=b.w*3.2,g=x.createRadialGradient(b.x,b.y,0,b.x,b.y,rr),a=b.o*fade;g.addColorStop(0,`rgba(255,250,235,${.95*a})`);g.addColorStop(.1,this.rgba(b.c,.95*a));g.addColorStop(.3,this.rgba(b.c,.28*a));g.addColorStop(.6,this.rgba(b.c,.07*a));g.addColorStop(1,this.rgba(b.c,0));x.fillStyle=g;x.fillRect(b.x-rr,b.y-rr,rr*2,rr*2)})});x.restore()}
+   // the night first: it is cut away over the answers, so anything painted before it there would be wiped
+   if(x&&this.LIFT[st]&&['ad','gf','fl','sn','sl'].includes(st)){const n=Math.min(eo(lin(t,150,650)),1-eo(lin(t,L+150,L+900))),W=innerWidth,Hh=innerHeight;if(n>0){
+    x.fillStyle=`rgba(3,6,18,${.72*n})`;x.fillRect(0,0,W,Hh);
+    // the doors and presents stand in the light; the room around them goes to night (feathered with shadowBlur: Safari has no canvas filter)
+    x.save();x.globalCompositeOperation='destination-out';x.shadowColor=`rgba(0,0,0,${n})`;x.shadowBlur=26;x.fillStyle=`rgba(0,0,0,${n})`;
+    const qh=document.querySelector('.qwrap .qhead');const hole=r=>{x.beginPath();x.roundRect?x.roundRect(r.x-3,r.y-3,r.w+6,r.h+6,8):x.rect(r.x-3,r.y-3,r.w+6,r.h+6);x.fill()};R.forEach(hole);
+    x.restore();if(qh){const r=this.rect(qh);x.save();x.globalCompositeOperation='destination-out';x.translate(r.x+r.w*.42,r.cy);x.scale(r.w*.62,r.h*1.05);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(0,0,0,${.6*n})`);g.addColorStop(.7,`rgba(0,0,0,${.45*n})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()}
+    const tb=R.reduce((a,r)=>({l:Math.min(a.l,r.x),t:Math.min(a.t,r.y),r:Math.max(a.r,r.x+r.w),b:Math.max(a.b,r.y+r.h)}),{l:1e9,t:1e9,r:0,b:0}),kx=(tb.l+tb.r)/2,ky=tb.t-Hh*.15;
+    x.save();x.globalCompositeOperation='lighter';const g2=x.createRadialGradient(kx,ky,0,kx,ky+Hh*.3,Hh*.9);g2.addColorStop(0,`rgba(255,214,160,${.12*n})`);g2.addColorStop(1,'rgba(255,214,160,0)');x.fillStyle=g2;x.fillRect(0,0,W,Hh);x.restore();
+    if(st==='sl'){const mx=W*.86,my=Hh*.12,mr=Hh*.045;x.save();x.globalCompositeOperation='lighter';const mg=x.createRadialGradient(mx,my,0,mx,my,mr*7);mg.addColorStop(0,`rgba(255,250,235,${.9*n})`);mg.addColorStop(.14,`rgba(255,236,200,${.55*n})`);mg.addColorStop(.3,`rgba(255,214,150,${.12*n})`);mg.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=mg;x.fillRect(mx-mr*7,my-mr*7,mr*14,mr*14);x.restore()}
+    if(st!=='sn')this.snow(x,t,.55*n,0)}}
    if(st==='sn'){const a=Math.min(eo(lin(t,200,700)),1-lin(t,L+500,L+1000)),gust=eio(lin(t,L-150,L+700));this.snow(x,t,a,gust);
     tiles.forEach((e,i)=>{const c=this.LIFT.sn?this.cover(e,'snow',`<img class="dimg" src="../art/rv/drift-${(i+o.qi)%2?7:3}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'snow');if(t<L-150||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
      else if(i===o.r){const p=eio(lin(t,L-150,L+350));c.style.transform=`translateX(${130*p}%) skewX(${-22*p}deg)`;c.style.opacity=1-p}
@@ -9918,14 +9978,15 @@ x.font=f;
    if(st==='sl'){// night falls; the sleigh crosses left to right with a trail of sparkles; the star leaves it above the right answer
     const W=innerWidth,Hh=innerHeight,night=Math.min(eo(lin(t,200,700)),1-eo(lin(t,L+100,L+600)));
     if(!this.LIFT.sl){x.fillStyle=`rgba(8,16,38,${.42*night})`;x.fillRect(0,0,W,Hh)}
-    const iw=Math.min(W*.36,Hh*.66),ih=iw*200/520,rel=L-700,v=W*1.25/Math.max(1300,L-400),ty=Math.max(Hh*.05,hr.y-Hh*.42);
+    const iw=Math.min(W*.36,Hh*.66),ih=iw*200/520,rel=L-700,v=W*1.25/Math.max(1300,L-400),ty=Math.max(Hh*.03,Math.min(...R.map(q=>q.y))-ih*1.12);
     const pos=tt=>{const sxl=hr.cx-iw*.14+v*(tt-rel);return {x:sxl,y:ty+(1-(sxl+iw)/(W+iw))*Hh*.1}};
     const p=pos(t),im=this.el(lay,'rvxsl',`<img src="../art/sleigh.webp" alt="">`);im.style.width=iw+'px';im.style.transform=`translate(${p.x}px,${p.y}px) rotate(-6deg)`;im.style.opacity=t>350&&t<L+400?1-lin(t,L,L+400):0;
     x.save();x.globalCompositeOperation='lighter';for(let k=1;k<34;k++){const tt=t-k*45;if(tt<400)break;const q=pos(tt),fade=1-k/34;
      this.glint(x,q.x+iw*.1+(this.rr(k,Math.floor(tt/45))-.5)*26,q.y+ih*.82+(this.rr(Math.floor(tt/45),k)-.5)*22+k*1.5,2+3*fade,fade*.9*night)}x.restore();
     if(t>=rel&&t<L+260){const q=pos(rel),pp=lin(t,rel,L),sy=q.y+ih*.8,yy=sy+(hr.cy-sy)*this.ei(pp);
      x.save();x.globalCompositeOperation='lighter';for(let k=1;k<10;k++){const p2=Math.max(0,pp-k*.03);this.glint(x,hr.cx+(this.rr(k,3)-.5)*12,sy+(hr.cy-sy)*this.ei(p2),3,(1-k/10)*.7)}x.restore();
-     this.star(x,hr.cx,yy,Math.min(W,Hh)*.035*(1+.3*pp),pp*Math.PI*3,1-lin(t,L+60,L+260))}
+     this.star(x,hr.cx,yy,Math.min(W,Hh)*.05*(1+.3*pp),pp*Math.PI*3,1-lin(t,L+60,L+260))}
+    if(t>=L&&t<L+420){const fl=1-lin(t,L+120,L+420),fr=Hh*.2+Hh*.16*eo(lin(t,L,L+420));x.save();x.globalCompositeOperation='lighter';const fg=x.createRadialGradient(hr.cx,hr.cy,0,hr.cx,hr.cy,fr);fg.addColorStop(0,`rgba(255,248,220,${.95*fl})`);fg.addColorStop(.35,`rgba(255,214,120,${.45*fl})`);fg.addColorStop(1,'rgba(255,200,90,0)');x.fillStyle=fg;x.fillRect(hr.cx-fr,hr.cy-fr,fr*2,fr*2);x.restore()}
     if(t>=rel)this.once('drop',()=>this.fol(st,.7))}
    if(st==='xo')seq.forEach((i,j)=>{const at=700+j*(L-1200)/Math.max(1,seq.length-1),p=lin(t,at,at+300);
     const k=this.cover(tiles[i],'ink','<svg preserveAspectRatio="none"><path/></svg>'),sv=k.querySelector('svg'),pth=k.querySelector('path'),w=Math.round(k.clientWidth)||300;
@@ -9938,16 +9999,6 @@ x.font=f;
    if(st==='fl')tiles.forEach((e,i)=>{const dn=eio(lin(t,600+i*140,940+i*140)),upAt=i===o.r?L-260:L+220+seq.indexOf(i)*90,up=eio(lin(t,upAt,upAt+340)),ang=180*dn-180*up,cs=Math.abs(Math.cos(ang*Math.PI/180));
     e.style.transform=(dn>0&&up<1)?`scaleX(${Math.max(.02,cs)})`:'';e.style.filter=(dn>0&&up<1)?`brightness(${.7+.3*cs})`:'';const c=this.LIFT.fl?this.cover(e,'card',`<img class="dimg" src="../art/rv/card-${i%2?'green':'red'}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'card');c.style.opacity=ang>90?1:0;
     if(t>=600+i*140)this.once('f'+i,()=>this.fol(st,.45));if(t>=upAt&&i!==o.r)this.once('u'+i,()=>this.fol(st,.3))});
-   if(x&&this.LIFT[st]&&['ad','gf','fl','sn','sl'].includes(st)){const n=Math.min(eo(lin(t,150,650)),1-eo(lin(t,L+150,L+900))),W=innerWidth,Hh=innerHeight;if(n>0){
-    x.fillStyle=`rgba(3,6,18,${.72*n})`;x.fillRect(0,0,W,Hh);
-    // the doors and presents stand in the light; the room around them goes to night (feathered with shadowBlur: Safari has no canvas filter)
-    x.save();x.globalCompositeOperation='destination-out';x.shadowColor=`rgba(0,0,0,${n})`;x.shadowBlur=26;x.fillStyle=`rgba(0,0,0,${n})`;
-    const qh=document.querySelector('.qwrap .qhead');const hole=r=>{x.beginPath();x.roundRect?x.roundRect(r.x-3,r.y-3,r.w+6,r.h+6,8):x.rect(r.x-3,r.y-3,r.w+6,r.h+6);x.fill()};R.forEach(hole);
-    x.restore();if(qh){const r=this.rect(qh);x.save();x.globalCompositeOperation='destination-out';x.translate(r.x+r.w*.42,r.cy);x.scale(r.w*.62,r.h*1.05);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(0,0,0,${.6*n})`);g.addColorStop(.7,`rgba(0,0,0,${.45*n})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()}
-    const tb=R.reduce((a,r)=>({l:Math.min(a.l,r.x),t:Math.min(a.t,r.y),r:Math.max(a.r,r.x+r.w),b:Math.max(a.b,r.y+r.h)}),{l:1e9,t:1e9,r:0,b:0}),kx=(tb.l+tb.r)/2,ky=tb.t-Hh*.15;
-    x.save();x.globalCompositeOperation='lighter';const g2=x.createRadialGradient(kx,ky,0,kx,ky+Hh*.3,Hh*.9);g2.addColorStop(0,`rgba(255,214,160,${.12*n})`);g2.addColorStop(1,'rgba(255,214,160,0)');x.fillStyle=g2;x.fillRect(0,0,W,Hh);x.restore();
-    if(st==='sl'){const mx=W*.86,my=Hh*.12,mr=Hh*.045;x.save();x.globalCompositeOperation='lighter';const mg=x.createRadialGradient(mx,my,0,mx,my,mr*7);mg.addColorStop(0,`rgba(255,250,235,${.9*n})`);mg.addColorStop(.14,`rgba(255,236,200,${.55*n})`);mg.addColorStop(.3,`rgba(255,214,150,${.12*n})`);mg.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=mg;x.fillRect(mx-mr*7,my-mr*7,mr*14,mr*14);x.restore()}
-    if(st!=='sn')this.snow(x,t,.55*n,0)}}
    if(st==='ad')tiles.forEach((e,i)=>{const c=this.LIFT.ad?this.cover(e,'door',`<img class="dimg" src="${this.door(R[i],i)}" alt=""><img class="knob" src="../art/rv/knob.webp" alt=""><span>${[24,7,12,19,3,15,9,21][i%8]}</span><u></u>`):this.cover(e,'door',`<span>${[24,7,12,19,3,15,9,21][i%8]}</span><em></em>`),at=600+i*140,p=lin(t,at-250,at+150);
     if(i===o.r&&t>=L-200){const q=eo(lin(t,L-200,L+380));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter='';const u=c.querySelector('u');if(u)u.style.opacity=.6*q;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
     else if(i!==o.r&&t>=L+350){const q=lin(t,L+350,L+750);c.style.opacity=1-q;c.style.transform=`scale(${1-.04*q})`}
@@ -10001,7 +10052,7 @@ x.font=f;
   if(id&&this.susId){this.susId=id;DRUM=Math.round(Math.max(2400,Math.min(3400,fit(id)*1000+250)))}else DRUM=Math.max(DRUM,2600)}}
 {const ax0=Host.afterX.bind(Host);Host.afterX=function(){const r=ax0.apply(this,arguments);try{const S=this.S;if(S&&S.rvxo&&S.phase==='reveal'&&S.rvxo.qi===S.qi){
   const dk=document.querySelector('.rvxdyk');if(dk){if(RVX.dykQ===S.qi&&Date.now()-RVX.dykT>700)dk.classList.add('still');else if(RVX.dykQ!==S.qi){RVX.dykQ=S.qi;RVX.dykT=Date.now()}}
-  if(RVX.apply(this))RVX.kick(this)}else RVX.clear()}catch(e){}return r}}
+  if(RVX.apply(this))RVX.kick(this);this.fitNames()}else RVX.clear()}catch(e){}return r}}
 {const la0=Host.lampAfter.bind(Host);Host.lampAfter=function(){const S=this.S;if(S&&S.rvxo&&S.rvxo.qi===S.qi&&S.phase==='reveal'){if(this.lampK)this.lampClear();return}return la0.apply(this,arguments)}}
 
 // the sting lands first; Santa names the answer 0.7 s later so the sting never covers him (sounds thread, 22 Dec)
