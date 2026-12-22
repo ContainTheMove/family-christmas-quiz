@@ -10626,11 +10626,14 @@ const SV={
  stop(){const H=Host,S=H.S;if(!S||S.sv===1)return;if(this.want){this.want=0;if(H.brkWant)H.brkAsk(1);return}
   if(S.brk||['lobby','final','tiebreak'].includes(S.phase)&&!H.brkOk()&&!(H.brkSoon&&H.brkSoon()))return this.put();
   if(H.brkOk())H.brkSet(1);else{this.want=Date.now();if(H.brkAsk)H.brkAsk(1);else return this.put()}if(S.brk)this.put()},
- put(){const H=Host,S=H.S;this.want=0;S.sv=1;S.svAt=Date.now();if(Santa.autoStop)Santa.autoStop();H.saveS();
+ put(){const H=Host,S=H.S;this.want=0;S.sv=1;S.svb=S.brk?1:0;S.svAt=Date.now();if(Santa.autoStop)Santa.autoStop();H.saveS();
   // read it back: only say Saved if what is on the disk is this quiz at this moment
   const b=this.load(H.reh);H.svOk=!!b&&b.hid===S.hid&&b.svAt===S.svAt&&Object.keys(b.players).length===Object.keys(S.players).length;if(H.svOk)this.keep(S,'stop');Santa.lg&&Santa.lg(H.svOk?'saved and stopped':'SAVE FAILED');H.render();H.pub()},
- go(){const H=Host,S=H.S;if(!S||!S.sv)return;if(S.brk)H.brkSet(0);else{S.sv=0;H.saveS();H.render();H.pub()}this.sync()},
- tick(){const H=Host,S=H.S;if(mode!=='host'||!S)return;if(this.want){if(S.brk)this.put();else if(!H.brkWant)this.want=0}this.sync();
+ go(){const H=Host,S=H.S;if(!S||!S.sv)return;if(S.brk){S.sv=0;H.brkSet(0)}else{S.sv=0;H.saveS();H.render();H.pub()}this.sync()},
+ // keep the save level with the screen: once a second while a question's clock runs, and at the moment the page closes. Without it a quit gave back the seconds since the last answer.
+ // Never over a newer save of the same game from another tab, or over another game
+ beat(){const H=Host,S=H.S;if(mode!=='host'||!S||S.phase==='setup')return;const c=this.load(H.reh?1:0);if(c&&(c.hid!==S.hid||(+c.seq||0)>(+S.seq||0)))return;H.saveS()},
+ tick(){const H=Host,S=H.S;if(mode!=='host'||!S)return;if(S.phase==='question'&&!S.hold&&!S.brk&&S.qEnd&&Date.now()-(+S.ts||0)>1000)this.beat();if(this.want){if(S.brk)this.put();else if(!H.brkWant)this.want=0}this.sync();
   const el=document.getElementById('hcst');if(el){el.classList.toggle('svk',!!H.svOk&&!S.sv);el.classList.toggle('svbad',H.svOk===false);el.classList.toggle('svoff',!!S.sv)}},
  // earlier saves: the last few stops, and anything replaced or closed. Never more than three of one quiz
  olds(){const l=ls.get(this.OLD,[]);return(Array.isArray(l)?l:[]).filter(x=>x&&this.good(x.S))},
@@ -10696,12 +10699,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
  Host.init=function(){SV.move();document.body.classList.remove('svhome','svph');return in0.apply(this,arguments)};
  Host.svBtn=B=>B('svstop',SV.want?'Saving':'Save and stop','',SV.want?'When this moment ends':'Come back any time',!!Host.S&&Host.S.sv!==1,!!SV.want,'save');
  Host.discard=function(){if(!this.resumeOffer||this.discOk)return false;SV.fresh(this.lastA);return true};
- Host.saveS=function(){const S=this.S;if(!S)return;S.ts=Date.now();S.reh=this.reh?1:0;try{S.wh=SV.where(this)||S.wh;const q=this.quiz[S.qi];S.qk=q?Santa.qid2(q):''}catch(e){}S.su=Santa.used;
+ Host.saveS=function(){const S=this.S;if(!S)return;if(S.sv&&S.svb&&!S.brk)S.sv=0; /* whichever button or screen ended the pause, the saved screen goes with it */
+  S.ts=Date.now();S.reh=this.reh?1:0;try{S.wh=SV.where(this)||S.wh;const q=this.quiz[S.qi];S.qk=q?Santa.qid2(q):''}catch(e){}S.su=Santa.used;
   let ok=ls.set(SV.key(this.reh),S);if(!ok){ls.del(SV.OLD);ok=ls.set(SV.key(this.reh),S)}this.svOk=ok;if(!ok&&!this.warnedS){this.warnedS=true;toast('This browser is full, so the quiz is not being saved. Press Save and stop, then Download a backup.')}};
  Host.open=function(resume){const live=!!resume&&this.S===resume;
   if(!live){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}this.discOk=0;SV.want=0;SV.seen={}}
   if(resume&&!live){const S=resume,now=Date.now(),gone=now-(+S.ts||0);S.seq=(+S.seq||0)+200;S.asks=[];Santa.used=Object.assign({},S.su||{});if(typeof S.reh==='number')this.reh=!!S.reh;
-   if(S.sv||gone>SV.AWAY){this.svR=now;const still=['lobby','final','tiebreak'].includes(S.phase);S.sv=still?0:2;
+   if(S.sv||gone>SV.AWAY){this.svR=now;const still=['lobby','final','tiebreak'].includes(S.phase);S.sv=still?0:2;S.svb=S.sv?1:0;
     if(!still&&!S.brk){S.brk=1;S.brkAt=+S.ts||now;S.brkM=typeof PZ!=='undefined'&&PZ.mine(S)?1:0}
     for(const p of Object.values(S.players))p.seen=0}
    // the question he stopped at, even if the list has changed since
@@ -10722,7 +10726,8 @@ const os0=Player.onState,pr0=Player.render;Player.onState=function(){const r=os0
  // the 50 second team poster is for the start of the quiz: a phone coming back has seen it, and it must not cover Welcome back
  if(typeof TEAMS!=='undefined'&&TEAMS.phone){const tp0=TEAMS.phone;TEAMS.phone=function(P1){const st=P1.st;if(st&&(st.sv||+P1.me.sc0>0)){try{const k='tmseen:'+urlRoom;if(!sessionStorage.getItem(k))sessionStorage.setItem(k,'1')}catch(e){}if(st.sv)return''}return tp0.apply(this,arguments)}}
  const pi0=Player.init;Player.init=function(){const r=pi0.apply(this,arguments);this.me.sc0=this.me.room===urlRoom?+this.me.sc||0:0;if(!this.st)this.render();return r};
- setInterval(()=>{try{SV.tick()}catch(e){}},300)}
+ setInterval(()=>{try{SV.tick()}catch(e){}},300);
+ addEventListener('pagehide',()=>{try{SV.beat()}catch(e){}})}
 // <<< save
 // ---------- boot ----------
 // a one-click photo link for the host's own laptop: ...?host#fam=<password>. The part after # never leaves the browser
