@@ -3548,6 +3548,50 @@ body.svph #app .ph{background:none;color:#fff7e6}body.svph #app .hd,body.svph #a
 @media(max-width:1380px){.bar .hcb small{display:none}}
 .rhcg .rhc.on[data-c=stop]:disabled{opacity:1;background:var(--green);border-color:var(--green)}
 </style>
+<style id="photo-css">
+/* ===== Picture questions on the TV (22 Dec; Lewis: "unnecessary overlap when there is lots of empty space anyway") =====
+   The picture sits on the left with a free slot under it. The question, answers and clock sit on the right.
+   The slot takes the "All answers in" stamp during the question and the "Did you know?" card at the answer,
+   so nothing lands on the picture or on the clock, and the picture keeps one size from question to answer. */
+body.tv #app .stage{--pslot:min(17vh,9.6vw);--pfoot:min(7.4vw,13vh)}
+body.tv #app .qwrap.photo{display:grid!important;height:100%!important;min-height:0!important;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) minmax(var(--pfoot),auto)!important;grid-template-areas:none!important;column-gap:2.6vw!important;row-gap:2vh!important;align-content:stretch!important;padding-bottom:2.2vh!important;box-sizing:border-box!important}
+body.tv #app .qwrap.photo>.media{grid-column:1!important;grid-row:1/4!important;align-self:stretch!important;justify-self:stretch!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:3.4vh;min-height:0;margin:0!important;position:relative;contain:size}
+body.tv #app .qwrap.photo>.qhead{grid-column:2!important;grid-row:1!important;padding-right:0!important;min-height:0!important}
+body.tv #app .qwrap.photo>.tiles{grid-column:2!important;grid-row:2!important;align-self:stretch!important;align-content:start!important;align-content:safe center!important;row-gap:3vh!important;margin-top:0!important}
+/* nine names (family baby photos): shorter name tiles so all five rows sit between the question and the clock */
+body.tv #app .qwrap.photo.qt-who>.tiles{row-gap:2.2vh!important}
+body.tv #app .qwrap.photo.qt-who>.tiles .tile{min-height:min(5vw,8.6vh)!important}
+body.tv #app .qwrap.photo.qt-who .tiles.reveal .tile .ok{--st:translateY(-36%) rotate(-6deg)}
+/* every name at the same size: a slimmer face column leaves the name room, so fitNames no longer shrinks Kirstie, Natalie, Graham and Tsering */
+body.tv #app .qwrap.photo.qt-who .tiles .tile{padding-right:.8vw!important;column-gap:.6vw!important}
+body.tv #app .qwrap.photo.qt-who .tiles .tile .k{width:auto!important;min-width:0!important;padding:0 .5vw!important}
+body.tv #app .qwrap.photo.qt-who .tiles .tile .k.av svg{width:min(3.2vw,5.6vh)!important;height:min(3.2vw,5.6vh)!important}
+body.tv #app .qwrap.photo.qt-who .tiles .tile .tx{flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:0!important;padding-left:0!important;padding-right:0!important}
+body.tv #app .qwrap.photo:not(.qt-who)>.tiles:not(.many) .tile{min-height:min(5.8vw,10.2vh)!important}
+body.tv #app .qwrap.photo>.qside>.wrth{order:1}
+body.tv #app .qwrap.photo>.qside>.got{order:2}
+body.tv #app .qwrap.photo>.qside>.ring{order:3}
+body.tv #app .qwrap.photo>.qside{position:static!important;grid-column:2!important;grid-row:3!important;align-self:center!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:1.4vw!important;padding:0!important;margin:0!important;border:0!important;width:auto!important}
+/* the stamp lands in the slot under the picture, not over "Worth" and the clock */
+body.tv #app .stage:has(>.qwrap.photo)>#endst{left:calc(3.2vw + (100% - 9vw) * .3148)!important;right:auto!important;top:auto!important;bottom:calc(6.4vh + var(--pslot) / 2)!important;translate:-50% 50%}
+/* the fact card stands under the picture, the full width of the slot */
+body.tv #app .qwrap.photo .media>.fact.said{position:static!important;flex:none;align-self:stretch;width:auto!important;margin:0!important;padding:0!important}
+body.tv #app .qwrap.photo .media .rvxdyk{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;padding:1.8vh 1.8vw 2vh!important;transform-origin:0 100%!important}
+/* "Correct!" stays clear of the answer below it */
+body.tv #app .qwrap.photo .tiles .tile .ok.rvxg,body.tv #app .qwrap.photo .tiles .tile .ok{font-size:.66em!important}
+/* the small ring beside the fact was a leftover marker with no meaning */
+body.tv #app .rvxdyk::before{display:none!important}
+body.tv #app .rvxdyk{padding-left:1.8vw!important}
+/* the fact card rises into its slot (the side-panel slide-in swept across the answers) */
+@keyframes phdyk{from{opacity:0;transform:translateY(2vh)}to{opacity:1;transform:none}}
+body.tv #app .qwrap.photo .media .rvxdyk:not(.still){animation-name:phdyk!important}
+.rm body.tv #app .qwrap.photo .media .rvxdyk,body.tv.rm #app .qwrap.photo .media .rvxdyk{animation:none!important}
+/* every question type: "Correct!" hangs less far below the right answer, and the rows of answers leave room for it,
+   so it no longer touches the answer underneath */
+body.tv #app .qwrap .tiles.rvx .tile .ok{--st:translateY(32%) rotate(-6deg)}
+body.tv #app .qwrap:not(.photo) .tiles .tile .ok.rvxg{font-size:.62em}
+body.tv #app .qwrap:not(.photo):not(.whoq) .tiles:not(.nl){row-gap:max(3.8vh,26px)!important}
+</style>
 </head>
 <body>
 <div id="app"><div class="center"><div><h1 style="font-size:48px">The Smiths' Christmas Quiz 2026</h1><p class="muted">Loading...</p></div></div></div>
@@ -7658,7 +7702,7 @@ ${Spot.html()}`)}
  goldShow(){if(FX.rm)return;$('#gbx')?.remove();const d=document.createElement('div');d.id='gbx';d.setAttribute('aria-hidden','true');d.innerHTML=`<div class="gbroll">${BAUBLE}</div><div class="gbmsg"><span>Golden bauble</span><b>Triple points</b></div>`;document.body.appendChild(d);if(!Sfx.play('nw-gold'))Sfx.play('gold');setTimeout(()=>d.remove(),5200)},
  fitCast(){const bar=$('.bar');if(!bar)return;const lim=this.floorY()-Math.max(12,innerHeight*.018);for(const c of document.querySelectorAll('.gcast,.gstrip')){c.style.zoom='';const low=()=>Math.max(0,...[...c.querySelectorAll('*')].map(e=>e.getBoundingClientRect().bottom));if(low()<=lim)continue;c.classList.add('many');for(const z of[.9,.8,.7]){if(low()<=lim)break;c.style.zoom=z}}},
  fitPhoto(){const im=$('.qwrap.photo .media img.photo'),bar=$('.bar');if(!im||!bar)return;im.style.maxHeight='';const m=im.closest('.media')||im.parentElement,f=m.querySelector('.fact'),g=m.querySelector('.got,.hold');
-  const sg=document.body.classList.contains('tv')&&im.closest('.stage'),top=sg?sg.getBoundingClientRect().top+(parseFloat(getComputedStyle(sg).paddingTop)||0):m.getBoundingClientRect().top,room=this.floorY()-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
+  const sg=document.body.classList.contains('tv')&&im.closest('.stage'),top=sg?sg.getBoundingClientRect().top+(parseFloat(getComputedStyle(sg).paddingTop)||0):m.getBoundingClientRect().top,room=sg?this.floorY()-Math.max(14,innerHeight*.02)-top-innerHeight*.056-Math.max(f?f.offsetHeight:0,Math.min(innerHeight*.17,innerWidth*.096)):this.floorY()-top-28-(f?f.offsetHeight+18:0)-(g&&g.offsetHeight?g.offsetHeight+14:0)-((m.querySelector('.rvhint')||{}).offsetHeight+30||0);im.style.maxHeight=Math.max(120,Math.floor(room))+'px'},
   // a name on a "Who's this?" tile is never cut off: if a long name does not fit its tile, its text gets smaller until it does
  fitNames(){for(const t of document.querySelectorAll('.tiles .tile .tx')){t.style.fontSize='';let f=1;while(t.scrollWidth>t.clientWidth+1&&f>.6){f-=.05;t.style.fontSize=f+'em'}}RVX.faces()},
  canUndo(){const S=this.S,u=S&&S.undo;return !!u&&S.phase==='reveal'&&u.qi===S.qi&&Date.now()<u.until},
