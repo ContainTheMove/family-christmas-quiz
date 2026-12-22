@@ -10568,13 +10568,14 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
   if(S.phase==='reveal'&&S.fs&&S.fs.qi===S.qi&&Date.now()<S.fs.at+S.fs.land)return'Turning the answers over \u00b7 next: straight to the top answer';
   if(typeof FIN!=='undefined'){const w=FIN.why(H);if(w)return w;if(FIN.busy(H)&&!Santa.cur)return'The show is running by itself'}
   const talk=!!Santa.cur||!!Santa.seq||!!Santa.gap||(S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi);
+  if(BRD.race(H)&&!Santa.cur)return(held?'The scores are coming in \u00b7 press again to skip':'The scores are coming in')+then;
   if(talk)return(held?'Santa is talking \u00b7 press again to skip him':'Santa is talking')+then;
   if(S.phase==='lobby'){const n=Object.keys(S.players).length;return'Waiting room \u00b7 '+n+' joined'+(lb?' \u00b7 next: '+lb:'')}
   return lb?'Waiting for you \u00b7 next: '+lb:''};
  setInterval(()=>{try{let el=document.getElementById('hcst');if(!isHost()){if(el)el.textContent='';return}
    if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
    const t=status();if(el.textContent!==t)el.textContent=t;
-   const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
+   const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):BRD.race(Host)?(h?'The scores are coming in: press again to skip':'The scores are coming in'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
  // the phone remote: the same five, always in the same place under the big button
  if(typeof Remote!=='undefined')Remote.hc=function(st,ph){const b=(c,v,l,d,ok,on,ic)=>`<button class="btn ghost rhc${on?' on':''}" data-a="cmd" data-c="${c}"${v!=null?` data-v="${v}"`:''} ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
@@ -10584,8 +10585,8 @@ body.tv:not(.idle) #hcst{bottom:calc(84px + 1vh)}
 // Space, the arrow, Next or the remote only says so on the TV; a second press within 5 seconds skips him.
 {const n0=Host.next.bind(Host);
  Host.next=function(){const S=this.S;
-  if(S&&!S.brk&&!(typeof FIN!=='undefined'&&FIN.due(this))&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur)){
-   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':'a clip is playing')+')');this.kNextT=now-450;this.gHeld=now;toast('Santa is talking. Press again to skip him.');return}
+  if(S&&!S.brk&&!(typeof FIN!=='undefined'&&FIN.due(this))&&Snd.on&&!Santa.fast()&&Object.keys(Clips.man||{}).length&&((S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi)||Santa.cur||BRD.race(this))){
+   const k=S.phase+S.qi,now=Date.now();if(this.skK!==k||now-(this.skT||0)>5000){this.skK=k;this.skT=now;Santa.lg('Next pressed: held back (Santa is talking: '+(S.hold===2&&S.phase==='question'?'reading the question':Santa.rvBusy===S.qi&&S.phase==='reveal'?'giving the answer':BRD.race(this)&&!Santa.cur?'the scores are racing':'a clip is playing')+')');this.kNextT=now-450;this.gHeld=now;toast(BRD.race(this)&&!Santa.cur?'The scores are coming in. Press again to skip.':'Santa is talking. Press again to skip him.');return}
     Santa.lg('Next pressed twice: skipping Santa');
    this.skK=null}
   this.force=1;try{return n0()}finally{this.force=0}}}
@@ -11054,7 +11055,9 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
   if(SHOW.ok&&H.S)for(const p of Object.values(H.S.players))SHOW.face(p.m!=null?{n:p.name,m:p.m}:{n:p.name});
   if(on){const S=H.S,k=S.room+':'+S.qi;if(!this.B||this.B.k!==k)this.start(H,k);if(!this.live){this.live=true;b.add('brdx');document.body.dataset.brd=this.B.kind;SHOW.side(true);const u=this.B.u;if(u>.5){this.B.u=Math.max(u,this.T.end+1);if(this.B.lt===Infinity)this.B.lt=this.B.u}SHOW.mount('board',(g,w,dt)=>{try{this.draw(g,dt)}catch(e){console.error('board',e);this.bad=true;this.off();H.render()}})}else this.refresh(H)}
   else if(this.live)this.off()},
- off(){this.live=false;document.body.classList.remove('brdx');SHOW.unmount('board');SHOW.side(false);SHOW.hush(300)},
+ // the scores are still racing and Santa has not begun: Next is held back once, exactly as when he is talking
+ race(H){const S=H&&H.S;if(!S||S.phase!=='board'||S.brk||!this.live)return false;const k=S.room+':'+S.qi;return this.due===k&&this.said!==k},
+ off(){this.live=false;document.body.classList.remove('brdx');delete document.body.dataset.brd;const w=document.getElementById('svid');if(w)delete w.dataset.beside;SHOW.unmount('board');SHOW.side(false);SHOW.hush(300)},
  start(H,k){this.busy=false;const S=H.S,rows=H.sceneRows(),tm=S.teams&&H.teamsOn()?H.teamScores():null,rp=H.rp?H.rp():null,L=rows[0],fresh=FX.once('brd'+k)&&this.miss!==k;
   const B=this.B={k,kind:this.kind(H),rows:rows.map(r=>({id:r.id,p:{n:r.n,m:r.m,hat:r.hat},n:r.n,key:Santa.nm({name:r.n}),t:(S.players[r.id]||{}).team,a:r.ps,b:r.s,i:r.i,pi:r.pi,f:0})),u:0,lt:Infinity,foc:null,team:-1,tp:0,F:0,view:'main',gt:9,vt:-9,snd:{},moved:rows.some(r=>r.s!==r.ps)};
   const pi=Object.keys(S.players);B.rows.forEach(r=>{r.c=r.t===0?0:r.t===1?1:pi.indexOf(r.id)%2});B.old=B.rows.slice().sort((x,y)=>x.pi-y.pi);B.old.forEach((r,j)=>r.oi=j);
@@ -11081,7 +11084,7 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
   this.sound(u);if(!Santa.cur){B.foc=null;B.team=-1}
   const kx=1-Math.exp(-dt*6);let F=0;for(const r of B.rows){const t=B.foc===r||B.isNew&&r===B.L&&u>B.lt&&u<B.lt+3.2?1:0;r.f+=(t-r.f)*kx;F=Math.max(F,r.f)}B.F=F;B.tp+=((B.team>=0?1:0)-B.tp)*kx;if(B.team>=0)B.tl=B.team;
   // a video beside the board: a gust of snow carries the board over to the left, and back again when he has finished
-  const w=document.getElementById('svid'),vid=!!w&&w.classList.contains('on')&&!w.classList.contains('cctv');if(vid)B.vt=u;const want=vid||u-B.vt<1.4&&B.view==='side'?'side':'main';
+  const w=document.getElementById('svid'),vid=!!w&&w.classList.contains('on')&&!w.classList.contains('cctv');if(vid){B.vt=u;if(!w.dataset.beside)w.dataset.beside='board'}const want=vid||u-B.vt<1.4&&B.view==='side'?'side':'main';
   if(want!==B.view&&B.gt>=.5&&!B.nv){B.nv=want;B.gt=-.45}B.gt+=dt;if(B.nv&&B.gt>=0){B.view=B.nv;B.nv=''}
   this.fitw(dt);const W=this.W;g.save();g.translate(W.x,W.y);g.scale(W.k,W.k);
   B.v=this.calc(u);B.r=this.places(u);const top=Math.max(...B.v),min=Math.min(...B.v),lo=Math.min(min-.35*(top-min),top*.86);B.pg=v=>top>lo?cl((v-lo)/(top-lo)):1;
@@ -11198,7 +11201,11 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
  const p0=Scenes.play.bind(Scenes);Scenes.play=function(root,...a){if(BRD.live||BRD.on(H)){if(root)this.fit(root);return}return p0(root,...a)};
  const c0=TEAMS.clip.bind(TEAMS);TEAMS.clip=function(id){try{BRD.clip(id)}catch(e){}return c0(id)};
  // Santa lets the race run before he speaks (about three seconds, or longer if the host asks him to repeat himself), so that he can name a new leader at the right moment
- const w0=Santa.watch.bind(Santa);Santa.watch=function(h){const S=h&&h.S;if(S&&S.phase==='board'&&!S.brk&&S.bdQ!==S.qi&&BRD.on(h)&&Snd.on&&!this.fast()){if(S.bdW!==S.qi){S.bdW=S.qi;const qi=S.qi;clearTimeout(BRD.wt0);const talk=()=>{BRD.busy=false;if(h.S!==S||S.qi!==qi)return;if(S.phase==='board'&&!S.brk&&Santa.cur){BRD.busy=true;BRD.wt0=setTimeout(talk,300);return}S.bdQ=qi;if(S.phase==='board'&&!S.brk)w0(h)};BRD.wt0=setTimeout(talk,BRD.T.say*1000)}return}return w0(h)}}
+ const w0=Santa.watch.bind(Santa);Santa.watch=function(h){const S=h&&h.S;if(S&&S.phase==='board'&&!S.brk&&BRD.said!==S.room+':'+S.qi&&BRD.on(h)&&Snd.on&&!this.fast()){const k=S.room+':'+S.qi;if(BRD.due!==k){BRD.due=k;const qi=S.qi;clearTimeout(BRD.wt0);const talk=()=>{BRD.busy=false;if(h.S!==S||S.qi!==qi)return;if(S.phase==='board'&&!S.brk&&Santa.cur){BRD.busy=true;BRD.wt0=setTimeout(talk,300);return}BRD.said=k;if(S.phase==='board'&&!S.brk)w0(h)};BRD.wt0=setTimeout(talk,BRD.T.say*1000)}return}return w0(h)};
+ // Pause on a board: Carry on picks up at the line (or half-time video) he was on, instead of announcing the leader again and losing the rest
+ const b0=Host.brkSet.bind(Host);Host.brkSet=function(on){const S=this.S,q=Santa.seq;let h=null;if(S&&S.phase==='board'){if(on&&!S.brk&&q&&q.list){const l=q.list.slice(q.i);while(l.length&&l[0][0]==='~')l.shift();if(l.length)h={list:l,done:q.done,bd:S.qi}}}
+  if(!on&&Santa.held&&Santa.held.bd!=null&&!(S&&S.phase==='board'&&S.qi===Santa.held.bd))Santa.held=null;
+  const r=b0(on);if(h&&S.brk&&!Santa.held)Santa.held=h;return r}}
 // <<< stage boards
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={BRD,SHOW,FIN,Keep,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
