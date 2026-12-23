@@ -3713,6 +3713,7 @@ body.tv #app .qwrap.qt-word:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{wid
 </style>
 <style id="show-css">
 @font-face{font-family:ShowTitle;src:url(art/fin/title.woff2) format('woff2');font-weight:900}
+body.svgo #app{visibility:hidden}
 @font-face{font-family:ShowTitle;src:url(art/fin/title-it.woff2) format('woff2');font-weight:600;font-style:italic}
 /* ===== the stage show (22 Dec): a canvas behind the page; Santa's scroll at the side, never over the result ===== */
 #show{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block;pointer-events:none;background:#050917}
@@ -11201,9 +11202,9 @@ const SV={
   $('#app').innerHTML=`<div class="svx in">${this.night()}${this.tree(s,.65)}<div class="svcol home"><img class="svlogo" src="art/title.webp" alt="The Smiths' Christmas Quiz 2026">${this.main('resume','Resume the quiz','play','',` data-r="${s.reh?1:0}"`)}<div class="svwh">${this.bulbs(w)}<p class="svn">${s.reh?'Practice, ':''}${esc(this.when(s.ts||Date.now()).replace(/^./,c=>s.reh?c:c.toUpperCase()))}</p></div>
    <div class="svds">${re&&pr?this.disc('resume','Practice','play',' data-r="1"'):''}${this.disc('setup','New quiz','plus')}${this.disc('olds',o?'Saved quizzes':'Open a backup','folder')}${this.disc('plain','Join on a phone','phone')}</div></div></div><div id="modal"></div>`;return true},
  // ----- resuming -----
- async resume(reh,force){const s=this.load(reh);if(!s){landing();return}ls.set('fq-reh',reh?1:0);document.body.classList.remove('svhome','svph');Host.init();await Round.ready;await Fam.load();if(Host.S)return;
+ async resume(reh,force){const s=this.load(reh);if(!s){landing();return}ls.set('fq-reh',reh?1:0);const gb=document.body.classList,seen=()=>gb.remove('svgo');gb.remove('svhome','svph');gb.add('svgo');setTimeout(seen,4000);Host.init();try{await Round.ready;await Fam.load()}catch(e){seen();throw e}if(Host.S){seen();return}
   const lost=!reh&&!!s.pk&&!Round.has(),dark=!reh&&!Fam.has()&&(!navigator.webdriver||P.has('gate'));
-  if(!force&&(lost||dark)){this.gate(s,lost);return}this.modal('');Host.open(s)},
+  if(!force&&(lost||dark)){seen();this.gate(s,lost);return}this.modal('');try{Host.open(s)}finally{seen()}},
  // this laptop has forgotten the photos and the family round (Safari clears them with everything else): ask for the password first
  gate(s,lost){this.modal(`<h2>One thing first</h2><p>This laptop needs the family password again to bring back ${lost?'the family round':'the photos'}. Your scores are safe.</p><input id="svpw" type="password" autocomplete="off" placeholder="Family password" aria-label="Family password"><p class="svn" id="svpe" role="alert"></p><div class="svbs">${this.btn('unlock','Unlock and resume','gold')}${!lost||s.qi<s.pk.at?this.btn('force',lost?'Resume without it':'Resume without photos'):''}</div>`);const i=$('#svpw');if(i)i.focus()},
  async unlock(b){const pw=(($('#svpw')||{}).value||'').trim(),er=$('#svpe');if(!pw){er.textContent='Type the password first';return}b.disabled=true;er.textContent='Unlocking...';

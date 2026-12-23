@@ -3774,6 +3774,7 @@ body:not(.tv) #app{overflow-x:clip}
 .setup2 [data-k=photos],.setup2 li:has(>[data-k=photos]),.setup2 [data-sec=photos]{display:none}
 .ptread{position:fixed;left:2.2vw;top:3vh;z-index:60;background:#0e1a3dee;border:2px solid #ffd77799;border-radius:16px;padding:1.4vh 1.5vw;color:#fff7e6;font:600 1.35vw/1.45 var(--body);display:flex;flex-direction:column}
 .ptread b{color:#ffd777;font-size:2.4vw;line-height:1.2}
+.ptcover{position:fixed;inset:0;z-index:9999;background:#0a1230;animation:ptcv .4s ease both;transition:opacity .6s ease}.ptcover.off{opacity:0}@keyframes ptcv{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -11191,15 +11192,18 @@ const PTEST={
  // in the real quiz all of this has arrived long before the end
  load(){return this.ld||(this.ld=Promise.all([SHOW.load(),P3.load(P3.WHO)]))},
  async go(b){if(this.busy)return;this.busy=1;const l=b&&b.querySelector('b,span:last-child')||b,was=l&&l.textContent;if(l)l.textContent='Getting ready';Sfx.unlock&&Sfx.unlock();
+  await Promise.race([this.load(),new Promise(y=>setTimeout(y,25000))]);
+  // the set-up page and the waiting room open and close behind this cover: Lewis saw them flash up (23 Dec)
+  const cv=document.createElement('div');cv.className='ptcover';document.body.appendChild(cv);await new Promise(y=>setTimeout(y,420));
   const H=Host;document.body.classList.remove('svhome');try{Santa.stop()}catch{}
-  if(H.S){H.S=null}H.init();H.discOk=1;H.resumeOffer=null;await Round.ready;H.open();await Promise.race([this.load(),new Promise(y=>setTimeout(y,25000))]);
+  if(H.S){H.S=null}H.init();H.discOk=1;H.resumeOffer=null;await Round.ready;H.open();
   const S=H.S,top=this.RUN[this.n()],ord=[...top,...FAMILY.map(f=>f.n).filter(n=>!top.includes(n))],nice=['Natalie','Carol','Kerry','Kirstie','Tsering'];TRYLS.setItem('run',this.n()+1);
   S.ros.forEach((r,ri)=>{const k=ord.indexOf(r.n);if(k<0)return;S.players['try'+ri+'stand']={name:r.n,av:r.av,m:r.m,team:nice.includes(r.n)?1:0,ri,score:this.PTS[k],streak:0,seen:0,last:null,help:false,own:'try'}});
   // a made-up evening behind the scores, for the recap and the letters
   const ids=Object.keys(S.players),N=H.quiz.length;S.teams=['Naughty','Nice'];S.log={};S.tots={};
   for(let q=0;q<N;q++){S.tots[q]=Object.fromEntries(ids.map((id,i)=>[id,Math.round(S.players[id].score*(q+1)/N*(q===N-1?1:.75+.25*Math.sin(q*1.7+i*2)))]));if(!H.isQ(H.quiz[q])){if(H.quiz[q].type==='crk')S.log[q]={crk:ids[ord.length>>1]};continue}
    S.log[q]={t:H.quiz[q].type,n:H.qnum(q).n,rt:H.quiz[q].r,p:Object.fromEntries(ids.map((id,i)=>[id,[(q*7+i*3)%5<3?1:0,1500+(q*31+i*17)%90*100,500,1,0]]))}}
-  S.qi=N-1;this.R={a:[],b:[],t:0};this.last=null;this.busy=0;if(l)l.textContent=was;H.final()},
+  S.qi=N-1;this.R={a:[],b:[],t:0};this.last=null;this.busy=0;if(l)l.textContent=was;H.final();setTimeout(()=>{cv.classList.add('off');setTimeout(()=>cv.remove(),700)},900)},
  // how smooth it was: the time between one picture and the next, the podium counted apart from the rest
  tick(n){const R=this.R,S=Host.S,d=n-(R&&R.t||n);if(R){R.t=n;if(S&&S.phase==='final'&&!S.cred&&!S.brk&&!document.hidden&&d>0&&d<3000)(/^(third|duo|win|crown|scrap)/.test(FIN.seg)?R.b:R.a).push(d);
    if(S&&S.phase==='final'&&S.cred&&!this.last&&R.b.length>60)this.show()}requestAnimationFrame(t=>this.tick(t))},
