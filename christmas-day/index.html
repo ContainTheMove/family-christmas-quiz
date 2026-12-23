@@ -1845,7 +1845,7 @@ body.ttlon #app{z-index:auto}
 .grule{font-size:19px;line-height:1.4;font-weight:600;max-width:22em;margin:0 auto 14px}
 .pcard{position:relative;display:inline-grid;place-items:center;align-content:center;width:96px;aspect-ratio:5/7;background:var(--card);border:3px solid var(--ink);font-family:var(--disp);font-weight:900;color:var(--ink);margin:10px auto}
 .pcard.big{width:min(132px,34vw)}
-.pcard .cv{font-size:2.6em;line-height:.9}.pcard.big .cv{font-size:3.4em}
+.pcard .cv{font-size:2.6em;line-height:.9}.pcard.big .cv{font-size:3.4em}.pcard.big .cv.ten{font-size:2.8em;letter-spacing:-.05em}
 .pcard .cs{font-size:1.4em;line-height:1}
 .pcard .r{color:var(--red)}
 .hlo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
@@ -3192,7 +3192,7 @@ html.ckon body.tv #app .stage{visibility:hidden}
 #hlx .fr{background:linear-gradient(160deg,#fffdf6,#f3e8cf);color:#1d1a16;display:none}
 #hlx .fr.r{color:#c62b1f}
 #hlx .fr b{position:absolute;left:0;right:0;top:92px;text-align:center;font:900 210px/1 var(--disp);letter-spacing:-.05em}
-#hlx .fr u{position:absolute;left:0;right:0;bottom:36px;text-align:center;font:400 82px/1 Georgia,serif;text-decoration:none}
+#hlx .fr u{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:400 124px/1 Georgia,serif;text-decoration:none}
 #hlx .fr s{position:absolute;left:20px;top:16px;font:900 46px/1 var(--disp);text-decoration:none}
 #hlx .bk{background:#b3241a;border:12px solid #fff6e2}
 #hlx .bk svg{width:100%;height:100%;display:block}
@@ -6872,7 +6872,7 @@ const TIEBREAK=[
 // thirty seconds: straight after Name that tune
 {let k=-1;SAMPLE.forEach((x,i)=>{if(x.r==='Name that tune')k=i});SAMPLE.splice(k+1,0,{type:'game',g:'blind',q:'Thirty seconds',s:30})}
 // the Lonely Sprout: straight after Closest wins
-{let k=-1;SAMPLE.forEach((x,i)=>{if(x.r==='Closest wins')k=i});SAMPLE.splice(k+1,0,{type:'game',g:'sprout',q:'The Lonely Sprout',s:2,c:['jb','sc']})}
+{let k=-1;SAMPLE.forEach((x,i)=>{if(x.r==='Closest wins')k=i});SAMPLE.splice(k+1,0,{type:'game',g:'sprout',q:'The Lonely Sprout',s:2,c:['cc','tr']})}
 // ---------- extra content: tune list, cracker jokes, host hype lines ----------
 
 // What the host should queue up for the "Name that tune" round (matches cue 'Host: play clip N')
@@ -7083,7 +7083,11 @@ const GM_PRIZE=[300,200,100],GM_CD=4000,TB_S=10;
 // playing cards for Higher or lower (2 to 10, then Jack, Queen, King, Ace high)
 const CARD=v=>v<=10?String(v):['J','Q','K','A'][v-11];
 // a playing card face (red hearts and black spades take turns along the row)
-const cardH=(v,i)=>{const red=i%2===0;return`<span class="cv ${red?'r':''}">${CARD(v)}</span><span class="cs ${red?'r':''}" aria-hidden="true">${red?'♥':'♠'}</span>`};
+// a card's suit: 0 hearts, 1 spades, 2 diamonds, 3 clubs. A game saved before suits were dealt keeps red and black in turn
+const SUIT=(u,i)=>{const k=Array.isArray(u)&&u[i]>=0&&u[i]<4?u[i]:i%2;return{r:k%2===0,c:['♥','♠','♦','♣'][k]+'\ufe0e'}};
+const cardH=(v,i,u)=>{const x=SUIT(u,i),r=x.r?'r':'';return`<span class="cv ${r}${v===10?' ten':''}">${CARD(v)}</span><span class="cs ${r}" aria-hidden="true">${x.c}</span>`};
+// n cards off the top of one shuffled pack: never the same number twice in a game, never a card already seen (used)
+const dealN=(n,used)=>{const no=new Set(used||[]),out=[];for(const k of shuf([...Array(52).keys()])){if(out.length>=n)break;const v=2+(k>>2);if(!no.has(k)&&!out.some(x=>x.v===v))out.push({k,v,u:k&3})}return out};
 // when a tap or press really happened, on the phone's own clock: the event's time stamp (so a busy old phone that runs the handler late
 // is not penalised), else now
 const evT=e=>{const n=performance.now();return e&&typeof e.timeStamp==='number'&&e.timeStamp>n-5000&&e.timeStamp<=n+5?e.timeStamp:n};
@@ -7107,7 +7111,7 @@ const REHEARSAL=[
  {type:'game',g:'hilo',q:'Higher or lower',s:4},
  {r:'Name that tune',type:'mc',q:'Who sang this?',cue:'Host: play clip 9',o:['Brenda Lee','Connie Francis','Dolly Parton','Kylie Minogue'],a:0,t:30,f:'Rockin\' Around the Christmas Tree. Brenda Lee was only 13 when she recorded it in 1958.'},
  {type:'game',g:'blind',q:'Thirty seconds',s:30},
- {type:'game',g:'sprout',q:'The Lonely Sprout',s:2,c:['dw','pa']},
+ {type:'game',g:'sprout',q:'The Lonely Sprout',s:2,c:['qs','bo']},
  {r:'The family',type:'word',q:'What\'s the best Christmas biscuit?',e:'🍪',o:['Shortbread','Gingerbread','Chocolate fingers','Jammie Dodgers','Custard creams','Bourbons'],t:25},
  {r:'The family',type:'mc',q:'How many reindeer pull Santa\'s sleigh, counting Rudolph?',e:'🦌 🛷',o:['Nine','Eight','Seven','Twelve'],a:0,t:25,f:'Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen, and Rudolph makes nine.'}
 ];
@@ -8162,7 +8166,7 @@ ${Spot.html()}`)}
   return`<svg class="watch" viewBox="0 0 120 140"><rect x="51" y="6" width="18" height="12" fill="#1d1a16"/><rect x="42" y="0" width="36" height="9" fill="#c62b1f" stroke="#1d1a16" stroke-width="2"/><path d="M95 30l9-9 7 7-9 9z" fill="#1d1a16"/><circle cx="60" cy="82" r="52" fill="#f8f2e4" stroke="#1d1a16" stroke-width="7"/><circle cx="60" cy="82" r="41" fill="none" stroke="#1d1a16" stroke-width="3" stroke-dasharray="1.6 19.8"/><path d="M14 66q46-26 92 0v20q-46 22-92 0z" fill="#1d1a16"/><text x="60" y="83" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="10.5" letter-spacing=".6" fill="#f3ead7">NO PEEKING</text></svg>`},
  // higher or lower: the row of cards (turned so far), the call, and who is still in
  gmHilo(G){const S=this.S,n=G.cards.length,k=G.step===2?n-1:G.k,pre=G.step===1&&!G.calm,cur=G.cards[k];
-  const cards=G.cards.map((v,i)=>`<div class="pcard ${i<=k?'up':''} ${i===k&&G.step===1?'cur':''} ${i===k&&G.step===1&&G.sub==='s'?'flip':''}" style="--i:${i}">${i<=k?cardH(v,i):'<i class="back"></i>'}${i===k&&G.step===1&&G.sub==='s'?`<span class="hl">${G.lastW==='h'?'Higher!':'Lower!'}</span>`:''}</div>`).join('');
+  const cards=G.cards.map((v,i)=>`<div class="pcard ${i<=k?'up':''} ${i===k&&G.step===1?'cur':''} ${i===k&&G.step===1&&G.sub==='s'?'flip':''}" style="--i:${i}">${i<=k?cardH(v,i,G.su):'<i class="back"></i>'}${i===k&&G.step===1&&G.sub==='s'?`<span class="hl">${G.lastW==='h'?'Higher!':'Lower!'}</span>`:''}</div>`).join('');
   const inn=G.ids.filter(id=>S.players[id]&&!G.out[id]);
   if(G.step===2){const r=G.rank||[],best=r.length?r[0].n:0;
    return`<div class="gm gmh done"><div class="ghead"><h1>${best?`${r.filter(x=>x.pl===1).length>3?r.filter(x=>x.pl===1).length+' of you tie':esc(andList(r.filter(x=>x.pl===1).map(x=>S.players[x.id]?.name||'?')))+(r.filter(x=>x.pl===1).length>1?' win':' wins')} with ${best} right!`:'The cards win this time!'}</h1></div><div class="cards">${cards}</div></div>`}
@@ -8361,10 +8365,13 @@ ${Spot.html()}`)}
    if(G.step===1){if(isGS(G.g))return this.gsNext(G);if(Date.now()<G.go)return;if(G.g==='hilo'){if(G.sub==='v'){if(G.tn){Santa.stop();G.tf=Date.now()}return this.hiloFlip(G)}G.at=0;return this.gmTick(G)}return this.gmEnd(G)}return this.go()}
  },
  // ----- Christmas cracker break -----
+ // who pulls: one from each team, whoever has pulled least first, then whoever has no paper hat yet, then luck
+ crkPair(all){const S=this.S,sh=shuf(all.map(id=>({id,p:S.players[id]}))).sort((a,b)=>(a.p.ck||0)-(b.p.ck||0)||(a.p.hat?1:0)-(b.p.hat?1:0)),a=sh[0];if(!a)return[];
+  const o=this.okT(a.p.team)?sh.find(x=>this.okT(x.p.team)&&x.p.team!==a.p.team):null,b=o||sh[1];return shuf(b?[a.id,b.id]:[a.id])},
  crkStart(){const S=this.S,x=this.curQ(),act=this.active().map(([id])=>id),all=act.length?act:Object.keys(S.players);
-  const nohat=all.filter(id=>!S.players[id].hat),pool=(nohat.length>=2?nohat:all).slice().sort(()=>Math.random()-.5);
+  const pool=this.crkPair(all);pool.forEach(id=>S.players[id].ck=(S.players[id].ck||0)+1);
   let j=x.j&&x.p?{q:x.j,a:x.p}:null;if(!j){S.usedJ=S.usedJ||[];let k=JOKES.map((_,i)=>i).filter(i=>!S.usedJ.includes(i));if(!k.length){S.usedJ=[];k=JOKES.map((_,i)=>i)}const n=pick(k);S.usedJ.push(n);j=JOKES[n]}
-  const now=Date.now(),dr=now+CKX.plan(0).dr;S.crk={ids:pool.slice(0,2),win:null,step:0,j:j.q,p:j.a,at:now,dr,go:dr+CRK_CD+1200,pulls:{},ch:{}};S.phase='crk';Snd.start();this.render();this.pub()},
+  const now=Date.now(),dr=now+CKX.plan(0).dr;S.crk={ids:pool,win:null,step:0,j:j.q,p:j.a,at:now,dr,go:dr+CRK_CD+1200,pulls:{},ch:{}};S.phase='crk';Snd.start();this.render();this.pub()},
  // Cracker: a 3-2-1 countdown on the TV and both phones, then both tap Pull. Speed doesn't win: the cracker picks at random
  // from everyone who pulled within 3 seconds of the first pull (so a grandparent's slower tap still counts).
  crkForce(){const S=this.S,c=S.crk;c.pulls=c.pulls||{};if(!Object.keys(c.pulls).some(id=>c.ids.includes(id)))c.ids.forEach(id=>c.pulls[id]=Date.now());c.dec=Date.now();this.saveS();this.render();this.pub()},
@@ -8407,7 +8414,7 @@ ${Spot.html()}`)}
   S.gm={g,s:Math.max(G.min,Math.min(G.max,parseInt(x.s,10)||G.s)),step:0,ids:[],res:{}};if(g==='seat')this.seatPick(S.gm);S.phase='game';Snd.start();this.render();this.pub()},
  // Go: the phones count 3, 2, 1 themselves and time from their own Go!, so when the message reaches each phone makes no difference
  gmGo(G,ids){if(isGS(G.g))return this.gsGo(G,ids);const now=Date.now();Object.assign(G,{step:1,id:rid(6),ids:ids.slice(),res:{},go:now+(G.g==='hilo'?4600:GM_CD),at0:now,calm:0});TGX.nx=0;if(G===this.S.gm&&G.g==='blind')G.go=now+TGX.lead();
-  if(G.g==='hilo'){const c=[];while(c.length<G.s+1){const v=2+Math.floor(Math.random()*13);if(!c.length||v!==c[c.length-1])c.push(v)}Object.assign(G,{cards:c,k:0,sub:'v',at:G.go,v:{},sc:{},out:{},last:null})}
+  if(G.g==='hilo'){const S=this.S;if((S.hlu=S.hlu||[]).length>30)S.hlu=[];const c=dealN(G.s+1,S.hlu);S.hlu.push(...c.map(x=>x.k));Object.assign(G,{cards:c.map(x=>x.v),su:c.map(x=>x.u),k:0,sub:'v',at:G.go,v:{},sc:{},out:{},last:null})}
   else G.cap=G.g==='blind'?G.s*1000+(G===this.S.gm?20000:30000):30000+G.s*3000;
   if(G!==this.S.gm||G.g!=='blind')Snd.start();this.saveS();this.render();this.pub()},
  gcdT(G){const l=G.go-Date.now();return l>0?'Get ready':'Go!'},
@@ -8438,7 +8445,7 @@ ${Spot.html()}`)}
  gmPub(G){const o={g:G.g,s:G.s,st:G.step,ids:G.ids};
   if(G.seat)o.seat=G.seat;
   if(G.step===1&&isGS(G.g)){o.r=G.id;Object.assign(o,this.gsPub(G))}
-  else if(G.step===1){o.r=G.id;o.gi=TGX.mine(this.S)?G.go-Date.now():Math.max(0,G.go-Date.now());if(G.g==='hilo')Object.assign(o,{c:G.cards.slice(0,G.k+1),k:G.k,n:G.cards.length,sub:G.sub,out:G.out,vt:Object.keys(G.v),sc:G.sc,lk:G.tn?1:0,...(G.sub==='s'?{last:G.last,rd:Math.max(0,G.at+900-Date.now())}:{})});else Object.assign(o,{cap:G.cap,got:Object.keys(G.res)})}
+  else if(G.step===1){o.r=G.id;o.gi=TGX.mine(this.S)?G.go-Date.now():Math.max(0,G.go-Date.now());if(G.g==='hilo')Object.assign(o,{c:G.cards.slice(0,G.k+1),u:(G.su||[]).slice(0,G.k+1),k:G.k,n:G.cards.length,sub:G.sub,out:G.out,vt:Object.keys(G.v),sc:G.sc,lk:G.tn?1:0,...(G.sub==='s'?{last:G.last,rd:Math.max(0,G.at+900-Date.now())}:{})});else Object.assign(o,{cap:G.cap,got:Object.keys(G.res)})}
   if(G.step===2){o.rank=G.rank;if(G===this.S.gm&&G.tl)o.rd=Math.max(0,G.end+G.tl.w+300-Date.now());if(G.g==='hilo'){o.c=G.cards;o.rd=Math.max(0,(G.end||0)+HLX.when(G)[1]+300-Date.now())}if(G.win)o.w=G.win}
   return o},
  tbDone(){const S=this.S,tb=S.tb;S.fr=tb.order.concat(S.fr.slice(tb.ids.length));S.tbDone=true;S.tbN=tb.ids.length;S.phase='final';this.fnext()},
@@ -9217,7 +9224,7 @@ const Player={
   const voted=(G.vt||[]).includes(me)||this.hv===G.r+'|'+G.k;
   if(voted||G.lk){if(voted&&!(G.vt||[]).includes(me)&&!this.hlRs){this.hlRs=setTimeout(()=>{this.hlRs=0;const x=this.st&&this.st.gm;if(x&&x.st===1&&x.r===G.r&&x.k===G.k&&x.sub==='v'&&!(x.vt||[]).includes(this.id))this.send({t:'gm',r:G.r,c:G.k,v:this.hvv})},2500)}
    return wrap('',`${voted&&this.hvv?`<span class="pk">You said</span>${big(this.hvv)}`:'<h1>Too late for this one</h1>'}<p>${G.lk?'The votes are in. Watch the card!':'Watch the TV'}</p>`)}
-  return wrap('',`<span class="pk">Card ${G.k+1} of ${n}${G.k?' · '+sf(sc):''}</span><div class="pcard up big">${cardH(cur,G.k)}</div><h1>Next card?</h1><div class="hlb2"><button class="${cur>=14?'nope':''}" data-a="hl" data-v="h"><span aria-hidden="true">▲</span>Higher</button><button class="${cur<=2?'nope':''}" data-a="hl" data-v="l"><span aria-hidden="true">▼</span>Lower</button></div><p>Most right wins 300 points</p>`)},
+  return wrap('',`<span class="pk">Card ${G.k+1} of ${n}${G.k?' · '+sf(sc):''}</span><div class="pcard up big">${cardH(cur,G.k,G.u)}</div><h1>Next card?</h1><div class="hlb2"><button class="${cur>=14?'nope':''}" data-a="hl" data-v="h"><span aria-hidden="true">▲</span>Higher</button><button class="${cur<=2?'nope':''}" data-a="hl" data-v="l"><span aria-hidden="true">▼</span>Lower</button></div><p>Most right wins 300 points</p>`)},
  // not your turn: one dim screen that sends eyes back to the telly
  watch(l){return`<div class="center watch"><div><p class="wtv">${l||'Watch the TV'}</p></div></div>`},
  timesUp(){return`<div class="center timesup"><div><div class="bav rb">${ROBIN}</div><h1>Time's up</h1><p class="muted">Watch the TV for the answer.</p></div></div>`},
@@ -11034,7 +11041,7 @@ const CKX={
   const n=this.ids.length,gp=Math.min(170,1660/Math.max(1,n)),rs=Math.min(.5,gp/280),gp0=Math.min(gp,1360/Math.max(1,n)),rowX=i=>{const h=Math.ceil(n/2);return i<h?960-190-(h-1-i)*gp0:960+190+(i-h)*gp0},rowY=925;
   // the draw: the row comes forward, the cracker steps back, a lamp finds two of them
   const dz=dz0,gpD=Math.min(230,1740/Math.max(1,n)),sD=Math.min(.82,gpD/262),rowD=i=>960+(i-(n-1)/2)*gpD;
-  const w1=this.draw(T,pl.d0,pl.d1,this.ids,c.ids[0],1),w2=solo?null:this.draw(T,pl.e0,pl.d2,this.ids.filter(x=>x!==c.ids[0]),c.ids[1],-1),dw=w1||w2,hot=dw?dw.id:null;
+  const w1=this.draw(T,pl.d0,pl.d1,this.ids,c.ids[0],1),tmO=id=>H.okT(P(id).team)?P(id).team:-1,tmA=tmO(c.ids[0]),tmB=solo?-1:tmO(c.ids[1]),vs=tmA>=0&&tmB>=0&&tmA!==tmB,agn=vs?'Who from the '+S.teams[tmB]+' will take on '+P(c.ids[0]).name+'?':'And who will '+P(c.ids[0]).name+' pull it against?',w2=solo?null:this.draw(T,pl.e0,pl.d2,this.ids.filter(x=>x!==c.ids[0]&&(!vs||tmO(x)===tmB)),c.ids[1],-1),dw=w1||w2,hot=dw?dw.id:null;
   if(dw){const kk=(w1?'1.':'2.')+dw.k;if(this.hk!==kk){this.hk=kk;if(!this.sfx(['ck-hop'],.5+.4*dw.k/dw.N))this.sfx(['tile','tick'],.35+.3*dw.k/dw.N);if(dw.k>8)this.boom(.1+.035*(dw.k-8))}}
   const lock=()=>{if(!this.sfx(['ck-picked'],1)){this.sfx(['rvf-lock','lock'],.9);this.boom(.6,1)}this.sh=t};
   this.ev('bd1',T,pl.d0-300,()=>{this.bed(0);this.sfx(['ck-draw1','drum'],.9)});if(!solo)this.ev('bd2',T,pl.e0-300,()=>this.sfx(['ck-draw2','drum'],.9));
@@ -11063,8 +11070,8 @@ const CKX={
   else if(c.dec){tt='Who gets the big half?'}
   else if(go){tt=''}else if(cd){tt=''}
   else if(done){tt=nmv;su=c.vo&&T>pl.dr+10800&&this.ids.length>2?'Everybody else: cheer them on from your phone':c.vo&&T<pl.dr+5000?'The winner takes '+CRK_PTS+' points':'3, 2, 1, then tap Pull'}
-  else if(dw){tt=P(hot).name+'?';su=w1?'Who is going to pull it?':'And who will '+P(c.ids[0]).name+' pull it against?'}
-  else if(T>=pl.d2&&!solo){tt=P(c.ids[1]).name+'!';su=''}else if(T>=pl.d1&&T<pl.d1+1150){tt=P(c.ids[0]).name+'!';su=''}else if(T>=pl.d1){tt='Who else?';su='And who will '+P(c.ids[0]).name+' pull it against?'}
+  else if(dw){tt=P(hot).name+'?';su=w1?'Who is going to pull it?':agn}
+  else if(T>=pl.d2&&!solo){tt=P(c.ids[1]).name+'!';su=''}else if(T>=pl.d1&&T<pl.d1+1150){tt=P(c.ids[0]).name+'!';su=''}else if(T>=pl.d1){tt='Who else?';su=agn}
   else{tt='Christmas cracker';su=T>pl.d0-900?'Who is going to pull it?':T>900?CRK_PTS+' points inside':''}
   if(go&&!won&&!c.dec&&(pu[0]||pu[1])){const w=pu[0]?1:0;tt=P(c.ids[w]).name+', pull!'}
   if(D.tt._t!==tt)this.ta=dw?t-240:t;if(D.su._t!==su)this.sa=t;this.tx(D.tt,tt);this.tx(D.su,su);const ta=this.eo(L(t,this.ta,this.ta+300));
@@ -11114,7 +11121,7 @@ const HLX=GMS('hlx',{
  VAL:v=>v<=10?String(v):({11:'Jack',12:'Queen',13:'King',14:'Ace'})[v],
  art:v=>(v===8||v===14?'an ':'a ')+(v<=10?v:({11:'Jack',12:'Queen',13:'King',14:'Ace'})[v]),
  stage(H,G){const S=H.S;this.ids=G.ids.filter(id=>S.players[id]);
-  const q=this.open(`<div class="cds">${''}</div>${G.cards.map((v,i)=>`<div class="cd" data-i="${i}">${this.BK}<div class="fr ${i%2?'':'r'}"><s>${CARD(v)}</s><b>${CARD(v)}</b><u>${i%2?'♠':'♥'}</u></div></div>`).join('')}<div class="dk"></div><div class="md"></div><div class="cp h"><b>▲ Higher</b></div><div class="cp l"><b>▼ Lower</b></div>${[1,2,3].map(i=>`<div class="pl p${i}"></div>`).join('')}
+  const q=this.open(`<div class="cds">${''}</div>${G.cards.map((v,i)=>`<div class="cd" data-i="${i}">${this.BK}<div class="fr ${SUIT(G.su,i).r?'r':''}"><s>${CARD(v)}</s><b>${CARD(v)}</b><u>${SUIT(G.su,i).c}</u></div></div>`).join('')}<div class="dk"></div><div class="md"></div><div class="cp h"><b>▲ Higher</b></div><div class="cp l"><b>▼ Lower</b></div>${[1,2,3].map(i=>`<div class="pl p${i}"></div>`).join('')}
    ${this.ids.map(id=>`<div class="pf" data-id="${esc(id)}"><i>${H.pf(S.players[id])}</i><span class="k">✓</span><span class="n">${esc(S.players[id].name)}</span><span class="c"></span></div>`).join('')}<div class="tt"></div><div class="su"></div>`,G);
   const D=this.d,E=this.e;D.cd=[...E.querySelectorAll('.cd')];D.dk=q('.dk');D.md=q('.md');D.cp={h:q('.cp.h'),l:q('.cp.l')};D.pl=[q('.p1'),q('.p2'),q('.p3')];D.pf={};E.querySelectorAll('.pf').forEach(x=>D.pf[x.dataset.id]=x);this.pos={}},
  sync(H){const S=H.S,G=S&&S.phase==='game'&&S.gm;if(!(mode==='host'&&G&&G.g==='hilo'&&G.step>=1&&!S.brk)){if(this.e)this.shut();return}if(this.c!==G||!this.e)this.stage(H,G);this.run(H)},
@@ -11440,19 +11447,21 @@ GAMES.sprout={t:'The Lonely Sprout',k:'Game show',like:'Pointless',how:()=>['We 
 PREV_G.sprout='pick the right answer the fewest elves said';
 // the questions: [answer, elves who said it, or -1 for a wrong one]. The order is the order Santa reads them in: never change it.
 // (The real quiz's two are kept scrambled, so nobody reads the answers by accident.)
-const SPC={dw:{q:'Name one of the seven dwarfs',n:'In the Disney film of Snow White',o:[['Grumpy',84],['Jolly',-1],['Doc',47],['Bashful',3],['Sleepy',71],['Cheeky',-1],['Dopey',62],['Sneezy',26]]},
- pa:{q:'Name a traditional British pantomime',o:[['Aladdin',78],['Mother Goose',9],['Hamlet',-1],['Cinderella',91],['Babes in the Wood',0],['Jack and the Beanstalk',64],['Mary Poppins',-1],['Dick Whittington',37]]},
- ...JSON.parse(atob('eyJqYiI6eyJxIjoiTmFtZSBhbiBhY3RvciB3aG8gaGFzIHBsYXllZCBKYW1lcyBCb25kIiwibiI6IkluIHRoZSBvZmZpY2lhbCBmaWxtcyIsIm8iOltbIlJvZ2VyIE1vb3JlIiw4NF0sWyJTZWFuIEJlYW4iLC0xXSxbIkdlb3JnZSBMYXplbmJ5Iiw0XSxbIkRhbmllbCBDcmFpZyIsNzhdLFsiVGltb3RoeSBEYWx0b24iLDIyXSxbIk1pY2hhZWwgQ2FpbmUiLC0xXSxbIlNlYW4gQ29ubmVyeSIsOTFdLFsiUGllcmNlIEJyb3NuYW4iLDY2XV19LCJzYyI6eyJxIjoiTmFtZSBzb21lYm9keSB3aG8gaGFzIGJlZW4gYSByZWd1bGFyIGp1ZGdlIG9uIFN0cmljdGx5IENvbWUgRGFuY2luZyIsIm8iOltbIkNyYWlnIFJldmVsIEhvcndvb2QiLDg4XSxbIlRlc3MgRGFseSIsLTFdLFsiRGFyY2V5IEJ1c3NlbGwiLDE5XSxbIkFsZXNoYSBEaXhvbiIsMF0sWyJMZW4gR29vZG1hbiIsNzldLFsiU2hpcmxleSBCYWxsYXMiLDcxXSxbIkJydWNlIEZvcnN5dGgiLC0xXSxbIkJydW5vIFRvbmlvbGkiLDQ2XV19fQ=='))};
+const SPC={qs:{q:'Name a sweet from a tin of Quality Street',o:[['Strawberry Delight',57],['Hazel Whirl',-1],['Green Triangle',76],['Coconut Eclair',0],['The Purple One',93],['Toffee Penny',38],['Golden Barrel',-1],['Orange Crunch',12]]},
+ bo:{q:'Name somebody who has presented The Great British Bake Off',o:[['Noel Fielding',88],['Paul Hollywood',-1],['Sue Perkins',61],['Matt Lucas',7],['Alison Hammond',79],['Nigella Lawson',-1],['Mel Giedroyc',44],['Sandi Toksvig',19]]},
+ ...JSON.parse(atob('eyJjYyI6eyJxIjoiTmFtZSBhIHN1cGVybWFya2V0IGNhdGVycGlsbGFyIGNha2UiLCJuIjoiVGhleSBhbGwgaGF2ZSBuYW1lcyIsIm8iOltbIkN1dGhiZXJ0Iiw4Nl0sWyJQZXJjeSIsLTFdLFsiTW9ycmlzIiwyM10sWyJDZWNpbCIsOV0sWyJDb2xpbiIsOTVdLFsiS2V2aW4iLC0xXSxbIldpZ2dsZXMiLDNdLFsiU2xpbmt5IiwxNF1dfSwidHIiOnsicSI6Ik5hbWUgYSBjb250ZXN0YW50IGZyb20gVGhlIENlbGVicml0eSBUcmFpdG9ycyIsIm4iOiJJbiBlaXRoZXIgc2VyaWVzIiwibyI6W1siU3RlcGhlbiBGcnkiLDc0XSxbIk1pcmFuZGEgSGFydCIsNDFdLFsiQ2xhdWRpYSBXaW5rbGVtYW4iLC0xXSxbIkFsYW4gQ2FyciIsOTJdLFsiQ2VsaWEgSW1yaWUiLDE2XSxbIlJpY2hhcmQgT3NtYW4iLC0xXSxbIk1pY2hhZWwgU2hlZW4iLDI4XSxbIkFtb2wgUmFqYW4iLDBdXX19'))};
+// the first set of questions (23 Dec) made way for these: a quiz or an evening saved with the old ones gets the new
+const SPA={dw:'qs',pa:'bo',jb:'cc',sc:'tr'};for(const k in SPA)SPC[k]=SPC[SPA[k]];
 const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
  // where each answer starts in his recording (seconds)
- OA:{"dw":[0.0,1.52,2.82,4.11,5.57,7.12,8.52,10.03],"pa":[0.0,1.48,3.17,4.59,6.2,8.09,10.28,12.07],"jb":[0.0,1.77,3.51,5.44,7.27,9.02,10.74,12.54],"sc":[0.0,2.38,4.05,5.8,7.65,9.32,11.18,13.12]},
+ OA:{"qs":[0.0,2.26,4.08,6.14,8.19,10.05,11.72,13.66],"bo":[0.0,1.97,3.72,5.64,7.39,9.17,11.18,13.01],"cc":[0.0,1.46,2.77,4.21,5.57,6.88,8.11,9.6],"tr":[0.0,1.88,3.71,5.65,7.32,9.22,10.94,12.74]},
  // the worked example at the start: what each line shows
  EX:{q:'Name something on a Christmas dinner',it:{2:['Turkey',90],3:['Parsnips',3],4:['Bananas',-1]},len:[0,6000,5200,8600,5200,7200,4800],
   bd:[['Parsnips',3,300],['Stuffing',22,200],['Turkey',90,100]]},
  PT:{"elf":[[[112.3,722.7],[178.7,722.7],[245.2,722.7],[311.6,722.7],[378.1,722.7],[444.5,722.7],[511.0,722.7],[577.4,722.7],[643.8,722.7],[710.3,722.7]],[[145.0,632.1],[208.9,632.1],[272.7,632.1],[336.6,632.1],[400.5,632.1],[464.4,632.1],[528.3,632.1],[592.2,632.1],[656.0,632.1],[719.9,632.1]],[[175.2,548.3],[236.7,548.3],[298.3,548.3],[359.8,548.3],[421.3,548.3],[482.8,548.3],[544.3,548.3],[605.8,548.3],[667.3,548.3],[728.8,548.3]],[[203.3,470.5],[262.6,470.5],[321.9,470.5],[381.3,470.5],[440.6,470.5],[499.9,470.5],[559.2,470.5],[618.5,470.5],[677.8,470.5],[737.1,470.5]],[[229.5,398.0],[286.7,398.0],[344.0,398.0],[401.3,398.0],[458.5,398.0],[515.8,398.0],[573.0,398.0],[630.3,398.0],[687.6,398.0],[744.8,398.0]],[[1209.7,722.7],[1276.2,722.7],[1342.6,722.7],[1409.0,722.7],[1475.5,722.7],[1541.9,722.7],[1608.4,722.7],[1674.8,722.7],[1741.3,722.7],[1807.7,722.7]],[[1200.1,632.1],[1264.0,632.1],[1327.8,632.1],[1391.7,632.1],[1455.6,632.1],[1519.5,632.1],[1583.4,632.1],[1647.3,632.1],[1711.1,632.1],[1775.0,632.1]],[[1191.2,548.3],[1252.7,548.3],[1314.2,548.3],[1375.7,548.3],[1437.2,548.3],[1498.7,548.3],[1560.2,548.3],[1621.7,548.3],[1683.3,548.3],[1744.8,548.3]],[[1182.9,470.5],[1242.2,470.5],[1301.5,470.5],[1360.8,470.5],[1420.1,470.5],[1479.4,470.5],[1538.7,470.5],[1598.1,470.5],[1657.4,470.5],[1716.7,470.5]],[[1175.2,398.0],[1232.4,398.0],[1289.7,398.0],[1347.0,398.0],[1404.2,398.0],[1461.5,398.0],[1518.7,398.0],[1576.0,398.0],[1633.3,398.0],[1690.5,398.0]]]},
  G(H){const S=H&&H.S,G=S&&S.phase==='game'&&S.gm;return G&&G.g==='sprout'?G:null},
- cat(G){return SPC[(G.c||[])[G.k]]||SPC.dw},
- cid(G){return(G.c||[])[G.k]||'dw'},
+ cat(G){return SPC[this.cid(G)]||SPC.qs},
+ cid(G){const k=(G.c||[])[G.k];return SPA[k]||k||'qs'},
  // the countdown tune of the other questions, from half way through this clock. Its last hit lands on zero; it stops for a pause, for Santa and when everyone is in
  cd:{on:0,src:null,g:null,end:0,hit:0,
   buf(){return Sfx.buf.cd2?[Sfx.buf.cd2,20]:Sfx.buf.cd?[Sfx.buf.cd,10]:null},
@@ -11477,8 +11486,12 @@ const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
  close(H){const S=H.S,G=S.gm,C=this.cat(G),by={},live=G.ids.filter(id=>S.players[id]);for(const id of live){const r=G.res[id];if(r)(by[r.v]=by[r.v]||[]).push(id)}
   G.all=live.length>0&&live.every(id=>G.res[id])?1:0;G.ord=Object.keys(by).map(i=>({i:+i,ids:by[i],n:C.o[i][1]})).sort((a,b)=>a.n<0||b.n<0?a.n-b.n:b.n-a.n);
   if(!G.ord.length)return this.board(H);this.go(H,'r',{ri:-1,rt:Date.now(),ld:0,sd:0})},
- next1(H){const G=H.S.gm;G.ri++;if(G.ri>=G.ord.length)return this.board(H);G.rt=Date.now();G.ft=0;G.ld=0;G.sd=0;const it=G.ord[G.ri],last=G.ri===G.ord.length-1;
-  if(last&&it.n>=0&&G.ord.length>1&&G.ord.some((x,j)=>j<G.ri&&x.n>=0))Santa.tell(['sp-last']);H.saveS();H.render();H.pub()},
+ // whose answer this is, from left to right as they stand on the screen. The count does not wait for a long list
+ who(H,ids){const n=ids.map(id=>H.S.players[id]).filter(Boolean).map(p=>Santa.nm(p)),has=a=>a.every(x=>Santa.has(x));if(!n.length||n.length>5)return[]; // six or more would hold the reveal up: their names are on the screen
+  if(n.length===1){const u=H.S.gm,k=u.wh=(u.wh||0)+1,a='sp-by-'+n[0],b='sp-by2-'+n[0],l=k%2?[a,b]:[b,a];return l.filter(x=>Santa.has(x)).slice(0,1)}
+  const l=n.map((x,i)=>(i===n.length-1?'sp-an-':'sp-nm-')+x);return has(l)?l.flatMap((x,i)=>i?['~0.02',x]:[x]):[]}, // names run on as one list, without his usual breath between lines
+ next1(H){const G=H.S.gm;G.ri++;if(G.ri>=G.ord.length)return this.board(H);G.rt=Date.now();G.ft=0;G.ld=0;G.sd=0;const it=G.ord[G.ri],last=G.ri===G.ord.length-1,l=this.who(H,it.ids);G.nl=l.length?1:0;
+  if(last&&it.n>=0&&G.ord.length>1&&G.ord.some((x,j)=>j<G.ri&&x.n>=0)){if(l.length)l.push('~0.2');l.push('sp-last');G.nl=2}if(l.length)Santa.tell(l);H.saveS();H.render();H.pub()},
  fall:n=>1500+(100-n)*36,
  // the points: the rarest right answer that somebody picked, the next, the third. Everyone on the same answer gets the same
  board(H){const S=H.S,G=S.gm;if(!G.pd){G.pd=1;const ok=G.ord.filter(x=>x.n>=0).sort((a,b)=>a.n-b.n);ok.forEach((x,j)=>{x.p=this.PTS[j]||0;for(const id of x.ids){const p=S.players[id];if(p&&x.p){p.score+=x.p;G.tot[id]=(G.tot[id]||0)+x.p}}});G.rs.push(ok.length?{i:ok[0].i,ids:ok[0].ids}:0)}
@@ -11491,7 +11504,7 @@ const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
  tick(H){const S=H.S,G=this.G(H);if(!G||S.brk||mode!=='host')return;const now=Date.now(),busy=this.busy();this.heard(G,now);if(G.sub==='a'&&G.oa)for(let i=G.os||0;i<8&&now>=this.oat(G,i);i++)G.os=i+1;this.play(H,G,now);
   if(G.step===0){if(G.sub==='ex'&&G.xm&&now-G.xt>this.EX.len[G.ex]){if(G.ex>=6)this.go(H,'card',{cd:1});else{G.ex++;G.xt=now;H.saveS()}}return}
   if(G.step!==1)return;const C=this.cat(G);
-  if(G.sub==='q'){if(!busy&&G.qm&&now-G.at>(G.qv?3200:1200)&&(!G.qv||now-G.qv>3800)){if(!G.qv){G.qv=now;H.saveS()}else this.go(H,'a')}else if(!busy&&!G.qm&&G.qd&&now-G.qd>900)this.go(H,'a')}
+  if(G.sub==='q'){if(!busy&&G.qm&&now-G.at>(G.qv?3200:1200)&&(!G.qv||now-G.qv>3800)){if(!G.qv){G.qv=now;H.saveS()}else this.go(H,'a')}else if(!busy&&!G.qm&&G.qd&&now-G.qd>500)this.go(H,'a')}
   else if(G.sub==='a'){if(!busy&&(G.om?G.oa&&now-G.oa>8*900+900:now-G.at>1500&&!Santa.seq))this.vote(H)}
   else if(G.sub==='v'){const live=G.ids.filter(id=>S.players[id]),act=new Set(H.active().map(([id])=>id)),here=live.filter(id=>act.has(id)||G.res[id]),all=here.length>0&&here.every(id=>G.res[id]);
    // the clock stands still while he is speaking
@@ -11499,14 +11512,14 @@ const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
    if(all&&!G.aa){G.aa=now;if(!Sfx.play('nw-allin',.8))Sfx.play('allin',.6);H.saveS();H.pub()}else if(!all&&G.aa)G.aa=0;
    if(G.aa){if(now-G.aa>3000)this.close(H)}else if(now>G.ce+(here.some(id=>!G.res[id]&&S.players[id].help)?10000:0)+GRACE){if(!(this.cd.hit&&now-this.cd.hit<15000))Sfx.play('nw-timeup',.6);this.close(H)}}
   else if(G.sub==='r'){if(G.ri<0){if(now-G.rt>1500&&!busy)this.next1(H);return}const it=G.ord[G.ri];
-   if(!G.ld){if(!G.ft){if(now-G.rt>1300&&!busy){G.ft=now;G.ld=now+(it.n<0?700:this.fall(it.n));H.saveS()}}return}
+   if(!G.ld){if(!G.ft){if(now-G.rt>1300&&(!busy||G.nl&&it.n>=0)){G.ft=now;G.ld=now+(it.n<0?700:Math.max(this.fall(it.n),G.nl===2&&busy?3500+400*(it.ids.length-1):0));H.saveS()}}return}
    if(now<G.ld)return;
-   if(!G.sd&&now>G.ld+(it.n===0?900:650)){G.sd=1;const U=G.u||(G.u={}),one=(k,l)=>U[k+G.k]?null:(U[k+G.k]=1,l);
+   if(!G.sd&&!busy&&now>G.ld+(it.n===0?900:650)){G.sd=1;const U=G.u||(G.u={}),one=(k,l)=>U[k+G.k]?null:(U[k+G.k]=1,l);
     const l=it.n<0?one('bad','sp-bad-'+(G.k%2+1)):it.n===0?'sp-zero':it.n>=60?one('hi','sp-hi-'+(G.k%2+1)):it.n<=15?one('lo','sp-lo-'+(G.k%2+1)):null;if(l)Santa.tell([l]);H.saveS();return}
-   if(G.sd&&!busy&&now>G.ld+(it.n===0?5200:it.n<0?2200:2500))this.next1(H)}
+   if(G.sd&&!busy&&now>G.ld+(it.n===0?5200:it.n<0?1700:2000))this.next1(H)}
   else if(G.sub==='b'){const r=G.rs[G.k],T=now-G.bt;
    if(!G.sd&&T>1300){G.sd=1;const w=r&&r.ids.filter(id=>S.players[id]),nm=w&&w.length===1?'sp-win-'+Santa.nm(S.players[w[0]]):null;Santa.tell([!r?'sp-none':nm&&Santa.has(nm)?nm:w.length>1?'sp-tie':null]);H.saveS();return}
-   if(G.sd&&!busy&&T>(Snd.on?11500:14000)&&!(G.sf||0))this.after(H)}},
+   if(G.sd&&!busy&&T>(Snd.on?8000:14000)&&!(G.sf||0))this.after(H)}},
  after(H){const G=H.S.gm;if(G.k+1<G.c.length)this.round(H,G.k+1);else this.done(H)},
  // Next, at every step: always to the next thing the room would see
  next(H){const S=H.S,G=S.gm,now=Date.now();
@@ -11538,7 +11551,7 @@ const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
     if(!Santa.tell(['spo-'+c,'~0.6','sp-pick'],()=>{if(same(1,'a',k))this.vote(H)})||!Santa.has('spo-'+c)){G.om=1;G.oa=Date.now()}}
    else if(G.sub==='r'&&G.ri<0)Santa.tell([G.all?'sp-in':Santa.pool('tu',4)]);
    return}
-  if(G.step===2){const ok=()=>H.S===S&&S.gm===G&&G.step===2&&!S.brk,f=()=>{if(!ok()||!Santa.autoOn())return;Santa.countTo(6000,ok,()=>H.next())};if(!Santa.tell(['sp-end'],f)&&Santa.autoOn())Santa.countTo(10000,ok,()=>H.next())}},
+  if(G.step===2){const ok=()=>H.S===S&&S.gm===G&&G.step===2&&!S.brk,f=()=>{if(!ok()||!Santa.autoOn())return;Santa.countTo(3000,ok,()=>H.next())};if(!Santa.tell(['sp-end'],f)&&Santa.autoOn())Santa.countTo(10000,ok,()=>H.next())}},
  // ---------- sound ----------
  note(f,v){const b=Sfx.buf['sp-bell'],c=Snd.ctx;if(!Snd.on||!b||!c||c.state!=='running')return;try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=f;g.gain.value=v*Sfx.vol;s.connect(g).connect(c.destination);s.start()}catch(e){}},
  s1(ids,v){for(const id of ids)if(Sfx.play(id,v))return true;return false},
@@ -11584,7 +11597,7 @@ const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
   return`<div class="gi2"><h1>${h}</h1><p class="gi2like">${l}</p></div>`},
  label(H){const G=H.S.gm;if(G.step===0)return G.cd?'Start the game':G.sub==='ex'?'Skip the example':'Skip to the example';if(G.step===2)return H.moreQ()?'Carry on':'Final results';
   return{q:'Show the answers',a:'Open the phones',v:'Reveal now',r:G.ri<0?'First answer':G.ord&&G.ri>=G.ord.length-1?'The points':'Next answer',b:G.k+1<G.c.length?'Next question':'Finish the game'}[G.sub]||'Next'},
- status(S,then){const G=S.gm;if(Santa.cur||G.step!==1)return'';if(G.sub!=='v')return G.sub==='r'&&Santa.autoOn()?'The elves are counting'+then:'';const w=G.ids.filter(id=>S.players[id]&&!G.res[id]).map(id=>S.players[id].name),l=Math.max(0,Math.ceil((G.ce-Date.now())/1000));return(w.length?l+' s left \u00b7 waiting for '+(w.length>3?w.length+' people':andList(w)):'Everyone is in')+then},
+ status(S,then){const G=S.gm;if(Santa.cur||G.step!==1)return'';if(G.sub!=='v')return!Santa.autoOn()?'':G.sub==='r'?'The elves are counting'+then:G.sub==='b'?'Showing the points'+then:'';const w=G.ids.filter(id=>S.players[id]&&!G.res[id]).map(id=>S.players[id].name),l=Math.max(0,Math.ceil((G.ce-Date.now())/1000));return(w.length?l+' s left \u00b7 waiting for '+(w.length>3?w.length+' people':andList(w)):'Everyone is in')+then},
  // ----- painting. g is in a 1920 x 1080 space -----
  rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()},
  // the set: moonlight first, then the lamps added on top of it. L = {key,bulbs,spot} 0 to 1
@@ -11702,7 +11715,7 @@ const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
 // ---------- wiring: each piece hands on to what was there before, so the other games are untouched ----------
 {const nx=Host.next,gs=Host.gmStart,gt=Host.gmTick,gp=Host.gmPub,ax=Host.afterX,om=Host.onMsg,w0=Santa.watch,sh=PZ.shift,mi=PZ.mine;
  Host.next=function(){const S=this.S;if(S&&!S.brk&&SPX.G(this))return SPX.next(this);return nx.apply(this,arguments)};
- Host.gmStart=function(){const x=this.curQ();if(!x||x.g!=='sprout')return gs.apply(this,arguments);const S=this.S,c=(Array.isArray(x.c)?x.c:[]).filter(k=>SPC[k]&&SPC[k].o);S.gm={g:'sprout',s:c.length||1,c:c.length?c:['dw'],step:0,sub:'',ids:[],res:{},k:0};S.phase='game';SPX.eh=[];Snd.start();this.render();this.pub()};
+ Host.gmStart=function(){const x=this.curQ();if(!x||x.g!=='sprout')return gs.apply(this,arguments);const S=this.S,c=(Array.isArray(x.c)?x.c:[]).filter(k=>SPC[k]&&SPC[k].o);S.gm={g:'sprout',s:c.length||1,c:c.length?c:['qs'],step:0,sub:'',ids:[],res:{},k:0};S.phase='game';SPX.eh=[];Snd.start();this.render();this.pub()};
  Host.gmTick=function(G){if(G&&G.g==='sprout')return;return gt.apply(this,arguments)};
  Host.gmPub=function(G){return G.g==='sprout'?SPX.pub(G):gp.apply(this,arguments)};
  Host.afterX=function(){const r=ax.apply(this,arguments);try{SPX.sync(this)}catch(e){console.error('sprout',e)}return r};
@@ -11713,7 +11726,7 @@ const SPX={ok:false,$:{},live:false,LET:'ABCDEFGH',VT:30000,PTS:[300,200,100],
  PZ.shift=function(H,S,d){if(!(S.phase==='game'&&S.gm&&S.gm.g==='sprout'))return sh.apply(this,arguments);const G=S.gm;for(const k of SPX.TK)if(G[k])G[k]+=d;SPX.vt=0};
  setInterval(()=>{try{if(typeof mode!=='undefined'&&mode==='host'&&Host.S){SPX.cd.run(Host);SPX.tick(Host)}}catch(e){if(!SPX.er){SPX.er=e;console.error('sprout tick',e)}}},50)}
 // a quiz saved in Setup before this game came back gets it once; an evening that was already under way when it came back stays as it was
-SPX.put=q=>{if(!Array.isArray(q)||q.some(x=>x.type==='game'&&x.g==='sprout'))return q;let k=-1;q.forEach((x,i)=>{if(x.r==='Closest wins')k=i});if(k>=0)q.splice(k+1,0,{type:'game',g:'sprout',q:'The Lonely Sprout',s:2,c:['jb','sc']});return q};
+SPX.put=q=>{if(!Array.isArray(q)||q.some(x=>x.type==='game'&&x.g==='sprout'))return q;let k=-1;q.forEach((x,i)=>{if(x.r==='Closest wins')k=i});if(k>=0)q.splice(k+1,0,{type:'game',g:'sprout',q:'The Lonely Sprout',s:2,c:['cc','tr']});return q};
 try{if(!ls.get('fq-sp',0)){const q=ls.get('fq-quiz',null);if(Array.isArray(q)&&!q.some(x=>x&&x.g==='sprout')){SPX.put(q);ls.set('fq-quiz',q)}ls.set('fq-sp',1)}}catch(e){}
 {const op=Host.open,no=q=>q&&q.filter(x=>!(x.type==='game'&&x.g==='sprout'));
  Host.open=function(back){if(back&&this.S!==back&&!back.spx){SPX.was=[this.quiz,this.quiz0];this.quiz=no(this.quiz);if(this.quiz0)this.quiz0=no(this.quiz0)}
@@ -13178,8 +13191,7 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
  sprites(){const $=this.$,mk=SHOW.mk,sf=c0=>{const c=mk(128,128),x=c.getContext('2d'),G=x.createRadialGradient(64,64,0,64,64,64);G.addColorStop(0,`rgba(${c0},1)`);G.addColorStop(.4,`rgba(${c0},.5)`);G.addColorStop(1,`rgba(${c0},0)`);x.fillStyle=G;x.fillRect(0,0,128,128);return c};
   $.halo=sf('255,205,110');$.f1=sf('255,120,24');$.f2=sf('255,196,84');
   {const c=$.aur=mk(64,512),x=c.getContext('2d'),G=x.createLinearGradient(0,0,0,512);G.addColorStop(0,'rgba(120,90,255,0)');G.addColorStop(.35,'rgba(90,140,255,.30)');G.addColorStop(.75,'rgba(70,255,170,.75)');G.addColorStop(.9,'rgba(120,255,190,.55)');G.addColorStop(1,'rgba(70,255,170,0)');x.fillStyle=G;x.fillRect(0,0,64,512);x.globalCompositeOperation='destination-in';const H=x.createLinearGradient(0,0,64,0);H.addColorStop(0,'rgba(0,0,0,0)');H.addColorStop(.5,'#000');H.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=H;x.fillRect(0,0,64,512)}
-  $.box=['#b3201a','#1c6a41','#d9a12b'].map((c,i)=>{const b=mk(96,96),x=b.getContext('2d'),r=i===2?'#a3221a':'#e9bd57',G=x.createLinearGradient(0,0,96,96);G.addColorStop(0,'rgba(255,255,255,.33)');G.addColorStop(.5,'rgba(0,0,0,0)');G.addColorStop(1,'rgba(0,0,0,.47)');x.fillStyle=c;x.fillRect(12,30,72,58);x.fillStyle=G;x.fillRect(12,30,72,58);x.fillStyle=r;x.fillRect(41,30,14,58);x.fillRect(12,50,72,11);x.strokeStyle=r;x.lineWidth=7;x.beginPath();x.ellipse(37,21,12,9,.5,0,7);x.stroke();x.beginPath();x.ellipse(59,21,12,9,-.5,0,7);x.stroke();return b});
-  $.sock=mk(230,640)},
+  $.box=['#b3201a','#1c6a41','#d9a12b'].map((c,i)=>{const b=mk(96,96),x=b.getContext('2d'),r=i===2?'#a3221a':'#e9bd57',G=x.createLinearGradient(0,0,96,96);G.addColorStop(0,'rgba(255,255,255,.33)');G.addColorStop(.5,'rgba(0,0,0,0)');G.addColorStop(1,'rgba(0,0,0,.47)');x.fillStyle=c;x.fillRect(12,30,72,58);x.fillStyle=G;x.fillRect(12,30,72,58);x.fillStyle=r;x.fillRect(41,30,14,58);x.fillRect(12,50,72,11);x.strokeStyle=r;x.lineWidth=7;x.beginPath();x.ellipse(37,21,12,9,.5,0,7);x.stroke();x.beginPath();x.ellipse(59,21,12,9,-.5,0,7);x.stroke();return b});},
  // ----- which scene, and when -----
  on(H){const S=H&&H.S;return!!(S&&mode==='host'&&this.ok&&SHOW.ok&&!this.bad&&!FX.rm&&S.phase==='board'&&!S.brk&&!(S.tbeat&&!S.teams)&&Object.keys(S.players).length&&H.rankList().length<=12)},
  kind(H){const n=H.rankList().length;return n>9?'sleigh':['sleigh','tree','stock','snow'][(Math.max(1,H.roundNo(H.S.qi))-1)%4]},
@@ -13218,23 +13230,32 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
   const p=B.rows.find(r=>w.includes(r.key)),n=B.rows.length;if(p&&(n<3||p.i<n-1)&&!/^(newlead|lead)/.test(b))B.foc=p;
   if(!p)B.team=w.includes('nau')?0:w.includes('nic')?1:-1},
  // ----- scores and places at time u -----
- calc(u){const B=this.B,{sm,lerp,rnd}=SHOW.M,R=B.rows,T=this.T,v=[];for(let i=R.length-1;i>=0;i--){const r=R[i],d=(rnd(i*3.7+R.length)-.5)*.7;let x=r.a===r.b?r.b:lerp(r.a,r.b,sm(T.go+.4+(d+.35)*.8,T.end-.2-(.35-d)*1.6,u));v[i]=x}
-  if(B.isNew){let o=0,nx=0;R.forEach((r,i)=>{if(!B.J.includes(r)){o=Math.max(o,v[i]);nx=Math.max(nx,r.b)}});R.forEach((r,i)=>{if(!B.J.includes(r))return;const h=Math.min(v[i],Math.max(r.a,o-Math.max(1,(r.b-nx)*.2)));v[i]=lerp(h,Math.min(v[i],r.b),B.lt===Infinity?0:sm(B.lt-.1,B.lt+.35,u))})}return v},
- places(u){const B=this.B,R=B.rows,n=R.length;if(u<this.T.go||!B.moved&&!B.isNew)return R.map(r=>u<this.T.go?r.oi:r.i);if(u>this.T.end+.4&&u>B.lt+1&&B.lt!==Infinity)return R.map(r=>r.i);
-  const s=new Array(n).fill(0);let N=0;const dq=SHOW.M.lerp(.1,.055,SHOW.M.sm(this.T.end-.5,this.T.end,u));for(let q=-4;q<=4;q++){const w=u+q*dq,v=this.calc(w);if(B.z){const h=B.z.T*.014*(1-SHOW.M.sm(this.T.go+.4,this.T.go+4.4,w));if(h>0)R.forEach((r,i)=>v[i]+=h*(n-r.oi))} // level at the start: each keeps its lane until the scores have pulled apart
-   for(let i=0;i<n;i++){let k=0;for(let j=0;j<n;j++)if(j!==i&&(v[j]>v[i]||v[j]===v[i]&&(w<this.T.go+.4?R[j].oi<R[i].oi:j<i)))k++;s[i]+=k}N++}return s.map(x=>x/N)},
+ calc(u){const B=this.B,{sm,lerp}=SHOW.M,R=B.rows,T=this.T,q=sm(T.go+.2,T.end-.45,u),v=R.map(r=>r.a===r.b?r.b:lerp(r.a,r.b,q)); // one curve for everybody, so two people pass each other once at most
+  if(B.isNew){let o=0,nx=0;R.forEach((r,i)=>{if(!B.J.includes(r)){o=Math.max(o,v[i]);nx=Math.max(nx,r.b)}});R.forEach((r,i)=>{if(!B.J.includes(r))return;const h=Math.min(v[i],Math.max(r.a,o-Math.max(1,(r.b-nx)*.2)));v[i]=lerp(h,Math.min(v[i],r.b),B.lt===Infinity?0:sm(B.lt,B.lt+.7,u))})}return v},
+ // A place is an average over the 1.2 seconds around now, weighted towards the middle, and the moment two scores cross is worked out
+ // between samples. So a change of place is one smooth glide. (Counting places at nine separate moments made it ten small hops a second.)
+ places(u){const B=this.B,R=B.rows,n=R.length,T=this.T;if(u<T.go-.5||!B.moved&&!B.isNew)return R.map(r=>u<T.go?r.oi:r.i);if(u>T.end+.4&&u>B.lt+1&&B.lt!==Infinity)return R.map(r=>r.i);
+  const N=12,C=B.kc||(B.kc=Array.from({length:N*8+1},(_,i)=>{const x=i/(N*8);return x-Math.sin(2*Math.PI*x)/(2*Math.PI)})),cdf=x=>{x*=N*8;const i=Math.min(N*8-1,x|0);return C[i]+(C[i+1]-C[i])*(x-i)},V=[];
+  for(let q=0;q<=N;q++){const w=u+(q/N-.5)*1.2,v=this.calc(w);if(B.z){const h=B.z.T*.014*(1-SHOW.M.sm(T.go+.4,T.go+4.4,w));if(h>0)R.forEach((r,i)=>v[i]+=h*(n-r.oi))} // level at the start: each keeps its lane until the scores have pulled apart
+   // level scores: the order they had before the race, and the final order (the same thing for a tie) once it is under way
+   const e=1e-6*(1+Math.abs(v[0]));for(let i=0;i<n;i++)v[i]-=e*(w<T.go+.2?R[i].oi:i);V.push(v)}
+  const p=new Array(n).fill(0);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let k=0;for(let q=0;q<N;q++){const a=V[q][j]-V[q][i],b=V[q+1][j]-V[q+1][i];if(a>0&&b>0)k+=cdf((q+1)/N)-cdf(q/N);else if(a>0||b>0){const x=(q+a/(a-b))/N;k+=a>0?cdf(x)-cdf(q/N):cdf((q+1)/N)-cdf(x)}}p[i]+=k;p[j]+=1-k}return p},
+ // how much each player is on the move (0 to 1), and how far a name gives way to a better placed one passing over it
+ moves(u){const B=this.B,{sm}=SHOW.M,a=this.places(u-.05),b=this.places(u+.05),p=B.r;B.m=p.map((x,i)=>sm(.15,1.7,Math.abs(b[i]-a[i])/.1));B.o=p.map((x,i)=>{let o=1;for(let j=0;j<i;j++)o*=1-.88*sm(0,.8,.95-Math.abs(x-p[j]));return o})},
  // the place shown beside a name: shared when scores are level, before the race and once it is settled
  rank(r,p,u){const T=this.T;return u<T.go?r.ka:u>T.end+.4&&u>this.B.lt+.4?r.kb:Math.round(p)+1},
  // ----- one frame -----
  draw(g,dt){const H=Host,B=this.B;if(!this.on(H)){this.sync(H);return}B.u+=dt;const u=B.u,{cl,sm,lerp}=SHOW.M,T=this.T;
-  if(B.lt===Infinity&&u>T.say+3.2&&!this.busy)B.lt=u;
+  if(B.lt===Infinity&&u>T.say+3.2&&!this.busy)B.lt=u+.35;
+  B.bt=(B.bt??u-dt)+(B.bz?0:dt);
   this.sound(u);if(!Santa.cur){B.foc=null;B.team=-1}
   const kx=1-Math.exp(-dt*6);let F=0;for(const r of B.rows){const t=B.foc===r||B.isNew&&r.top&&u>B.lt&&u<B.lt+3.2?1:0;r.f+=(t-r.f)*kx;F=Math.max(F,r.f)}B.F=F;B.tp+=((B.team>=0?1:0)-B.tp)*kx;if(B.team>=0)B.tl=B.team;
   // a video beside the board: a gust of snow carries the board over to the left, and back again when he has finished
   const w=document.getElementById('svid'),vid=!!w&&w.classList.contains('on')&&!w.classList.contains('cctv');if(vid){B.vt=u;if(/^tm-half/.test(B.cid))B.st='Half-time';else if(B.view!=='side'&&!B.nv)B.st='The scores so far';if(!w.dataset.beside)w.dataset.beside='board'}const want=vid||u-B.vt<1.4&&B.view==='side'?'side':'main';
   if(want!==B.view&&B.gt>=.5&&!B.nv){B.nv=want;B.gt=-.45}B.gt+=dt;if(B.nv&&B.gt>=0){B.view=B.nv;B.nv=''}
-  this.fitw(dt);const W=this.W;g.save();g.translate(W.x,W.y);g.scale(W.k,W.k);
-  B.v=this.calc(u);B.r=this.places(u);const top=Math.max(...B.v),min=Math.min(...B.v),lo=Math.min(min-.35*(top-min),top*.86);B.pg=v=>top>lo?cl((v-lo)/(top-lo)):top>0?1:0;
+  this.fitw(dt);const W=this.W;g.save();g.imageSmoothingQuality='medium'; // halves the drawing time in Safari's engine, with no difference to see at these sizes
+  g.translate(W.x,W.y);g.scale(W.k,W.k);
+  B.v=this.calc(u);B.r=this.places(u);this.moves(u);const top=Math.max(...B.v),min=Math.min(...B.v),lo=Math.min(min-.35*(top-min),top*.86);B.pg=v=>top>lo?cl((v-lo)/(top-lo)):top>0?1:0;
   // with nobody on the board yet there is no leader to measure from: all start together at the far end and arrive at the usual finish
   if(B.z){const{T:t,m}=B.z,l=Math.min(m-.35*(t-m),t*.86)*Math.min(1,top/t);B.pg=v=>cl((v-l)/(t-l))}
   const side=B.view==='side';this[side?'sleigh':B.kind](g,B,u,side);
@@ -13245,6 +13266,12 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
    const top=q=>{const e=document.querySelector(q),r=e&&e.getBoundingClientRect();return r&&r.height&&r.top>innerHeight*.5?r.top:innerHeight},py=Math.min(top('.bar'),top('#hcst'),innerHeight*.95)-innerHeight*.004,yb=Math.max(700,(py*cv.height/innerHeight-s.oy)/s.k),h=yb-b.y0,k=Math.min(1,h/1010),y=b.y0+Math.max(0,(h-1010*k)/2);this.W0={k,y}}
   const e=this.w&&this.wk===key?1-Math.exp(-dt*7):1,w=this.w={k:lerp((this.w||this.W0).k,this.W0.k,e),y:lerp((this.w||this.W0).y,this.W0.y,e)};this.wk=key;const k=w.k,y=w.y,x=960*(1-k);
   this.W={k,x,y,x0:(b.x0-x)/k,x1:(b.x1-x)/k,y0:(b.y0-y)/k,y1:(b.y1-y)/k}},
+ // While people change places the scenery behind them is one finished picture, copied in each frame, so that a slow computer spends its
+ // time on the movement. Its own clock (B.bt) waits meanwhile: the lights carry on from where they were.
+ back(g,u,fn){const B=this.B,W=this.W,cv=SHOW.cv,T=this.T,z=B.bz,near=o=>o&&o.w===cv.width&&o.h===cv.height&&Math.abs(o.k-W.k)*1920<.4&&Math.abs(o.y-W.y)<.4;
+  if(!(B.moved&&u>T.go-.4&&u<Math.min(T.end+5,B.lt+1.3))||B.view==='side'||B.nv){B.bz=B.bl=null;fn();return}
+  const c=this.bc||(this.bc=SHOW.mk(2,2));if(near(z)){g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(c,0,0);g.restore();return}
+  fn();const o={w:cv.width,h:cv.height,k:W.k,y:W.y};B.bz=null;if(near(B.bl)){if(c.width!==o.w||c.height!==o.h){c.width=o.w;c.height=o.h}const x=c.getContext('2d',{alpha:false});x.drawImage(cv,0,0);B.bz=o}B.bl=o},
  // a full-size picture; where the window is a different shape its edges are mirrored outwards
  full(g,im,a=1,add,flip){const W=this.W;g.save();if(add)g.globalCompositeOperation='lighter';if(flip){g.translate(1920,0);g.scale(-1,1)}for(const sx of[1,-1])for(const sy of[1,-1])for(const ox of sx>0?[0]:[0,3840])for(const oy of sy>0?[0]:[0,2160]){const L=sx>0?0:ox-1920,T=sy>0?0:oy-1080;const x0=flip?1920-W.x1:W.x0,x1=flip?1920-W.x0:W.x1;if(L>=x1||L+1920<=x0||T>=W.y1||T+1080<=W.y0)continue;let q=a;while(q>.01){g.globalAlpha=Math.min(1,q);if(sx>0&&sy>0)g.drawImage(im,0,0,1920,1080);else{g.save();g.translate(sx>0?0:ox,sy>0?0:oy);g.scale(sx,sy);g.drawImage(im,0,0,1920,1080);g.restore()}q-=1}}g.restore()},
  // below the picture its mirrored edge fades to dark
@@ -13278,16 +13305,17 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
  dim(r){return 1-.45*this.B.F*(1-r.f)},
  // ================= 1. the sleigh dash (and the narrow board beside a video) =================
  sleigh(g,B,u,side){const{sm,lerp,pulse,rnd}=SHOW.M,$=this.$,S$=SHOW.$,n=B.rows.length,hold=B.lt===Infinity?0:sm(B.lt+4,B.lt+14,u),LH=Math.min(side?90:108,(side?750:795)/n),q=Math.min(1.12,LH/88.3),Y0=(side?257:205)+((side?750:795)-LH*n)/2,T=this.T,R=side?800:1870;
-  this.sky(g,1.06,-hold*14,.35,-60);if(!side)this.aurora(g,u,1.3*hold,205,360);const all=sm(.2,1.2,u),pan=side?-600:0;
+  const all=sm(.2,1.2,u),pan=side?-600:0,X=x=>x+pan,t=B.bt;this.back(g,u,()=>{this.sky(g,1.06,-hold*14,.35,-60);if(!side)this.aurora(g,t,1.3*hold,205,360);
   // beside a video the course slides left, so the finish post is behind his scroll
-  {const W0=this.W;g.save();g.translate(pan,0);this.W={...W0,x0:W0.x0-pan,x1:W0.x1-pan};this.full(g,$.course);this.full(g,$.courseb,.6*all,1);this.W=W0;g.restore()}this.foot(g,'4,8,26');const X=x=>x+pan;
-  this.PT.course.lamps.forEach((p,i)=>this.glow(g,S$.gw,X(p[0]),p[1],74,(.62+.08*Math.sin(u*2.3+i*2))*sm(.15+(i%9)*.08,.3+(i%9)*.08,u)));
-  const cross=B.isNew?pulse(u,B.lt-.1,B.lt+2.6,.3)||0:0;if(!side)this.PT.course.fest.forEach((p,i)=>{if(p[1]>30)this.glow(g,S$.gw,p[0],p[1],26+10*cross,(.55+.25*Math.sin(u*2.1+i*1.3)+cross*.5*Math.sin(u*13-i*.9))*all)});
+  {const W0=this.W;g.save();g.translate(pan,0);this.W={...W0,x0:W0.x0-pan,x1:W0.x1-pan};this.full(g,$.course);this.full(g,$.courseb,.6*all,1);this.W=W0;g.restore()}this.foot(g,'4,8,26');
+  this.PT.course.lamps.forEach((p,i)=>this.glow(g,S$.gw,X(p[0]),p[1],74,(.62+.08*Math.sin(t*2.3+i*2))*sm(.15+(i%9)*.08,.3+(i%9)*.08,u)));
+  if(!side)this.PT.course.fest.forEach((p,i)=>{if(p[1]>30)this.glow(g,S$.gw,p[0],p[1],26,(.55+.25*Math.sin(t*2.1+i*1.3))*all)});
   {const W=this.W,h=side?0:hold,H=g.createLinearGradient(0,W.y0,0,250);H.addColorStop(0,`rgba(4,8,26,${lerp(.86,.30,h)})`);H.addColorStop(.72,`rgba(4,8,26,${lerp(.62,.25,h)})`);H.addColorStop(1,'rgba(4,8,26,0)');this.rect(g,H,W.y0-2,250);
    const G=g.createLinearGradient(0,0,side?400:520,0);G.addColorStop(0,'rgba(5,10,30,.80)');G.addColorStop(.62,'rgba(5,10,30,.55)');G.addColorStop(1,'rgba(5,10,30,0)');g.fillStyle=G;g.fillRect(W.x0-2,W.y0-2,(side?400:520)-W.x0+2,W.y1-W.y0+4);
-   if(side){const K=g.createLinearGradient(R-190,0,R+260,0);K.addColorStop(0,'rgba(5,10,30,0)');K.addColorStop(.35,'rgba(5,10,30,.7)');K.addColorStop(.6,'rgba(5,10,30,.6)');K.addColorStop(1,'rgba(5,10,30,0)');g.fillStyle=K;g.fillRect(R-190,W.y0-2,450,W.y1-W.y0+4)}else{const rw=330,e=W.x1+2,K=g.createLinearGradient(R+50,0,R-rw,0);K.addColorStop(0,'rgba(5,10,30,.82)');K.addColorStop(.6,'rgba(5,10,30,.6)');K.addColorStop(1,'rgba(5,10,30,0)');g.fillStyle=K;g.fillRect(R-rw,W.y0-2,e-R+rw,W.y1-W.y0+4)}}
+   if(side){const K=g.createLinearGradient(R-190,0,R+260,0);K.addColorStop(0,'rgba(5,10,30,0)');K.addColorStop(.35,'rgba(5,10,30,.7)');K.addColorStop(.6,'rgba(5,10,30,.6)');K.addColorStop(1,'rgba(5,10,30,0)');g.fillStyle=K;g.fillRect(R-190,W.y0-2,450,W.y1-W.y0+4)}else{const rw=330,e=W.x1+2,K=g.createLinearGradient(R+50,0,R-rw,0);K.addColorStop(0,'rgba(5,10,30,.82)');K.addColorStop(.6,'rgba(5,10,30,.6)');K.addColorStop(1,'rgba(5,10,30,0)');g.fillStyle=K;g.fillRect(R-rw,W.y0-2,e-R+rw,W.y1-W.y0+4)}}});
+  const cross=B.isNew?pulse(u,B.lt-.1,B.lt+2.6,.3)||0:0;if(!side&&cross>0)this.PT.course.fest.forEach((p,i)=>{if(p[1]>30)this.glow(g,S$.gw,p[0],p[1],36,cross*.6*(.5+.5*Math.sin(u*9-i*.9)))});
   const x0=side?296:480,x1=side?540:1392,run=pulse(u,T.go,T.end+.4,.5)*(B.moved?1:0),W=(side?150:200)*q,hh=W*440/700,k=W/700;
-  B.rows.map((r,i)=>({r,i,p:B.r[i]})).sort((a,b)=>a.p-b.p).forEach(({r,i,p})=>{const y=Y0+p*LH,v=B.v[i],l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,x=lerp(x0,x1,B.pg(v))-(1-sm(.1,1.1+i*.05,u))*(side?0:760),cy=y+LH*.5,bob=run*2.5*Math.sin(u*17+i*2)+(side?0:hold*2*Math.sin(u*1.5+i*1.1)),fy=y+LH*.93+bob;
+  B.rows.map((r,i)=>({r,i,p:B.r[i]})).forEach(({r,i,p})=>{const y=Y0+p*LH,v=B.v[i],l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,x=lerp(x0,x1,B.pg(v))-(1-sm(.1,1.1+i*.05,u))*(side?0:760),cy=y+LH*.5,bob=run*1.8*Math.sin(u*9+i*2)+(side?0:hold*2*Math.sin(u*1.5+i*1.1)),fy=y+LH*.93+bob;
    if(own>.02){const H=g.createLinearGradient(0,0,R+50,0);H.addColorStop(0,`rgba(255,190,80,${.26*own})`);H.addColorStop(1,`rgba(255,190,80,${.04*own})`);g.fillStyle=H;const a=this.W.x0;g.fillRect(a,y+3,(side?R+50:this.W.x1)-a,LH-6)}
    const tx=side?230:330,ex=x-W*.36;if(ex>tx)for(const[o,w]of[[-3,5],[-15*q,4]]){const yb=y+LH*.93+o,H=g.createLinearGradient(tx,0,ex,0),V=g.createLinearGradient(tx,0,ex,0);H.addColorStop(0,'rgba(6,12,38,0)');H.addColorStop(.4,'rgba(6,12,38,.42)');H.addColorStop(1,'rgba(6,12,38,.75)');g.fillStyle=H;g.fillRect(tx,yb-w/2,ex-tx,w);V.addColorStop(0,'rgba(220,232,255,0)');V.addColorStop(1,'rgba(220,232,255,.42)');g.fillStyle=V;g.fillRect(tx,yb+w/2,ex-tx,2)}
    if(run>.02&&r.a!==r.b)for(let j=0;j<16;j++){const e=(j/16+u*2.2+i*.13)%1,rr=(5+15*e)*(.6+rnd(j+i*20));g.globalAlpha=run*.55*(1-e);g.drawImage(S$.soft,x-W*.42-e*150-rr,fy-8-e*26*rnd(j*3+i)-rr,rr*2,rr*2)}
@@ -13295,17 +13323,18 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
    const d=82*q*(1+.10*own),tilt=run*.05*Math.sin(u*9+i)+(side?0:hold*.045*Math.sin(u*1.5+i*1.1)),my=fy-hh*.40-d*.30;this.face(g,r,x-6,my,d,l,tilt);
    g.save();g.translate(x,fy);g.rotate(-tilt*.4);g.drawImage($['sl'+r.c],-W/2,-hh+4,W,hh);g.restore();this.glow(g,S$.gw,x+285*k,fy-hh+4+61*k,20+8*run,.8);
    if(lead)this.crown(g,x-6,my-d*.42,d*1.05,u-B.lt-(r.top-1)*.15);
-   const mv=Math.min(1,Math.abs(p-Math.round(p))*5),al=(B.z&&!side?sm(.85+i*.045,1.15+i*.045,u):sm(.4+i*.03,.8+i*.03,u))*lerp(.85,1,l)*(1-.8*mv),c=lead?'#ffdf8f':undefined,N=side?44:50;
+   const al=(B.z&&!side?sm(.85+i*.045,1.15+i*.045,u):sm(.4+i*.03,.8+i*.03,u))*lerp(.85,1,l)*B.o[i],c=lead?'#ffdf8f':undefined,N=side?44:50;
    this.tx(g,this.rank(r,p,u),side?62:76,cy+19*q,54*q,{f:'Ar',w:900,gold:1,a:al});this.tx(g,r.n,side?102:128,cy+17*q,this.sz(r.n,Math.round(N*q),side?150:300,{f:'Ar',w:800}),{f:'Ar',w:800,al:'left',a:al,c});this.num(g,v,R-6,cy+18*q,Math.round((side?46:54)*q),{al:'right',a:al,c});
    if(lead&&B.isNew)this.burst(g,x+W*.45,cy,u-B.lt,.8)});
   if(B.isNew&&!side)this.foil(g,u-B.lt,1400,260);this.flakes(g,u,150,.8);this.heading(g,B,u,side,{mx:660});if(side)this.strip(g,B,u,60,168,725,.95);else this.strip(g,B,u,760,84,650,.95)},
  // ================= 2. up the tree =================
- tree(g,B,u){const{sm,lerp,eo}=SHOW.M,$=this.$,S$=SHOW.$,n=B.rows.length,T=this.T,LT=B.lt===Infinity?1e9:B.lt,hold=sm(LT+4,LT+13,u),z=1.03,tx=960-550*z,ty=1080-1040*z+26,win=B.isNew?sm(LT-.1,LT+.3,u):.35;
-  this.sky(g,1.16,-hold*20,.42);this.aurora(g,u,.85*hold,560,470);g.globalAlpha=.8;g.drawImage(S$.dark,560,960,800,170);g.globalAlpha=1;g.drawImage($.tree,tx,ty,1100*z,1040*z);g.globalCompositeOperation='lighter';g.globalAlpha=.35*win;g.drawImage($.treek,tx,ty,1100*z,1040*z);g.globalAlpha=.72*sm(.2,1.1,u);g.drawImage($.treeb,tx,ty,1100*z,1040*z);g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  const pt=p=>[tx+p[0]*z,ty+p[1]*z];this.PT.tree.fest.forEach((p,i)=>{const q=pt(p),up=1-(q[1]-100)/900,ch=B.isNew?win*.5*Math.sin(u*7-up*14)*(1-sm(LT+3,LT+5,u)):0;this.glow(g,i%5===0?S$.gr:i%5===2?S$.gg:S$.gw,q[0],q[1],17,sm(up-.1,up+.1,(u-.2)*1.2)*(.5+.3*Math.sin(u*1.9+i*2.4)+ch))});
-  const st=pt(this.PT.tree.star);this.glow(g,S$.gw,st[0],st[1],150+70*win,.35+.55*win);this.glow(g,S$.gw,st[0],st[1],46,.5+.5*win);
+ tree(g,B,u){const{sm,lerp,eo}=SHOW.M,$=this.$,S$=SHOW.$,n=B.rows.length,T=this.T,LT=B.lt===Infinity?1e9:B.lt,hold=sm(LT+4,LT+13,u),z=1.03,tx=960-550*z,ty=1080-1040*z+26,pt=p=>[tx+p[0]*z,ty+p[1]*z],win=B.isNew?sm(LT-.1,LT+.5,u):0,t=B.bt;
+  this.back(g,u,()=>{this.sky(g,1.16,-hold*20,.42);this.aurora(g,t,.85*hold,560,470);g.globalAlpha=.8;g.drawImage(S$.dark,560,960,800,170);g.globalAlpha=1;g.drawImage($.tree,tx,ty,1100*z,1040*z);g.globalCompositeOperation='lighter';g.globalAlpha=.12;g.drawImage($.treek,tx,ty,1100*z,1040*z);g.globalAlpha=.72*sm(.2,1.1,u);g.drawImage($.treeb,tx,ty,1100*z,1040*z);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  this.PT.tree.fest.forEach((p,i)=>{const q=pt(p),up=1-(q[1]-100)/900;this.glow(g,i%5===0?S$.gr:i%5===2?S$.gg:S$.gw,q[0],q[1],17,sm(up-.1,up+.1,(u-.2)*1.2)*(.5+.3*Math.sin(t*1.9+i*2.4)))})});
+  if(win>0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.23*win;g.drawImage($.treek,tx,ty,1100*z,1040*z);g.restore();const ch=win*(1-sm(LT+3,LT+5,u));if(ch>0)this.PT.tree.fest.forEach((p,i)=>{const q=[tx+p[0]*z,ty+p[1]*z],up=1-(q[1]-100)/900;this.glow(g,i%5===0?S$.gr:i%5===2?S$.gg:S$.gw,q[0],q[1],20,ch*.5*(.5+.5*Math.sin(u*7-up*14)))})}
+  const st=pt(this.PT.tree.star);this.glow(g,S$.gw,st[0],st[1],174+46*win,.54+.36*win);this.glow(g,S$.gw,st[0],st[1],46,.68+.32*win);
   const gap=n>1?Math.min(125,712/(n-1)):0,Y=r=>216+r*gap+(n>1&&n<6?(712-gap*(n-1))*.18:0),half=y=>66+(y-150)/830*285,sd=k=>k%2?-1:1;
-  B.rows.map((r,i)=>({r,i,p:B.r[i]})).sort((a,b)=>b.p-a.p).forEach(({r,i,p})=>{const l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,f=Math.floor(p),ph=lerp(sd(f),sd(f+1),sm(0,1,p-f)),mv=Math.min(1,Math.abs(p-Math.round(p))*6),y=Y(p)-mv*16*Math.abs(Math.sin(u*11+i))-(1-eo((u-.4-r.oi*.05)/.5))*420,x=960+ph*half(Y(p))*.62,d=108*(1+.13*own)*(lead?1.06:1),sw=.05*Math.sin(u*1.4+i*1.7)+mv*.1*Math.sin(u*10),s2=ph>=0?1:-1,lx=960+s2*455,a=(1-mv)*sm(.7,1.2,u)*lerp(.82,1,l),c=lead?'#ffdf8f':undefined,al=s2>0?'left':'right';
+  B.rows.map((r,i)=>({r,i,p:B.r[i]})).reverse().forEach(({r,i,p})=>{const l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,f=Math.floor(p),mv=B.m[i],ph=lerp(sd(f),sd(f+1),sm(0,1,p-f))*(1-.75*mv),y=Y(p)-(1-eo((u-.4-r.oi*.05)/.5))*420,x=960+ph*half(Y(p))*.62,d=108*(1+.13*own)*(lead?1.06:1),sw=.05*Math.sin(u*1.4+i*1.7),s2=ph>=0?1:-1,lx=960+s2*455,a=(1-mv)*sm(.45,.9,Math.abs(ph))*sm(.7,1.2,u)*lerp(.82,1,l),c=lead?'#ffdf8f':undefined,al=s2>0?'left':'right';
    g.save();g.globalAlpha=a*.75;g.strokeStyle='#f0c25e';g.lineWidth=3.5;g.beginPath();g.moveTo(x+s2*d*.5,y);g.quadraticCurveTo((x+lx)/2,y+20,lx-s2*20,y);g.stroke();g.globalAlpha=1;g.strokeStyle='rgba(240,194,94,.9)';g.lineWidth=3;g.beginPath();g.moveTo(x,y-d*.72);g.lineTo(x,y-d*.4);g.stroke();g.restore();
    if(own>.02)this.glow(g,$.halo,x,y,150,.65*own);this.face(g,r,x,y,d,l,sw);if(lead)this.crown(g,x,y-d*.42,d,u-B.lt-(r.top-1)*.15,sw);
    this.tx(g,this.rank(r,p,u),lx+s2*6,y+20,60,{f:'Ar',w:900,gold:1,al,a});this.tx(g,r.n,lx+s2*54,y+6,this.sz(r.n,54,440,{f:'Ar',w:800}),{f:'Ar',w:800,al,c,a});this.num(g,B.v[i],lx+s2*54,y+50,42,{al,c:c||'#ffe9c2',a});if(lead&&B.isNew)this.burst(g,x,y,u-B.lt,1)});
@@ -13314,30 +13343,30 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
  fire(g,u,a){const{cl,lerp,rnd}=SHOW.M,$=this.$,fx=this.PT.mantel.fire[0],n=SHOW.q<1?50:90;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const c=i%3,q=(u/(.7+rnd(i)*.7)+rnd(i+.4))%1,x=fx+(rnd(i+.9)-.5)*470*(1-q*.35)+Math.sin(u*5+i)*12*q,h=(130+rnd(i+.2)*150)*(1-Math.abs(x-fx)/420),y=975-q*h,w=lerp(58,12,q)*(.7+rnd(i+.6)*.6);g.globalAlpha=cl(a*.50*Math.sin(Math.PI*cl(q*1.1+.12))*(c?1:.8));g.drawImage(c?$.f1:$.f2,x-w*.5,y-w*1.5,w,w*2.6)}
   for(let i=0;i<16;i++){const q=(u*.35+rnd(i+7))%1;g.globalAlpha=a*(1-q)*.9;g.drawImage(SHOW.$.gw,fx+(rnd(i+3)-.5)*400+30*Math.sin(u*2+i)-5,920-q*330,10,10)}g.restore()},
  cols(n){const w=Math.min(250,1700/n);return r=>960+(r-(n-1)/2)*w},
- stock(g,B,u){const{sm,lerp,eo,cl,pulse,rnd}=SHOW.M,$=this.$,S$=SHOW.$,n=B.rows.length,X=this.cols(n),T=this.T,LT=B.lt===Infinity?1e9:B.lt,fl=.86+.07*Math.sin(u*7.3)+.05*Math.sin(u*13.1+1)+.04*Math.sin(u*3.1),on=sm(.1,1,u),win=B.isNew?sm(LT-.1,LT+.3,u):0;
-  this.full(g,$.mantel);this.full(g,$.mantelf,(1+.12*win)*fl*on,1);this.fire(g,u,on);this.foot(g,'8,4,3');this.PT.mantel.fest.forEach((p,i)=>this.glow(g,S$.gw,p[0],p[1],24,sm(.3,1,u)*(.5+.28*Math.sin(u*1.8+i*2.2)+win*.4*Math.sin(u*10-i*.7)*(1-sm(LT+3,LT+4,u)))));
-  {const W=this.W,G=g.createLinearGradient(0,W.y0,0,190);G.addColorStop(0,'rgba(8,4,3,.72)');G.addColorStop(1,'rgba(8,4,3,0)');this.rect(g,G,W.y0-2,190)}
+ stock(g,B,u){const{sm,lerp,eo,cl,pulse,rnd}=SHOW.M,$=this.$,S$=SHOW.$,n=B.rows.length,X=this.cols(n),T=this.T,LT=B.lt===Infinity?1e9:B.lt,t=B.bt,fb=.86+.07*Math.sin(t*7.3)+.05*Math.sin(t*13.1+1)+.04*Math.sin(t*3.1),fl=.86+.07*Math.sin(u*7.3)+.05*Math.sin(u*13.1+1)+.04*Math.sin(u*3.1),on=sm(.1,1,u),win=B.isNew?sm(LT-.1,LT+.3,u):0;
+  this.back(g,u,()=>{this.full(g,$.mantel);this.full(g,$.mantelf,fb*on,1);this.foot(g,'8,4,3');this.PT.mantel.fest.forEach((p,i)=>this.glow(g,S$.gw,p[0],p[1],24,sm(.3,1,u)*(.5+.28*Math.sin(t*1.8+i*2.2))));
+  {const W=this.W,G=g.createLinearGradient(0,W.y0,0,190);G.addColorStop(0,'rgba(8,4,3,.72)');G.addColorStop(1,'rgba(8,4,3,0)');this.rect(g,G,W.y0-2,190)}});this.fire(g,u,on);{const c=win*(1-sm(LT+3,LT+4,u));if(c>0)this.PT.mantel.fest.forEach((p,i)=>this.glow(g,S$.gw,p[0],p[1],28,c*.45*(.5+.5*Math.sin(u*9-i*.7))))}
   const late=[],mx=Math.min(240,1700/n)-10;
-  B.rows.map((r,i)=>({r,i,p:B.r[i]})).sort((a,b)=>b.p-a.p).forEach(({r,i,p})=>{const l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,x=X(p),mv=Math.min(1,Math.abs(p-Math.round(p))*6),fill=pulse(u,T.go,T.end,.3)*(r.a!==r.b?1:0),len=lerp(270,560,B.pg(B.v[i]))*(1+.02*fill*Math.sin(u*14+i)),sw=.012*Math.sin(u*1.2+i)+mv*.06*Math.sin(u*9)+fill*.02*Math.sin(u*16+i*2),drop=1-eo((u-.3-i*.04)/.5),c=lead?'#ffdf8f':undefined;
+  B.rows.map((r,i)=>({r,i,p:B.r[i]})).reverse().forEach(({r,i,p})=>{const l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,x=X(p),mv=B.m[i],fill=pulse(u,T.go,T.end,.3)*(r.a!==r.b?1:0),len=lerp(270,560,B.pg(B.v[i]))*(1+.008*fill*Math.sin(u*7+i)),sw=.012*Math.sin(u*1.2+i)+fill*.012*Math.sin(u*6+i*2),drop=1-eo((u-.3-i*.04)/.5),c=lead?'#ffdf8f':undefined;
    // cuff, leg and foot: only the leg stretches with the score. Put together off screen on whole pixels, so there is no seam
-   const L=Math.round(len-235),Q=$.sock,q=Q.getContext('2d'),dr=(im,a)=>{q.globalAlpha=a;q.drawImage(im,0,142,345,533,0,95,230,L);q.drawImage(im,0,675,345,225,0,95+L,230,150);q.drawImage(im,0,0,345,142,0,0,230,95)};q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,230,640);dr($['sta'+r.c],1);q.globalCompositeOperation='lighter';dr($['stf'+r.c],.5*fl);if(own>.02)dr($['sta'+r.c],.14*own);
+   const L=Math.round(len-235),Q=r.Q||(r.Q=SHOW.mk(230,640)),q=Q.getContext('2d'),dr=(im,a)=>{q.globalAlpha=a;q.drawImage(im,0,142,345,533,0,95,230,L);q.drawImage(im,0,675,345,225,0,95+L,230,150);q.drawImage(im,0,0,345,142,0,0,230,95)};q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,230,640);dr($['sta'+r.c],1);q.globalCompositeOperation='lighter';dr($['stf'+r.c],.5*fl);if(own>.02)dr($['sta'+r.c],.14*own);
    g.save();g.translate(x,418);g.rotate(sw);g.globalAlpha=(1-drop)*.55;g.drawImage(S$.dark,-85,20,210,len+30);g.globalAlpha=1-drop;g.drawImage(Q,-112,-10);g.globalAlpha=1;this.num(g,B.v[i],-2,58,39,{f:'Ar',w:900,c:'#7c1410',sh:0,a:1-drop});g.restore();
    if(r.b>r.a)for(let j=0;j<8;j++){const e=(u-(T.go+.1+j*.68+rnd(i*7+j)*.4))/.6;if(e>0&&e<1){g.save();g.translate(x+(rnd(i+j*9)-.5)*26,lerp(150,440,e*e));g.rotate((rnd(i*3+j)-.5)*3*e);g.globalAlpha=cl((1-e)*6)*cl(e*6);g.drawImage($.box[(i+j)%3],-31,-31,62,62);g.restore()}}
-   const d=116*(1+.12*own),fy=250-drop*300-mv*24*Math.abs(Math.sin(u*9)),a=(1-drop)*lerp(.85,1,l)*(1-.8*mv);if(own>.02)this.glow(g,$.halo,x,fy,150,.6*own);this.face(g,r,x,fy,d,l,mv*.1*Math.sin(u*9));if(lead)this.crown(g,x,fy-d*.42,d,u-B.lt-(r.top-1)*.15);
+   const d=116*(1+.12*own),fy=250-drop*300-mv*16,a=(1-drop)*lerp(.85,1,l)*B.o[i];if(own>.02)this.glow(g,$.halo,x,fy,150,.6*own);this.face(g,r,x,fy,d,l,0);if(lead)this.crown(g,x,fy-d*.42,d,u-B.lt-(r.top-1)*.15);
    late.push(()=>this.tx(g,this.rank(r,p,u),x-62,fy+58,62,{f:'Ar',w:900,gold:1,a}));this.tx(g,r.n,x,386,this.sz(r.n,45,mx,{f:'Ar',w:800}),{f:'Ar',w:800,a,c});if(lead&&B.isNew)this.burst(g,x,fy,u-B.lt,1)});
   late.forEach(f=>f());if(B.isNew)this.foil(g,u-LT,X(0)+60,210);this.heading(g,B,u,0,{sx:690,sy:-62,mx:410});this.strip(g,B,u,1130,84,730,1)},
  // ================= 4. snowman builders =================
  snow(g,B,u){const{sm,lerp,eo,cl,pulse,rnd}=SHOW.M,$=this.$,S$=SHOW.$,n=B.rows.length,X=this.cols(n),T=this.T,LT=B.lt===Infinity?1e9:B.lt,hold=sm(LT+3,LT+11,u),FY=838;
-  this.sky(g,1.16,hold*16,.22);this.aurora(g,u,hold,430,430);for(let i=0;i<6;i++){const x=16+i*377.8,on=sm(.1+i*.08,.3+i*.08,u);g.drawImage($.lan,x-74,FY-339,149,322);this.glow(g,S$.gw,x,FY-262,170,.62*on*(1+.06*Math.sin(u*3+i)));g.globalCompositeOperation='lighter';g.globalAlpha=.3*on;g.drawImage($.halo,x-230,FY-60,460,130);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-  {const G=g.createLinearGradient(0,850,0,1010);G.addColorStop(0,'rgba(5,10,30,0)');G.addColorStop(.35,'rgba(5,10,30,.55)');G.addColorStop(1,'rgba(5,10,30,.8)');this.rect(g,G,850)}
+  const t=B.bt;this.back(g,u,()=>{this.sky(g,1.16,hold*16,.22);this.aurora(g,t,hold,430,430);for(let i=0;i<6;i++){const x=16+i*377.8,on=sm(.1+i*.08,.3+i*.08,u);g.drawImage($.lan,x-74,FY-339,149,322);this.glow(g,S$.gw,x,FY-262,170,.62*on*(1+.06*Math.sin(t*3+i)));g.globalCompositeOperation='lighter';g.globalAlpha=.3*on;g.drawImage($.halo,x-230,FY-60,460,130);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  {const G=g.createLinearGradient(0,850,0,1010);G.addColorStop(0,'rgba(5,10,30,0)');G.addColorStop(.35,'rgba(5,10,30,.55)');G.addColorStop(1,'rgba(5,10,30,.8)');this.rect(g,G,850)}});
   const late=[],mx=Math.min(240,1700/n)-8;
-  B.rows.map((r,i)=>({r,i,p:B.r[i],f:lerp(.62,1,B.pg(B.v[i]))})).sort((a,b)=>a.f-b.f).forEach(({r,i,p,f})=>{const l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,x=X(p),mv=Math.min(1,Math.abs(p-Math.round(p))*6),gr=pulse(u,T.go,T.end,.3)*(r.a!==r.b?1:0),In=eo((u-.2-i*.05)/.6),sq=1+.035*gr*Math.sin(u*13+i*2)+(u>T.end?.05*Math.exp(-(u-T.end)*5)*Math.sin((u-T.end)*18):0),k=.66*f*In,y=FY-mv*46*Math.abs(Math.sin(u*8)),w=760*k*(2-sq),h=760*k*sq,c=lead?'#ffdf8f':undefined;if(In<=.01)return;
+  B.rows.map((r,i)=>({r,i,p:B.r[i],f:lerp(.62,1,B.pg(B.v[i]))})).reverse().forEach(({r,i,p,f})=>{const l=this.dim(r),own=r.f,lead=r.top&&u>B.lt+(r.top-1)*.15,x=X(p),mv=B.m[i],gr=pulse(u,T.go,T.end,.3)*(r.a!==r.b?1:0),In=eo((u-.2-i*.05)/.6),sq=1+.018*gr*Math.sin(u*7+i*2)+(u>T.end?.05*Math.exp(-(u-T.end)*5)*Math.sin((u-T.end)*18):0),k=.66*f*In,y=FY-mv*22,w=760*k*(2-sq),h=760*k*sq,c=lead?'#ffdf8f':undefined;if(In<=.01)return;
    g.globalAlpha=.6*In;g.drawImage(S$.dark,x-w*.36,FY-20,w*.72,46);g.globalAlpha=1;
    // snowballs roll in and become part of them
    if(r.b>r.a)for(let j=0;j<7;j++){const q=(u-(T.go+j*.72+rnd(i*5+j)*.4))/.8;if(q>0&&q<1){const R=lerp(14,34,q);g.globalAlpha=cl((1-q)*5);g.drawImage($['sm'+r.c],197,371,205,174,lerp(x-150,x,q)-R,FY-2*R+6,2*R,2*R);g.globalAlpha=1}}
    const Y=y-h*(750/760)+6;g.globalAlpha=In;g.drawImage($['sm'+r.c],x-w/2,Y,w,h);g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,(.55+.6*own)*lerp(.6,1,l)*In);g.drawImage($['sk'+r.c],x-w/2,Y,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=1;
-   const d=112*lerp(.94,1.04,(f-.62)/.38)*(1+.12*own),fy=y-h*(623/760)+6-d*.42,a=In*lerp(.85,1,l)*(1-.8*mv);
-   late.push(()=>{if(own>.02)this.glow(g,$.halo,x,fy,170,.6*own);g.globalAlpha=In;this.face(g,r,x,fy,d,l,.03*Math.sin(u*1.3+i)+mv*.1*Math.sin(u*9));g.globalAlpha=1;if(lead)this.crown(g,x,fy-d*.42,d,u-B.lt-(r.top-1)*.15)});late.push(()=>{this.tx(g,this.rank(r,p,u),x-62,fy+58,62,{f:'Ar',w:900,gold:1,a});if(lead&&B.isNew)this.burst(g,x,fy,u-B.lt,1)});
+   const d=112*lerp(.94,1.04,(f-.62)/.38)*(1+.12*own),fy=y-h*(623/760)+6-d*.42,a=In*lerp(.85,1,l)*B.o[i];
+   late.push(()=>{if(own>.02)this.glow(g,$.halo,x,fy,170,.6*own);g.globalAlpha=In;this.face(g,r,x,fy,d,l,.03*Math.sin(u*1.3+i));g.globalAlpha=1;if(lead)this.crown(g,x,fy-d*.42,d,u-B.lt-(r.top-1)*.15)});late.push(()=>{this.tx(g,this.rank(r,p,u),x-62,fy+58,62,{f:'Ar',w:900,gold:1,a});if(lead&&B.isNew)this.burst(g,x,fy,u-B.lt,1)});
    this.tx(g,r.n,x,917,this.sz(r.n,47,mx,{f:'Ar',w:800}),{f:'Ar',w:800,a,c});this.num(g,B.v[i],x,974,45,{a,c})});
   late.forEach(f=>f());if(B.isNew)this.foil(g,u-LT,X(0)+80,300);this.flakes(g,u,190,.9);this.heading(g,B,u,0,{mx:1000});this.strip(g,B,u,1130,84,730,1)},
  // ----- sound: the quiz's own recordings, each once, from the same clock -----
