@@ -3664,6 +3664,10 @@ body.tv #app .qwrap.qt-word:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{wid
 /* ===== Nine players on every screen (23 Dec). Faults found by playing the quiz with all nine and every answer split. ===== */
 /* Pause after "All answers in": the stamp stayed on top of the pause card and covered the rejoin QR code and its help */
 body:has(#app .brk) #endst{display:none!important}
+/* Closest wins with many on one number: the TV size rule (body.tv .ruler .rl-ps) overrode the smaller stacked faces,
+   so nine on one number climbed three big rows high and ran under the "Did you know?" card. Restore the smaller stack. */
+body.tv #app .ruler .rl-ps.n4{font-size:min(2.3vw,3.9vh)}
+body.tv #app .ruler .rl-ps.n9{font-size:min(1.9vw,3.3vh)}
 </style>
 </head>
 <body>
