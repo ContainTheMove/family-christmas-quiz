@@ -3855,6 +3855,9 @@ body.tv #app .qwrap.photo>.qside>.wrth b,body.tv #app .qwrap.photo>.qside>.got b
 body.tv #app .qwrap.photo>.qside>.ring{width:min(5.8vw,10.2vh);height:min(5.8vw,10.2vh);margin-left:1.2vw}
 body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding-right:.8vw}
 body.tv #app .qwrap.photo>.qside>.got{padding-left:.9vw}
+/* the points row keeps its full height from the first frame (before the clock starts it has no points yet), so the words
+   and answers are sized for it once and never run into it */
+body.tv #app .qwrap.photo:not(.rv)>.qside{min-height:calc(max(22px,min(1.7vw,3vh)) * 1.65 + max(36px,min(3.6vw,6.2vh)) * .95 + max(4px,.55vh) + 1vh + 2px)}
 </style>
 <style id="sprout-css">
 /* ===== The Lonely Sprout (sp.js): the TV is a canvas behind the page; these are the phones ===== */
@@ -8174,7 +8177,7 @@ ${Spot.html()}`)}
   // a photo shrinks first (fitPhoto's first guess misses the frame and the hint), then the words if that is not enough
   const im=photo&&w.querySelector('.media img.photo');if(im&&!im.complete){im.addEventListener('load',()=>this.fitQ(),{once:true});return}
   // beside a picture the words and answers have their own column: that column is made to fit first, so a tall list never costs the picture its size
-  if(photo){const col=()=>Math.max(0,...[...w.querySelectorAll('.qhead,.tiles,.qside')].map(e=>e.getBoundingClientRect().bottom));const S=this.S,k=S&&S.phase==='reveal'&&this.pz&&this.pz.q===S.qi?this.pz.z:1;let zz=k;if(k<1)parts.forEach(p=>p.style.zoom=k);for(const z of[.92,.85,.78,.72,.66,.6,.54]){if(col()<=lim)break;if(z<zz){zz=z;parts.forEach(p=>p.style.zoom=z)}}if(S&&S.phase==='question')this.pz={q:S.qi,z:zz}}
+  if(photo){const col=()=>{const b=Math.max(0,...[...w.querySelectorAll('.qhead,.tiles,.qside')].map(e=>e.getBoundingClientRect().bottom)),lt=[...w.querySelectorAll('.tiles>.tile')].pop(),sd=w.querySelector('.qside');const o=lt&&sd&&sd.offsetHeight?lt.getBoundingClientRect().bottom+Math.max(10,innerHeight*.015)-sd.getBoundingClientRect().top:0;return b+Math.max(0,o)};const S=this.S,k=S&&S.phase==='reveal'&&this.pz&&this.pz.q===S.qi?this.pz.z:1;let zz=k;if(k<1)parts.forEach(p=>p.style.zoom=k);for(const z of[.92,.85,.78,.72,.66,.6,.54]){if(col()<=lim)break;if(z<zz){zz=z;parts.forEach(p=>p.style.zoom=z)}}if(S&&S.phase==='question')this.pz={q:S.qi,z:zz}}
   const lowM=()=>{const m=w.querySelector('.media');return m?Math.max(0,...[m,...m.children].map(e=>e.getBoundingClientRect().bottom)):0};if(im)for(let k=0;k<6&&lowM()>lim;k++){const h=im.offsetHeight;if(h<=130)break;im.style.maxHeight=Math.max(120,Math.floor(h*.9))+'px'}
   if(!photo)for(const z of[.92,.85,.78,.72,.66]){if(low()<=lim)break;parts.forEach(p=>p.style.zoom=z)}},
  // a row of players under a game (the cast) never runs under the bar: tighter, then smaller
