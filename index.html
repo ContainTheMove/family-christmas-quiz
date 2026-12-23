@@ -8402,7 +8402,7 @@ ${Spot.html()}`)}
    const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
    // when Santa reads the fact himself the TV shows no fact text and no second copy of the answer: just a small "Did you know?" sign
    // while he tells it. With no voice (sound off, clip missing) the answer and the fact are written out as before.
-   const fq=q.f&&!/^(it[\u2019']?s|it was)\s+\S+[!.]?$/i.test(String(q.f).trim())?q.f:'';const factH=!rv?'':S.dyv?`<div class="fact said">${fq?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${esc(fq)}</p></div>`:''}`:''}</div>`
+   const fq=q.f&&!(/^(it[\u2019']?s|it was)\s+\S+[!.]?$/i.test(String(q.f).trim())||(q.type==='who'&&/^\S+$/.test(String(q.f).trim())))?q.f:'';const factH=!rv?'':S.dyv?`<div class="fact said">${fq?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${esc(fq)}</p></div>`:''}`:''}</div>`
     :(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
    const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${drum?'':RVX.got(this,q,photo)}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}<div class="got" id="got">${S.hold===1&&!photo?'Listen...':''}</div>${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
