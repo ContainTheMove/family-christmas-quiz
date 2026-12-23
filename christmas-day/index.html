@@ -10600,7 +10600,7 @@ if(typeof window!=='undefined')setTimeout(()=>{if(window.__qb)window.__qb.TEAMS=
 // Light, snow, the sleigh's sparkle trail and the burst are painted on one half-resolution canvas above the page (#rvxl).
 // Only multiple choice, true or false and "who is it" with one right answer get a style; closest-wins and family says keep their
 // own reveals and get the new sting.
-const RVX={
+const RVX={LATE:60,SAY:350,
  // finale-standard look per style (22 Dec). Set a style to 0 to go back to the 21 Dec look for it; gold:0 restores the red stamp and plain faces.
  LIFT:{sp:1,ad:1,gf:1,fl:1,sn:1,fy:1,sl:1,xo:1,vt:1,gold:1},
  ALL:['sp','xo','vt','fl','ad','sn','sl','fy','gf'],
@@ -10724,17 +10724,17 @@ x.font=f;
   const wrong=tiles.map((_,i)=>i).filter(i=>i!==o.r),seq=wrong.slice().sort((a,b)=>this.rr(o.qi,a)-this.rr(o.qi,b));
   const lin=this.lin,eo=this.eo,eio=this.eio,R=tiles.map(e=>this.rect(e));
   // the hunting path for the spotlight and the fairy lights: slows down, lands on the right answer at the end
-  const N=7,T0=600,T1=L-200,hop=j=>T0+(T1-T0)*(1-Math.pow(1-j/(N-1),1.8));const path=[];{let c=Math.floor(this.rr(o.qi,9)*tiles.length);
-   for(let j=0;j<N;j++){if(j){let v,k=0;do v=Math.floor(this.rr(o.qi,20+j+k++)*tiles.length);while(v===c&&tiles.length>1&&k<9);c=v}path.push(c)}path[N-1]=o.r}
+  const N=7,T0=600,T1=L-RVX.LATE,hop=j=>T0+(T1-T0)*(1-Math.pow(1-j/(N-1),1.8));const path=[];{let c=Math.floor(this.rr(o.qi,9)*tiles.length);
+   for(let j=0;j<N;j++){if(j){let v,k=0;do v=Math.floor(this.rr(o.qi,20+j+k++)*tiles.length);while((v===c||(j===N-2&&v===o.r))&&tiles.length>1&&k<12);c=v}path.push(c)}path[N-1]=o.r}
   let hj=0;for(let j=0;j<N;j++)if(t>=hop(j))hj=j;
   // ---------------- 2. TENSION ----------------
   if(!rm&&(x||st==='xo'||st==='fy')){
    if(st==='sp'){const dIn=eo(lin(t,250,700)),dOut=1-eo(lin(t,L+60,L+520));
-    const a=R[path[Math.max(0,hj-1)]],b=R[path[hj]],m=t<T0?1:eio(lin(t,hop(hj),hop(hj)+230)),cx=a.cx+(b.cx-a.cx)*m,cy=a.cy+(b.cy-a.cy)*m;
+    const a=R[path[Math.max(0,hj-1)]],b=R[path[hj]],m=t<T0?1:eio(lin(t,hop(hj),hop(hj)+(hj===N-1?120:230))),cx=a.cx+(b.cx-a.cx)*m,cy=a.cy+(b.cy-a.cy)*m;
     const iris=t<L?1-.16*eio(lin(t,L-260,L)):1+.5*eo(lin(t,L,L+520)),rx=Math.max(b.w*.62,150)*iris,ry=Math.max(b.h*.95,110)*iris;
     if(t>=T0&&t<L)this.once('h'+hj,()=>this.fol(st,.3));
-    if(dOut>0)this.spot(x,t,L,{cx:t>=L?hr.cx:cx,cy:t>=L?hr.cy:cy,rx,ry},.86*Math.min(dIn,dOut),Math.min(dIn,1-eo(lin(t,L-60,L+300))))}
-   if(st==='fy'){const on=Math.min(eo(lin(t,250,600)),1-eo(lin(t,L+200,L+700))),lit=t<L?(t>=T0?path[hj]:-1):o.r,b=lit>=0?R[lit]:hr;
+    if(dOut>0)this.spot(x,t,L,{cx,cy,rx,ry},.86*Math.min(dIn,dOut),Math.min(dIn,1-eo(lin(t,L-60,L+300))))}
+   if(st==='fy'){const on=Math.min(eo(lin(t,250,600)),1-eo(lin(t,L+200,L+700))),lit=t<L-RVX.LATE?(t>=T0?path[hj]:-1):o.r,b=lit>=0?R[lit]:hr;
     if(t>=T0&&t<L)this.once('h'+hj,()=>this.fol(st,.45));
     if(on>0&&x&&this.LIFT.fy){x.fillStyle=`rgba(3,6,18,${.4*on})`;x.fillRect(0,0,innerWidth,innerHeight)}
     if(on>0)this.spot(x,t,L,{cx:b.cx,cy:b.cy,rx:b.w*.62,ry:b.h*.95},.5*on,0);
@@ -10755,14 +10755,14 @@ x.font=f;
     x.save();x.globalCompositeOperation='lighter';const g2=x.createRadialGradient(kx,ky,0,kx,ky+Hh*.3,Hh*.9);g2.addColorStop(0,`rgba(255,214,160,${.12*n})`);g2.addColorStop(1,'rgba(255,214,160,0)');x.fillStyle=g2;x.fillRect(0,0,W,Hh);x.restore();
     if(st==='sl'){const mx=W*.86,my=Hh*.12,mr=Hh*.045;x.save();x.globalCompositeOperation='lighter';const mg=x.createRadialGradient(mx,my,0,mx,my,mr*7);mg.addColorStop(0,`rgba(255,250,235,${.9*n})`);mg.addColorStop(.14,`rgba(255,236,200,${.55*n})`);mg.addColorStop(.3,`rgba(255,214,150,${.12*n})`);mg.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=mg;x.fillRect(mx-mr*7,my-mr*7,mr*14,mr*14);x.restore()}
     if(st!=='sn')this.snow(x,t,.55*n,0)}}
-   if(st==='sn'){const a=Math.min(eo(lin(t,200,700)),1-lin(t,L+500,L+1000)),gust=eio(lin(t,L-150,L+700));this.snow(x,t,a,gust);
-    tiles.forEach((e,i)=>{const c=this.LIFT.sn?this.cover(e,'snow',`<img class="dimg" src="../art/rv/drift-${(i+o.qi)%2?7:3}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'snow');if(t<L-150||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
-     else if(i===o.r){const p=eio(lin(t,L-150,L+350));c.style.transform=`translateX(${130*p}%) skewX(${-22*p}deg)`;c.style.opacity=1-p}
-     else c.style.opacity=1-lin(t,L+400,L+1100)});if(t>=L-150)this.once('gust',()=>this.fol(st,.8))}
+   if(st==='sn'){const a=Math.min(eo(lin(t,200,700)),1-lin(t,L+500,L+1000)),gust=eio(lin(t,L-80,L+700));this.snow(x,t,a,gust);
+    tiles.forEach((e,i)=>{const c=this.LIFT.sn?this.cover(e,'snow',`<img class="dimg" src="../art/rv/drift-${(i+o.qi)%2?7:3}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'snow');if(t<L-80||i!==o.r&&t<L+400){const p=eo(lin(t,500+i*110,1800+i*110));c.style.transform=`scaleY(${p})`;c.style.opacity=1}
+     else if(i===o.r){const p=eio(lin(t,L-80,L+420));c.style.transform=`translateX(${130*p}%) skewX(${-22*p}deg)`;c.style.opacity=1-p}
+     else c.style.opacity=1-lin(t,L+400,L+1100)});if(t>=L-80)this.once('gust',()=>this.fol(st,.8))}
    if(st==='sl'){// night falls; the sleigh crosses left to right with a trail of sparkles; the star leaves it above the right answer
     const W=innerWidth,Hh=innerHeight,night=Math.min(eo(lin(t,200,700)),1-eo(lin(t,L+100,L+600)));
     if(!this.LIFT.sl){x.fillStyle=`rgba(8,16,38,${.42*night})`;x.fillRect(0,0,W,Hh)}
-    const iw=Math.min(W*.36,Hh*.66),ih=iw*200/520,rel=L-700,v=W*1.25/Math.max(1300,L-400),ty=Math.max(Hh*.03,Math.min(...R.map(q=>q.y))-ih*1.12);
+    const iw=Math.min(W*.36,Hh*.66),ih=iw*200/520,rel=L-300,v=W*1.25/Math.max(1300,L-400),ty=Math.max(Hh*.03,Math.min(...R.map(q=>q.y))-ih*1.12);
     const pos=tt=>{const sxl=hr.cx-iw*.14+v*(tt-rel);return {x:sxl,y:ty+(1-(sxl+iw)/(W+iw))*Hh*.1}};
     const p=pos(t),im=this.el(lay,'rvxsl',`<img src="../art/sleigh.webp" alt="">`);im.style.width=iw+'px';im.style.transform=`translate(${p.x}px,${p.y}px) rotate(-6deg)`;im.style.opacity=t>350&&t<L+400?1-lin(t,L,L+400):0;
     x.save();x.globalCompositeOperation='lighter';for(let k=1;k<34;k++){const tt=t-k*45;if(tt<400)break;const q=pos(tt),fade=1-k/34;
@@ -10772,7 +10772,7 @@ x.font=f;
      this.star(x,hr.cx,yy,Math.min(W,Hh)*.05*(1+.3*pp),pp*Math.PI*3,1-lin(t,L+60,L+260))}
     if(t>=L&&t<L+420){const fl=1-lin(t,L+120,L+420),fr=Hh*.2+Hh*.16*eo(lin(t,L,L+420));x.save();x.globalCompositeOperation='lighter';const fg=x.createRadialGradient(hr.cx,hr.cy,0,hr.cx,hr.cy,fr);fg.addColorStop(0,`rgba(255,248,220,${.95*fl})`);fg.addColorStop(.35,`rgba(255,214,120,${.45*fl})`);fg.addColorStop(1,'rgba(255,200,90,0)');x.fillStyle=fg;x.fillRect(hr.cx-fr,hr.cy-fr,fr*2,fr*2);x.restore()}
     if(t>=rel)this.once('drop',()=>this.fol(st,.7))}
-   if(st==='xo')seq.forEach((i,j)=>{const at=700+j*(L-1200)/Math.max(1,seq.length-1),p=lin(t,at,at+300);
+   if(st==='xo')seq.forEach((i,j)=>{const nl=seq.length-1,at=j<nl?700+j*(L-1500)/Math.max(1,nl-1):L-150,p=lin(t,at,at+300);
     const k=this.cover(tiles[i],'ink','<svg preserveAspectRatio="none"><path/></svg>'),sv=k.querySelector('svg'),pth=k.querySelector('path'),w=Math.round(k.clientWidth)||300;
     if(pth&&k.dataset.w!=w){k.dataset.w=w;const y=n=>(8+this.rr(i,n)*6).toFixed(1);sv.setAttribute('viewBox',`0 0 ${w} 20`);
      pth.setAttribute('d',`M2,${y(1)} C${w*.2},${y(2)} ${w*.33},${y(3)} ${w*.5},${y(4)} S${w*.84},${y(5)} ${w-2},${y(6)}`);k.dataset.l=pth.getTotalLength();pth.style.strokeDasharray=k.dataset.l}
@@ -10780,16 +10780,16 @@ x.font=f;
    if(st==='vt'&&t<L+600)tiles.forEach((e,i)=>{const p=eo(lin(t,600,1900)),c=e.querySelector('.cnt'),b=e.querySelector('.bar2');if(c){if(c.dataset.n==null)c.dataset.n=c.textContent;c.textContent=t>=L?c.dataset.n:Math.round(p*(+c.dataset.n||0))}
     if(b){if(b.dataset.s==null)b.dataset.s=(b.style.transform.match(/[\d.]+/)||[0])[0];b.style.transform=`scaleX(${(t>=L?1:p)*(+b.dataset.s||0)})`}
     const pk=e.querySelector('.pk');if(pk)pk.style.opacity=t>=L?'':lin(t,700+i*120,1000+i*120);if(t>=700+i*200&&t<1900)this.once('v'+i,()=>this.fol(st,.45))});
-   if(st==='fl')tiles.forEach((e,i)=>{const dn=eio(lin(t,600+i*140,940+i*140)),upAt=i===o.r?L-260:L+220+seq.indexOf(i)*90,up=eio(lin(t,upAt,upAt+340)),ang=180*dn-180*up,cs=Math.abs(Math.cos(ang*Math.PI/180));
+   if(st==='fl')tiles.forEach((e,i)=>{const dn=eio(lin(t,600+i*140,940+i*140)),upAt=i===o.r?L-130:L+220+seq.indexOf(i)*90,up=eio(lin(t,upAt,upAt+340)),ang=180*dn-180*up,cs=Math.abs(Math.cos(ang*Math.PI/180));
     e.style.transform=(dn>0&&up<1)?`scaleX(${Math.max(.02,cs)})`:'';e.style.filter=(dn>0&&up<1)?`brightness(${.7+.3*cs})`:'';const c=this.LIFT.fl?this.cover(e,'card',`<img class="dimg" src="../art/rv/card-${i%2?'green':'red'}-${this.asp(R[i])}.webp" alt="">`):this.cover(e,'card');c.style.opacity=ang>90?1:0;
     if(t>=600+i*140)this.once('f'+i,()=>this.fol(st,.45));if(t>=upAt&&i!==o.r)this.once('u'+i,()=>this.fol(st,.3))});
    if(st==='ad')tiles.forEach((e,i)=>{const c=this.LIFT.ad?this.cover(e,'door',`<img class="dimg" src="${this.door(R[i],i)}" alt=""><img class="knob" src="../art/rv/knob.webp" alt=""><span>${[24,7,12,19,3,15,9,21][i%8]}</span><u></u>`):this.cover(e,'door',`<span>${[24,7,12,19,3,15,9,21][i%8]}</span><em></em>`),at=600+i*140,p=lin(t,at-250,at+150);
-    if(i===o.r&&t>=L-200){const q=eo(lin(t,L-200,L+380));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter='';const u=c.querySelector('u');if(u)u.style.opacity=.6*q;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
+    if(i===o.r&&t>=L-120){const q=eo(lin(t,L-120,L+440));c.style.transform=`perspective(1100px) rotateY(${-112*q}deg)`;c.style.filter='';const u=c.querySelector('u');if(u)u.style.opacity=.6*q;c.style.opacity=1-lin(t,L+300,L+480);this.once('door',()=>this.fol(st,.7))}
     else if(i!==o.r&&t>=L+350){const q=lin(t,L+350,L+750);c.style.opacity=1-q;c.style.transform=`scale(${1-.04*q})`}
     else{c.style.opacity=this.LIFT[st]?Math.min(1,eo(p)*3):eo(p);c.style.transform=`scale(${1.06-.06*eo(p)})`;c.style.filter=''}});
    if(st==='gf')tiles.forEach((e,i)=>{const[ca,cb]=this.tear(o.qi*10+i),c=this.cover(e,'gift',`<i class="h1" style="clip-path:${ca}${this.LIFT.gf?`;background-image:url(${this.gift(R[i],i)})`:''}"></i><i class="h2" style="clip-path:${cb}${this.LIFT.gf?`;background-image:url(${this.gift(R[i],i)})`:''}"></i><b class="bow"></b>`),at=600+i*140,p=lin(t,at-220,at+160);
     const h1=c.children[0],h2=c.children[1],bow=c.children[2];
-    if(i===o.r&&t>=L-160){const q=eo(lin(t,L-160,L+460));h1.style.transform=`translate(${-38*q}%,${18*q}%) rotate(${-24*q}deg)`;h2.style.transform=`translate(${38*q}%,${22*q}%) rotate(${20*q}deg)`;bow.style.transform=`translateY(${-60*q}%) scale(${1-.4*q})`;c.style.opacity=1-lin(t,L+220,L+460);e.style.transform='';this.once('tear',()=>this.fol(st,.75))}
+    if(i===o.r&&t>=L-100){const q=eo(lin(t,L-100,L+500));h1.style.transform=`translate(${-38*q}%,${18*q}%) rotate(${-24*q}deg)`;h2.style.transform=`translate(${38*q}%,${22*q}%) rotate(${20*q}deg)`;bow.style.transform=`translateY(${-60*q}%) scale(${1-.4*q})`;c.style.opacity=1-lin(t,L+220,L+460);e.style.transform='';this.once('tear',()=>this.fol(st,.75))}
     else if(i!==o.r&&t>=L+380){c.style.opacity=1-lin(t,L+380,L+760);e.style.transform=''}
     else{c.style.opacity=this.LIFT[st]?Math.min(1,eo(p)*3):eo(p);e.style.transform=t>at+150?`rotate(${Math.sin((t-at)/85+i)*1.2*lin(t,at+150,at+450)}deg)`:''}});
   }else if(rm)tiles.forEach(e=>{e.style.transform='';e.style.filter='';const c=e.querySelector(':scope>.rvxb');if(c)c.remove()});
@@ -10843,7 +10843,7 @@ x.font=f;
 {const sr0=Santa.reveal.bind(Santa);
  Santa.reveal=function(H){const S=H&&H.S;if(!S||!S.rvxst||this.fast())return sr0(H);
   const w=Math.max(0,(H.drumUntil||0)-Date.now()),st0=window.setTimeout;let r;
-  window.setTimeout=function(f,d,...a){return st0(f,(w>0&&d!=null&&Math.abs(d-w)<40)?d+700:d,...a)};
+  window.setTimeout=function(f,d,...a){return st0(f,(w>0&&d!=null&&Math.abs(d-w)<40)?d+RVX.SAY:d,...a)};
   try{r=sr0(H)}finally{window.setTimeout=st0}return r}}
 
 // warm the renders a while after the page opens, so the first door or present never pops in
