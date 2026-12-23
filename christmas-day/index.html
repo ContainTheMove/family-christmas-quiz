@@ -3564,6 +3564,32 @@ body.svph #app .ph{background:none;color:#fff7e6}body.svph #app .hd,body.svph #a
 @media(max-width:1380px){.bar .hcb small{display:none}}
 .rhcg .rhc.on[data-c=stop]:disabled{opacity:1;background:var(--green);border-color:var(--green)}
 </style>
+<style id="pause-css">
+/* ===== the Pause card (Lewis, 23 Dec: "left behind"): the same night and family tree as Saved and Welcome back ===== */
+/* it lies over the stage, inside it, so whatever stood in front of the old card (a film held on its frame) still does */
+body.tv #app .stage.onbrk{animation:none!important}
+.brk.pzc{position:fixed;inset:0;display:block!important;height:auto!important;min-height:0;max-width:none;margin:0;overflow:hidden;background:#0a1430;color:#fff7e6;animation:none;text-align:left;--u:min(1vh,.625vw)}
+.pzc.in{animation:fade .35s both}
+.pzc .svcol{left:calc(50vw - 74*var(--u));width:calc(66*var(--u));padding:0;bottom:15.5vh}
+body.tv .brk.pzc h1.svt{font:900 calc(12.6*var(--u))/1 SvTitle,var(--disp);letter-spacing:-.015em;margin:0 0 0 -.03em;white-space:nowrap}
+.pzc .svj{margin-top:calc(5*var(--u))}.pzc .svq{width:calc(28*var(--u));height:calc(28*var(--u))}
+.pzc .svj p{font-size:calc(4.9*var(--u));line-height:1.12}.pzc .svj p small{display:block;font:700 calc(3.4*var(--u))/1.2 var(--body);color:#c3cee8;margin-bottom:.35em}
+.pzc .svgo{margin-top:calc(5*var(--u));gap:calc(3.4*var(--u))}
+.pzc .svd[data-w] span{width:6.6em}.pzc .svd b{font:inherit;white-space:nowrap}.pzc .svd[data-w]{font-size:max(15px,calc(3*var(--u)))}.pzc .svd.on i{background:#ffd777;color:#14224a}
+.pzc .svp b{font-size:calc(3.3*var(--u))}.pzc .svtree.many .svp b{font-size:calc(2.6*var(--u))}
+.pzc .svst{opacity:1}
+/* alive while it waits: the lights breathe, snow drifts, and now and then the sleigh leaves from behind the tree and crosses the moon. Opacity and transform only */
+.pzc .svtree .t1{animation:pzlit 5s ease-in-out infinite}.pzc .svst{animation:pzst 5s ease-in-out infinite}
+@keyframes pzlit{50%{opacity:.62}}@keyframes pzst{50%{opacity:.7}}
+.pzsl{position:absolute;left:0;top:0;width:calc(20*var(--u));aspect-ratio:461/94;background:url(../art/sleigh-lob.webp) center/100% 100% no-repeat;opacity:0;animation:pzsl 40s linear 5s infinite}
+@keyframes pzsl{0%{opacity:0;transform:translate(calc(50vw + 7*var(--u)),29vh) rotate(-9deg)}3%{opacity:1}28%{opacity:1;transform:translate(calc(100vw + 2*var(--u)),4vh) rotate(-9deg)}28.1%,100%{opacity:0;transform:translate(calc(100vw + 2*var(--u)),4vh)}}
+.pzsn i{position:absolute;top:-3vh;width:calc(var(--z)*var(--u));height:calc(var(--z)*var(--u));border-radius:50%;background:radial-gradient(closest-side,#fff,#fff0);opacity:var(--o);animation:pzsn var(--t) linear var(--d) infinite}
+@keyframes pzsn{to{transform:translate(5vw,106vh)}}
+/* the card says Paused and has Carry on itself: the status line keeps only its Saved mark. While a film stands on its frame in front of the card the line stays whole */
+body.tv:not(.twplay):not(.ptplay):has(.pzc) #hcst:not(.svbad){font-size:0;padding:0;background:none}
+body.tv:not(.twplay):not(.ptplay):has(.pzc) #hcst.svk::after{display:block;font-size:max(17px,2.5vh);margin:0;border:0;padding:.4em 1em;border-radius:999px;background:#0b1b3de6}
+@media (prefers-reduced-motion:reduce){.pzc *{animation:none!important}}
+</style>
 <style id="photo-css">
 /* ===== Picture questions on the TV (22 Dec; Lewis: "unnecessary overlap when there is lots of empty space anyway") =====
    The picture sits on the left with a free slot under it. The question, answers and clock sit on the right.
@@ -8246,7 +8272,7 @@ ${Spot.html()}`)}
   if(!x)return'The final results';if(x.type==='crk')return'A Christmas cracker';if(x.type==='game')return(GAMES[x.g]||GAMES.blind).t;
   const t=x.r.includes(':')?x.r.slice(x.r.indexOf(':')+1).trim():x.r;return cur&&!this.brk(cur)&&x.r===cur.r&&S.phase!=='round'?t+', continued':t},
  // Hold: one calm card, everything frozen until the host carries on
- brkHtml(){return`<div class="brk hold1"><h1>One moment</h1></div>`},
+ brkHtml(){return PCARD.html()},
  // what the host's remote may show besides: only things the TV is already showing in this phase (never during a question)
  pubX(st,q){const S=this.S;
   // the remote's break button appears once the drumroll has landed
@@ -11246,7 +11272,6 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
  const qrSvg=()=>{try{const qr=qrcode(0,'M');qr.addData(Host.joinUrl());qr.make();return qr.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}};
  const back=big=>`<div class="hcqr${big?' big':''}"><div class="hcq">${qrSvg()}</div><div><b>Lost your place?</b><p>Point your phone camera here and tap the yellow link. You come straight back in with your points. If it asks, tap your own name.</p></div></div>`;
  const pl0=Host.players;Host.players=function(){const r=pl0.apply(this,arguments);try{const c=document.querySelector('#modal .plist .prows');if(c&&!document.querySelector('#modal .hcqr'))c.insertAdjacentHTML('beforebegin',back(1))}catch(e){}return r};
- const bh0=Host.brkHtml;Host.brkHtml=function(){const h=bh0.apply(this,arguments);try{return h.replace(/<\/div>\s*$/,back(0)+'</div>')}catch(e){return h}};
  // host mode on the host's own phone (Lewis, 21 Dec 19:50: he hosts and plays at once). The phone playing as Lewis is handed the remote's key
  // privately; a Host controls button then flips that phone between his answers and the remote, with no second tab and no code to scan.
  const HOSTP='lewis';
@@ -12002,9 +12027,9 @@ const REC={"1xroid0":{"o":["Blue","Gold","Green","Red"],"a":"Red"},"oyr27e":{"o"
  Host.BK=BK;
  const IC='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:1.2em;height:1.2em;flex:none"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const can=()=>{const S=Host.S;return !!S&&!!S.brk&&!S.sv&&Snd.on&&Clips.has('v-brk-1')};
- // the pause card on the TV
- const bh=Host.brkHtml;Host.brkHtml=function(){const h=bh.apply(this,arguments);try{if(!can())return h;BK.warm();return h.replace(/<\/div>\s*$/,`<button class="btn ghost bksay" data-a="brksay" style="display:inline-flex;gap:.5em;align-items:center;margin-top:3vh">${IC}<span>${BK.src&&/^brk/.test(BK.id)?'Santa is announcing it':'Announce a break'}</span></button></div>`)}catch(e){return h}};
- const say=function(){if(!can())return;if(BK.src){BK.stop();Host.render();Host.pub();return}const id=BK.pick('brk',3);if(!id)return;BK.get(id).then(()=>{if(can()&&BK.play(id,()=>{try{Host.render();Host.pub()}catch(e){}})){Host.render();Host.pub()}})};
+ // the pause card on the TV (PCARD) draws the button
+ BK.IC=IC;BK.can=can;
+ const say=function(){if(!can())return;if(BK.src){BK.stop();PCARD.brk=0;Host.render();Host.pub();return}const id=BK.pick('brk',3);if(!id)return;BK.get(id).then(()=>{if(can()&&BK.play(id,()=>{try{Host.render();Host.pub()}catch(e){}})){PCARD.brk=1;Host.render();Host.pub()}})};
  const ac=Host.act;Host.act=function(a,b,e){if(a==='brksay')return say();const r=ac.apply(this,arguments);
   // Save and stop: once it has saved, he says goodnight
   if(a==='svstop')try{const S=this.S;let n=0;const t=setInterval(()=>{if(++n>100||this.S!==S){clearInterval(t);return}if(S.sv===1){clearInterval(t);if(this.svOk!==false)BK.get('stop-1').then(()=>{if(this.S===S&&S.sv===1)BK.play('stop-1')})}},250)}catch(x){}
@@ -12024,6 +12049,26 @@ const REC={"1xroid0":{"o":["Blue","Gold","Green","Red"],"a":"Red"},"oyr27e":{"o"
   BK.wait={t:setTimeout(go,9000)};if(!BK.play(id,go)){clearTimeout(BK.wait.t);BK.wait=null;return bs.apply(this,arguments)}};
  // have the lines in memory before they are wanted
  const op=Host.open;Host.open=function(){const r=op.apply(this,arguments);try{setTimeout(()=>BK.warm(),4000)}catch(e){}return r}}
+// >>> pause card
+// PCARD: the Pause card on the TV. Looks only: Pause and Carry on themselves are Host.brkSet, as before. The family hang on the tree in their usual
+// order, never by score and with no crown, because a pause can land just before a scoreboard or in the finale and must not give it away.
+const PCARD={el:null,sig:'',brk:0,
+ snow:()=>Array.from({length:22},(_,i)=>{const r=n=>((i*n+7)%97)/97;return`<i style="left:${(r(37)*104-4).toFixed(1)}%;--z:${(.5+r(53)*.9).toFixed(2)};--o:${(.35+r(29)*.5).toFixed(2)};--t:${(13+r(61)*12).toFixed(1)}s;--d:-${(r(83)*25).toFixed(1)}s"></i>`}).join(''),
+ // the usual order: SV.tree puts them in it for the final results, so it is asked for that
+ tree:S=>SV.tree({phase:'final',players:S.players},1),
+ html(){const S=Host.S,B=Host.BK,say=B&&B.can(),on=say&&B.src&&/^brk/.test(B.id);if(say)B.warm();
+  return`<div class="brk hold1 pzc"><div class="svnight" aria-hidden="true"></div><div class="pzsl" aria-hidden="true"></div>${this.tree(S)}<div class="pzsn" aria-hidden="true">${this.snow()}</div><div class="svcol"><h1 class="svt">${this.brk?'Break time':'One moment'}</h1><div class="svj"><div class="svq">${SV.qr()}</div><p>${SV.I.phone}<small>Lost your place?</small><span>Scan to<br>rejoin</span></p></div><div class="svgo"><button class="svb main" data-a="brk"><i>${SV.I.play}</i><span>Carry on</span></button>${say?`<button class="svd bksay${on?' on':''}" data-w data-a="brksay"><i>${B.IC}</i><span>${on?'Santa is announcing it':'Announce <b>a break</b>'}</span></button>`:''}</div></div></div>`},
+ // after every redraw: the card already up goes back in place of its new copy when nothing on it has changed, so the pictures never blink
+ sync(H){const S=H.S;if(!S||!S.brk){this.el=null;this.sig=this.fk='';this.brk=0;return}
+  const e=document.querySelector('#app .stage .pzc');if(!e||e===this.el)return;const g=e.outerHTML;
+  if(this.el&&this.sig===g){e.replaceWith(this.el);return}
+  if(!this.el){e.classList.add('in');setTimeout(()=>e.classList.remove('in'),500)}this.el=e;this.sig=g},
+ // someone who joins during the pause goes up on the tree: a join does not redraw the TV by itself
+ folk:S=>Object.values(S.players).map(p=>p.name+p.m).join('|'),fk:'',
+ tick(){const S=typeof mode!=='undefined'&&mode==='host'&&Host.S,e=this.el;if(!S||!S.brk||!e||!e.isConnected)return;const k=this.folk(S);if(this.fk&&this.fk!==k){e.querySelector('.svtree').outerHTML=this.tree(S);this.sig=''}this.fk=k}};
+setInterval(()=>{try{PCARD.tick()}catch(e){}},1000);
+{const ax=Host.afterX;Host.afterX=function(){const r=ax.apply(this,arguments);try{PCARD.sync(this)}catch(e){}return r}}
+// <<< pause card
 // ===== Lifts, 22 Dec: the round title card and one shared move between screens. TV only, nothing here is in the saved state,
 // no quiz timer is touched, and any fault falls back to a plain cut. JOIN.on=0 turns the moves off, RCARD.on=0 the entrance.
 const RCARD={on:1,q:null,at:0,
