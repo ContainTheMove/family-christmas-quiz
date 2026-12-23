@@ -6283,7 +6283,7 @@ const Sfx={vol:.7,have:false,buf:{},
  // recorded too quietly to be heard over the music: how much to turn each one up
  UP:{tick:7,allin:4,whoosh:4,quill:5,paper:3.2,static:5},
  async prep(id){if(this.buf[id]!==undefined||!Snd.ctx)return;this.buf[id]=null;try{const r=await fetch('audio/sfx-'+id+'.mp3');const ab=await r.arrayBuffer();this.buf[id]=await new Promise((ok,no)=>Snd.ctx.decodeAudioData(ab,ok,no))}catch(e){delete this.buf[id]}},
- prepAll(){if(Clips.has('sfx-cd'))this.prep('cd'); // first, so it is there even straight after a resume
+ prepAll(){if(Clips.has('sfx-cd2'))this.prep('cd2'); // first, so it is there even straight after a resume
   for(const k of Object.keys(Clips.man||{}))if(k.startsWith('sfx-'))this.prep(k.slice(4))},
  play(id,v){if(!Snd.on)return false;if(!Clips.has('sfx-'+id))return false;
   const b=this.buf[id],c=Snd.ctx;if(b&&c&&c.state==='running'){try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=Math.min(1,(v||1)*this.vol)*(this.UP[id]||1);s.connect(g).connect(c.destination);s.start();PZ.snd(s,b,g);return true}catch(e){}}
@@ -6329,26 +6329,27 @@ const Bed={el:null,cur:'',want:'',LV:{list:.1,winner:.11,finale:.12},
   if(this.cur&&!a.paused)this.fade(0,700,up);else up()},
  // a click or key press: if the music should be playing and the browser held it back, start it now
  kick(){const a=this.el;if(a&&this.want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.fade(this.lv(this.want),900)}}};
-// The last ten seconds of every question clock. The tune is one recording whose final hit is 10.0 s in, and it is always lined up from the end:
+// The second half of every question clock. The tune is one recording whose final hit is HT seconds in, and it is always lined up from the end:
 // it joins at the right second after More time, Carry on or a short clock, and steps aside for a pause, an early finish and a tune question.
-const CD={T:10,on:0,end:0,sec:-1,hit:0,src:null,g:null,ducked:0,
- left(H){const S=H.S;return S&&S.phase==='question'&&!S.hold&&!S.brk&&S.qEnd&&!S.allAt&&H.conn?(S.qEnd-Date.now())/1000:-99},
+const CD={HT:20,T:10,on:0,end:0,sec:-1,hit:0,src:null,g:null,ducked:0,
+ left(H){const S=H.S;if(S&&S.phase==='question'){const q=H.curQ();this.T=Math.min(this.HT,Math.max(5,Math.ceil((q&&q.t||20)/2)))}return S&&S.phase==='question'&&!S.hold&&!S.brk&&S.qEnd&&!S.allAt&&H.conn?(S.qEnd-Date.now())/1000:-99},
  // the music comes down for the tune and goes back up for the reveal
  duck(on){if(on===this.ducked)return;this.ducked=on;if(Bed.want&&Bed.cur===Bed.want)Bed.fade(on?0:Bed.lv(Bed.want),on?450:900)},
  stop(f){if(this.src){const s=this.src,g=this.g,c=Snd.ctx;this.src=this.g=null;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(.0001,c.currentTime,f||.1);s.stop(c.currentTime+1)}catch(e){}}this.on=0},
- play(H,l){const c=Snd.ctx,b=Sfx.buf.cd;if(!b||!c||c.state!=='running'||!Snd.on||!H.set.music||H.mpaused||H.scene()==='')return;
-  const s=c.createBufferSource(),g=c.createGain(),w=Math.max(0,l-this.T),o=Math.max(0,this.T-l);s.buffer=b;s.connect(g).connect(c.destination);
-  g.gain.setValueAtTime(o>.1?.0001:1,c.currentTime);if(o>.1)g.gain.linearRampToValueAtTime(1,c.currentTime+.12);s.start(c.currentTime+w,o);
+ play(H,l){const c=Snd.ctx,b=Sfx.buf.cd2;if(!b||!c||c.state!=='running'||!Snd.on||!H.set.music||H.mpaused||H.scene()==='')return;
+  const s=c.createBufferSource(),g=c.createGain(),w=Math.max(0,l-this.T-.03),o=Math.max(0,this.HT-l+w),t=c.currentTime+w,go=l>this.T-.3;s.buffer=b;s.connect(g).connect(c.destination);
+  g.gain.setValueAtTime(.0001,c.currentTime);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+(go?.01:.12));s.start(t,o);
+  const h=go&&Sfx.buf['nw-hit'];if(h){const x=c.createBufferSource(),v=c.createGain();x.buffer=h;v.gain.value=.9;x.connect(v).connect(g);x.start(t)} // an opening blow, so nobody misses the start
   this.src=s;this.g=g;this.on=1;this.end=H.S.qEnd;this.lo=1;this.duck(1)},
- look(H,l){const r=$('.ring'),n=$('#rnum');if(!r||!n)return;const s=l>0?Math.ceil(l):0,u=l>-12&&l<=this.T;/* zero stays red until the reveal takes over */r.classList.toggle('u10',u);r.classList.toggle('u5',u&&s<=5);
+ look(H,l){const r=$('.ring'),n=$('#rnum');if(!r||!n)return;const s=l>0?Math.ceil(l):0,u=l>-12&&l<=this.T;/* zero stays red until the reveal takes over */r.classList.toggle('u10',u);r.classList.toggle('u5',u);
   if(!u){this.sec=-1;return}if(s===this.sec)return;this.sec=s;if(this.on)n.textContent=s;if(FX.rm||!n.animate)return;
-  const k=s<=5?1.34:1.16;n.animate([{transform:`scale(${k})`},{transform:'scale(1)'}],{duration:s<=3?620:480,easing:'cubic-bezier(.2,.8,.3,1)'});
-  if(s<=5){r.animate([{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'});let e=$('#cdg');if(!e){e=document.createElement('div');e.id='cdg';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}
-   e.animate([{opacity:.25+.09*(6-s)},{opacity:.14}],{duration:900,easing:'ease-out'})}},
+  const k=s<=5?1.42:1.3;n.animate([{transform:`scale(${k})`},{transform:'scale(1)'}],{duration:s<=3?620:520,easing:'cubic-bezier(.2,.8,.3,1)'});
+  {r.animate([{transform:`scale(${s<=5?1.09:1.06})`},{transform:'scale(1)'}],{duration:520,easing:'ease-out'});let e=$('#cdg');if(!e){e=document.createElement('div');e.id='cdg';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}
+   const z=Math.max(0,10-s);e.animate([{opacity:.3+.05*z},{opacity:.12+.02*z}],{duration:900,easing:'ease-out'})}},
  run(H){const S=H.S,l=this.left(H);
   if(this.on&&(l<0||Math.abs(S.qEnd-this.end)>120)){if(l<0&&S&&S.phase==='question'&&!S.brk&&!S.allAt&&S.qEnd===this.end){this.on=0;this.src=this.g=null;this.hit=S.qEnd}else this.stop(S&&S.allAt?.16:.03)}
   if(l>0){if(!this.on&&l<=this.T+.4&&l>.6)this.play(H,l)}
-  if(this.on&&this.g){const t=Santa.cur?.3:1;if(t!==this.lo){this.lo=t;this.g.gain.setTargetAtTime(t,Snd.ctx.currentTime,.12)}}
+  if(this.on&&this.g){const t=Santa.cur?.45:1;if(t!==this.lo){this.lo=t;this.g.gain.setTargetAtTime(t,Snd.ctx.currentTime,.12)}}
   if(!this.on&&this.ducked&&(!S||S.phase!=='question'||S.brk||S.allAt||l>this.T+1))this.duck(0);
   this.look(H,l)}};
 setInterval(()=>{try{if(typeof mode!=='undefined'&&mode==='host'&&Host.S)CD.run(Host)}catch(e){}},50);
@@ -11205,7 +11206,7 @@ body.tv #app .qwrap.rv:not(.photo):not(.whoq) .rvxdyk{width:min(30vw,54vh)}
 /* the stamp remembers its spot under the clock, but the clock has gone and the answers have moved up by the reveal: it takes the clock's corner instead of landing on answer B */
 body.tv #app .stage.ph-reveal:has(>.qwrap:not(.photo):not(.whoq))>#endst{left:auto!important;right:3.4vw!important;top:9vh!important}
 #ttl,#ttl *{pointer-events:none!important}
-/* the last ten seconds (Lewis, 22 Dec: more urgency): the ring turns red and thickens, the number beats on every second; from five the disc fills and the night sky behind the card flushes red. The question and the answers never move */
+/* the second half of the clock (Lewis, 22 and 23 Dec: more urgency): the disc turns solid red, the number beats on every second and the night sky behind the card flushes red, deeper over the last ten. The question and the answers never move */
 body.tv #app .ring.u10 #rarc{animation:none;stroke:#c62b1f;stroke-width:8}
 body.tv #app .ring.u10 .num{animation:none;color:#c62b1f}
 body.tv #app .ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:#c62b1f;opacity:0;transition:opacity .25s}
