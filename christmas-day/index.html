@@ -2208,6 +2208,30 @@ body:has(.center.watch){background:#14233a!important}body:has(.center.watch) .hd
 .rvw img,.media .rvw img.photo{border:0;outline:0;box-shadow:none;transform:none;will-change:transform,filter}
 .rvc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .rvc[hidden]{display:none}
+/* ---- jigsaw and frosty window photo reveals: a canvas over the photo; the photo stays hidden until the canvas has drawn ---- */
+.rvw[data-rvp]:not([data-pv]) img{visibility:hidden}
+.rvw[data-rvp]:not([data-pv]){background:#16583a}
+.rvw.rv-frost[data-rvp]:not([data-pv]){background:#e6edf4}
+.rvw[data-rvp] .rvt{display:none}
+.rvj,.rvfr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rvj{overflow:visible}
+/* ---- advent calendar photo reveal: rendered lacquer doors with gold numbers, hinged on the left ---- */
+.rvw.rv-advent:not([data-adv]) img{visibility:hidden}
+.rvw.rv-advent:not([data-adv]){background:linear-gradient(135deg,#8e1a12,#5e1410 55%,#3a0c08);box-shadow:inset 0 0 0 .4vh #c9973a}
+.rva{position:absolute;inset:0;display:grid;perspective:1400px;background:none}
+.rva s{position:relative;text-decoration:none;--o:0;--g:0;--w:0}
+.rva s::before{content:"";position:absolute;inset:-30%;background:radial-gradient(closest-side,#fff4d0 0,#ffcf6a99 35%,#ffb84000 100%);opacity:var(--g);mix-blend-mode:screen;pointer-events:none;z-index:2}
+.rva s:has(b) b i{box-shadow:0 0 calc(var(--w)*2.6vh) calc(var(--w)*.6vh) #ffd76a}
+.rva s::after{content:"";position:absolute;inset:0;box-shadow:inset .5vh .5vh 1.4vh #000c,inset 0 0 0 .25vh #c9973a;opacity:var(--o);pointer-events:none}
+.rva b{position:absolute;inset:0;transform-origin:0 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform}
+.rva b i,.rva b u{position:absolute;inset:0}
+/* which face shows is set from the angle (Safari's backface-visibility is unreliable here) */
+.rva b u{opacity:0}.rva b.bk u{opacity:1}.rva b.bk i{opacity:0}
+.rva b i{display:grid;place-items:center;background-size:100% 100%;font-style:normal}
+.rva b u{background:linear-gradient(90deg,#2a0806,#4a120c 60%,#2a0806);box-shadow:inset 0 0 0 .3vh #8a5a1c;text-decoration:none}
+.rva em{font-style:normal;font-family:ShowTitle,var(--disp);font-weight:900;font-size:min(7.5vh,4vw);line-height:1;background:linear-gradient(180deg,#fff3c9 0%,#f3c45c 38%,#b9771f 52%,#ffe29a 60%,#d8932f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .045em 0 #3a1f06) drop-shadow(0 .1em .16em #0008)}
+.rva .kn{position:absolute;right:9%;top:50%;width:13%;max-width:none;aspect-ratio:1;height:auto;transform:translateY(-50%);border:0;filter:drop-shadow(0 .1em .1em #0009)}
+.media .rvw.rv-advent img.photo,.rvw.rv-advent img{will-change:auto}
 .rvt{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);perspective:900px}
 .rvt i{display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:900;font-size:max(16px,3vh);line-height:1;color:var(--paper);border:1px solid var(--card);transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .6s}
 .rvt i.c0{background:var(--red)}.rvt i.c1{background:var(--green)}.rvt i.c2{background:var(--mus);color:var(--ink)}.rvt i.c3{background:var(--ink)}
@@ -7133,6 +7157,116 @@ RV.clue=function(q,t0,dur,full){const a=this.parts(q.clue),emo=!/[A-Za-z0-9]/.te
 RV.clueTick=function(){for(const el of document.querySelectorAll('.rvclue[data-rv]')){const ps=el.querySelectorAll('.cp'),n=ps.length;if(!n)continue;
  const p=this.prog(el),vis=n===1?1:1+Math.floor(p*(n-1)+1e-9);ps.forEach((x,i)=>{const on=i<vis;if(on!==x.classList.contains('on')){x.classList.toggle('on',on);x.classList.toggle('off',!on)}})}};
 setInterval(()=>{RV.tick();RV.clueTick()},80);
+
+// ---- Photo reveals at the finale standard (Lewis, 23 Dec): the puzzle pieces become real jigsaw pieces with a gold-on-green
+// back that lift out one at a time, and a new style, a frosty window that clears in patches. Both are drawn on a canvas over
+// the photo from the clock alone, so Pause holds them exactly and a redraw never restarts them; the faces (q.rvf) go last.
+const RVP={LIFT:{tiles:1},cache:{},raf:0,played:{},
+ // one soft sound as each piece or patch goes: on the TV only, once each per question (a redraw never repeats it)
+ snd(el,kind,n,id,v){const qi=+el.dataset.qi;if(typeof mode==='undefined'||mode!=='host'||!Number.isFinite(qi))return;const key=kind+qi,had=this.played[key]||0;if(n>had){this.played[key]=n;if(n-had<=2&&typeof Sfx!=='undefined')try{Sfx.play(id,v)}catch(e){}}},
+ face(el){const f=(el.dataset.f||'').split(',').map(Number);return f.length===2&&f.every(v=>v>=0&&v<=1)?f:[.5,.38]},
+ order(pts,f,sd){let r=sd||.3;const rnd=()=>(r=(r*9301+49297)%233280/233280);const c=pts.map((p,i)=>({i,d:Math.hypot((p[0]-f[0])*1.2,p[1]-f[1])+rnd()*.16}));c.sort((a,b)=>b.d-a.d);const o=Array(pts.length);c.forEach((x,k)=>o[x.i]=k);return o},
+ canvas(el,cls){let c=el.querySelector(':scope>canvas.'+cls);if(c)return c;c=document.createElement('canvas');c.className=cls;el.appendChild(c);return c},
+ size(c,el){const k=Math.min(2,window.devicePixelRatio||1),W=el.clientWidth,H=el.clientHeight,w=Math.round(W*k),h=Math.round(H*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return{W,H,k}},
+ // ---------- jigsaw ----------
+ // one edge from (0,0) to (L,0) with a knob of direction s (+1 out to the left of travel, -1 in, 0 flat)
+ edge(x,L,s){if(!s){x.lineTo(L,0);return}const n=-s*L;x.lineTo(L*.36,0);x.bezierCurveTo(L*.42,0,L*.40,n*.12,L*.36,n*.2);x.bezierCurveTo(L*.31,n*.32,L*.40,n*.36,L*.5,n*.36);x.bezierCurveTo(L*.60,n*.36,L*.69,n*.32,L*.64,n*.2);x.bezierCurveTo(L*.60,n*.12,L*.58,0,L*.64,0);x.lineTo(L,0)},
+ piece(x,w,h,t,r,b,l){x.beginPath();x.moveTo(0,0);x.save();this.edge(x,w,t);x.translate(w,0);x.rotate(Math.PI/2);this.edge(x,h,r);x.translate(h,0);x.rotate(Math.PI/2);this.edge(x,w,b);x.translate(w,0);x.rotate(Math.PI/2);this.edge(x,h,l);x.restore();x.closePath()},
+ back(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0f3d27');g.addColorStop(.5,'#16583a');g.addColorStop(1,'#0c3220');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const s=Math.max(26,Math.min(W,H)/6);x.strokeStyle='rgba(233,190,98,.55)';x.lineWidth=Math.max(1,s*.035);for(let i=-H;i<W+H;i+=s){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke();x.beginPath();x.moveTo(i,H);x.lineTo(i+H,0);x.stroke()}
+  x.fillStyle='#f0c967';for(let i=-H;i<W+H;i+=s)for(let j=0;j<H+s;j+=s){const px=i+j,py=j;if(px<-s||px>W+s)continue;this.star(x,px+s/2,py,s*.11)}
+  const v=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.hypot(W,H)*.6);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=v;x.fillRect(0,0,W,H);return c},
+ star(x,cx,cy,r){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath();x.fill()},
+ jig(el){const c=this.canvas(el,'rvj'),{W,H,k}=this.size(c,el);if(!W||!H)return;const qi=+el.dataset.qi,key='j'+qi+'|'+W+'x'+H;let J=this.cache[key];
+  if(!J){const a=W/H,cols=a>=1.45?6:a>=1.1?5:a>=.8?4:3,rows=Math.max(3,Math.round(cols/a)),pw=W/cols,ph=H/rows,sd=+el.dataset.sd||.3;let r=sd;const rnd=()=>(r=(r*9301+49297)%233280/233280);
+   const vt=[...Array(rows)].map(()=>[...Array(cols-1)].map(()=>rnd()<.5?1:-1)),hz=[...Array(rows-1)].map(()=>[...Array(cols)].map(()=>rnd()<.5?1:-1));
+   const BK=this.back(Math.round(W*k),Math.round(H*k)),m=Math.min(pw,ph)*.4,P=[];
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const t=j?-hz[j-1][i]:0,b=j<rows-1?hz[j][i]:0,l=i?-vt[j][i-1]:0,rr=i<cols-1?vt[j][i]:0;
+    const s=document.createElement('canvas');s.width=Math.ceil((pw+2*m)*k);s.height=Math.ceil((ph+2*m)*k);const x=s.getContext('2d');x.scale(k,k);x.translate(m,m);
+    this.piece(x,pw,ph,t,rr,b,l);x.save();x.clip();x.drawImage(BK,-i*pw*k*0+(-i*pw),-j*ph,W,H);
+    // the bevel: light from the top left, shade to the bottom right, a dark cut line round the edge
+    x.lineWidth=Math.max(2,pw*.03);x.translate(-1,-1);x.strokeStyle='rgba(255,236,190,.45)';this.piece(x,pw,ph,t,rr,b,l);x.stroke();x.translate(2,2);x.strokeStyle='rgba(0,0,0,.5)';this.piece(x,pw,ph,t,rr,b,l);x.stroke();x.translate(-1,-1);x.restore();
+    x.lineWidth=1.2;x.strokeStyle='rgba(10,22,14,.9)';this.piece(x,pw,ph,t,rr,b,l);x.stroke();P.push({i,j,s,x0:i*pw-m,y0:j*ph-m,w:pw+2*m,h:ph+2*m,dir:rnd()<.5?-1:1})}
+   const ord=this.order(P.map(p=>[(p.i+.5)/cols,(p.j+.5)/rows]),this.face(el),sd);P.forEach((p,n)=>p.k=ord[n]);J=this.cache[key]={P,n:P.length};for(const q in this.cache)if(q!==key&&q[0]==='j'&&Object.keys(this.cache).length>6)delete this.cache[q]}
+  const p=RV.prog(el),T=+el.dataset.dur*.8,ms=p*T,SW=Math.min(1000,Math.max(520,T*.055)),first=T*.04,last=Math.max(first,T-SW-300),gap=J.n>1?(last-first)/(J.n-1):0;
+  const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);if(p>=1){c.style.display='none';return}c.style.display='';
+  const fly=[];let gone=0;for(const P of J.P){const t=(ms-first-P.k*gap)/SW;if(t>0)gone++;if(t<=0)x.drawImage(P.s,P.x0,P.y0,P.w,P.h);else if(t<1)fly.push([P,t])}this.snd(el,'j',gone,'tile',.3);
+  for(const [P,t] of fly){const a=Math.min(1,t/.35),b=t<.35?0:(t-.35)/.65,eb=b*b*(3-2*b),cx=P.x0+P.w/2,cy=P.y0+P.h/2;x.save();x.globalAlpha=1-eb;x.translate(cx+P.dir*W*.12*eb,cy-H*.32*eb-P.h*.04*a);x.rotate(P.dir*(.06*a+.7*eb));const sc=1+.09*a;x.scale(sc,sc);
+   x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18*a;x.shadowOffsetY=10*a;x.drawImage(P.s,-P.w/2,-P.h/2,P.w,P.h);x.restore()}},
+ // ---------- frosty window ----------
+ frost(el){const c=this.canvas(el,'rvfr'),{W,H,k}=this.size(c,el);if(!W||!H)return;const im=this.img('../art/rv/frost.webp');if(!im.complete||!im.naturalWidth)return;
+  const qi=+el.dataset.qi,key='f'+qi+'|'+W+'x'+H;let F=this.cache[key];
+  if(!F){const a=W/H,cols=a>=1.2?4:3,rows=a>=1.2?3:a>=.8?3:4,sd=+el.dataset.sd||.3;let r=sd;const rnd=()=>(r=(r*9301+49297)%233280/233280);const B=[];
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)B.push({x:(i+.5+(rnd()-.5)*.5)/cols,y:(j+.5+(rnd()-.5)*.5)/rows,r:(.62+rnd()*.25)*Math.hypot(1/cols,1/rows),a:rnd()*6.28});
+   const ord=this.order(B.map(b=>[b.x,b.y]),this.face(el),sd);B.forEach((b,n)=>b.k=ord[n]);F=this.cache[key]={B,n:B.length}}
+  const p=RV.prog(el),T=+el.dataset.dur*.8,ms=p*T,SW=Math.min(2200,Math.max(900,T*.12)),first=T*.03,last=Math.max(first,T-SW-200),gap=F.n>1?(last-first)/(F.n-1):0;
+  const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);if(p>=1){c.style.display='none';return}c.style.display='';
+  const all=Math.max(0,Math.min(1,(ms-(last+SW*.75))/(T-(last+SW*.75)||1)));x.globalAlpha=1-all;
+  // the frost, cut to fill the window
+  const ia=im.naturalWidth/im.naturalHeight,s=W/H>ia?W/im.naturalWidth:H/im.naturalHeight,dw=im.naturalWidth*s,dh=im.naturalHeight*s;x.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
+  // patches wiped clear, soft at the edge and a little uneven, as if by a warm hand
+  x.globalCompositeOperation='destination-out';const D=Math.hypot(W,H),f=this.face(el);
+  let wiped=0;for(const b of F.B){const t=(ms-first-b.k*gap)/SW;if(t<=0)continue;wiped++;const e=1-Math.pow(1-Math.min(1,t),2.2),fd=Math.hypot((b.x-f[0])*W,(b.y-f[1])*H),cap=b.k>=F.n-2?1e9:Math.max(b.r*D*.45,fd-.16*D),R=Math.min(b.r*D,cap)*e,cx=b.x*W,cy=b.y*H;if(R<1)continue;
+   for(let q=0;q<3;q++){const ox=Math.cos(b.a+q*2.1)*R*.28,oy=Math.sin(b.a+q*2.1)*R*.2,rr=R*(q?.7:1),g=x.createRadialGradient(cx+ox,cy+oy,0,cx+ox,cy+oy,rr);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.62,'rgba(0,0,0,.95)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx+ox-rr,cy+oy-rr,rr*2,rr*2)}}
+  x.globalCompositeOperation='source-over';this.snd(el,'f',wiped,'rvf-gust',.22);
+  // a white window frame: two glazing bars placed away from the faces, gone before the last patch clears
+  const bx=(f[0]<.5?.68:.32)*W,by=(f[1]<.5?.66:.34)*H,ba=1-Math.max(0,Math.min(1,(ms-last)/(SW*.6)));
+  if(ba>0){const bw=Math.max(5,Math.min(W,H)*.022);x.save();x.globalAlpha=(1-all)*ba;x.fillStyle='#f4efe6';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillRect(bx-bw/2,0,bw,H);x.fillRect(0,by-bw/2,W,bw);x.restore()}
+  // a few small glints in the ice, four-pointed, twinkling
+  x.globalCompositeOperation='lighter';x.strokeStyle='rgba(255,255,255,.9)';x.lineCap='round';
+  for(let i=0;i<9;i++){const gx=((i*0.618+qi*.13)%1)*W,gy=((i*0.382+qi*.29)%1)*H,tw=Math.sin(ms/340+i*1.7);if(tw<.55)continue;const L=Math.min(W,H)*.022*(tw-.4);x.lineWidth=Math.max(1,L*.12);x.beginPath();x.moveTo(gx-L,gy);x.lineTo(gx+L,gy);x.moveTo(gx,gy-L);x.lineTo(gx,gy+L);x.stroke()}
+  x.globalCompositeOperation='source-over';x.globalAlpha=1},
+ imgs:{},img(s){let i=this.imgs[s];if(!i){i=this.imgs[s]=new Image();i.src=s;i.onload=()=>{try{RV.tick()}catch(e){}}}return i},
+ step(el){const k=el.dataset.rv;if(k==='tiles'&&this.LIFT.tiles)this.jig(el);else if(k==='frost')this.frost(el)},
+ loop(){if(this.raf)return;const go=()=>{const els=document.querySelectorAll('.rvw[data-rvp]');if(!els.length){this.raf=0;return}els.forEach(e=>this.step(e));this.raf=requestAnimationFrame(go)};this.raf=requestAnimationFrame(go)}};
+RV.types.push('frost');RV.name.frost='Frosty window';if(RVP.LIFT.tiles)RV.name.tiles='Jigsaw';
+{const w0=RV.wrap.bind(RV);RV.wrap=function(img,k,qi,t0,dur){const h=w0(img,k,qi,t0,dur);if(k!=='frost'&&!(k==='tiles'&&RVP.LIFT.tiles))return h;
+  let f='';try{const q=typeof Host!=='undefined'&&Host.curQ?Host.curQ():null;if(q&&Array.isArray(q.rvf)&&q.rvf.length===2)f=q.rvf.map(Number).join(',')}catch(e){}
+  return h.replace(`<span class="rvw rv-${k}"`,`<span class="rvw rv-${k}" data-rvp="1" data-qi="${qi}"${f?` data-f="${f}"`:''}`)};
+ const t0=RV.tick.bind(RV);RV.tick=function(){t0();for(const el of document.querySelectorAll('.rvw[data-rvp]')){const im=el.querySelector('img');if(!im)continue;
+   if(!im.complete||!im.naturalWidth){if(!im.dataset.al){im.dataset.al=1;im.addEventListener('load',()=>{try{RV.tick()}catch(e){}},{once:true})}continue}
+   RVP.step(el);const c=el.querySelector(':scope>canvas.rvj,:scope>canvas.rvfr');if(c&&c.width)el.dataset.pv=1}if(document.querySelector('.rvw[data-rvp]'))RVP.loop()}}
+
+// ---- Advent calendar (Lewis, 23 Dec): the photo sits behind a calendar of lacquered doors that open one at a time, in number
+// order, over the answer time. The doors over the faces carry the last numbers (q.rvf = [x,y], 0-1 from the top left; else the
+// upper middle), so nobody is given away early. Every door's swing is worked out from the clock, so Pause holds it exactly
+// where it is, and a redraw never restarts it. When the time is 80% gone the picture is fully uncovered.
+const RVA={played:{},raf:0,
+ grid(a){return a>=1.45?[5,3]:a>=1.12?[4,3]:a>=.88?[4,4]:a>=.7?[3,4]:[3,5]},
+ asp(a){return a<.87?.75:a>1.16?'1.33':'1.0'},
+ // which door opens when: the farthest from the faces first, with a little shuffle; the numbers climb to 24 on the last door
+ plan(n,cols,rows,f,sd){let r=sd;const rnd=()=>(r=(r*9301+49297)%233280/233280);
+  const cells=[...Array(n).keys()].map(i=>{const x=(i%cols+.5)/cols,y=(Math.floor(i/cols)+.5)/rows;return{i,d:Math.hypot((x-f[0])*1.2,y-f[1])+rnd()*.18}});
+  cells.sort((a,b)=>b.d-a.d);const ord=Array(n);cells.forEach((c,k)=>ord[c.i]=k);
+  const pool=[...Array(23).keys()].map(k=>k+1);for(let k=pool.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
+  const nums=pool.slice(0,n-1).sort((a,b)=>a-b).concat(24);return{ord,nums}},
+ build(el,im){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return null;const a=w/h,[cols,rows]=this.grid(a),n=cols*rows,sd=+el.dataset.sd||.3;
+  const f=(el.dataset.f||'').split(',').map(Number),fc=f.length===2&&f.every(v=>v>=0&&v<=1)?f:[.5,.38];
+  const {ord,nums}=this.plan(n,cols,rows,fc,sd),ca=this.asp((w/cols)/(h/rows));
+  const d=document.createElement('div');d.className='rva';d.style.gridTemplateColumns=`repeat(${cols},1fr)`;d.style.gridTemplateRows=`repeat(${rows},1fr)`;
+  d.innerHTML=[...Array(n).keys()].map(i=>{const c=(i+Math.floor(i/cols))%2?'green':'red';
+   return`<s data-k="${ord[i]}"><b><i style="background-image:url(../art/rv/adv-${c}-${ca}.webp)"><em>${nums[ord[i]]}</em><img class="kn" src="../art/rv/knob.webp" alt=""></i><u></u></b></s>`}).join('');
+  el.appendChild(d);el.dataset.adv=n;return d},
+ // where each door is at this moment (ms into the uncovering)
+ step(el){const d=el.querySelector(':scope>.rva');if(!d)return;const p=RV.prog(el),T=+el.dataset.dur*.8,ms=p*T,n=+el.dataset.adv,qi=+el.dataset.qi,
+  SW=Math.min(900,Math.max(450,T*.05)),first=T*.05,last=Math.max(first,T-SW-450),gap=n>1?(last-first)/(n-1):0;
+  if(p>=1){d.style.display='none';return}d.style.display='';
+  let opened=0;for(const s of d.children){const k=+s.dataset.k,t=(ms-first-k*gap)/SW;const b=s.firstChild;
+   // the last door (24) glows gold for a moment before it goes: the faces are behind it
+   if(t<=0){if(b.style.transform){b.style.transform='';b.classList.remove('bk')}s.style.setProperty('--o',0);b.style.opacity='';const w=k===n-1&&n>1?Math.max(0,1-(-t*SW)/1400):0;s.style.setProperty('--w',w?(w*(.6+.4*Math.sin(ms/95))).toFixed(3):0);s.style.setProperty('--g',0);continue}
+   s.style.setProperty('--w',0);s.style.setProperty('--g',t<1.4?Math.max(0,Math.sin(Math.min(1,t/1.4)*Math.PI)).toFixed(3):0);
+   opened=Math.max(opened,k+1);const q=Math.min(1,t),e=q<1?1-Math.pow(1-q,3):1,ang=-112*e,fade=t>1?Math.max(0,1-(t-1)*1.6):1;
+   b.style.transform=`rotateY(${ang.toFixed(2)}deg)`;b.classList.toggle('bk',ang<-90);b.style.opacity=fade<1?fade.toFixed(3):'';s.style.setProperty('--o',Math.min(1,q*2)*fade)}
+  // a soft creak as each door goes, on the TV only, once per door per question (a redraw never repeats it)
+  if(typeof mode!=='undefined'&&mode==='host'&&Number.isFinite(qi)){const had=this.played[qi]||0;if(opened>had){this.played[qi]=opened;if(opened-had<=2&&typeof Sfx!=='undefined')try{Sfx.play('rvf-door',.32)}catch(e){}}}},
+ loop(){if(this.raf)return;const go=()=>{const els=document.querySelectorAll('.rvw.rv-advent[data-adv]');if(!els.length){this.raf=0;return}els.forEach(e=>this.step(e));this.raf=requestAnimationFrame(go)};this.raf=requestAnimationFrame(go)}};
+RV.types.push('advent');RV.name.advent='Advent calendar';
+{const w0=RV.wrap.bind(RV);RV.wrap=function(img,k,qi,t0,dur){const h=w0(img,k,qi,t0,dur);if(k!=='advent')return h;
+  let f='';try{const q=typeof Host!=='undefined'&&Host.curQ?Host.curQ():null;if(q&&Array.isArray(q.rvf)&&q.rvf.length===2)f=q.rvf.map(Number).join(',')}catch(e){}
+  return h.replace('<span class="rvw rv-advent"',`<span class="rvw rv-advent" data-qi="${qi}"${f?` data-f="${f}"`:''}`)};
+ const t0=RV.tick.bind(RV);RV.tick=function(){t0();for(const el of document.querySelectorAll('.rvw.rv-advent')){const im=el.querySelector('img');if(!im)continue;
+   if(!el.dataset.adv){if(!im.complete||!im.naturalWidth){if(!im.dataset.al){im.dataset.al=1;im.addEventListener('load',()=>{try{RV.tick()}catch(e){}},{once:true})}continue}if(!RVA.build(el,im))continue}
+   RVA.step(el)}if(document.querySelector('.rvw.rv-advent[data-adv]'))RVA.loop()}}
 // ---------- mascots: twenty linocut-style Christmas characters, one per player (their counter on the TV and phone) ----------
 // Flat print: warm black ink, paper and the three spot inks. Each sits on a tinted badge and is drawn to read at 40px.
 // Bodies are clipped to the badge; hats, ears and antlers break out of it.
