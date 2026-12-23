@@ -11880,7 +11880,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    if(!z.seq||this.tok!==z.tok||!this.seq)return false;const g=this.gap,a=this.cur;
    if(g){g.at=Date.now()+z.g;g.t=setTimeout(g.go,z.g);if(z.g>2100)g.p=setTimeout(g.pre,z.g-2100)}
    else if(this.bf){const f=this.bf;this.bt=setTimeout(()=>{this.bf=null;f()},300)}
-   else if(a&&!a._ld){const q=this.seq,p=a.play();if(p&&p.catch)p.catch(()=>{if(!this.iced&&this.seq===q&&q.alt)q.alt()})}
+   else if(a&&!a._ld){const q=this.seq,p=a.play();if(p&&p.catch)p.catch(()=>{/* only if he is still on this clip: when a stuck video has already given way to his voice, its refusal comes late and must not skip that voice */if(!this.iced&&this.seq===q&&this.cur===a&&q.alt)q.alt()})}
    return true};
   // Next skips a gap between two of his lines, but while everything is held the same button means Carry on
   const sg=Santa.skipGap.bind(Santa);Santa.skipGap=function(){const S=Host.S;return this.iced||S&&S.brk?false:sg()};
