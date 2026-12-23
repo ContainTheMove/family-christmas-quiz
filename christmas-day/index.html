@@ -3776,9 +3776,9 @@ body.tv #app .ruler .rl-ps.n9{font-size:min(1.9vw,3.3vh)}
    Three separate items, each a small label over a big value: WORTH (red, with a fuse that burns down as the points fall),
    ANSWERED, then the clock with room round it for its red final seconds and pulse. Text values keep their old wording
    ("Worth 1,000", "9 of 9 answered") so nothing that reads them changes. */
-body.tv #app .qside .wrth,body.tv #app .qside .got:not(:empty){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.25em;font-family:var(--body);font-weight:700;font-size:max(15px,min(1.3vw,2.3vh));letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);line-height:1;white-space:nowrap;min-height:0}
+body.tv #app .qside .wrth,body.tv #app .qside .got:not(:empty){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.25em;font-family:var(--body);font-weight:700;font-size:max(22px,min(1.7vw,3vh));letter-spacing:.02em;text-transform:uppercase;color:var(--ink2);line-height:1;white-space:nowrap;min-height:0}
 body.tv #app .qside .got:not(:empty){flex-direction:column-reverse}
-body.tv #app .qside .wrth b,body.tv #app .qside .got b{display:block;font-family:var(--disp);font-weight:900;font-size:max(32px,min(3.3vw,5.8vh));letter-spacing:0;text-transform:none;line-height:.95;font-variant-numeric:tabular-nums lining-nums}
+body.tv #app .qside .wrth b,body.tv #app .qside .got b{display:block;font-family:var(--disp);font-weight:900;font-size:max(38px,min(3.8vw,6.6vh));letter-spacing:0;text-transform:none;line-height:.95;font-variant-numeric:tabular-nums lining-nums}
 body.tv #app .qside .wrth b{color:var(--red)}
 body.tv #app .qside .got b{color:var(--ink)}
 body.tv #app .qside .got b small{font-size:.6em;font-weight:700;padding:0 .08em}
@@ -3786,8 +3786,8 @@ body.tv #app .qside .got.hw b{color:var(--green)}
 body.tv #app .qside .wrth i{display:block;align-self:stretch;height:max(4px,.55vh);border-radius:1vh;background:#1d1a161a;position:relative;overflow:hidden;margin-top:.15em}
 body.tv #app .qside .wrth i::after{content:"";position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--f,1));background:linear-gradient(90deg,var(--red),#d9a12b);transition:transform .2s linear}
 /* the picture layout: the three side by side under the answers, hairline rules between, clock last with breathing room */
-body.tv #app .qwrap.photo>.qside{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;justify-content:stretch!important;align-items:center!important;gap:0!important;width:100%!important;justify-self:stretch!important}
-body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding:0 1.4vw;font-size:max(15px,min(1.2vw,2.1vh))}
+body.tv #app .qwrap.photo>.qside{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;justify-content:stretch!important;align-items:stretch!important;gap:0!important;width:100%!important;justify-self:stretch!important}
+body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding:0 1vw;font-size:max(22px,min(1.7vw,3vh))}
 body.tv #app .qwrap.photo>.qside>.wrth{padding-left:0}
 body.tv #app .qwrap.photo>.qside>.got:not(:empty){border-left:1px solid #1d1a1640;border-right:1px solid #1d1a1640}
 body.tv #app .qwrap.photo>.qside:has(>.got:empty)>.wrth{border-right:1px solid #1d1a1640}
@@ -3797,7 +3797,18 @@ body.tv #app .qwrap.photo>.qside>.ring{width:min(6.2vw,11vh);height:min(6.2vw,11
 /* the clock's own column (every other question): the same label-over-value look, centred under the clock */
 body.tv #app .qwrap:not(.photo)>.qside>.got:not(:empty),body.tv #app .qwrap:not(.photo)>.qside>.wrth{align-items:center;text-align:center}
 /* the count keeps one height from the first frame (empty, "Listen...", or counting), so the answers never move */
-body.tv #app .qwrap:not(.photo)>.qside>.got{min-height:calc(max(32px,min(3.3vw,5.8vh)) * .95 + max(15px,min(1.3vw,2.3vh)) * 1.25 + 2px);box-sizing:border-box}
+body.tv #app .qwrap:not(.photo)>.qside>.got{min-height:calc(max(38px,min(3.8vw,6.6vh)) * .95 + max(22px,min(1.7vw,3vh)) * 1.25 + 2px);box-sizing:border-box}
+/* label tops, number baselines and the clock's centre share one line: both cells stack from the top, the count keeps
+   the fuse's height free below it, and the clock centres on the pair */
+body.tv #app .qwrap.photo>.qside>.wrth{justify-content:flex-start;padding-top:1vh}
+body.tv #app .qwrap.photo>.qside>.got:not(:empty){justify-content:flex-end;padding-top:1vh}
+body.tv #app .qwrap.photo>.qside>.wrth i{margin-top:.4em}
+body.tv #app .qwrap.photo>.qside>.ring{align-self:end;margin-bottom:0}
+/* the picture column is narrow at 16:10: numbers a touch smaller and the clock a touch smaller so nothing meets a rule */
+body.tv #app .qwrap.photo>.qside>.wrth b,body.tv #app .qwrap.photo>.qside>.got b{font-size:max(36px,min(3.6vw,6.2vh))}
+body.tv #app .qwrap.photo>.qside>.ring{width:min(5.8vw,10.2vh);height:min(5.8vw,10.2vh);margin-left:1.2vw}
+body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding-right:.8vw}
+body.tv #app .qwrap.photo>.qside>.got{padding-left:.9vw}
 </style>
 </head>
 <body>
