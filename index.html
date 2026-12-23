@@ -3756,61 +3756,6 @@ body.rvxgold .tiles.rvx .tile .ok.rvxg{filter:drop-shadow(0 0 .02em #3a1f06) dro
 #ckx .seal p small{font-size:46px;letter-spacing:.01em;margin-top:2px}
 /* Family says (and other one-word answers): the empty balancing spacer on the right of each tile was squeezing long words to 60% */
 body.tv #app .qwrap.qt-word:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{width:.2em}
-</style>
-<style id="show-css">
-@font-face{font-family:ShowTitle;src:url(art/fin/title.woff2) format('woff2');font-weight:900}
-body.svgo #app{visibility:hidden}
-@font-face{font-family:ShowTitle;src:url(art/fin/title-it.woff2) format('woff2');font-weight:600;font-style:italic}
-/* ===== the stage show (22 Dec): a canvas behind the page; Santa's scroll at the side, never over the result ===== */
-#show{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block;pointer-events:none;background:#050917}
-body.svside #svid{background:none;transition:opacity .4s}
-body.svside #svid::before,body.svside #svid .svt{display:none}
-body.svside #svid .svarm{transform:translateX(3vw) scale(.88);transform-origin:100% 46%}
-body.svside #svid:not(.on) .svarm{transform:translateX(70vw) scale(.88)}
-body.svside.svhide #svid .svarm{transform:translateX(70vw) scale(.88)}
-body.svside.svpre #app{opacity:1}
-body.finx:not(.finpz) #app .stage{visibility:hidden}
-body.finx:not(.finpz) #app .stage *{animation:none!important;visibility:hidden!important}
-body.finx{--fx:1}
-/* the family are still being fetched after a resume: the night sky for a moment, not the old card */
-body.finh:not(.finx) #app .stage{visibility:hidden}
-body.finh:not(.finx) #app .stage *{animation:none!important;visibility:hidden!important}
-/* the ending on the phones: the same night, one thing at a time, in step with the TV */
-body.finp{background:linear-gradient(#16244a,#0a1024) fixed;color:#fff7e6}
-body.finp #app .ph{background:none;color:#fff7e6}
-body.finp #app .hd,body.finp #app .hd *{color:#fff7e6}
-body.finp #app .hd .aa{background:#ffffff14;border-color:#fff7e655;color:#fff7e6}
-body.finp.fn-nau{background:linear-gradient(#5a1c1c,#1a0a10) fixed}body.finp.fn-nic{background:linear-gradient(#17603a,#08170f) fixed}
-body.finp.fn-gold{background:radial-gradient(90% 55% at 50% 38%,#d99a3a66,transparent),linear-gradient(#6b4a18,#0a1024) fixed}
-body.finp.fn-win{background:radial-gradient(100% 60% at 50% 40%,#ffcf6b99,transparent),linear-gradient(#8a5a12,#1a1008) fixed}
-body.finp.fn-dark{background:#020307}
-.fxp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:8px 14px 40px;min-height:62vh}
-.fxp h1{font-family:var(--disp);font-weight:900;font-size:clamp(38px,12vw,56px);line-height:1.04;margin:6px 0 0;color:#fff7e6;text-shadow:0 2px 10px #040814}
-.fxp p{font-size:20px;line-height:1.35;margin:0;color:#fff7e6;opacity:.92}
-.fxp .mdl{position:relative;width:min(52vw,210px);aspect-ratio:1;display:grid;place-items:center;background:url(art/fin/medal.webp) center/100% 100% no-repeat}
-.fxp .mdl>svg{width:76%;height:76%;margin-top:-5%}.fxp .mdl .mdi{font:900 74px/1 var(--disp);color:#fff7e6}
-.fxp .mdl .crn{position:absolute;left:8%;top:-44%;width:84%;transform:rotate(-3deg)}
-.fxp .mdl.sm{width:min(30vw,120px)}.fxp .two{display:flex;gap:22px;align-items:flex-end}.fxp .two div b{display:block;font:900 26px/1.1 var(--disp);margin-top:6px}
-.fxp .plc{font:800 20px/1.2 var(--body);color:#ffe6ad;opacity:1}
-.fxp.in>*{animation:fxup .5s cubic-bezier(.2,1.2,.4,1) backwards}.fxp.in>*:nth-child(2){animation-delay:.08s}.fxp.in>*:nth-child(3){animation-delay:.16s}
-.fxp .bt{animation:fxbt .87s ease-in-out infinite!important}.fxp .bt.b{animation-direction:normal;animation-delay:-.43s!important}
-.fxp.late>.thx{animation:fxup .5s ease 4.2s backwards}
-@keyframes fxup{from{opacity:0;transform:translateY(24px) scale(.94)}}
-@keyframes fxbt{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(.95);filter:brightness(.45)}}
-@media (prefers-reduced-motion:reduce){.fxp *,.fxp.in>*,.fxp .bt{animation:none!important}}
-
-/* the bar after the winner, when it would run off the screen */
-body.tv .bar.snug,body.tv .bar.snug .bmain,.bar.snug .hc{gap:5px}
-body.tv .bar.snug .bmain .btn:not(.sm){min-width:0;padding-left:12px;padding-right:12px;font-size:15px}
-.bar.snug .hcb{padding:6px 7px;gap:6px}.bar.snug .hcb small{display:none}
-.bar.snug .bmore,.bar.snug .bmore summary{flex:none;width:max-content;white-space:nowrap}
-.bar.snug .bst{flex:0 100 auto;min-width:0;white-space:nowrap;overflow:hidden}.bar.snug .bst .rehb{display:none}
-
-body.iced #svid{visibility:hidden}body.iced.svpre #app{opacity:1}
-/* the credits run to the foot of the paper, so that their last line is never in the faded edge */
-body.tv .cred{height:85vh}
-/* phones: a stamp or a result lands from a bigger size; for that moment the page must not become wider than the screen */
-body:not(.tv) #app{overflow-x:clip}
 </style><style id="nine-css">
 /* ===== Nine players on every screen (23 Dec). Faults found by playing the quiz with all nine and every answer split. ===== */
 /* Pause after "All answers in": the stamp stayed on top of the pause card and covered the rejoin QR code and its help */
@@ -3878,6 +3823,64 @@ body.spxon #app .stage,body.spxon #app .stage *{visibility:hidden!important;anim
 .pbq{display:grid;grid-template-rows:0fr;opacity:0;transform:translateX(calc(-6*var(--u)));transition:grid-template-rows .7s cubic-bezier(.2,.9,.3,1),opacity .5s .2s,transform .7s cubic-bezier(.2,.9,.3,1)}.pbq>.svj{overflow:hidden;min-height:0;margin:0}
 #pbx.qr .pbq{grid-template-rows:1fr;opacity:1;transform:none;margin-top:calc(3.4*var(--u))}
 #pbx .svcol{transition:padding .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svcol{padding-top:calc(2*var(--u));padding-bottom:max(142px,calc(14*var(--u)))}#pbx.qr .svgo{margin-top:calc(3.4*var(--u))}#pbx .svt{transition:font-size .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svt{font-size:calc(14.5*var(--u))}
+</style>
+<style id="show-css">
+@font-face{font-family:ShowTitle;src:url(art/fin/title.woff2) format('woff2');font-weight:900}
+body.svgo #app{visibility:hidden}
+@font-face{font-family:ShowTitle;src:url(art/fin/title-it.woff2) format('woff2');font-weight:600;font-style:italic}
+/* ===== the stage show (22 Dec): a canvas behind the page; Santa's scroll at the side, never over the result ===== */
+#show{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block;pointer-events:none;background:#050917}
+body.svside #svid{background:none;transition:opacity .4s}
+body.svside #svid::before,body.svside #svid .svt{display:none}
+body.svside #svid .svarm{transform:translateX(3vw) scale(.88);transform-origin:100% 46%}
+body.svside #svid:not(.on) .svarm{transform:translateX(70vw) scale(.88)}
+body.svside.svhide #svid .svarm{transform:translateX(70vw) scale(.88)}
+body.svside.svpre #app{opacity:1}
+body.finx:not(.finpz) #app .stage{visibility:hidden}
+body.finx:not(.finpz) #app .stage *{animation:none!important;visibility:hidden!important}
+body.finx{--fx:1}
+/* the family are still being fetched after a resume: the night sky for a moment, not the old card */
+body.finh:not(.finx) #app .stage{visibility:hidden}
+body.finh:not(.finx) #app .stage *{animation:none!important;visibility:hidden!important}
+/* the ending on the phones: the same night, one thing at a time, in step with the TV */
+body.finp{background:linear-gradient(#16244a,#0a1024) fixed;color:#fff7e6}
+body.finp #app .ph{background:none;color:#fff7e6}
+body.finp #app .hd,body.finp #app .hd *{color:#fff7e6}
+body.finp #app .hd .aa{background:#ffffff14;border-color:#fff7e655;color:#fff7e6}
+body.finp.fn-nau{background:linear-gradient(#5a1c1c,#1a0a10) fixed}body.finp.fn-nic{background:linear-gradient(#17603a,#08170f) fixed}
+body.finp.fn-gold{background:radial-gradient(90% 55% at 50% 38%,#d99a3a66,transparent),linear-gradient(#6b4a18,#0a1024) fixed}
+body.finp.fn-win{background:radial-gradient(100% 60% at 50% 40%,#ffcf6b99,transparent),linear-gradient(#8a5a12,#1a1008) fixed}
+body.finp.fn-dark{background:#020307}
+.fxp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:8px 14px 40px;min-height:62vh}
+.fxp h1{font-family:var(--disp);font-weight:900;font-size:clamp(38px,12vw,56px);line-height:1.04;margin:6px 0 0;color:#fff7e6;text-shadow:0 2px 10px #040814}
+.fxp p{font-size:20px;line-height:1.35;margin:0;color:#fff7e6;opacity:.92}
+.fxp .mdl{position:relative;width:min(52vw,210px);aspect-ratio:1;display:grid;place-items:center;background:url(art/fin/medal.webp) center/100% 100% no-repeat}
+.fxp .mdl>svg{width:76%;height:76%;margin-top:-5%}.fxp .mdl .mdi{font:900 74px/1 var(--disp);color:#fff7e6}
+.fxp .mdl .crn{position:absolute;left:8%;top:-44%;width:84%;transform:rotate(-3deg)}
+.fxp .mdl.sm{width:min(30vw,120px)}.fxp .two{display:flex;gap:22px;align-items:flex-end}.fxp .two div b{display:block;font:900 26px/1.1 var(--disp);margin-top:6px}
+.fxp .plc{font:800 20px/1.2 var(--body);color:#ffe6ad;opacity:1}
+.fxp.in>*{animation:fxup .5s cubic-bezier(.2,1.2,.4,1) backwards}.fxp.in>*:nth-child(2){animation-delay:.08s}.fxp.in>*:nth-child(3){animation-delay:.16s}
+.fxp .bt{animation:fxbt .87s ease-in-out infinite!important}.fxp .bt.b{animation-direction:normal;animation-delay:-.43s!important}
+.fxp.late>.thx{animation:fxup .5s ease 4.2s backwards}
+@keyframes fxup{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes fxbt{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(.95);filter:brightness(.45)}}
+@media (prefers-reduced-motion:reduce){.fxp *,.fxp.in>*,.fxp .bt{animation:none!important}}
+
+/* the bar after the winner, when it would run off the screen */
+body.tv .bar.snug,body.tv .bar.snug .bmain,.bar.snug .hc{gap:5px}
+body.tv .bar.snug .bmain .btn:not(.sm){min-width:0;padding-left:12px;padding-right:12px;font-size:15px}
+.bar.snug .hcb{padding:6px 7px;gap:6px}.bar.snug .hcb small{display:none}
+.bar.snug .bmore,.bar.snug .bmore summary{flex:none;width:max-content;white-space:nowrap}
+.bar.snug .bst{flex:0 100 auto;min-width:0;white-space:nowrap;overflow:hidden}.bar.snug .bst .rehb{display:none}
+
+body.iced #svid{visibility:hidden}body.iced.svpre #app{opacity:1}
+/* the credits run to the foot of the paper, so that their last line is never in the faded edge */
+body.tv .cred{height:85vh}
+/* phones: a stamp or a result lands from a bigger size; for that moment the page must not become wider than the screen */
+body:not(.tv) #app{overflow-x:clip}
+.kl-ph{margin:22px 0 14px;padding:10px 10px 0;background:#fbf5e6;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.kl-ph img{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#0b1b3d}
+.kl-ph figcaption{padding:8px 0 12px;text-align:center;font:italic 600 24px Georgia,serif;color:#7d1d16}
 </style>
 </head>
 <body>
@@ -12491,7 +12494,7 @@ const P3={DIR:'art/fin/people/',st:0,S:null,V:null,rig:null,have:{},off:0,hd:0,l
  // the longer timeline that the walk-ons and the scrap need; KE and I are filled in once it is known who is on the podium
  TM:{G:42,H:49.7,Hh:53.3,N:56.3,CR:63.2,K:71.8,KE:94.3,I:95.1},
  // a quiz opened again in the middle of the finale waits a few seconds for them
- busy(){return !!(Host.S&&Host.S.fr&&/^(third|duo|win)$/.test(FIN.segOf(Host))&&!!this.t9&&performance.now()<this.t9&&this.st>=0&&FIN.d3==null&&!FIN.seg)},
+ busy(){return !!(Host.S&&Host.S.fr&&/^(team|third|duo|win)$/.test(FIN.segOf(Host))&&!!this.t9&&performance.now()<this.t9&&this.st>=0&&FIN.d3==null&&!FIN.seg)},
  async load(ks){ks=ks.filter(k=>this.WHO.includes(k)&&!this.have[k]);if(!ks.length)return;if(!this.t9){this.t9=performance.now()+7000;setTimeout(()=>{if(Host.S&&Host.S.phase==='final'&&!FIN.seg)Host.render()},7100)}await this.get(ks);if(ks.every(k=>this.have[k]!==1))this.t9=1;if(Host.S&&Host.S.phase==='final'&&!FIN.seg)Host.render()},
  async get(ks){try{if(!this.go)this.go=(async()=>{await new Promise((y,n)=>{const s=document.createElement('script');s.src=this.DIR+'people.js';s.onload=y;s.onerror=()=>{s.remove();n(0)};document.head.appendChild(s)});const r=await fetch(this.DIR+'rig.json');if(!r.ok)throw 0;const j=await r.json();this.rig=new PPL.Rig(j.J,j.P,j.H);this.V=new PPL.View(this.rig);const cv=this.V.r.domElement;cv.addEventListener('webglcontextlost',()=>{this.st=-1});cv.addEventListener('webglcontextrestored',()=>{this.st=1});this.st=1})();await this.go}catch(e){this.go=null;this.no=(this.no||0)+1;if(this.no<4)setTimeout(()=>this.get(ks),3000*this.no);else this.t9=1;return}
   for(const k of ks)if(!this.have[k]){this.have[k]=1;try{const r=await fetch(this.DIR+k+'.bin');if(!r.ok)throw 0;const b=await r.arrayBuffer();await new Promise(y=>setTimeout(y,30));this.V.add(k,b);this.have[k]=2}catch(e){this.have[k]=0}}},
@@ -12513,7 +12516,7 @@ const P3={DIR:'art/fin/people/',st:0,S:null,V:null,rig:null,have:{},off:0,hd:0,l
  cam(t,T,s,c0){const S=this.S,{lerp,sm}=SHOW.M;let z,f;if(t<T.K-1){const w=[[T.N-.4,1.04,0],[T.N+.6,1.06,-60],[T.N+3.4,1.20,-60],[T.N+6.0,1.30,0],[T.N+7.4,1.26,0],[T.N+9,1.12,0],[T.N+14,1.10,0]];[z,f]=this.key3(w,t)}else[z,f]=this.key3((this.KEY[S.mode==='scrap'&&!S.k.C?'two':S.mode]||[[0,.97,0]]).map(k=>[k[0]+T.K+(k[0]>11?S.E:0),k[1],k[2]]),t);const b=1180+(z-1)*720+10+75*sm(T.KE-1.6,T.KE,t),k=sm(T.N-.4,T.N+.1,t);
   const o={s,z:lerp(c0.z,lerp(z,.70,s),k),x:lerp(c0.x,lerp(960-f*z,470,s),k),b:lerp(c0.b,lerp(b,1086,s),k)};return o},
  key3(w,t){const e=SHOW.M.sm;let i=0;while(i<w.length-2&&t>=w[i+1][0])i++;const a=w[i],b=w[i+1]||a,k=b===a?0:e(a[0],b[0],t);return[a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]},
- draw(g,c,t,T,su,W,B){const S=this.S,V=this.V,M=SHOW.M,{sm,cl,lerp}=M,z=c.z,id=q=>S.k[q]||(S.rest.find(r=>r.id===q)||{}).k,v=this.time(t,su);if(!S.done&&v+.1>S.t)S.bake();
+ draw(g,c,t,T,su,W,B){const S=this.S,V=this.V;V.flat&&V.flat(false);const M=SHOW.M,{sm,cl,lerp}=M,z=c.z,id=q=>S.k[q]||(S.rest.find(r=>r.id===q)||{}).k,v=this.time(t,su);if(!S.done&&v+.1>S.t)S.bake();
   const P={};for(const q in S.P){const p=S.at(q,v);P[q]=p;V.pose(id(q),p)}const cw=S.cw(v);V.put(V.cw,cw&&cw.p,cw&&cw.q,1.36);
   const u=v-T.K,fl=S.balls.filter(b=>b.f&&b.e&&v>=b.t&&v<b.t+b.d).map(b=>{const k=(v-b.t)/b.d;return[lerp(b.f[0],b.e[0],k),lerp(b.f[1],b.e[1],k),lerp(b.f[2],b.e[2],k)+4*.55*k*(1-k),.13]});V.snow(fl);
   V.light(t<T.G-.05?1:t<T.N?.16:1);
@@ -12529,7 +12532,118 @@ const P3={DIR:'art/fin/people/',st:0,S:null,V:null,rig:null,have:{},off:0,hd:0,l
   for(const[q,t0,l]of[...S.dz,...(has?['A','C'].filter(q=>S.k[q]&&!S.vip[q]).map(q=>[q,b1+.8,2.3]):[])])if(v>t0&&v<t0+l){const h=at(q);if(h){const p=this.px(c,[h[0],h[1],h[2]+1.5]);POD.dizzy(g,p[0],p[1],v-t0,z*.8)}}
  }};
 // the front page offers a quiz that was stopped in the finale: fetch the family while it waits there
-setTimeout(()=>{try{const s=mode==='land'&&savedGame();if(s&&s.phase==='final'&&Array.isArray(s.fr)&&SHOW.ok!==0)P3.load(Object.values(s.players).map(p=>Santa.nm(p)))}catch(e){}},900);
+setTimeout(()=>{try{const s=mode==='land'&&savedGame();if(s&&s.phase==='final'&&Array.isArray(s.fr)&&SHOW.ok!==0){P3.load(Object.values(s.players).map(p=>Santa.nm(p)));TMS.load()}}catch(e){}},900);
+// ---------- TMS: Naughty v Nice as a scene of its own, under the great snow balance ----------
+// The nine of them in two camps. A striped beam swings over their heads with a tub of snow at each end while the points are added up; then one tub
+// goes over. Carol and Keith have their umbrellas up before anybody knows, whichever side they are on. (source: christmas-quiz/people, team.js and balance.js)
+// It needs everybody's model and its own pictures. Without them the first version, with the towers and the medals, is played instead.
+const TMS={S:null,key:'',$:{},ART:['moon','key','red','green','bulbs','ml','mr'],
+ // seconds: the count, the result, and the hand-over to the podium. SH is how much later everything after it falls
+ C:21,D:29.6,E:59.6,SH:33.3,HOLD:27.6,
+ load(){return this.lp||(this.lp=(async()=>{for(const k of this.ART)if(!this.$[k])this.$[k]=await SHOW.img('art/fin/t-'+k+'.webp');return true})().catch(()=>{this.lp=null;return false}))},
+ // on a tub there is room for Naughty, not for Naughty team
+ short(n){return String(n).replace(/\s+team$/i,'')||String(n)},
+ ready(){return this.ART.every(k=>this.$[k])},
+ can(D){const q=D&&D.tm;return !!q&&P3.st===1&&!!P3.V&&!!window.PPL&&!!PPL.Team3&&this.ready()&&q.l[0].length>0&&q.l[1].length>0&&D.p.every(p=>P3.have[p.k]===2)&&new Set(D.p.map(p=>p.k)).size===D.p.length},
+ plan(D,T){const q=D.tm,l=q.l.map(L=>L.map(p=>p.k)),key=JSON.stringify([l,q.w,q.nm]);if(this.key===key&&this.S)return;this.end();this.key=key;this.S=new PPL.Team3(P3.rig,{l,w:q.w,T:{B:T.B,C:T.C,D:T.D},say:FIN.SAY});this.dr=0;
+  if(this.bk!==String(q.nm)){if(this.b)P3.V.s.remove(this.b.g);this.b=new PPL.Balance(q.nm.map(this.short),'ShowTitle,Fraunces,Georgia,serif');this.bk=String(q.nm);this.b.g.visible=false;P3.V.s.add(this.b.g)}},
+ think(ms){const S=this.S;if(!S||S.done)return;S.bake(ms);if(S.done){PPL.dress(S,this.b);this.dr=1;/* one picture made in the dark, so that nothing is prepared while they walk on */try{this.pose(FIN.T.C);P3.V.render({x:960,b:1180,z:1},SHOW.B,64,36);this.away()}catch(e){}}},
+ away(){if(this.b)this.b.g.visible=false;if(P3.V){for(const k in P3.V.pp)P3.V.pose(k,null);P3.V.flat(false)}},
+ away1(){if(this.b&&this.b.g.visible)this.away()},
+ end(){this.S=null;this.key='';this.away()},
+ pose(t){P3.V.flat(true);P3.V.snow([]);P3.V.put(P3.V.cw,null);for(const k in P3.V.pp)P3.V.pose(k,null);return PPL.teamPose(this.S,P3.V,this.b,t)},
+ // the camera: wide while the tubs are up, then in towards whoever won
+ cam(t,s){const{sm,lerp,pulse}=SHOW.M,T=FIN.T,w=this.S?this.S.w:-1,h=T.D+.62;let z=1.0+.035*sm(T.B,T.C,t),f=0;z+=.03*sm(T.C+5.5,T.C+8,t)*(1-sm(T.D,T.D+.3,t));z+=.03*sm(T.D+6.2,T.D+8.4,t);if(w>=0)f=(w?1:-1)*36*sm(T.D+6.2,T.D+8.4,t);
+  const u=t-h,shake=u>0&&u<.8?(1-u/.8)*9*Math.sin(u*64):0;return{s,z:lerp(z,.60,s),x:lerp(960-f*z,470,s),b:lerp(1176+(z-1)*560,1070,s)+shake}},
+ lights(t){const{sm,lerp,pulse}=SHOW.M,T=FIN.T,S=this.S,o={moon:.36,key:.25,ml:.36,mr:.36,red:.09,green:.09,bulbs:.55};const c=pulse(t,T.C-.3,T.D+.2,.6),q=S.lean(t);o.key-=.12*c;o.bulbs-=.38*c;o.ml+=c*(.25*q-.05);o.mr+=c*(-.25*q-.05);o.red+=c*(.14+.17*q);o.green+=c*(.14-.17*q);
+  const k=sm(T.D+.05,T.D+.5,t);if(k>0){const W=S.w,f=Math.exp(-Math.max(0,t-T.D)*1.6),up=.60+.35*f,dn=.26;const a=W===0?up:W===1?dn:.7,b=W===1?up:W===0?dn:.7;o.ml=lerp(o.ml,a,k);o.mr=lerp(o.mr,b,k);o.red=lerp(o.red,W===0?.20:W===1?.03:.10,k);o.green=lerp(o.green,W===1?.20:W===0?.03:.10,k);o.key=lerp(o.key,.28,k);o.bulbs=lerp(o.bulbs,.62,k)}
+  const j=1-sm(T.C+7.4,T.C+7.9,t)*(1-sm(T.D,T.D+.1,t))*.35;for(const n in o)o[n]*=j;return o},
+ // ----- the picture -----
+ stage(g){const F=FIN,T=F.T,t=F.t,w=F.w,D=F.d,Q=D.tm,S=this.S,$=SHOW.$,M=SHOW.M,{cl,sm,lerp,pulse,eo,back,rnd}=M,c=F.cam(t),z=c.z,tx=(...a)=>SHOW.text(g,...a),fill=s=>SHOW.fill(g,s),PT=F.PT,X=p=>[c.x+(p[0]-1280)*z,c.b-(1280-p[1])*z];
+  if(!S||!S.done){fill('#02040c');return}const L=this.lights(t),h=S.hit;
+  g.save();const sk=SHOW.cover(g,$.bg,Math.max(1.03,1.06+(z-1)*.35),(c.x-960)*.07,0);const dim=1-cl(L.moon*1.5+.2,0,.85);fill(`rgba(3,6,18,${cl(dim)})`);SHOW.moon(g,...sk,cl(1.05-dim*.75));
+  for(const[a,col,x]of[[L.red,'255,40,20',150],[L.green,'30,255,110',1770]])if(a>.02){g.globalCompositeOperation='lighter';const G=g.createRadialGradient(x,760,0,x,760,1200);G.addColorStop(0,`rgba(${col},${.26*a})`);G.addColorStop(1,`rgba(${col},0)`);fill(G)}g.restore();
+  const wc=S.w===0?1:2,fl=SHOW.fireworks(g,t,F.FT.map(f=>f.c===3?{...f,c:wc}:f));
+  const lv=this.ART.map(k=>Math.round((L[k]+(k==='key'?fl*.4:0))*150)),key=lv.join();if(!this.pl)this.pl=SHOW.mk(1920,960);
+  if(key!==this.pk){this.pk=key;const s=this.pl.getContext('2d');s.globalCompositeOperation='source-over';s.globalAlpha=1;s.clearRect(0,0,1920,960);s.drawImage(this.$.moon,0,0);s.globalCompositeOperation='source-atop';s.fillStyle=`rgba(3,6,18,${1-cl(L.moon*1.7)})`;s.fillRect(0,0,1920,960);s.globalCompositeOperation='lighter';
+   this.ART.forEach((k,i)=>{if(k==='moon')return;let a=lv[i]/150*(k==='bulbs'?.62:1);while(a>.01){s.globalAlpha=Math.min(1,a);s.drawImage(this.$[k],0,0);a-=1}});
+   /* its two ends melt into the snow behind: with Santa's scroll up the right one is in view */s.globalCompositeOperation='destination-out';s.globalAlpha=1;for(const[a,b]of[[0,190],[1920,1730]]){const G=s.createLinearGradient(a,0,b,0);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=G;s.fillRect(Math.min(a,b),0,190,960)}}
+  const o=X([0,0]),yb=o[1]+1280*z;g.drawImage(this.pl,o[0],o[1],2560*z,1280*z);
+  if(yb<SHOW.B.y1+2){const B=SHOW.B,G=g.createLinearGradient(0,yb-150,0,yb-4);G.addColorStop(0,'rgba(6,9,22,0)');G.addColorStop(1,'#060916');g.fillStyle=G;g.fillRect(B.x0,yb-150,B.x1-B.x0,B.y1-yb+154)}
+  g.save();g.globalCompositeOperation='lighter';const bl=(p,r,a,sp)=>{if(a<=.01)return;const q=X(p);r*=z;g.globalAlpha=cl(a);g.drawImage(sp,q[0]-r,q[1]-r,r*2,r*2)},won=t>T.D+.2;
+  PT.fest.forEach((p,i)=>bl(p,28,.8*L.bulbs*(.75+.25*Math.sin(w*2.2+i*1.7)),$.gw));PT.rim.forEach((p,i)=>bl(p,24,.8*L.bulbs*(won?.5+.5*Math.sin(w*9+i*.8):.8),$.gw));for(const[ix,k]of[[0,'nau'],[1,'nic']])PT[k].forEach((p,i)=>bl(p,36,.5*L.bulbs*(won&&(S.w<0||S.w===ix)?.45+.55*Math.sin(w*10-i*.9):.75),ix?$.gg:$.gr));g.restore();
+  // the people, the beam and the snow
+  const v=this.time(t,F.su),P=this.pose(v),V=P3.V;V.light(lerp(.92,1,sm(T.D,T.D+.4,t)));P3.pace();const B_=SHOW.B,w_=Math.min(P3.Q[P3.qi],SHOW.cv.width),cv=V.render(c,B_,w_,Math.round(w_*SHOW.cv.height/SHOW.cv.width));g.drawImage(cv,B_.x0,B_.y0,B_.x1-B_.x0,B_.y1-B_.y0);
+  // where the load lands: powder, up and out
+  const u=t-h,sc=PPL.SC;if(u>-.25&&u<3.2)[0,1].forEach(s=>{if(!S.loses(s))return;const k=s?1:-1;g.save();for(let i=0;i<54;i++){const a=rnd(i+s*60),q=rnd(i+.3+s),e=u+.12-.5*rnd(i+.6);if(e<0||e>2.6)continue;const x3=k*(PPL.TX*sc+(a-.5)*2.7+(a-.5)*2.4*eo(e/1.4)),z3=.55+.3*q+(1.5*q+.5)*eo(e/1.1)-.25*e*e*.4,p=V.at(c,x3,-2.2-.8*q,z3),r=(70+120*rnd(i+.8))*(.5+.9*eo(e/1.2))*z;g.globalAlpha=.30*(1-e/2.6)*sm(0,.12,e);g.drawImage($.soft,p[0]-r,p[1]-r*.8,r*2,r*1.6)}g.restore()});
+  const beams=[];if(won){const a=.45*sm(T.D+.2,T.D+.8,t);for(const s of S.w<0?[0,1]:[S.w]){const p=V.at(c,(s?1:-1)*PPL.TX*sc,-1.3,.5),b=SHOW.beam(g,s?1500:420,SHOW.B.y0-60,p[0],p[1],520*z,a,w);if(b)beams.push(b)}}
+  SHOW.snow(g,w,beams,.8);
+  // ----- words -----
+  const cs=c.s,win=t>=T.D;
+  // a name over each head: everybody as they walk on, then only as Santa reads out the winners
+  const nl=[];for(const id in S.who){const W=S.who[id],p=P[id];if(!p)continue;const q=D.p.find(x=>x.k===W.k),r=P3.rig.of(W.k);let a=0,pop=1;const won_=win&&!S.loses(W.s),e=t-W.say;if(won_&&e>-.1){a=sm(-.1,.12,e);pop=back(cl((e+.1)/.4))*(1+.16*Math.exp(-Math.max(0,e)*3))}a*=1-sm(T.D+7.8,T.D+8.3,t);if(!a||!q)continue;const hd=V.pp[W.k].rig.o.head,k=V.pp[W.k].rig.k,um=W.v?.34:0,b=V.at(c,hd.x*sc,hd.y*sc,(hd.z+1.33*k+um)*sc),sz=SHOW.fit(q.n,54,180)*lerp(1,.80,cs);nl.push({n:q.n,x:b[0],y:b[1],sz,a,pop,c:W.s?'#c9ffd9':'#ffd9d0',w:SHOW.wide(q.n,sz)})}
+  // names that would touch: the higher one goes up a line
+  nl.sort((a,b)=>b.y-a.y).forEach((m,i)=>{for(let k=0;k<3;k++)for(const o of nl.slice(0,i))if(Math.abs(m.x-o.x)<(m.w+o.w)/2+10&&Math.abs(m.y-o.y)<m.sz*.95)m.y=o.y-m.sz*.97;g.save();g.translate(m.x,m.y);g.scale(m.pop,m.pop);tx(m.n,0,0,m.sz,{a:m.a,c:m.c});g.restore()});
+  if(win){const e=t-T.D,up=sm(5.0,6.4,e),hd=S.w<0?'Dead level!':this.short(Q.nm[S.w])+' wins!',big=SHOW.fit(hd,190,lerp(1500,1240,cs)),sml=SHOW.fit(hd,150,640),e2=e-.55;if(e2>0){const s=(e2<.16?lerp(2.0,.96,eo(e2/.16)):lerp(.96,1,sm(.16,.4,e2)))*lerp(1,.66,cs);g.save();g.translate(lerp(960,470,cs),lerp(lerp(345,196,up),236,cs));g.scale(s,s);const z_=lerp(sml,big,up)/big;g.scale(z_,z_);tx(hd,0,0,big,{gold:1,a:cl(e2*12),sweep:(e2-.5)/1.1});g.restore()}
+   // the points come last, when everybody has had their moment
+   const k=sm(9.2,9.8,e);if(k>0){const f=S.w===0?0:1,num=j=>e>10.8?fmt(Q.s[j]):F.num(e,9.2,10.7,Q.s[j]),live=e<=10.8,cj=j=>j?'#8df0ad':'#ffb3a6',xc=lerp(960,470,cs),sp=lerp(330,215,cs),y=lerp(304,318,cs);for(const[j,sg]of[[f,-1],[1-f,1]])tx(`${this.short(Q.nm[j])} ${num(j)}`,xc+sg*sp,y,SHOW.fit(`${this.short(Q.nm[j])} ${fmt(Q.s[j])}`,lerp(76,54,cs),lerp(620,410,cs)),{c:cj(j),a:k,live});tx('average points a player',xc,y+lerp(56,46,cs),lerp(42,36,cs),{f:'Ar',w:600,a:k*.95})}
+   if(e<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35*Math.exp(-e*6);fill(S.w===0?'#ffc4b8':'#b8ffd0');g.restore()}
+   SHOW.foil(g,t,T.D+.6,S.w===0?[[200,40,30],[240,240,225],[240,185,70]]:[[40,160,90],[240,240,225],[240,185,70]],110)}
+  // the lights go down for the podium
+  const dk=Math.max(1-sm(T.B+.05,T.B+.7,t),this.out());if(dk>0)fill(`rgba(2,4,12,${dk})`)},
+ // while the show waits for Santa they carry on: the last few seconds go to and fro
+ time(t,su){const d=this.su==null||su<this.su?0:Math.min(.1,su-this.su);this.su=su;if(Math.abs(t-this.lt)<1e-6){this.hd=(this.hd||0)+d;const q=this.hd%5.2;this.of=-(q<2.6?q:5.2-q)}else{this.hd=0;this.of=Math.min(0,(this.of||0)+d*.9);if(Math.abs(t-this.lt)>1)this.of=0}this.lt=t;return t+this.of},
+ // the hand-over: from the moment Santa starts it, one second to dark
+ go(su){if(this.fo==null)this.fo=su;return su-this.fo>=1.05},
+ out(){return this.fo==null?0:SHOW.M.sm(0,1,FIN.su-this.fo)},
+ // ----- what is heard -----
+ cues(e){const T=FIN.T,S=this.S,l=S.w<0?[0,1]:[1-S.w];e(T.B-.35,'whoosh',.7);for(let i=0;i<9;i++)e(T.B+.5+i*.21,'rvf-hop',.13);e(T.B+2.4,'whoosh',.45);e(T.B+3.95,'rvf-drop',.45);e(T.B+4.1,'bells',.3);e(T.B+12.2,'ck-strain',.5,{d:.9,fo:.3});e(T.B+12.8,'ck-strain',.35,{d:.8,fo:.3});
+  e(T.C,'rvb-vt',.5,{d:2.75});e(T.C+2.2,'drum',.5,{d:6.2,fi:.6,fo:.05});e(T.D-2.2,'roll',.3,{d:2.2,fo:.03});for(const[x,v]of[[.7,.3],[1.8,.38],[3,.46],[4.1,.54],[5.1,.42],[5.9,.34]])e(T.C+x,'ck-strain',v,{d:.8,fo:.3});for(const x of[4.3,4.75])e(T.C+x+1.9,'rvf-hop',.4);
+  e(T.D+.01,'rvs-sweep',.55);e(T.D+.04,'whoosh',.75);for(const s of l){e(S.hit,'bang',.55);e(S.hit+.03,'nw-hit',.7);e(S.hit+.1,'rvf-drop2',.7)}e(T.D+.75,'gold',.55);e(T.D+.8,'rvs-gold',.4);if(S.w>=0)for(const id in S.who){const W=S.who[id];if(W.s===S.w)e(W.say-.04,'rvf-hop',.35)}for(let i=0;i<4;i++)e(S.hit+1.35+i*.38,'rvf-drop2',.22);e(T.D+4.5,'whoosh',.45);e(T.D+9.2,'rvf-tally',.4)}
+};
+// ---------- PHO: the family photo, taken on the podium before the letters go out ----------
+// All nine squeeze in, look at the camera and hold it for the flash; the picture then hangs on the screen for the real family to stand in front of.
+// The same picture, made ahead with this same code, is on the site for every top three (art/fin/photo/first-second-third.webp), and goes to the phones with Santa's letter.
+const PHO={S:null,key:'',F:9.4,LEN:29,
+ // everybody in the family is in it, whoever is playing, as long as the first three are family
+ ok(H){try{const D=H&&H.S&&Array.isArray(H.S.fr)?H.S.fr.slice(0,3).map(id=>Santa.nm(H.S.players[id])):[];return D.length===3&&new Set(D).size===3&&D.every(k=>P3.WHO.includes(k))?D:null}catch(e){return null}},
+ name(k){return'art/fin/photo/'+k.join('-')+'.webp'},
+ can(H){return !!this.ok(H)&&P3.st===1&&!!window.PPL&&!!PPL.Photo3&&P3.WHO.every(k=>P3.have[k]===2)},
+ plan(k){const key=k.join();if(this.key===key&&this.S)return;this.key=key;this.pic=null;this.S=new PPL.Photo3(P3.rig,{top:k,rest:P3.WHO.filter(x=>!k.includes(x)),T:{F:this.F}})},
+ think(ms){if(this.S&&!this.S.done)this.S.bake(ms)},
+ L:{moon:.5,s1:.8,s2:.55,s3:.55,key:.5,bulbs:.85},
+ // the podium, the people and the crown at one moment; c = where the podium picture lies, B = the window
+ paint(g,c,t,B,W,H,w=0){const $=SHOW.$,z=c.z,S=this.S,V=P3.V,X=p=>[c.x+(p[0]-1280)*z,c.b-(1280-p[1])*z];
+  {const bw=B.x1-B.x0,bh=B.y1-B.y0,s=Math.max(bw/$.bg.width,bh/$.bg.height)*1.16,x=(B.x0+B.x1)/2-$.bg.width*s/2,y=(B.y0+B.y1)/2-$.bg.height*s/2;g.drawImage($.bg,x,y,$.bg.width*s,$.bg.height*s);g.fillStyle='rgba(3,6,18,.30)';g.fillRect(B.x0,B.y0,bw,bh);SHOW.moon(g,x,y,s,.9)}
+  if(!this.pl){this.pl=SHOW.mk(1920,960);const s=this.pl.getContext('2d');s.drawImage($.moon,0,0);s.globalCompositeOperation='source-atop';s.fillStyle='rgba(3,6,18,.15)';s.fillRect(0,0,1920,960);s.globalCompositeOperation='lighter';for(const k of['s1','s2','s3','key','bulbs']){s.globalAlpha=this.L[k]*(k==='bulbs'?.62:1);s.drawImage($[k],0,0)}}
+  const o=X([0,0]);g.drawImage(this.pl,o[0],o[1],2560*z,1280*z);
+  g.save();g.globalCompositeOperation='lighter';const bl=(p,r,a,sp)=>{const q=X(p);r*=z;g.globalAlpha=a;g.drawImage(sp,q[0]-r,q[1]-r,r*2,r*2)},PT=FIN.PT;PT.fest.forEach((p,i)=>bl(p,28,.7*(.75+.25*Math.sin(w*2.2+i*1.7)),$.gw));PT.rim.forEach(p=>bl(p,24,.65,$.gw));for(const k of['nau','nic'])PT[k].forEach(p=>bl(p,36,.42,$.gw));g.restore();
+  V.flat(false);V.snow([]);for(const k in V.pp)V.pose(k,null);for(const q in S.P)V.pose(S.P[q].k,S.at(q,t));const cw=S.cw(t);V.put(V.cw,cw&&cw.p,cw&&cw.q,1.36);V.light(1.04);g.drawImage(V.render(c,B,W,H),B.x0,B.y0,B.x1-B.x0,B.y1-B.y0)},
+ // the finished picture, 8 by 5
+ shot(w=1280){const h=w*.625,c=SHOW.mk(w,h),g=c.getContext('2d'),k=w/1728;g.scale(k,k);g.imageSmoothingQuality='high';this.paint(g,{x:864,b:1292,z:1.23},this.F,{x0:0,y0:0,x1:1728,y1:1080},w,h);return c},
+ // on a phone: fetched as soon as the letter is open and turned into a JPEG, so that the share sheet opens straight from the tap
+ get(k){if(this.gk===k)return this.gp;this.gk=k;this.gb=null;return this.gp=new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);c.toBlob(b=>{this.gb=b;r(b)},'image/jpeg',.93)};i.onerror=()=>{this.gk='';r(null)};i.src='art/fin/photo/'+k+'.webp'})},
+ save(){const n='Smiths Christmas 2026.jpg',b=this.gb;if(!b)return this.gp&&this.gp.then(b=>{if(b)Keep.dl(b,n)});const f=new File([b],n,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}Keep.dl(b,n)},
+ // ----- the card -----
+ draw(g){const{cl,sm,lerp,eo,rnd}=SHOW.M,$=SHOW.$,tx=(...a)=>SHOW.text(g,...a),B=SHOW.B,w=FIN.w,S=this.S;if(!S||!S.done){SHOW.cover(g,$.bg,1.09);SHOW.fill(g,'rgba(4,8,26,.6)');SHOW.snow(g,w,[],.8);this.t0=FIN.su;return}
+  const u=FIN.su-(this.t0||0),F=this.F,e=u-F;this.u=u;
+  if(e<0){const k=sm(F-5,F-1.2,u),z=lerp(.90,1.23,k),c={x:960,b:lerp(1146,1292,k),z},w_=Math.min(P3.Q[P3.qi],SHOW.cv.width);P3.pace();this.paint(g,c,u,B,w_,Math.round(w_*SHOW.cv.height/SHOW.cv.width),w);SHOW.snow(g,w,[],.7);
+   tx('Family photo!',960,150,140,{gold:1,a:sm(.5,1.1,u)*(1-sm(F-4.2,F-3.8,u)),sweep:(u-1)/1.2});
+   const n=Math.ceil(-e),v=1-(-e-Math.floor(-e));if(n<=3&&n>0){const s=lerp(1.35,1,eo(v/.3));g.save();g.translate(1700,250);g.scale(s,s);tx(n,0,70,260,{gold:1,a:cl(v*8)*(1-sm(.85,1,v))});g.restore()}
+   SHOW.fill(g,`rgba(2,4,12,${1-sm(0,.7,u)})`);return}
+  if(!this.pic)this.pic=this.shot(1600);
+  // it drops into its frame, a little crooked, with the lights of the stage out of focus behind it
+  const sk=SHOW.cover(g,$.bgsoft,1.12);SHOW.fill(g,'rgba(4,8,26,.55)');g.save();g.globalCompositeOperation='lighter';for(let i=0;i<34;i++){const x=lerp(B.x0,B.x1,rnd(i)),y=lerp(B.y0,B.y1,rnd(i+.3)),r=40+90*rnd(i+.6);g.globalAlpha=(.28+.16*Math.sin(w*(.5+rnd(i+.2))+i))*sm(.2,1.2,e);g.drawImage([$.gw,$.gr,$.gg][i%3],x-r,y-r,r*2,r*2)}g.restore();
+  const k=eo((e-.25)/.8),s=lerp(1.34,1,k),W=1400,H=W*.625,m=30,ft=92;g.save();g.translate(960,540);g.rotate(-.018*k);g.scale(s,s);g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=60;g.shadowOffsetY=24;g.fillStyle='#fbf5e6';g.fillRect(-W/2-m,-(H+ft)/2-m,W+2*m,H+ft+m);g.shadowColor='transparent';g.drawImage(this.pic,-W/2,-(H+ft)/2,W,H);
+  g.strokeStyle='rgba(60,30,8,.35)';g.lineWidth=2;g.strokeRect(-W/2,-(H+ft)/2,W,H);g.font=SHOW.font(66,{it:1,w:600});g.textAlign='center';g.fillStyle='#7d1d16';g.globalAlpha=sm(1,1.6,e);g.fillText('Christmas 2026',0,(H+ft)/2-26);g.restore();
+  SHOW.snow(g,w,[],.6);if(e<1.2){g.save();g.globalAlpha=e<.08?1:Math.exp(-(e-.08)*4.2);SHOW.fill(g,'#fff');g.restore()}},
+ cues(a,b){const F=this.F+(this.t0||0);for(const[t,id,v]of[[.05,'whoosh',.6],[.9,'rvf-hop',.35],[1.5,'rvf-hop',.35],[2.1,'rvf-hop',.3],[2.7,'rvf-hop',.3],[F-3,'nw-tick',.6],[F-2,'nw-tick',.6],[F-1,'nw-tick',.6],[F-.02,'rvf-click',1],[F+.02,'rvf-flip',.7],[F+.3,'paper',.8],[F+1,'gold',.4]])if(t>a&&t<=b)SHOW.snd(id,v)}
+};
+// ----- on the phones: the photo under the letter, once the letter is open -----
+{const ph0=Keep.phoneHtml.bind(Keep),lt0=Keep.letters.bind(Keep);
+ Keep.letters=function(H){const o=lt0(H),k=PHO.ok(H);if(k)for(const id in o)o[id].ph=k.join('-');return o};
+ Keep.phoneHtml=function(L,open){const h=ph0(L,open);const on=open&&L&&/^[a-z]+-[a-z]+-[a-z]+$/.test(L.ph||'');if(on)PHO.get(L.ph);return on?h+`<figure class="kl-ph"><img src="${'art/fin/photo/'+L.ph+'.webp'}" alt="The whole family on the podium with the winner's crown, Christmas 2026" onerror="this.closest('figure').remove()"><figcaption>Christmas 2026</figcaption></figure><button class="btn red big" data-a="kphoto">Save the photo</button>`:h}
+ if(typeof Player!=='undefined'&&Player.act){const a0=Player.act;Player.act=function(a){if(a==='kphoto'){PHO.save();return}return a0.apply(this,arguments)}}}
 // ---------- The final results as a stage show (22 Dec, approved by Lewis from a film) ----------
 // Drawn with SHOW. FIN.t is a place on one timeline (T, in seconds). Each step of the final owns a stretch of it: the clock runs to the
 // end of the stretch and waits there until the quiz moves on, so Santa can take as long as he likes. FIN.w keeps running for snow and lights.
@@ -12553,22 +12667,29 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   return d},
  // ----- which stretch of the timeline the quiz is in -----
  segOf(H){const S=H.S,n=S.fr.length,k=S.fstep;if(Keep.recOn(H))return'rec'+S.rec.k;if(k>=n)return'win';if(k===0)return S.ftm===1&&H.teamsOn()?'team':S.ftm===2||!H.teamsOn()?'hush':'open';return n-k===1?'duo':n-k===0?'win':'third'},
- enter(H,seg){const T=this.T,S=H.S,was=this.seg,first=!was;this.seg=seg;this.su=0;this.gate=null;const ser=++this.ser;SHOW.hush();clearTimeout(this.nx);this.nxF=null;this.held=null;this.data(H);this.dk=0;this.cast3(seg);
+ enter(H,seg){const T=this.T,S=H.S,was=this.seg,first=!was;this.seg=seg;this.su=0;this.gate=null;const ser=++this.ser;SHOW.hush();clearTimeout(this.nx);this.nxF=null;this.held=null;this.data(H);this.dk=0;this.castT(seg,first);this.cast3(seg);
   const same=()=>H.S===S&&this.ser===ser&&!S.brk&&this.on(H),next=ms=>spoke=>{if(!spoke||!Santa.autoOn())return;clearTimeout(this.nx);this.nxF=()=>{if(same()&&!Santa.cur){this.nxF=null;H.next()}};this.nxGo(ms)};this.next=next;this.same=same;
   const p=this.d.p;if(!/^rec/.test(seg)){this.fg={};for(const q of p)this.fg[q.id]=POD.ready(q);this.kc=null}
   if(seg==='open'){this.t=first||this.t>T.B?0:this.t;this.told=0;this.wm=0}
   else if(seg==='team'){if(S.tdr){this.t=T.C;S.tdr=Date.now()+9e5}else{this.t=T.D+6;this.teamSay(H)}}
-  else if(seg==='hush'){this.t=T.E;if(!H.teamsOn())this.t=0;this.told=0}
+  else if(seg==='hush'){this.t=T.E;/* the lights come up again from dark after the team scene */if(this.tm3&&was==='team'&&TMS.fo==null)TMS.fo=0;if(!H.teamsOn())this.t=0;this.told=0}
   else if(seg==='third'){if(S.fpub!=null||!first){this.t=T.F;this.hold('fin3-'+p[2].k,T.Fn,next(this.d3?5600:3500))}else this.t=T.Fn+2}
   else if(seg==='duo'){this.t=T.G;this.hb=0;Santa.tell(['fin-two'],next(2500))}
   else if(seg==='win'){if(S.fpub!=null){this.wm=0;/* sudden death has already shown who won: a beat of darkness, then the crown */this.t=S.tbDone&&S.tbN>1?T.N-1:T.H;const w=p[0];if(p.length<2)this.hb=0;this.hold('fin1-'+w.k,T.N,null,[...(Santa.has('nkwin-'+w.k)?[Santa.v('nkwin-'+w.k)]:[])]);this.cl=0}
    else{this.wm=1;/* closed in the middle of the scrap and opened again: the scrap is played from its start */const sc=first&&!S.scr&&!S.recDone&&!S.rec&&POD.on(this.d);this.t=sc?T.K-1.5:T.I+.8;this.cl=sc?0:1;if(!sc&&!S.recDone&&!S.rec&&first)Santa.tell(this.close())}}
   else{const c=(Keep.list||[])[S.rec.k]||{};this.card=c;if(this.f0!==Keep.list){this.f0=Keep.list;this.rs=null}if(!this.rs)this.rs=this.series(H);this.wm=1;if(was&&!/^rec/.test(was)||first){this.ru=0;this.cx=-1}
-   if(!(c.f==='open'||c.f==='race'||c.f==='letter')){this.cp=this.ci;this.ci=c;this.cx=(this.cx||0)+1}this.pics(c)}
+   if(c.f==='group')PHO.t0=0;if(!(c.f==='open'||c.f==='race'||c.f==='letter'||c.f==='group')){this.cp=this.ci;this.ci=c;this.cx=(this.cx||0)+1}this.pics(c)}
   H.music()},
  // people or mascots: settled once, as third place comes up (or whenever the quiz is opened again), and kept to the end
  cast3(seg){if(/^rec/.test(seg))return;const late=/^(third|duo|win)$/.test(seg);if(!late){if(this.d3!=null){this.d3=null;P3.end();this.tl()}return}if(this.d3==null){this.d3=P3.can(this.d);this.tl()}if(this.d3){if(P3.can(this.d)){const k=P3.key;P3.plan(this.d,this.T);if(k!==P3.key)this.CUE=null}else{this.d3=false;P3.end();this.tl()}}},
- tl(){if(!this.T0)this.T0={...this.T};Object.assign(this.T,this.T0,this.d3?P3.TM:{});this.CUE=null;this.init()},
+ // Naughty v Nice with the family in it (TMS), or the first version: settled before the teams walk on, and kept
+ castT(seg,first){if(/^rec/.test(seg))return;if(seg==='open'||seg==='team'&&first){this.tm3=0;TMS.end();TMS.fo=null;this.tl();if(seg==='team')this.tryT()}else if(seg==='team'&&this.tm3)TMS.plan(this.d,this.T);else if(/^(third|duo|win)$/.test(seg)&&TMS.S)TMS.end()},
+ tryT(){if(this.tm3||!TMS.can(this.d))return;this.tm3=1;this.tl();TMS.plan(this.d,this.T)},
+ // the 3D picture was lost in the middle of the scene: the first version takes over from the same moment
+ dropT(){const T=this.T,C=T.C,D=T.D,t=this.t;this.tm3=0;TMS.end();TMS.fo=null;this.tl();if(t>T.B)this.t=t<C?Math.min(t,T.C-.35):t<D?Math.min(T.C+t-C,T.D-.01):Math.min(T.D+t-D,T.E-.3)},
+ // in the scene right now
+ inT(){return !!this.tm3&&this.t>=this.T.B&&this.t<this.T.E&&/^(open|team)$/.test(this.seg)},
+ tl(){if(!this.T0)this.T0={...this.T};const T=Object.assign(this.T,this.T0,this.d3?P3.TM:{});if(this.tm3){for(const k of['E','F','Fn','G','H','Hh','N','CR','K','KE','I'])if(T[k]!=null&&(k!=='CR'||this.d3))T[k]+=TMS.SH;T.C=TMS.C;T.D=TMS.D}this.CUE=null;this.init()},
  close(){return Santa.has('close-1')?['close-1','close-2','close-nick','close-nice','close-nice2','close-3']:['fin-thanks']},
  // Santa's line with a name in it: he stops before the name until the moment comes
  hold(id,at,done,more=[]){const g=this.GAP[id],spoke=Santa.tell([id,...more.filter(Boolean)],done||undefined);this.gate={id,at,g:spoke&&Santa.has(id)?g:null,sp:spoke,st:0,t0:performance.now(),done}},
@@ -12611,16 +12732,19 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  teamSay(H){const w=this.d.tm?this.d.tm.w:-1,k=w<0?'':TEAMS.ab(w);Santa.tell([...(k?[Santa.v('tm-res-'+k),...TEAMS.parts('tm-pd-'+k)]:[Santa.v('tm-res-tie')]),Santa.v('tm-res-hand'),'fin-open'],this.next(1200))},
  // how far the clock may run in this stretch
  lim(H){const T=this.T,S=H.S,s=this.seg,q=Santa.seq,id=q?q.list[q.i]||'':'',G=this.gate,wait=G&&!G.out&&G.g;
-  if(s==='open')return T.C-.35;
+  /* the family needs a moment to get ready: the show waits at the title for them, but not for long */
+  if(s==='open')return this.t<T.B&&!this.told&&this.waitT()?T.B-.5:T.C-.35;
+  if(s==='team'&&this.tm3){if(!TMS.S||!TMS.S.done)return this.t;if(S.tdr)return T.D;if(this.t>=T.E)return T.F-.5;if(/^(tm-res-hand|fin-open)/.test(id)&&this.t>T.D+1&&TMS.go(this.su)){this.t=T.E;return T.F-.5}return T.D+TMS.HOLD}
   if(s==='team'){if(S.tdr)return T.D;if(this.t>=T.E||/^(tm-res-hand|fin-open)/.test(id)&&this.t>T.D+1){if(this.t<T.E)this.t=T.E;return T.F-.5}return T.E-.3}
   if(s==='hush')return this.told&&!Santa.cur?T.F-.5:this.t<T.B?T.B-.6:T.F-.5;
   if(s==='third')return wait?(G.st===0?T.Fn-.6:T.Fn-.01):T.G-.7;
   if(s==='duo')return T.H-.35;
   if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;/* the scrap waits for Santa to finish with the winner */if(this.t<T.K)return Santa.seq||Santa.cur?T.K-.05:T.KE;return T.I+6}
   return 1e9},
- step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(this.d3)P3.think(5);if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg){/* a quiz stopped during the recap and opened again: the cards are dealt again and this one starts afresh */if(!this.seg&&/^rec/.test(seg))Keep.run(H);this.enter(H,seg)}if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
+ waitT(){if(!this.tm3&&this.d&&this.d.tm&&P3.st>=0)this.tryT();const n=performance.now();if(this.t<this.T.B-.55){this.w9=n+8000;return true}if(this.tm3?TMS.S&&TMS.S.done:!(this.d.tm&&P3.st>=0&&TMS.lp&&this.d.p.every(p=>P3.WHO.includes(p.k))))return false;if(n<this.w9)return true;if(this.tm3){this.tm3=0;TMS.end();this.tl()}return false},
+ step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(this.d3)P3.think(5);if(this.tm3&&P3.st!==1&&this.t<T.E&&/^(open|team)$/.test(this.seg))this.dropT();if(this.tm3)TMS.think(this.t<this.T.B-.55?6:28);if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg){/* a quiz stopped during the recap and opened again: the cards are dealt again and this one starts afresh */if(!this.seg&&/^rec/.test(seg))Keep.run(H);this.enter(H,seg)}if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
   if(!/^rec/.test(seg)){const L=this.lim(H);if(this.t<L)this.t=Math.min(L,this.t+dt);
-   if(seg==='open'&&!this.told&&this.t>=T.B-.2){this.told=1;Santa.tell(['tm-res-open'],this.next(900))}
+   if(seg==='open'&&!this.told&&this.t>=T.B-.2){this.told=1;Santa.tell(['tm-res-open'],this.next(this.tm3?250:900))}
    if(seg==='hush'&&!this.told&&(H.teamsOn()||this.t>=T.B-.65)){this.told=1;this.t=T.E;if(!H.teamsOn()||S.ftm===2&&!this.d.tm)Santa.tell(['fin-open'],this.next(1200))}
    if(seg==='team'&&S.tdr&&this.t>=T.D)this.teamWin(H);
    this.gateStep();
@@ -12634,23 +12758,23 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if(!S.recDone&&!S.rec)Santa.tell(this.close())}
    if(seg==='win'&&(this.t<T.I||Santa.seq))Keep.quiet=0;/* a gap between two of his closing lines is not the end of them */
    this.cues(t0,this.t)}
-  else{const c=this.card,r0=this.ru;if(c.f==='open')this.ru=Math.min(1.55,this.ru+dt);if(c.f==='race')this.ru=Math.max(this.ru,1.56)+dt;if(c.f==='open'||c.f==='race')this.rcues(r0,this.ru);else this.ccues(this.su-dt,this.su,c);
+  else{const c=this.card,r0=this.ru;/* the family photo is got ready while the other cards are up */if((Keep.list||[]).some(x=>x.f==='group')){if(!PHO.S||PHO.key!==(PHO.ok(H)||[]).join()){if(PHO.can(H))PHO.plan(PHO.ok(H))}PHO.think(c.f==='group'?28:5);if(c.f==='group'&&this.su>9&&!(PHO.S&&PHO.S.done)&&S.rec){Keep.next(H,S.rec);return}}if(c.f==='open')this.ru=Math.min(1.55,this.ru+dt);if(c.f==='race')this.ru=Math.max(this.ru,1.56)+dt;if(c.f==='open'||c.f==='race')this.rcues(r0,this.ru);else if(c.f==='group')PHO.cues(this.su-dt,this.su);else this.ccues(this.su-dt,this.su,c);
    if(c.f==='letter'&&this.su>=6.3&&!S.lt){S.lt=1;H.saveS();H.pub()}}
   // Santa's scroll: at the side, and only when there is no name on its way
-  const scr=document.getElementById('svid'),vid=!!scr&&scr.classList.contains('on')&&Santa.cur&&Santa.cur.tagName==='VIDEO',hide=seg==='team'&&this.t<T.D+5.2||seg==='win'&&this.t<T.I-.4;SHOW.side(true,hide);this.s+=((vid&&!hide&&!/^rec/.test(seg)?1:0)-this.s)*(1-Math.exp(-dt*4.2));if(this.s<.002)this.s=0},
+  const scr=document.getElementById('svid'),vid=!!scr&&scr.classList.contains('on')&&Santa.cur&&Santa.cur.tagName==='VIDEO',hide=/* the family has the stage: Santa is heard, not seen */!!this.tm3&&seg==='open'&&this.t>T.B-.6||seg==='team'&&this.t<T.D+(this.tm3?8.2:5.2)||seg==='win'&&this.t<T.I-.4;SHOW.side(true,hide);this.s+=((vid&&!hide&&!/^rec/.test(seg)?1:0)-this.s)*(1-Math.exp(-dt*4.2));if(this.s<.002)this.s=0},
  // ----- sound cues, played as the clock passes them -----
  CUE:null,
  cues(a,b){if(b<=a||b-a>1.2)return;const T=this.T;if(!this.CUE){const c=[],e=(t,id,v,o)=>c.push([t,id,v*1.1,o]);
    for(const t of[1,1.55,2.1]){e(t,'rvf-click',.9);e(t+.02,'rvf-lock',.22)}e(.2,'rvf-dim',.25);e(2.6,'rvb-fy',.6);e(2.75,'rvs-gold',.42);e(T.B-.4,'whoosh',.7);for(let i=0;i<9;i++)e(T.B+.5+i*.14,'rvf-pop',.16);
-   e(T.C,'rvb-vt',.55,{d:2.75});e(T.C+1.6,'drum',.55,{d:3.3,fi:.3,fo:.05});e(T.D-2,'roll',.28,{d:2,fo:.03});for(let i=0;i<13;i++)e(T.C+4.9*Math.pow((i+1)/13,1.25)-.02,'rvf-tally',.35);
-   e(T.D+.01,'rvs-sweep',.6);e(T.D+.03,'bang',.5);e(T.D+4.9,'whoosh',.6);e(T.E+.02,'rvf-dim',.5);
+   if(this.tm3&&TMS.S){c.splice(c.findIndex(x=>x[1]==='whoosh'));TMS.cues(e)}else{e(T.C,'rvb-vt',.55,{d:2.75});e(T.C+1.6,'drum',.55,{d:3.3,fi:.3,fo:.05});e(T.D-2,'roll',.28,{d:2,fo:.03});for(let i=0;i<13;i++)e(T.C+4.9*Math.pow((i+1)/13,1.25)-.02,'rvf-tally',.35);
+   e(T.D+.01,'rvs-sweep',.6);e(T.D+.03,'bang',.5);e(T.D+4.9,'whoosh',.6)}e(T.E+.02,'rvf-dim',.5);
    e(T.F+.1,'rvb-sp',.6,{d:2.6});e(T.F+.6,'rvf-hop',.3);e(T.F+1.5,'rvf-hop',.3);e(T.Fn+.01,'rvs-ok-c',.6);e(T.Fn+.02,'stamp',.5);e(T.Fn+.5,'rvs-ok-d',.3);
    e(T.G+.02,'rvf-dim',.4);e(T.H+.4,'tense',.35);e(T.Hh+.02,'drum',.6,{d:2.45,fi:.6,fo:.03});e(T.N-2.35,'roll',.35,{d:1.8,fi:.3,fo:.02});e(T.N-.56,'rvf-click',.9);
    e(T.N+.01,'bang',.7);e(T.N+.02,'rvs-gold',.75);e(T.N+.2,'rvs-sweep',.55);e(T.N+1,'fanfare',.4);if(this.d3&&P3.S)for(const q of P3.S.cues)e(...q);else{e(T.N+2.1,'rvf-drop',.6);e(T.N+2.25,'gold',.6);e(T.N+1.8,'stamp',.4)}e(T.N+4.4,'bells',.8);
    if(!this.d3){const k=T.K,s=(t,id,v,o)=>e(k+t,id,v,o);s(.45,'rvf-hop',.5);s(1.1,'ck-strain',.5,{d:1.6,fo:.2});for(const x of[1.15,1.75,2.35])s(x,'ck-hop',.45);s(1.45,'rvf-hop',.45);s(2.18,'whoosh',.5);s(2.62,'rvs-gold',.4);s(3.2,'whoosh',.6);s(3.5,'bang',.45);s(3.55,'drum',.4,{d:5.1,fi:.3,fo:.15});for(const[x,id,v]of[[3.75,'ck-hit',.7],[4.35,'nw-hit',.45],[4.95,'ck-hit',.7],[5.5,'ck-hop',.5],[6.15,'ck-hit',.7],[6.7,'nw-hit',.45],[7.4,'ck-hit',.7],[8,'ck-hop',.5]])s(x,id,v);for(let i=0;i<10;i++)s(4.5+i*.42,'rvf-drop2',.28);s(8.7,'ck-bang',.6);s(8.75,'whoosh',.6);s(9.45,'rvf-hop',.6);s(9.9,'rvf-drop',.6);s(10,'gold',.5);s(10.98,'whoosh',.4);s(11.6,'rvf-drop2',.9);s(11.62,'nw-hit',.4);s(12.3,'ho',.6)}
    for(const f of this.FW)if(f.t>T.N+.2)e(f.t,'BOOM',f.t<T.N+4?.34:.2);this.CUE=c}
   for(const[t,id,v,o]of this.CUE)if(t>a&&t<=b){if(id==='BOOM')SHOW.boom(v);else SHOW.snd(id,v,o)}
-  if(b>T.D&&a<T.D+7&&this.d.tm&&this.d.tm.w>=0)this.d.tm.l[this.d.tm.w].forEach((p,i)=>{const x=T.D+this.land(p,i)-.05;if(x>a&&x<=b)SHOW.snd('rvf-hop',.33)})},
+  if(!this.tm3&&b>T.D&&a<T.D+7&&this.d.tm&&this.d.tm.w>=0)this.d.tm.l[this.d.tm.w].forEach((p,i)=>{const x=T.D+this.land(p,i)-.05;if(x>a&&x<=b)SHOW.snd('rvf-hop',.33)})},
  rcues(a,b){for(const[t,id,v]of[[.02,'rvb-sl',.7],[2.6,'bells',.55],[9.3,'rvs-ok-b',.6]])if(t>a&&t<=b)SHOW.snd(id,v)},
  ccues(a,b,c){const l=c.f==='letter'?[[.01,'whoosh',.85],[.5,'paper',1],[5.6,'rvb-sl',.55],...[...Array(Math.min(9,Object.keys(Host.S.players).length))].flatMap((_,i)=>[[4.3+i*.07,'rvf-hop',.16],[6.4+i*.05,'rvf-pop',.14]])]:[[.01,'whoosh',.75],[1.05,'rvs-only',.35]];for(const[t,id,v]of l)if(t>a&&t<=b)SHOW.snd(id,v)},
  land(p,i){return this.SAY[p.k]&&Santa.has('tm-res-nau')?this.SAY[p.k]:this.d.tm.w<0?1+i*.18:1.6+i*.6},
@@ -12658,29 +12782,29 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  FW:null,
  init(){const T=this.T,F=this.FW=[];for(const[dt,x,y,c,s]of[[.05,960,250,0,1.35],[.5,420,220,1,1],[.75,1500,210,2,1.05],[1.5,700,170,0,1],[1.9,1240,190,1,1.1],[2.7,330,260,2,.95],[3.1,1600,250,0,1.05],[4,960,150,2,1.2],[4.7,520,190,0,1],[5.3,1400,180,1,1.05],[6.3,300,230,2,.95],[6.9,1620,220,0,1],[7.4,820,160,1,1.05],[8,1200,200,0,1],[19.4,420,230,0,1.2],[19.7,1500,220,1,1.2],[22.6,300,200,2,1],[22.9,1620,210,0,1.05]])F.push({t:T.N+dt,x,y,c,s});this.FT=[[.05,430,240],[.35,1480,220],[1.3,900,190]].map(([dt,x,y],i)=>({t:T.D+dt,x,y,c:i===2?0:3,s:.9}))},
  cam(t){const{sm,lerp,pulse}=SHOW.M,T=this.T,s=this.s;let z=1+.07*sm(0,4.6,t)*(1-s);z+=.10*pulse(t,T.F,T.G,1.4)+.05*sm(T.H,T.N-.4,t)*(1-sm(T.N,T.N+.5,t))+.03*sm(T.N+3,T.N+11,t)*(1-sm(T.KE,T.I+2,t))+.20*pulse(t,T.K-.4,T.I,1);const dx=170*pulse(t,T.F+.4,T.G+.1,1.4),shake=t>T.N&&t<T.N+.7?(1-(t-T.N)/.7)*7*Math.sin(t*70):0;
-  const o={s,z:lerp(z,.70,s),x:lerp(960-dx,470,s),b:lerp(1180-(z-1)*300+62*sm(T.G,T.G+.6,t)+46*sm(T.N-.1,T.N+.1,t)+64*pulse(t,T.K-.4,T.I,1),1086,s)+shake};return this.d3&&t>T.N-.4?P3.cam(t,T,s,o):o},
+  const o={s,z:lerp(z,.70,s),x:lerp(960-dx,470,s),b:lerp(1180-(z-1)*300+62*sm(T.G,T.G+.6,t)+46*sm(T.N-.1,T.N+.1,t)+64*pulse(t,T.K-.4,T.I,1),1086,s)+shake};return this.inT()?TMS.cam(t,s):this.d3&&t>T.N-.4?P3.cam(t,T,s,o):o},
  beamX(t){const T=this.T;if(t<T.F-1.4||t>T.Fn+.02)return null;const u=(Math.min(t,T.Fn)-(T.F-1.4))/(T.Fn-T.F+1.4);return u>.93?356:Math.sin(u*9.2)*430*(1-u*.12)},
  duo(t){const{sm}=SHOW.M,T=this.T,w=Math.sin(this.hb),on=sm(T.G+.2,T.G+.8,t)*(t>T.N-.55?0:1);return{a:on*(.55+.45*w),b:on*(.55-.45*w)}},
  // bounded and always neck and neck: the towers never show who is ahead
  tower(t){const{cl,sm}=SHOW.M,T=this.T;if(t<T.C)return[0,0];if(t>=T.D){const w=this.d.tm?this.d.tm.w:-1,l=13-7.15*sm(T.D+.2,T.D+1.4,t);return[w===1?l:14,w===0?l:14]}const u=(t-T.C)/(T.D-T.C),b=13*Math.pow(u,.8);return[cl(b+1.1*Math.sin(u*17),0,13),cl(b-1.1*Math.sin(u*17),0,13)]},
  lights(t){const{sm,lerp,pulse}=SHOW.M,T=this.T,o={moon:.34,s1:0,s2:0,s3:0,red:0,green:0,key:0,bulbs:0},strike=a=>t<a?0:t<a+.05?1.5:t<a+.12?.35:lerp(1.25,1,sm(a+.12,a+.6,t));
-  o.s2=strike(1)*.75;o.s3=strike(1.55)*.75;o.s1=strike(2.1)*.9;o.bulbs=sm(2.7,3.8,t);o.key=.35*sm(2.7,4.2,t);const team=pulse(t,T.B-.4,T.E+.1,.6);o.s1*=1-.75*team;o.s2*=1-.7*team;o.s3*=1-.7*team;
+  o.s2=strike(1)*.75;o.s3=strike(1.55)*.75;o.s1=strike(2.1)*.9;o.bulbs=sm(2.7,3.8,t);o.key=.35*sm(2.7,4.2,t);const team=this.tm3?0:pulse(t,T.B-.4,T.E+.1,.6);o.s1*=1-.75*team;o.s2*=1-.7*team;o.s3*=1-.7*team;
   const ten=pulse(t,T.C,T.D,.5);if(t>T.C-.4&&t<T.D){const q=(t-T.C)/(T.D-T.C),w=Math.sin(t*5.2);o.red=ten*(.3+.35*q+.16*w);o.green=ten*(.3+.35*q-.16*w);o.key*=1-.9*ten;o.bulbs*=1-.8*ten;o.moon=lerp(.34,.2,ten)}
-  const tm=this.d.tm;if(tm&&t>=T.D&&t<T.E+.6){const k=1-sm(T.E-.2,T.E+.6,t),W=k*(.95+.5*Math.exp(-(t-T.D)*4)),L=k*.55*Math.exp(-(t-T.D)*3);o.green=tm.w===1?W:tm.w===0?L:W*.6;o.red=tm.w===0?W:tm.w===1?L:W*.6;o.key=.4*k;o.bulbs=k;o.moon=.4}
+  const tm=this.d.tm;if(tm&&!this.tm3&&t>=T.D&&t<T.E+.6){const k=1-sm(T.E-.2,T.E+.6,t),W=k*(.95+.5*Math.exp(-(t-T.D)*4)),L=k*.55*Math.exp(-(t-T.D)*3);o.green=tm.w===1?W:tm.w===0?L:W*.6;o.red=tm.w===0?W:tm.w===1?L:W*.6;o.key=.4*k;o.bulbs=k;o.moon=.4}
   const hush=sm(T.E+.4,T.E+1.6,t);if(t>=T.E){o.bulbs=.28*(1-.3*hush)+(t<T.E+.6?(1-sm(T.E-.2,T.E+.6,t))*.7:0);o.key=Math.max(.4*(1-sm(T.E-.2,T.E+.6,t)),.07);o.s1=o.s2=o.s3=0;o.moon=.3;const b=this.beamX(t);if(b!=null)for(const[k,x]of[['s2',-356],['s1',0],['s3',356]])o[k]=.8*Math.exp(-Math.pow((b-x)/150,2))}
   if(t>=T.Fn-.005){const u=t-T.Fn;o.s3=(1.25+.6*Math.exp(-u*5))*(1-.75*sm(T.G-.6,T.G,t));o.s1=o.s2=0;o.key=.32*sm(T.Fn,T.Fn+.6,t);o.bulbs=.6*sm(T.Fn,T.Fn+.4,t)}
   if(t>=T.G){o.s3=.12;o.s1=0;o.s2=0;o.key=.32*(1-sm(T.G-.1,T.H+2,t));o.bulbs=lerp(.6,.12,sm(T.G,T.H+3,t));o.moon=lerp(.3,.16,sm(T.H,T.Hh+1,t));if(t>T.N-.55){o.bulbs=.02;o.key=0;o.moon=.08;o.s3=0}}
   if(t>=T.N){const u=t-T.N;o.s1=1.05+.9*Math.exp(-u*4);o.s2=.75*sm(T.N+1.4,T.N+1.8,t);o.s3=.75*sm(T.N+3.4,T.N+3.8,t);o.key=.62*sm(T.N+.1,T.N+2,t)+.5*Math.exp(-u*3);o.bulbs=1;o.moon=.5}
   return o},
  num(t,a,b,v){return fmt(Math.round(v*SHOW.M.eo((t-a)/(b-a))))},
- stage(g){const{cl,sm,lerp,pulse,eo,back,rnd}=SHOW.M,$=SHOW.$,T=this.T,t=this.t,w=this.w,D=this.d,PT=this.PT,c=this.cam(t),L=this.lights(t),tx=(...a)=>SHOW.text(g,...a),fill=s=>SHOW.fill(g,s),X=(p)=>[c.x+(p[0]-1280)*c.z,c.b-(1280-p[1])*c.z],med=(...a)=>SHOW.medal(g,...a);
+ stage(g){if(this.inT())return TMS.stage(g);if(this.tm3)TMS.away1();const{cl,sm,lerp,pulse,eo,back,rnd}=SHOW.M,$=SHOW.$,T=this.T,t=this.t,w=this.w,D=this.d,PT=this.PT,c=this.cam(t),L=this.lights(t),tx=(...a)=>SHOW.text(g,...a),fill=s=>SHOW.fill(g,s),X=(p)=>[c.x+(p[0]-1280)*c.z,c.b-(1280-p[1])*c.z],med=(...a)=>SHOW.medal(g,...a);
   // sky and trees move less than the stage does: depth
   g.save();const sk=SHOW.cover(g,$.bg,Math.max(1.03,1.06+(c.z-1)*.35),(c.x-960)*.07,0);const dim=1-cl(L.moon*1.5+.12*L.key+.1*(L.green+L.red),0,.85);fill(`rgba(3,6,18,${cl(dim)})`);
   SHOW.moon(g,...sk,cl(1.05-dim*.75));
   for(const[k,col,x]of[['red','255,40,20',200],['green','30,255,110',1720]])if(L[k]>.02){g.globalCompositeOperation='lighter';const G=g.createRadialGradient(x,760,0,x,760,1300);G.addColorStop(0,`rgba(${col},${.30*L[k]})`);G.addColorStop(1,`rgba(${col},0)`);fill(G);g.globalCompositeOperation='source-over'}g.restore();
-  const wc=D.tm&&D.tm.w===0?1:2,fl=SHOW.fireworks(g,t,this.FW)+(D.tm?SHOW.fireworks(g,t,this.FT.map(f=>f.c===3?{...f,c:wc}:f)):0);
+  const wc=D.tm&&D.tm.w===0?1:2,fl=SHOW.fireworks(g,t,this.FW)+(D.tm&&!this.tm3?SHOW.fireworks(g,t,this.FT.map(f=>f.c===3?{...f,c:wc}:f)):0);
   // relight the plates: one render per lamp, added together at whatever level each lamp is at now; kept while nothing changes
-  const tw=D.tm?this.tower(t):[0,0],ten=!!D.tm&&t>T.C&&t<T.E,key=[L.moon,L.s1,L.s2,L.s3,L.red,L.green,L.key+fl*.55,L.bulbs,ten?tw[0]:0,ten?tw[1]:0].map(x=>Math.round(x*150)).join();
+  const tw=D.tm?this.tower(t):[0,0],ten=!!D.tm&&!this.tm3&&t>T.C&&t<T.E,key=[L.moon,L.s1,L.s2,L.s3,L.red,L.green,L.key+fl*.55,L.bulbs,ten?tw[0]:0,ten?tw[1]:0].map(x=>Math.round(x*150)).join();
   if(!this.pl)this.pl=SHOW.mk(1920,960);if(key!==this.plk){this.plk=key;const s=this.pl.getContext('2d');s.globalCompositeOperation='source-over';s.globalAlpha=1;s.clearRect(0,0,1920,960);s.drawImage($.moon,0,0);s.globalCompositeOperation='source-atop';s.fillStyle=`rgba(3,6,18,${1-cl(L.moon*1.7)})`;s.fillRect(0,0,1920,960);s.globalCompositeOperation='lighter';
    const add=(k,a)=>{while(a>.01){s.globalAlpha=Math.min(1,a);s.drawImage($[k],0,0);a-=1}};for(const k of['s1','s2','s3','red','green'])add(k,L[k]);add('key',L.key+fl*.55);if(L.bulbs>.01&&!(ten&&t<T.D))add('bulbs',L.bulbs*.62*(ten?sm(T.D,T.D+.3,t):1));
    if(ten)for(const[ix,k]of[[0,'nau'],[1,'nic']]){if(!this.tq)this.tq=SHOW.mk(260,760);const P=PT[k],y=lerp(P[0][1]+30,P[13][1]-40,cl(tw[ix]/14))*.75,q=this.tq.getContext('2d');q.globalCompositeOperation='copy';q.drawImage($['tw'+ix],0,0);q.globalCompositeOperation='destination-in';const G=q.createLinearGradient(0,y-30,0,y+30);G.addColorStop(0,'rgba(0,0,0,0)');G.addColorStop(1,'#000');q.fillStyle=G;q.fillRect(0,0,260,760);s.globalAlpha=t<T.D?.8:.35;s.drawImage(this.tq,ix?1385:270,0)}}
@@ -12717,7 +12841,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   // ----- words, and what belongs to each beat -----
   if(t<T.B){const a=sm(2.6,3.3,t)*(1-sm(T.B-.5,T.B,t)),s=lerp(.94,1,eo((t-2.6)/1.2));if(a>0){g.save();g.translate(960,250);g.scale(s,s);tx('The final results',0,30,178,{gold:1,a,sweep:(t-3)/1.2});g.restore()}}
   // both teams walk on; nobody's score is shown until Santa has said it
-  if(D.tm&&t>T.B-.3&&t<T.E+.4){const Q=D.tm,out=sm(T.E-.2,T.E+.3,t),win=t>=T.D,S=c.s,L2=(p,q)=>lerp(p,q,S);
+  if(this.tm3){/* dark either side of the scene */const a=Math.max(sm(T.B-.45,T.B-.05,t)*(t<T.B+.1?1:0),TMS.fo!=null&&t>=T.E?1-sm(T.E,T.E+1.1,t):0);if(a>0)fill(`rgba(2,4,12,${a})`)}
+  if(D.tm&&!this.tm3&&t>T.B-.3&&t<T.E+.4){const Q=D.tm,out=sm(T.E-.2,T.E+.3,t),win=t>=T.D,S=c.s,L2=(p,q)=>lerp(p,q,S);
    if(!win)[-1,1].forEach((sg,si)=>{const ls=Q.l[si],cx=L2(960+sg*430,462+sg*236),sp=L2(128,90)*Math.min(1,5/Math.max(1,ls.length));tx(Q.nm[si],L2(960+sg*430,462+sg*214),L2(225,418),Math.min(...Q.nm.map(n=>SHOW.fit(n,L2(116,84),L2(760,396)))),{c:si?'#8df0ad':'#ff8f7d',a:sm(T.B+.2+si*.3,T.B+.8+si*.3,t)*(1-sm(T.D-.15,T.D,t))});ls.forEach((p,i)=>{const u=t-(T.B+.5+i*.14+si*.3);if(u<0)return;const col=i-(ls.length-1)/2;med(p,cx+col*sp,L2(395,536)+Math.abs(col)*L2(14,9)+(1-back(u/.5))*120,L2(118,84),cl(u*3)*(.86+.14*Math.sin(w*5.2+si*Math.PI)),0)})});
    else{const u=t-T.D,a=1-out,s=(u<.16?lerp(2.2,.96,eo(u/.16)):lerp(.96,1,sm(.16,.4,u)))*L2(1,.64),h=Q.w<0?'Dead level!':Q.nm[Q.w]+' wins!',ls=Q.w<0?[...Q.l[0],...Q.l[1]]:Q.l[Q.w],sp=Math.min(L2(196,164),L2(900,800)/Math.max(1,ls.length)),md=Math.min(L2(180,136),sp*.86);
     g.save();g.translate(L2(960,466),L2(222,262));g.scale(s,s);tx(h,0,0,SHOW.fit(h,205,L2(1500,1290)),{gold:1,a:a*cl(u*12),sweep:(u-.5)/1.1});g.restore();
@@ -12737,7 +12862,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const kz=SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I,.8):0;g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14),sweep:((v-.5)%4.5)/1.2});g.restore();
    tx(`Christmas Number One  \u00b7  ${u>2.65?fmt(p1.score):this.num(u,.9,2.6,p1.score)} points`,lerp(960,470,cs),lerp(230,234,cs),lerp(42,31,cs),{f:'Ar',w:700,a:sm(.8,1.2,u)*(1-kz),live:u<=2.65});
    if(u<1.2){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9*Math.exp(-u*5);fill('#fff1d0');g.restore()}SHOW.foil(g,t,T.N+.05,[[240,185,70],[255,225,140],[200,40,30],[245,240,225]],230);SHOW.foil(g,t,T.N+4.4,[[240,185,70],[255,225,140],[30,130,70]],120)}
-  if(D.tm&&t>=T.D&&t<T.E){const u=t-T.D;if(u<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.6*Math.exp(-u*6);fill(D.tm.w===0?'#ffc4b8':'#b8ffd0');g.restore()}SHOW.foil(g,t,T.D+.05,D.tm.w===0?[[200,40,30],[240,240,225],[240,185,70]]:[[40,160,90],[240,240,225],[240,185,70]],130)}},
+  if(D.tm&&!this.tm3&&t>=T.D&&t<T.E){const u=t-T.D;if(u<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.6*Math.exp(-u*6);fill(D.tm.w===0?'#ffc4b8':'#b8ffd0');g.restore()}SHOW.foil(g,t,T.D+.05,D.tm.w===0?[[200,40,30],[240,240,225],[240,185,70]]:[[40,160,90],[240,240,225],[240,185,70]],130)}},
  // ----- the scrap for the crown: POD says where everybody is, this puts it on the stage -----
  brawl(g,c,X,SC,u,row,HX,FH,fg,CR,CW){const{cl,lerp,sm}=SHOW.M,K=this.kc,D=this.d,z=c.z,P=this.PT,C=SC.cloud,cols=K.F.flatMap(p=>POD.COL[p.k]||['#c62b1f','#1f6b42']),who={W:K.W,A:K.A,C:K.C},put=(k)=>{const q=SC[k];if(!q||q.in)return;const x=X([q.x,q.y]);POD.one(g,who[k],x[0],x[1]+6*z,FH,{...q,fig:fg(who[k]),sh:q.r>.3||q.r<-.3?0:1})},head=(k)=>{const q=SC[k];if(!q)return[0,0,0];if(q.in)return[...X([C.x,C.y-175-40*Math.abs(Math.sin(u*6.2))]),.5*Math.sin(u*7)];const x=X([q.x,q.y]);return POD.top(who[k],x[0],x[1]+6*z,FH,{...q,fig:fg(who[k])})};
   const front=u>=8.7?['A','C','W']:u<1?['W','A','C']:['W','C','A'];
@@ -12803,6 +12928,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   const R=w*.105,sy=h*.08,S=g.createRadialGradient(-R*.35,sy-R*.4,R*.1,0,sy,R*1.15);S.addColorStop(0,'#e8503f');S.addColorStop(.5,'#b3201a');S.addColorStop(1,'#6e0f0c');g.shadowColor='rgba(60,0,0,.5)';g.fillStyle=S;g.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,q=R*(1+.05*Math.sin(a*5+1)+.03*Math.sin(a*9));g.lineTo(q*Math.cos(a),sy+q*Math.sin(a))}g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(70,8,6,.6)';g.lineWidth=R*.07;g.beginPath();g.arc(0,sy,R*.74,0,7);g.stroke();
   if(this.robin)g.drawImage(this.robin,-R*.56,sy-R*.52,R*1.12,R*1.03);if(n){g.font=SHOW.font(w*.085,{it:1,w:600});g.textAlign='center';g.fillStyle='#2b1608';g.fillText(n,0,h*.38)}return c[n]={c:k,w:w+100,h:h+100}},
  env(g,x,y,w,r,n){const e=this.envl(n),s=w/520;g.save();g.translate(x,y);g.rotate(r);g.drawImage(e.c,-e.w/2*s,-(e.h/2-6)*s,e.w*s,e.h*s);g.restore()},
+ group(g){PHO.draw(g)},
  letter(g){const{cl,sm,lerp,eo}=SHOW.M,$=SHOW.$,u=this.su,w=this.w,tx=(...a)=>SHOW.text(g,...a),spl=4.3,L=this.d.p.slice().sort((a,b)=>a.n.localeCompare(b.n)).slice(0,12),n=L.length;const sk=SHOW.cover(g,$.bg,1.09,0,-u*3);SHOW.fill(g,'rgba(4,8,26,.45)');SHOW.moon(g,...sk,.8);
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.4*sm(.4,1.4,u);g.drawImage($.gw,260,-120,1400,1400);g.restore();
   if(u<spl){const k=eo(u/1.3);this.env(g,960,lerp(-420,560,k)+8*Math.sin(w*2),lerp(420,760,k),(1-k)*-.5+.02*Math.sin(w*1.6),'')}
@@ -12812,7 +12938,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  draw(g,w,dt){const H=Host;if(!this.on(H)){this.sync(H);return}this.step(H,dt);if(!this.seg)return;
   // paused: the picture is painted once and kept, snow and all, so a long break costs the laptop nothing
   if(H.S.brk){SHOW.w-=dt;const z=SHOW.cv.width+'x'+SHOW.cv.height;if(this.pzS===z)return;this.pzS=z}else this.pzS='';
-  const s=this.seg,c=this.card||{},v=!/^rec/.test(s)?'stage':c.f==='open'||c.f==='race'?'race':c.f==='letter'?'letter':'cards';
+  const s=this.seg,c=this.card||{},v=!/^rec/.test(s)?'stage':c.f==='open'||c.f==='race'?'race':c.f==='letter'?'letter':c.f==='group'?'group':'cards';
   if(v!==this.v){this.v0=this.v;this.v=v;this.xt=this.v0?0:1}if(this.xt<1){this.xt=Math.min(1,this.xt+dt/.55);const q=this.q2&&this.q2.width===SHOW.cv.width&&this.q2.height===SHOW.cv.height?this.q2:(this.q2=SHOW.mk(SHOW.cv.width,SHOW.cv.height)),x=q.getContext('2d');
    // the old scene is kept as the picture it last was, so only one scene is worked out at a time
    if(this.xt<=dt/.55+1e-6){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(SHOW.cv,0,0)}this[v](g);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-SHOW.M.sm(0,1,this.xt);g.drawImage(q,0,0);g.restore();return}
@@ -12879,7 +13005,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  Hs.fnextLabel=function(){const S=this.S,l=fl0();return FIN.on(this)&&l==='The last two'&&S.tbDone&&S.tbN>1?'Crown the winner':l};
  Santa.again=function(){return FIN.on(Host)?FIN.again(Host):ag0()};
  Hs.pubX=function(st){const r=px0.apply(this,arguments);try{FIN.pubx(this,st)}catch(e){}return r};
- Hs.afterX=function(){const r=ax0.apply(this,arguments);/* only in the finale itself. Always a true or a false: given undefined, toggle flips the class at every redraw */document.body.classList.toggle('finh',!!this.S&&this.S.phase==='final'&&!this.S.brk&&!!P3.busy());try{if(this.S&&this.S.phase!=='lobby'&&SHOW.ok&&(this.S.phase==='final'||this.S.qi>=this.quiz.length-8))P3.load(Object.values(this.S.players).map(p=>Santa.nm(p)));if(this.S&&this.S.phase!=='lobby'){const w=!SHOW.ok&&!FIN.wl;if(w)FIN.wl=1;const l=SHOW.load();/* after a refresh in the final the art arrives late: the show takes over as soon as it is there */if(w&&l&&l.then)l.then(ok=>{FIN.wl=0;const S=Host.S;if(!S||S.phase!=='final')return;if(!FIN.on(Host)&&S.fpub!=null&&!S.cred){S.fpub=null;Host.pub()}Santa.watch(Host);Host.render()})}FIN.sync(this);if(this.S)FIN.roomy(this)}catch(e){}return r};
+ Hs.afterX=function(){const r=ax0.apply(this,arguments);/* only in the finale itself. Always a true or a false: given undefined, toggle flips the class at every redraw */document.body.classList.toggle('finh',!!this.S&&this.S.phase==='final'&&!this.S.brk&&!!P3.busy());try{if(this.S&&this.S.phase!=='lobby'&&SHOW.ok&&(this.S.phase==='final'||this.S.qi>=this.quiz.length-8)){P3.load(Object.values(this.S.players).map(p=>Santa.nm(p)));if(this.teamsOn())TMS.load()};if(this.S&&this.S.phase!=='lobby'){const w=!SHOW.ok&&!FIN.wl;if(w)FIN.wl=1;const l=SHOW.load();/* after a refresh in the final the art arrives late: the show takes over as soon as it is there */if(w&&l&&l.then)l.then(ok=>{FIN.wl=0;const S=Host.S;if(!S||S.phase!=='final')return;if(!FIN.on(Host)&&S.fpub!=null&&!S.cred){S.fpub=null;Host.pub()}Santa.watch(Host);Host.render()})}FIN.sync(this);if(this.S)FIN.roomy(this)}catch(e){}return r};
  Hs.scene=function(){const S=this.S,x=sc0.apply(this,arguments);if(!x||!S||S.phase!=='final'||!FIN.on(this))return x;const n=S.fr.length;if(S.fstep>=n)return FIN.wm?'winner':'';return n-S.fstep===1?'':'finale'};
  Hs.tplay=function(){if(FIN.on(this))return;return tp0.apply(this,arguments)};
  FX.rain=function(){if(FIN.on(Host))return;return rn0.apply(this,arguments)};
@@ -12890,8 +13016,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   // the credits and the photos follow the show: he has already said his goodbyes
   if(H&&H.S&&H.S.phase==='final'&&(H.S.cred||H.famShow)){this.autoStop();return}return w0.apply(this,arguments)};
  // the recap cards also carry their words as data, for the prints; the letters reach the phones as the envelopes leave the TV
- Keep.cards=function(H){const l=kc0(H),F=this.facts(H),P=id=>FIN.P(id),one=x=>x?[P(x)]:[],crk=[...new Set(F.crk)];for(const c of l){const v=c.v[0]||'';c.f='card';
-   if(v==='rec-open')c.f='open';else if(v==='rec-race')c.f='race';else if(v==='rec-letter'){c.f='letter';if(FIN.on(H))c.ms=Math.max(c.ms,9950)}
+ Keep.cards=function(H){const l=kc0(H);if(FIN.on(H)&&P3.st>=0&&PHO.ok(H)){const i=l.findIndex(c=>c.v[0]==='rec-letter');if(i>=0)l.splice(i,0,{v:['rec-group'],ms:PHO.LEN*1000,h:'<div class="kp kp-open"><p class="kicker">Everybody squeeze in</p><h1>Family photo</h1></div>'})}const F=this.facts(H),P=id=>FIN.P(id),one=x=>x?[P(x)]:[],crk=[...new Set(F.crk)];for(const c of l){const v=c.v[0]||'';c.f='card';
+   if(v==='rec-group'){c.f='group';continue}if(v==='rec-open')c.f='open';else if(v==='rec-race')c.f='race';else if(v==='rec-letter'){c.f='letter';if(FIN.on(H))c.ms=Math.max(c.ms,9950)}
    else if(v==='rec-hard'){const r=F.hard.ok.length;Object.assign(c,{k:'The one that floored the room',q:'\u201c'+this.qtext(H,F.hard.qi)+'\u201d',who:r===1?one(F.hard.ok[0]):[],sub:r===0?'Nobody got it':r===1?'Only '+P(F.hard.ok[0]).n+' got it':r+' of '+F.hard.n+' got it'})}
    else if(v==='rec-only')Object.assign(c,{k:'Only one person knew',q:'\u201c'+this.qtext(H,F.only.qi)+'\u201d',who:one(F.only.ok[0]),sub:P(F.only.ok[0]).n});
    else if(v==='rec-fast')Object.assign(c,{k:'Quickest finger in the house',who:one(F.fast.id),sub:P(F.fast.id).n+', in '+(F.fast.ms/1000).toFixed(1)+' seconds'});
@@ -13712,7 +13838,7 @@ const PB={QR:10000,el:null,sig:'',lit:{},
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sv=pbgo]'))Host.next()});
  setInterval(()=>{try{PB.tick()}catch(e){}},300)}
 // <<< phones back
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={PB,P3,POD,PB,FILM,SING,TW,CD,RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={P3,TMS,PHO,POD,PB,P3,POD,PB,FILM,SING,TW,CD,RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
