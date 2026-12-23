@@ -3710,14 +3710,6 @@ body.rvxgold .tiles.rvx .tile .ok.rvxg{filter:drop-shadow(0 0 .02em #3a1f06) dro
 #ckx .seal p small{font-size:46px;letter-spacing:.01em;margin-top:2px}
 /* Family says (and other one-word answers): the empty balancing spacer on the right of each tile was squeezing long words to 60% */
 body.tv #app .qwrap.qt-word:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{width:.2em}
-</style><style id="nine-css">
-/* ===== Nine players on every screen (23 Dec). Faults found by playing the quiz with all nine and every answer split. ===== */
-/* Pause after "All answers in": the stamp stayed on top of the pause card and covered the rejoin QR code and its help */
-body:has(#app .brk) #endst{display:none!important}
-/* Closest wins with many on one number: the TV size rule (body.tv .ruler .rl-ps) overrode the smaller stacked faces,
-   so nine on one number climbed three big rows high and ran under the "Did you know?" card. Restore the smaller stack. */
-body.tv #app .ruler .rl-ps.n4{font-size:min(2.3vw,3.9vh)}
-body.tv #app .ruler .rl-ps.n9{font-size:min(1.9vw,3.3vh)}
 </style>
 <style id="show-css">
 @font-face{font-family:ShowTitle;src:url(../art/fin/title.woff2) format('woff2');font-weight:900}
@@ -3772,6 +3764,40 @@ body.iced #svid{visibility:hidden}body.iced.svpre #app{opacity:1}
 body.tv .cred{height:85vh}
 /* phones: a stamp or a result lands from a bigger size; for that moment the page must not become wider than the screen */
 body:not(.tv) #app{overflow-x:clip}
+</style><style id="nine-css">
+/* ===== Nine players on every screen (23 Dec). Faults found by playing the quiz with all nine and every answer split. ===== */
+/* Pause after "All answers in": the stamp stayed on top of the pause card and covered the rejoin QR code and its help */
+body:has(#app .brk) #endst{display:none!important}
+/* Closest wins with many on one number: the TV size rule (body.tv .ruler .rl-ps) overrode the smaller stacked faces,
+   so nine on one number climbed three big rows high and ran under the "Did you know?" card. Restore the smaller stack. */
+body.tv #app .ruler .rl-ps.n4{font-size:min(2.3vw,3.9vh)}
+body.tv #app .ruler .rl-ps.n9{font-size:min(1.9vw,3.3vh)}
+/* ---------- Points, answered and clock (Lewis 23 Dec 12:18: "this part of ui needs redesigning") ----------
+   Three separate items, each a small label over a big value: WORTH (red, with a fuse that burns down as the points fall),
+   ANSWERED, then the clock with room round it for its red final seconds and pulse. Text values keep their old wording
+   ("Worth 1,000", "9 of 9 answered") so nothing that reads them changes. */
+body.tv #app .qside .wrth,body.tv #app .qside .got:not(:empty){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.25em;font-family:var(--body);font-weight:700;font-size:max(15px,min(1.3vw,2.3vh));letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);line-height:1;white-space:nowrap;min-height:0}
+body.tv #app .qside .got:not(:empty){flex-direction:column-reverse}
+body.tv #app .qside .wrth b,body.tv #app .qside .got b{display:block;font-family:var(--disp);font-weight:900;font-size:max(32px,min(3.3vw,5.8vh));letter-spacing:0;text-transform:none;line-height:.95;font-variant-numeric:tabular-nums lining-nums}
+body.tv #app .qside .wrth b{color:var(--red)}
+body.tv #app .qside .got b{color:var(--ink)}
+body.tv #app .qside .got b small{font-size:.6em;font-weight:700;padding:0 .08em}
+body.tv #app .qside .got.hw b{color:var(--green)}
+body.tv #app .qside .wrth i{display:block;align-self:stretch;height:max(4px,.55vh);border-radius:1vh;background:#1d1a161a;position:relative;overflow:hidden;margin-top:.15em}
+body.tv #app .qside .wrth i::after{content:"";position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--f,1));background:linear-gradient(90deg,var(--red),#d9a12b);transition:transform .2s linear}
+/* the picture layout: the three side by side under the answers, hairline rules between, clock last with breathing room */
+body.tv #app .qwrap.photo>.qside{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;justify-content:stretch!important;align-items:center!important;gap:0!important;width:100%!important;justify-self:stretch!important}
+body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding:0 1.4vw;font-size:max(15px,min(1.2vw,2.1vh))}
+body.tv #app .qwrap.photo>.qside>.wrth{padding-left:0}
+body.tv #app .qwrap.photo>.qside>.got:not(:empty){border-left:1px solid #1d1a1640;border-right:1px solid #1d1a1640}
+body.tv #app .qwrap.photo>.qside:has(>.got:empty)>.wrth{border-right:1px solid #1d1a1640}
+body.tv #app .qwrap.photo>.qside:not(:has(>.wrth))>.got{grid-column:1/3}
+body.tv #app .qwrap.photo>.qside>.ring{margin:.8vh 0 .8vh 1.8vw}
+body.tv #app .qwrap.photo>.qside>.ring{width:min(6.2vw,11vh);height:min(6.2vw,11vh)}
+/* the clock's own column (every other question): the same label-over-value look, centred under the clock */
+body.tv #app .qwrap:not(.photo)>.qside>.got:not(:empty),body.tv #app .qwrap:not(.photo)>.qside>.wrth{align-items:center;text-align:center}
+/* the count keeps one height from the first frame (empty, "Listen...", or counting), so the answers never move */
+body.tv #app .qwrap:not(.photo)>.qside>.got{min-height:calc(max(32px,min(3.3vw,5.8vh)) * .95 + max(15px,min(1.3vw,2.3vh)) * 1.25 + 2px);box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -7900,7 +7926,7 @@ ${Spot.html()}`)}
    const q=this.curQ(),rem=Math.max(0,S.qEnd-Date.now()),cap=S.xtQ===S.qi&&q&&q.t?q.t*1000:1e12,sec=Math.ceil(Math.min(rem,cap)/1000);
    const n=$('#rnum');if(n&&n.textContent!=String(sec)){n.textContent=sec;if(sec<=5&&sec>0&&!CD.on&&!S.allAt)Snd.tick()}
    Mus.fast=rem<=5000;
-   const c=$('#rarc');if(c)c.style.strokeDashoffset=String(283*(1-Math.min(1,rem/Math.min(cap,S.qEnd-S.qStart))));const wr=$('#wrth');if(wr&&!S.allAt){const wv='Worth '+(Math.round((200+800*Math.max(0,Math.min(1,rem/Math.max(1,Math.min(cap,S.qEnd-S.qStart)))))/10)*10).toLocaleString('en-GB');if(wr.textContent!==wv)wr.textContent=wv}
+   const c=$('#rarc');if(c)c.style.strokeDashoffset=String(283*(1-Math.min(1,rem/Math.min(cap,S.qEnd-S.qStart))));const wr=$('#wrth');if(wr&&!S.allAt){const wv='Worth '+(Math.round((200+800*Math.max(0,Math.min(1,rem/Math.max(1,Math.min(cap,S.qEnd-S.qStart)))))/10)*10).toLocaleString('en-GB');if(wr.textContent!==wv)wr.innerHTML='Worth <b>'+wv.slice(6)+'</b><i></i>';wr.style.setProperty('--f',Math.max(0,Math.min(1,rem/Math.max(1,Math.min(cap,S.qEnd-S.qStart)))).toFixed(3))}
    const act=this.active();const all=act.length>0&&act.every(([id])=>S.ans[id]);
    // last call: once 80% of the room has answered, whoever is left gets 5 more seconds (helpers still get their extra 10)
    if(false&&!all&&!S.lc&&act.length>=2&&act.filter(([id])=>S.ans[id]).length>=.8*act.length&&rem>5500)this.lastCall();
@@ -8469,7 +8495,7 @@ ${Spot.html()}`)}
   if(a==='end'){if(b.dataset.sure){Mus.stop();Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){}this.cli.pub('s',{v:2,hid:S.hid,closed:1},true);clearInterval(this.tk);this.cli.end();this.svEnd();this.S=null;if(this.quiz0){this.quiz=this.quiz0;this.quiz0=null}this.renderSetup()}else{b.dataset.sure=1;b.textContent='Tap again to close room'}return}
   if(a==='fs'){const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{});return}
  },
- updGot(){const el=$('#got');if(el){const n=Object.keys(this.S.ans).length,t=this.active().length||Object.keys(this.S.players).length;if((!el.textContent||el.textContent==='Listen...')&&Date.now()-(this.S.qStart||0)<900)el.classList.add('gin');el.textContent=`${n} of ${t} answered`}
+ updGot(){const el=$('#got');if(el){const n=Object.keys(this.S.ans).length,t=this.active().length||Object.keys(this.S.players).length;if((!el.textContent||el.textContent==='Listen...')&&Date.now()-(this.S.qStart||0)<900)el.classList.add('gin');el.innerHTML=`<b>${n} <small>of</small> ${t}</b> answered`}
   const bl=$('#blobs');if(bl){const n=Object.keys(this.S.ans).length;while(bl.children.length<n){const b=document.createElement('i');const i=bl.children.length;b.className='c'+(i%8);b.style.cssText=`--r:${(Math.random()-.5)*10}deg`;bl.appendChild(b)}}},
  // lobby chips: every roster name (grey until claimed), then any guests
  chips(){const S=this.S,seen=this._cs||(this._cs=new Set()),now=Date.now(),ents=Object.entries(S.players);
