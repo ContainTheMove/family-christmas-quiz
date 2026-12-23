@@ -3607,6 +3607,29 @@ body.tv #app .qwrap.photo .media .rvxdyk:not(.still){animation-name:phdyk!import
 body.tv #app .qwrap .tiles.rvx .tile .ok{--st:translateY(32%) rotate(-6deg)}
 body.tv #app .qwrap:not(.photo) .tiles .tile .ok.rvxg{font-size:.62em}
 body.tv #app .qwrap:not(.photo):not(.whoq) .tiles:not(.nl){row-gap:max(3.8vh,26px)!important}
+</style>
+<style id="sing-css">
+/* the Twelve Days: its picture is the stage canvas, so the quiz's own bar, status line and pause stay where they always are */
+body.twon #app .stage,body.twon #app .stage *{visibility:hidden!important;animation:none!important}
+.twgo{position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none}
+/* during the song the status line only comes up with the buttons, so it never sits on Santa */
+#hcst{transition:bottom .35s,opacity .35s}
+body.twplay.idle:not(:has(.bar:hover)):not(:has(.bar:focus-within)) #hcst{opacity:0}
+/* there it goes to the top corner: at the bottom it would cover what Santa is saying */
+body.twplay #hcst{left:auto;right:1.2vw;top:1.6vh;bottom:auto!important}
+/* there is no clock here, so More time gives its place in the row to the skip button, and a laptop keeps one line on each button */
+body:has(.ph-sing) .bar .hcb[data-a=hcmore]{display:none}
+@media (max-width:1700px){body:has(.ph-sing) .bar .hcb small{display:none}}
+@media (max-width:1340px){body.tv:has(.ph-sing) .bar .bmain .btn:not(.sm){font-size:15px;padding-left:10px;padding-right:10px}body:has(.ph-sing) .bar .hcb b{font-size:13.5px}}
+</style>
+<style id="pb-css">
+/* phones back out: the Welcome back tree, with the code only when someone needs it */
+#pbx .svm::after{content:"";position:absolute;inset:2%;border-radius:50%;background:#050a1a;opacity:.72;transition:opacity .7s;z-index:3}
+#pbx .svp.on .svm::after{opacity:0}#pbx .svp:not(.on) b{color:#aeb9d6}
+#pbx.all .svst{opacity:1}#pbx.all .svall{display:block}
+.pbq{display:grid;grid-template-rows:0fr;opacity:0;transform:translateX(calc(-6*var(--u)));transition:grid-template-rows .7s cubic-bezier(.2,.9,.3,1),opacity .5s .2s,transform .7s cubic-bezier(.2,.9,.3,1)}.pbq>.svj{overflow:hidden;min-height:0;margin:0}
+#pbx.qr .pbq{grid-template-rows:1fr;opacity:1;transform:none;margin-top:calc(3.4*var(--u))}
+#pbx .svcol{transition:padding .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svcol{padding-top:calc(2*var(--u));padding-bottom:max(142px,calc(14*var(--u)))}#pbx.qr .svgo{margin-top:calc(3.4*var(--u))}#pbx .svt{transition:font-size .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svt{font-size:calc(14.5*var(--u))}
 </style><style id="text-css">
 /* ===== TV text for older eyes at a few metres (23 Dec). Sizes, contrast and spacing only; the look is unchanged.
    Bar: must-read words at least ~3% of the screen's height, and 4.5:1 against what is really behind them. ===== */
@@ -3637,29 +3660,6 @@ body.rvxgold .tiles.rvx .tile .ok.rvxg{filter:drop-shadow(0 0 .02em #3a1f06) dro
 #ckx .seal p small{font-size:46px;letter-spacing:.01em;margin-top:2px}
 /* Family says (and other one-word answers): the empty balancing spacer on the right of each tile was squeezing long words to 60% */
 body.tv #app .qwrap.qt-word:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{width:.2em}
-</style>
-<style id="sing-css">
-/* the Twelve Days: its picture is the stage canvas, so the quiz's own bar, status line and pause stay where they always are */
-body.twon #app .stage,body.twon #app .stage *{visibility:hidden!important;animation:none!important}
-.twgo{position:fixed;inset:0;width:100vw;height:100vh;z-index:6;pointer-events:none}
-/* during the song the status line only comes up with the buttons, so it never sits on Santa */
-#hcst{transition:bottom .35s,opacity .35s}
-body.twplay.idle:not(:has(.bar:hover)):not(:has(.bar:focus-within)) #hcst{opacity:0}
-/* there it goes to the top corner: at the bottom it would cover what Santa is saying */
-body.twplay #hcst{left:auto;right:1.2vw;top:1.6vh;bottom:auto!important}
-/* there is no clock here, so More time gives its place in the row to the skip button, and a laptop keeps one line on each button */
-body:has(.ph-sing) .bar .hcb[data-a=hcmore]{display:none}
-@media (max-width:1700px){body:has(.ph-sing) .bar .hcb small{display:none}}
-@media (max-width:1340px){body.tv:has(.ph-sing) .bar .bmain .btn:not(.sm){font-size:15px;padding-left:10px;padding-right:10px}body:has(.ph-sing) .bar .hcb b{font-size:13.5px}}
-</style>
-<style id="pb-css">
-/* phones back out: the Welcome back tree, with the code only when someone needs it */
-#pbx .svm::after{content:"";position:absolute;inset:2%;border-radius:50%;background:#050a1a;opacity:.72;transition:opacity .7s;z-index:3}
-#pbx .svp.on .svm::after{opacity:0}#pbx .svp:not(.on) b{color:#aeb9d6}
-#pbx.all .svst{opacity:1}#pbx.all .svall{display:block}
-.pbq{display:grid;grid-template-rows:0fr;opacity:0;transform:translateX(calc(-6*var(--u)));transition:grid-template-rows .7s cubic-bezier(.2,.9,.3,1),opacity .5s .2s,transform .7s cubic-bezier(.2,.9,.3,1)}.pbq>.svj{overflow:hidden;min-height:0;margin:0}
-#pbx.qr .pbq{grid-template-rows:1fr;opacity:1;transform:none;margin-top:calc(3.4*var(--u))}
-#pbx .svcol{transition:padding .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svcol{padding-top:calc(2*var(--u));padding-bottom:max(142px,calc(14*var(--u)))}#pbx.qr .svgo{margin-top:calc(3.4*var(--u))}#pbx .svt{transition:font-size .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svt{font-size:calc(14.5*var(--u))}
 </style>
 </head>
 <body>
