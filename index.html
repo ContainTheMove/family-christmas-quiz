@@ -10245,7 +10245,10 @@ const RVX={
  // ---- sound: the new ElevenLabs effects when they are in the manifest, the old ones until then
  sfx(ids,v){for(const id of ids)if(Sfx.play(id,v))return true;return false},
  once(k,f){if(this.fired[k])return;this.fired[k]=1;f()},
- bed(st,r0){if(!this.sfx((st==='sl'||st==='fy'?['rvb-'+st+'2']:[]).concat(['rvb-'+st]),.8))r0.call(Snd)},// sl2/fy2: newer beds from the sounds thread, used once they ship
+ HOLD:500,// ms added to the drumroll after Santa's suspense line (Lewis, 23 Dec: the answer came a fraction too soon); 0 = the 22 Dec timing
+ bed(st,r0){if(!this.sfx((st==='sl'||st==='fy'?['rvb-'+st+'2']:[]).concat(['rvb-'+st]),.8))r0.call(Snd)},
+ bedAt(H,st,r0){const S=H.S,qi=S&&S.qi,b=['rvb-'+st+'2','rvb-'+st].map(i=>Sfx.buf[i]).find(x=>x&&x.duration),w=Math.min(1500,(H.drumUntil||0)-Date.now()-(b?b.duration*1000:2700)-80);
+  if(!this.HOLD||w<60)return this.bed(st,r0);setTimeout(()=>{if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)this.bed(st,r0)},w)},// sl2/fy2: newer beds from the sounds thread, used once they ship
  FOL:{sp:['rvf-hop','tick'],xo:['rvf-ink','tile'],vt:['rvf-tally','tick'],fl:['rvf-flip','card'],ad:['rvf-door','card'],sn:['rvf-gust','whoosh'],sl:['rvf-drop2','rvf-drop','whoosh'],fy:['rvf-click','tick'],gf:['rvf-tear','paper']},
  img(src){const c=this._im||(this._im={});if(!c[src]){const i=new Image();i.decoding='async';i.src=src;c[src]=i}return c[src]},
  // gold lettering in the finale's recipe (Fraunces 900, five-stop gradient, dark drop, pale edge), drawn once per word
@@ -10442,18 +10445,18 @@ x.font=f;
 {const rv0=Host.reveal.bind(Host);
  Host.reveal=function(){const S=this.S,was=S&&S.phase;let st=null;if(S&&was==='question'){st=RVX.pick(this);S.rvxst=st}
   if(!st)return rv0.apply(this,arguments);
-  const r0=Snd.roll;Snd.roll=()=>RVX.bed(st,r0);let r;try{r=rv0.apply(this,arguments)}finally{Snd.roll=r0;S.rvxst=null}
+  const r0=Snd.roll;Snd.roll=()=>RVX.bedAt(this,st,r0);let r;try{r=rv0.apply(this,arguments)}finally{Snd.roll=r0;S.rvxst=null}
   if(S.phase==='reveal'&&was==='question'){RVX.pre(st);RVX.setup(this,st);const o=S.rvxo,qi=S.qi;
    if(this.drumUntil>Date.now()){clearTimeout(this.drumT);this.drumT=setTimeout(()=>{RVX.sting(this,o);if(this.S&&this.S.phase==='reveal'&&this.S.qi===qi)this.render()},this.drumUntil-Date.now())}
    this.render();RVX.kick(this)}
   return r}}
 {const pr0=Santa.preReveal.bind(Santa);
- Santa.preReveal=function(H){pr0(H);const S=H.S,st=S&&S.rvxst;if(!st||this.fast())return;
+ Santa.preReveal=function(H){pr0(H);const S=H.S,st=S&&S.rvxst;if(this.fast())return;if(!st){DRUM+=RVX.HOLD;return}
   // a suspense line that suits the style and fits inside the tension beat (2.4 to 3.4 s), so the answer is never late
   const fit=id=>{const a=id&&Clips.get('v-'+id),d=a&&isFinite(a.duration)?a.duration:0;return d>.4&&d<=3.15?d:0};
   let id=Math.random()<.7?this.pool('rv-'+st,6):null;if(!fit(id))id=null;if(!id&&fit(this.susId))id=this.susId;
   if(!id){const c=['sus-1','sus-3','sus-4'].filter(x=>this.has(x)&&fit(x));if(c.length)id=c[Math.random()*c.length|0]}
-  if(id&&this.susId){this.susId=id;DRUM=Math.round(Math.max(2400,Math.min(3400,fit(id)*1000+250)))}else DRUM=Math.max(DRUM,2600)}}
+  if(id&&this.susId){this.susId=id;DRUM=Math.round(Math.max(2400,Math.min(3400,fit(id)*1000+250)))}else DRUM=Math.max(DRUM,2600);DRUM+=RVX.HOLD}}
 {const ax0=Host.afterX.bind(Host);Host.afterX=function(){const r=ax0.apply(this,arguments);try{const S=this.S;if(S&&S.rvxo&&S.phase==='reveal'&&S.rvxo.qi===S.qi){
   const dk=document.querySelector('.rvxdyk');if(dk){if(RVX.dykQ===S.qi&&Date.now()-RVX.dykT>700)dk.classList.add('still');else if(RVX.dykQ!==S.qi){RVX.dykQ=S.qi;RVX.dykT=Date.now()}}
   if(RVX.apply(this))RVX.kick(this);this.fitNames()}else RVX.clear()}catch(e){}return r}}
