@@ -11977,7 +11977,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    if(u>.4&&u<1.5){const v=u-.4;g.save();for(let i=0;i<46;i++){const a=Math.PI*(1+rnd(i+k.charCodeAt(1))),s0=(160+rnd(i+.4)*230)*c.z,x=q[0]+Math.cos(a)*s0*v*1.1+Math.sign(Math.cos(a))*d*.28,y=q[1]+Math.sin(a)*s0*v+520*v*v*c.z,r=(3+rnd(i+.6)*9)*(1+v)*c.z;g.globalAlpha=.75*(1-v/1.1);g.drawImage($.soft,x-r,y-r,r*2,r*2)}g.restore()}return q};
   const plate=(k,p,a)=>{if(a<=0||!p)return;const q=X(PT[k]),n=p.n.toUpperCase(),z=SHOW.fit(n,29*c.z,205*c.z,{f:'Ar'});g.save();g.globalAlpha=a;g.font=SHOW.font(z,{f:'Ar'});g.textAlign='center';g.fillStyle='rgba(255,236,180,.65)';g.fillText(n,q[0],q[1]+11.5*c.z);g.fillStyle='#2b1604';g.fillText(n,q[0],q[1]+10*c.z);g.restore()};
   const p1=D.p[0],p2=D.p[1],p3=D.p[2];
-  const fight=!!SC&&sku>=0;if(t>=T.Fn-.004&&p3){if(!fight&&!TD)M(p3,'p3',T.Fn-.42,t<T.G?1:t<T.N?.12:lerp(.62,1,L.s3));plate('plate3',p3,sm(T.Fn+.3,T.Fn+.9,t))}
+  // while the last two are up, third place steps out of the picture: the medals stand where they were
+  const A3=1-sm(T.G-.25,T.G+.2,t)*(1-sm(T.N,T.N+.3,t)),fight=!!SC&&sku>=0;if(t>=T.Fn-.004&&p3){if(!fight&&!TD&&A3>0){g.save();g.globalAlpha=A3;M(p3,'p3',T.Fn-.42,t<T.G?1:t<T.N?.12:lerp(.62,1,L.s3));g.restore()}plate('plate3',p3,sm(T.Fn+.3,T.Fn+.9,t)*A3)}
   if(t>=T.N){if(!fight&&!TD)M(p2,'p2',T.N+3);plate('plate2',p2,TD?sm(T.N+7,T.N+7.6,t):sm(T.N+3.6,T.N+4,t));const q=fight||TD?null:M(p1,'p1',T.N-.02);plate('plate1',p1,sm(T.N+.5,T.N+1,t));
    // the crown: it lands on the winner, and if there is a scrap it goes wherever the scrap takes it
    const CR=(x,y,W,r)=>{g.save();g.translate(x,y);g.rotate(r);g.drawImage($.crown,-W/2,-W*.78,W,W);g.globalCompositeOperation='lighter';if(t>T.N+2.25)for(let i=0;i<5;i++){const a=Math.pow(cl(Math.sin(w*2.4+i*1.9)),10);if(a<.02)continue;g.globalAlpha=a;const r=W*.16*a,px=[-.36,-.18,.02,.2,.37][i]*W,py=[-.52,-.42,-.5,-.42,-.52][i]*W;g.drawImage($.gw,px-r*2,py-r*2,r*4,r*4);g.fillStyle='#fff';g.fillRect(px-r,py-.8,2*r,1.6);g.fillRect(px-.8,py-r,1.6,2*r)}g.restore()},CW=p=>fg(p)?.40*FH:174.6*c.z;
@@ -11987,7 +11988,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    const R=TD?D.rest.filter(p=>P3.have[p.k]!==2):D.rest,nr=R.length,nl=Math.ceil(nr/2),HX=[];const row=()=>R.forEach((p,i)=>{const L=i<nl,j=L?i:i-nl,m=L?nl:nr-nl,sp=Math.min(168,336/Math.max(1,m-1)),x0=(L?-1:1)*(396+(L?m-1-j:j)*sp),u=t-(T.N+4.4+j*.16);if(u<0)return;const q=X([1280+x0*lerp(.94,.80,c.s)*(1-.09*(SC?pulse(t,T.K-.4,T.I,1):0)),1112-Math.abs(L?j:m-1-j)*-14]),hop=u>.5?-10*Math.abs(Math.sin(w*4.2+i))*(pulse(t,T.N+5,T.K+.4,1)+pulse(t,T.K+8.9,T.I+4,1)):0,th=SC?POD.throwing(i,nr,sku):-1,wd=th>=0?(th<.22?-.16*sm(0,.2,th):lerp(-.16,.16,eo((th-.22)/.12))*(1-sm(.36,.46,th))):0,F=L?1:-1;
      const a=th>=0?{pose:'grab',v:th}:POD.at([[T.N,'cheer'],[T.N+7,'stand'],[T.K+1.2,'shock'],[T.K+2.8,'cheer']],t);POD.one(g,p,q[0],q[1]+(1-eo(u/.5))*260*c.z+hop*c.z,216*c.z,{...a,fig:fg(p),ms:.9,l:cl(u*2),r:.04*Math.sin(w*3+i)+wd*F,f:F,sh:.8});HX[i]=[q[0]+F*46*c.z,q[1]-120*c.z]});
    if(!fight)row();else this.brawl(g,c,X,SC,sku,row,HX,FH,fg,CR,CW)}
-  if(TD&&t>=T.Fn-.2)P3.draw(g,c,t,T,this.su);
+  if(TD&&t>=T.Fn-.2&&A3>0){g.save();g.globalAlpha=A3;P3.draw(g,c,t,T,this.su);g.restore()}
   B(1160,PT.p1,t>=T.N?.55:0,330);if(t>T.N+3){if(p2)B(560,PT.p2,L.s2*.42);if(p3)B(1420,PT.p3,L.s3*.42)}
   SHOW.snow(g,w,beams);
   // ----- words, and what belongs to each beat -----
