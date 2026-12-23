@@ -11804,7 +11804,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    e(T.D+.01,'rvs-sweep',.6);e(T.D+.03,'bang',.5);e(T.D+4.9,'whoosh',.6);e(T.E+.02,'rvf-dim',.5);
    e(T.F+.1,'rvb-sp',.6,{d:2.6});e(T.F+.6,'rvf-hop',.3);e(T.F+1.5,'rvf-hop',.3);e(T.Fn+.01,'rvs-ok-c',.6);e(T.Fn+.02,'stamp',.5);e(T.Fn+.5,'rvs-ok-d',.3);
    e(T.G+.02,'rvf-dim',.4);e(T.H+.4,'tense',.35);e(T.Hh+.02,'drum',.6,{d:2.45,fi:.6,fo:.03});e(T.N-2.35,'roll',.35,{d:1.8,fi:.3,fo:.02});e(T.N-.56,'rvf-click',.9);
-   e(T.N+.01,'bang',.7);e(T.N+.02,'rvs-gold',.75);e(T.N+.2,'rvs-sweep',.55);e(T.N+1,'fanfare',.4);if(this.d3&&P3.S)for(const q of P3.S.cues)e(...q);else{e(T.N+2.1,'rvf-drop',.6);e(T.N+2.25,'gold',.6);e(T.N+3.4,'stamp',.4)}e(T.N+4.4,'bells',.8);
+   e(T.N+.01,'bang',.7);e(T.N+.02,'rvs-gold',.75);e(T.N+.2,'rvs-sweep',.55);e(T.N+1,'fanfare',.4);if(this.d3&&P3.S)for(const q of P3.S.cues)e(...q);else{e(T.N+2.1,'rvf-drop',.6);e(T.N+2.25,'gold',.6);e(T.N+1.8,'stamp',.4)}e(T.N+4.4,'bells',.8);
    if(!this.d3){const k=T.K,s=(t,id,v,o)=>e(k+t,id,v,o);s(.45,'rvf-hop',.5);s(1.1,'ck-strain',.5,{d:1.6,fo:.2});for(const x of[1.15,1.75,2.35])s(x,'ck-hop',.45);s(1.45,'rvf-hop',.45);s(2.18,'whoosh',.5);s(2.62,'rvs-gold',.4);s(3.2,'whoosh',.6);s(3.5,'bang',.45);s(3.55,'drum',.4,{d:5.1,fi:.3,fo:.15});for(const[x,id,v]of[[3.75,'ck-hit',.7],[4.35,'nw-hit',.45],[4.95,'ck-hit',.7],[5.5,'ck-hop',.5],[6.15,'ck-hit',.7],[6.7,'nw-hit',.45],[7.4,'ck-hit',.7],[8,'ck-hop',.5]])s(x,id,v);for(let i=0;i<10;i++)s(4.5+i*.42,'rvf-drop2',.28);s(8.7,'ck-bang',.6);s(8.75,'whoosh',.6);s(9.45,'rvf-hop',.6);s(9.9,'rvf-drop',.6);s(10,'gold',.5);s(10.98,'whoosh',.4);s(11.6,'rvf-drop2',.9);s(11.62,'nw-hit',.4);s(12.3,'ho',.6)}
    for(const f of this.FW)if(f.t>T.N+.2)e(f.t,'BOOM',f.t<T.N+4?.34:.2);this.CUE=c}
   for(const[t,id,v,o]of this.CUE)if(t>a&&t<=b){if(id==='BOOM')SHOW.boom(v);else SHOW.snd(id,v,o)}
@@ -11828,7 +11828,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   const hush=sm(T.E+.4,T.E+1.6,t);if(t>=T.E){o.bulbs=.28*(1-.3*hush)+(t<T.E+.6?(1-sm(T.E-.2,T.E+.6,t))*.7:0);o.key=Math.max(.4*(1-sm(T.E-.2,T.E+.6,t)),.07);o.s1=o.s2=o.s3=0;o.moon=.3;const b=this.beamX(t);if(b!=null)for(const[k,x]of[['s2',-356],['s1',0],['s3',356]])o[k]=.8*Math.exp(-Math.pow((b-x)/150,2))}
   if(t>=T.Fn-.005){const u=t-T.Fn;o.s3=(1.25+.6*Math.exp(-u*5))*(1-.75*sm(T.G-.6,T.G,t));o.s1=o.s2=0;o.key=.32*sm(T.Fn,T.Fn+.6,t);o.bulbs=.6*sm(T.Fn,T.Fn+.4,t)}
   if(t>=T.G){o.s3=.12;o.s1=0;o.s2=0;o.key=.32*(1-sm(T.G-.1,T.H+2,t));o.bulbs=lerp(.6,.12,sm(T.G,T.H+3,t));o.moon=lerp(.3,.16,sm(T.H,T.Hh+1,t));if(t>T.N-.55){o.bulbs=.02;o.key=0;o.moon=.08;o.s3=0}}
-  if(t>=T.N){const u=t-T.N;o.s1=1.05+.9*Math.exp(-u*4);o.s2=.75*sm(T.N+3.1,T.N+3.5,t);o.s3=.75*sm(T.N+3.4,T.N+3.8,t);o.key=.62*sm(T.N+.1,T.N+2,t)+.5*Math.exp(-u*3);o.bulbs=1;o.moon=.5}
+  if(t>=T.N){const u=t-T.N;o.s1=1.05+.9*Math.exp(-u*4);o.s2=.75*sm(T.N+1.4,T.N+1.8,t);o.s3=.75*sm(T.N+3.4,T.N+3.8,t);o.key=.62*sm(T.N+.1,T.N+2,t)+.5*Math.exp(-u*3);o.bulbs=1;o.moon=.5}
   return o},
  num(t,a,b,v){return fmt(Math.round(v*SHOW.M.eo((t-a)/(b-a))))},
  stage(g){const{cl,sm,lerp,pulse,eo,back,rnd}=SHOW.M,$=SHOW.$,T=this.T,t=this.t,w=this.w,D=this.d,PT=this.PT,c=this.cam(t),L=this.lights(t),tx=(...a)=>SHOW.text(g,...a),fill=s=>SHOW.fill(g,s),X=(p)=>[c.x+(p[0]-1280)*c.z,c.b-(1280-p[1])*c.z],med=(...a)=>SHOW.medal(g,...a);
@@ -11853,14 +11853,14 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(t<T.E){B(560,PT.p2,L.s2*.6);B(1360,PT.p3,L.s3*.6);B(960,PT.p1,L.s1*.7)}const bx=this.beamX(t);if(bx!=null&&t<T.Fn-.004)B(1300,[1280+bx,lerp(900,PT.p3[1]+40,sm(.5,1,Math.abs(bx)/356))],.8*sm(T.F-1.4,T.F-1,t));if(t>=T.Fn-.004&&t<T.G)B(1300,PT.p3,.75);
   // who stands where
   const TD=!!this.d3&&P3.on(),SC=!TD&&t>=T.N&&POD.on(D)?POD.scene(this.kc||(this.kc=POD.cast(D)),PT,cl(t-T.K,-1,POD.L)):null,sku=t-T.K,FH=POD.H*c.z,fg=p=>!!(this.fg&&this.fg[p.id]),
-   PS={p1:[[T.N-1,'shock'],[T.N+.4,'cheer'],[T.N+3.2,'smug'],[T.N+4.6,'cheer']],p2:[[T.N,'shock'],[T.N+3.42,'cheer'],[T.N+6,'stand']],p3:[[T.F,'shock'],[T.Fn,'cheer'],[T.Fn+2.6,'stand'],[T.N+3.4,'cheer'],[T.N+6.4,'stand']]};
+   PS={p1:[[T.N-1,'shock'],[T.N+.4,'cheer'],[T.N+3.2,'smug'],[T.N+4.6,'cheer']],p2:[[T.N,'shock'],[T.N+1.82,'cheer'],[T.N+6,'stand']],p3:[[T.F,'shock'],[T.Fn,'cheer'],[T.Fn+2.6,'stand'],[T.N+3.4,'cheer'],[T.N+6.4,'stand']]};
   const M=(p,k,t0,l=1)=>{const u=t-t0;if(u<0||!p)return null;const q=X(PT[k]),d=236*c.z,fall=u<.42?-(1-Math.pow(u/.42,2))*620:-34*Math.abs(Math.sin((u-.42)*9))*Math.exp(-(u-.42)*6),r=u>.42?.09*Math.sin((u-.42)*11)*Math.exp(-(u-.42)*3.2):.12*(1-u/.42);{const a=POD.at(PS[k],t);POD.one(g,p,q[0],q[1]+6+fall*c.z,FH,{...a,fig:fg(p),l,r,sh:cl(1+fall/300)})}
    if(u>.4&&u<1.5){const v=u-.4;g.save();for(let i=0;i<46;i++){const a=Math.PI*(1+rnd(i+k.charCodeAt(1))),s0=(160+rnd(i+.4)*230)*c.z,x=q[0]+Math.cos(a)*s0*v*1.1+Math.sign(Math.cos(a))*d*.28,y=q[1]+Math.sin(a)*s0*v+520*v*v*c.z,r=(3+rnd(i+.6)*9)*(1+v)*c.z;g.globalAlpha=.75*(1-v/1.1);g.drawImage($.soft,x-r,y-r,r*2,r*2)}g.restore()}return q};
   const plate=(k,p,a)=>{if(a<=0||!p)return;const q=X(PT[k]),n=p.n.toUpperCase(),z=SHOW.fit(n,29*c.z,205*c.z,{f:'Ar'});g.save();g.globalAlpha=a;g.font=SHOW.font(z,{f:'Ar'});g.textAlign='center';g.fillStyle='rgba(255,236,180,.65)';g.fillText(n,q[0],q[1]+11.5*c.z);g.fillStyle='#2b1604';g.fillText(n,q[0],q[1]+10*c.z);g.restore()};
   const p1=D.p[0],p2=D.p[1],p3=D.p[2];
   // while the last two are up, third place steps out of the picture: the medals stand where they were
   const A3=1-sm(T.G-.25,T.G+.2,t)*(1-sm(T.N,T.N+.3,t)),fight=!!SC&&sku>=0;if(t>=T.Fn-.004&&p3){if(!fight&&!TD&&A3>0){g.save();g.globalAlpha=A3;M(p3,'p3',T.Fn-.42,t<T.G?1:t<T.N?.12:lerp(.62,1,L.s3));g.restore()}plate('plate3',p3,sm(T.Fn+.3,T.Fn+.9,t)*A3)}
-  if(t>=T.N){if(!fight&&!TD)M(p2,'p2',T.N+3);plate('plate2',p2,TD?sm(T.N+7,T.N+7.6,t):sm(T.N+3.6,T.N+4,t));const q=fight||TD?null:M(p1,'p1',T.N-.02);plate('plate1',p1,sm(T.N+.5,T.N+1,t));
+  if(t>=T.N){if(!fight&&!TD)/* all three are up before the crown lands: an empty second step looks like a fault */M(p2,'p2',T.N+1.4);plate('plate2',p2,TD?sm(T.N+4.6,T.N+5.2,t):sm(T.N+2,T.N+2.4,t));const q=fight||TD?null:M(p1,'p1',T.N-.02);plate('plate1',p1,sm(T.N+.5,T.N+1,t));
    // the crown: it lands on the winner, and if there is a scrap it goes wherever the scrap takes it
    const CR=(x,y,W,r)=>{g.save();g.translate(x,y);g.rotate(r);g.drawImage($.crown,-W/2,-W*.78,W,W);g.globalCompositeOperation='lighter';if(t>T.N+2.25)for(let i=0;i<5;i++){const a=Math.pow(cl(Math.sin(w*2.4+i*1.9)),10);if(a<.02)continue;g.globalAlpha=a;const r=W*.16*a,px=[-.36,-.18,.02,.2,.37][i]*W,py=[-.52,-.42,-.5,-.42,-.52][i]*W;g.drawImage($.gw,px-r*2,py-r*2,r*4,r*4);g.fillStyle='#fff';g.fillRect(px-r,py-.8,2*r,1.6);g.fillRect(px-.8,py-r,1.6,2*r)}g.restore()},CW=p=>fg(p)?.40*FH:174.6*c.z;
    this.crownAt=CR;
@@ -11870,7 +11870,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
      const a=th>=0?{pose:'grab',v:th}:POD.at([[T.N,'cheer'],[T.N+7,'stand'],[T.K+1.2,'shock'],[T.K+2.8,'cheer']],t);POD.one(g,p,q[0],q[1]+(1-eo(u/.5))*260*c.z+hop*c.z,216*c.z,{...a,fig:fg(p),ms:.9,l:cl(u*2),r:.04*Math.sin(w*3+i)+wd*F,f:F,sh:.8});HX[i]=[q[0]+F*46*c.z,q[1]-120*c.z]});
    if(!fight)row();else this.brawl(g,c,X,SC,sku,row,HX,FH,fg,CR,CW)}
   if(TD&&t>=T.Fn-.2&&A3>0){g.save();g.globalAlpha=A3;P3.draw(g,c,t,T,this.su);g.restore()}
-  B(1160,PT.p1,t>=T.N?.55:0,330);if(t>T.N+3){if(p2)B(560,PT.p2,L.s2*.42);if(p3)B(1420,PT.p3,L.s3*.42)}
+  B(1160,PT.p1,t>=T.N?.55:0,330);if(t>T.N+1.4){if(p2)B(560,PT.p2,L.s2*.42);if(p3)B(1420,PT.p3,L.s3*.42)}
   SHOW.snow(g,w,beams);
   // ----- words, and what belongs to each beat -----
   if(t<T.B){const a=sm(2.6,3.3,t)*(1-sm(T.B-.5,T.B,t)),s=lerp(.94,1,eo((t-2.6)/1.2));if(a>0){g.save();g.translate(960,250);g.scale(s,s);tx('The final results',0,30,178,{gold:1,a,sweep:(t-3)/1.2});g.restore()}}
