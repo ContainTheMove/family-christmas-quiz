@@ -3597,6 +3597,36 @@ body.tv #app .qwrap.photo .media .rvxdyk:not(.still){animation-name:phdyk!import
 body.tv #app .qwrap .tiles.rvx .tile .ok{--st:translateY(32%) rotate(-6deg)}
 body.tv #app .qwrap:not(.photo) .tiles .tile .ok.rvxg{font-size:.62em}
 body.tv #app .qwrap:not(.photo):not(.whoq) .tiles:not(.nl){row-gap:max(3.8vh,26px)!important}
+</style><style id="text-css">
+/* ===== TV text for older eyes at a few metres (23 Dec). Sizes, contrast and spacing only; the look is unchanged.
+   Bar: must-read words at least ~3% of the screen's height, and 4.5:1 against what is really behind them. ===== */
+/* Higher or lower: bigger names and scores under the faces; they keep their size when the faces shrink into the camps */
+#hlx .pf .n{font-size:calc(38px*var(--ks,1))}
+#hlx .pf .c{top:calc(138px + 38px*var(--ks,1));font-size:calc(34px*var(--ks,1))}
+#hlx .pf .n,#hlx .pf .c{transition:opacity .25s}
+/* those who have not called stay as faces only (their nine names piled on top of each other) */
+#hlx .pf.nc .n,#hlx .pf.nc .c,#hlx .pf.t2 .c{opacity:0}
+/* the gold "3 of 9 got it": deeper gold with a dark edge, so it reads on cream */
+body.rvxgold .rvxgot .rvxn b{background:linear-gradient(180deg,#e8b552 0%,#c98a2a 38%,#8f5514 52%,#d29a3a 60%,#a8681a 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 .012em #3a1f06) drop-shadow(0 0 .012em #3a1f06) drop-shadow(0 .04em 0 #3a1f06)}
+/* Did you know? the sentence itself */
+body.tv #app .rvxdyk p{font-size:min(1.9vw,3.4vh);line-height:1.28}
+/* wrong answers after the reveal: still stepped back, but readable */
+.tiles.rvx.reveal .tile.no,body.tv .tiles.rvx.reveal .tile.no{opacity:.8}
+/* waiting room */
+body.tv .lobby2 .chips .chip{font-size:min(5cqw,3.2vh)!important}
+body.tv .lobby2 .chips .chip .av{font-size:1em}
+body.tv .lobby2 .casth .wait{font-size:max(15px,2.8vh)}
+/* "+2" more pickers (full ink; bigger would run under the Correct stamp), the answered count on picture questions */
+body.tv .tiles.reveal .tile .pk i{opacity:1}
+body.tv #app .qwrap.photo>.qside .got{font-size:max(16px,3.1vh)}
+/* gold "Correct!": a dark edge round the letters */
+body.rvxgold .tiles.rvx .tile .ok.rvxg{filter:drop-shadow(0 0 .02em #3a1f06) drop-shadow(0 0 .02em #3a1f06) drop-shadow(0 .08em .14em #0008)}
+/* closest wins: far-off guesses */
+.rl-t.far{opacity:.8}
+/* cracker: "points" under the number on the seal */
+#ckx .seal p small{font-size:46px;letter-spacing:.01em;margin-top:2px}
+/* Family says (and other one-word answers): the empty balancing spacer on the right of each tile was squeezing long words to 60% */
+body.tv #app .qwrap.qt-word:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{width:.2em}
 </style>
 </head>
 <body>
@@ -10611,6 +10641,7 @@ const GMS=(id,o)=>Object.assign(Object.create(CKX),{raf:0,c:null,e:null,ps:[],ch
 const HL_T=3600,HL_LAST=5000,HL_FLIP=440;
 const HLX=GMS('hlx',{
  BK:(()=>{let s='';for(let y=0;y<7;y++)for(let x=0;x<5;x++)s+=`<path d="M${28+x*56} ${8+y*60}l16 22-16 22-16-22z" fill="${(x+y)%2?'#ffd76a':'#fff6e2'}" opacity="${(x+y)%2?.55:.22}"/>`;return`<div class="bk"><svg viewBox="0 0 280 400" preserveAspectRatio="xMidYMid slice">${s}<circle cx="140" cy="200" r="58" fill="#b3241a" stroke="#ffd76a" stroke-width="6"/><path d="M140 158l12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z" fill="#ffd76a"/></svg></div>`})(),
+ ks(e,s){const k=Math.max(1,.88/Math.max(.3,s)).toFixed(2);if(e._ks!==k){e._ks=k;e.style.setProperty('--ks',k)}},
  VAL:v=>v<=10?String(v):({11:'Jack',12:'Queen',13:'King',14:'Ace'})[v],
  art:v=>(v===8||v===14?'an ':'a ')+(v<=10?v:({11:'Jack',12:'Queen',13:'King',14:'Ace'})[v]),
  stage(H,G){const S=H.S;this.ids=G.ids.filter(id=>S.players[id]);
@@ -10647,15 +10678,15 @@ const HLX=GMS('hlx',{
   // ---- everybody: a row while they decide; then each of them runs to the side they called
   const act=this.ids.filter(id=>S.players[id]),side={h:[],l:[],n:[]};for(const id of act){const c=G.v[id];side[c==='h'||c==='l'?c:'n'].push(id)}
   const camp=ten||s,cq=ten?this.eio(L(t,G.tn+80,G.tn+800)):1,gp=Math.min(196,1720/Math.max(1,act.length));
-  for(const c of['h','l']){const win=s&&shown&&G.lastW===c;this.tf(D.cp[c],c==='h'?440:1480,730,win&&!rm?1+.12*this.back(L(dn,HL_FLIP-60,HL_FLIP+300)):1,0,camp?(ten?L(t,G.tn+250,G.tn+600):1)*(s&&shown&&!win?.35:1):0);D.cp[c].classList.toggle('win',win);this.tx(D.cp[c].firstChild,(c==='h'?'▲ Higher: ':'▼ Lower: ')+side[c].length)}
-  act.forEach((id,i)=>{const e=D.pf[id],c=G.v[id],row={x:960+(i-(act.length-1)/2)*gp,y:812,s:Math.min(1,gp/168)};let g=row,o=1;
-   if(camp){const k=c==='h'||c==='l'?c:'n',ar=side[k],m=ar.length,j=ar.indexOf(id),two=m>7,cols=two?Math.ceil(m/2):m,q=j%cols,ro=Math.floor(j/cols),w=k==='n'?150:Math.min(168,820/Math.max(1,cols)),inr=two?(ro?m-cols:cols):m;
-    const to=k==='n'?{x:960+(j-(m-1)/2)*Math.min(110,300/Math.max(1,m)),y:860,s:.6}:{x:(k==='h'?440:1480)+(q-(inr-1)/2)*w,y:two?814+ro*138:842,s:two?.66:Math.min(1,w/160)};
-    g={x:this.mix(row.x,to.x,cq),y:this.mix(row.y,to.y,cq)-Math.sin(cq*Math.PI)*60,s:this.mix(row.s,to.s,cq)}}
+  for(const c of['h','l']){const win=s&&shown&&G.lastW===c;this.tf(D.cp[c],c==='h'?440:1480,730,win&&!rm?1+.12*this.back(L(dn,HL_FLIP-60,HL_FLIP+300)):1,0,camp?(ten?L(t,G.tn+250,G.tn+600):1)*(s&&shown&&!win?.6:1):0);D.cp[c].classList.toggle('win',win);this.tx(D.cp[c].firstChild,(c==='h'?'▲ Higher: ':'▼ Lower: ')+side[c].length)}
+  act.forEach((id,i)=>{const e=D.pf[id],c=G.v[id],row={x:960+(i-(act.length-1)/2)*gp,y:812,s:Math.min(1,gp/168)};let g=row,o=1;e._t2=0;
+   if(camp){const k=c==='h'||c==='l'?c:'n',ar=side[k],m=ar.length,j=ar.indexOf(id),two=m>5,cols=two?Math.ceil(m/2):m,q=j%cols,ro=Math.floor(j/cols),w=k==='n'?150:Math.min(186,820/Math.max(1,cols)),inr=two?(ro?m-cols:cols):m;
+    const to=k==='n'?{x:960+(j-(m-1)/2)*Math.min(110,300/Math.max(1,m)),y:860,s:.6}:{x:(k==='h'?440:1480)+(q-(inr-1)/2)*w,y:two?806+ro*124:842,s:two?.6:Math.min(1,w/160)};
+    e._t2=two&&k!=='n';g={x:this.mix(row.x,to.x,cq),y:this.mix(row.y,to.y,cq)-Math.sin(cq*Math.PI)*60,s:this.mix(row.s,to.s,cq)}}
    const ok=s&&G.last&&G.last[id]===1,yes=ok&&dn>800,no=s&&!ok&&dn>800;if(yes&&!rm)g={...g,y:g.y-Math.abs(Math.sin((dn-800)/190))*26*(1-L(dn,1700,2500))};if(no)o=this.mix(1,.35,L(dn,800,1100));
    const q0=this.pos[id]||{x:g.x,y:g.y+60,s:g.s*.6},kk=camp&&!s?1:Math.min(1,dt*9);const z={x:this.mix(q0.x,g.x,kk),y:camp?g.y:this.mix(q0.y,g.y,kk),s:this.mix(q0.s,g.s,kk)};this.pos[id]=z;
    e.classList.toggle('on',v?!!c&&!ten:yes);e.classList.toggle('ok',yes);e.classList.toggle('pick',ten&&!!c);const sc=(G.sc[id]||0)-(ok&&dn<800?1:0);this.tx(e.lastChild,sc?sc+' right':'');
-   this.tf(e,z.x,z.y,z.s*(yes&&!rm?1+.14*Math.sin(L(dn,800,1100)*Math.PI):1),0,o*L(T,300+i*60,700+i*60))});
+   e.classList.toggle('nc',camp&&c!=='h'&&c!=='l');e.classList.toggle('t2',!!e._t2);this.ks(e,z.s);this.tf(e,z.x,z.y,z.s*(yes&&!rm?1+.14*Math.sin(L(dn,800,1100)*Math.PI):1),0,o*L(T,300+i*60,700+i*60))});
   // ---- the words
   let tt='',su='';const nc=n-1,cn=Math.min(nc,G.k+(v?1:0)),best=Math.max(0,...act.map(id=>G.sc[id]||0)),lead=act.filter(id=>(G.sc[id]||0)===best);
   if(ten){tt=last?'The last card...':'Is it higher or lower?';su=side.h.length&&side.l.length?`${side.h.length} say${side.h.length===1?'s':''} higher, ${side.l.length} say${side.l.length===1?'s':''} lower`:side.h.length?'Everybody says higher':side.l.length?'Everybody says lower':'No calls this time'}
@@ -10675,10 +10706,10 @@ const HLX=GMS('hlx',{
   const rest=r.filter(x=>!x.pts),wait=x=>!x.pts||T<w[x.pl],low=r.filter(wait);
   [1,2,3].forEach(n=>{const e=D.pl[n-1],on=gr.includes(n)&&T>=w[n];if(!on){e.style.opacity=0;return}const h=`<i>+</i>${GM_PRIZE[n-1]}<small>${['1st','2nd','3rd'][n-1]}${r.filter(x=>x.pl===n).length>1?', each':''}</small>`;if(e._h!==h){e._h=h;e.innerHTML=h}
    const a=L(T,w[n],w[n]+420),big=n===1?1.15:.86;this.tf(e,sp[n][0],n===1?205:300,rm?big:big*this.back(a),0,a)});
-  r.forEach(x=>{const e=D.pf[x.id];if(!e)return;let g;if(wait(x)){const i=low.indexOf(x),gp=Math.min(180,1720/Math.max(1,low.length));g={x:960+(i-(low.length-1)/2)*gp,y:850,s:Math.min(.9,gp/178)}}
+  r.forEach(x=>{const e=D.pf[x.id];if(!e)return;let g;if(wait(x)){e._r2=0;const i=low.indexOf(x),gp=Math.min(180,1720/Math.max(1,low.length));g={x:960+(i-(low.length-1)/2)*gp,y:850,s:Math.min(.9,gp/178)}}
    else{const ar=r.filter(y=>y.pl===x.pl&&y.pts),j=ar.indexOf(x),W=sp[x.pl][1],one=x.pl===1?1.6:1.15,cols=Math.min(ar.length,Math.max(1,Math.floor(W/170))),ro=Math.floor(j/cols),rows=Math.ceil(ar.length/cols),inr=ro===rows-1?ar.length-cols*(rows-1):cols,sz=ar.length===1?one:Math.min(one*.85,W/cols/168),y0=x.pl===1?490:520;
-    g={x:sp[x.pl][0]+(j%cols-(inr-1)/2)*Math.min(W/cols,200*sz),y:y0+ro*200*Math.min(1,sz),s:rows>1?Math.min(.8,sz):sz}}
-   const q0=this.pos[x.id]||{x:g.x,y:g.y,s:g.s},k=Math.min(1,dt*8),z={x:this.mix(q0.x,g.x,k),y:this.mix(q0.y,g.y,k),s:this.mix(q0.s,g.s,k)};this.pos[x.id]=z;e.classList.remove('on','ok');e.classList.toggle('pick',won&&x.pl===1);this.tx(e.lastChild,x.n+' right');
+    e._r2=rows>1;g={x:sp[x.pl][0]+(j%cols-(inr-1)/2)*Math.min(W/cols,200*sz),y:y0+ro*200*Math.min(1,sz),s:rows>1?Math.min(.8,sz):sz}}
+   const q0=this.pos[x.id]||{x:g.x,y:g.y,s:g.s},k=Math.min(1,dt*8),z={x:this.mix(q0.x,g.x,k),y:this.mix(q0.y,g.y,k),s:this.mix(q0.s,g.s,k)};this.pos[x.id]=z;e.classList.remove('on','ok','nc','t2');this.ks(e,e._r2?1:z.s);e.classList.toggle('pick',won&&x.pl===1);this.tx(e.lastChild,x.n+' right');
    const hop=won&&x.pl===1&&x.pts&&!rm?-Math.abs(Math.sin((T-w[1])/210))*30*(1-L(T,w[1]+2200,w[1]+3600)):0;this.tf(e,z.x,z.y+hop,z.s,0,won&&!x.pts?.6:1)});
   const top=r.filter(x=>x.pl===1&&x.pts).map(x=>x.id);let tt,su='';
   if(!any){tt='The cards win this time!';su='Nobody called one right'}else if(!won){tt='Who called the most right?';su=''}
