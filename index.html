@@ -2911,6 +2911,16 @@ body.tv #app .fact.said .dykb{display:none}
 body.tv #app .qwrap.photo.qt-who .tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1.4vh 1vw}
 .wrth{font-family:var(--body);font-weight:800;font-size:max(20px,min(2.3vw,4.1vh));color:var(--red);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center}
 .noans{font-family:var(--disp);font-style:italic;font-size:max(22px,min(3.4vw,6vh));color:var(--ink2);text-align:center;margin:0;align-self:center}
+/* 23 Dec, screens only the real quiz shows. Nine names: the small emoji gives its row to the names once they are up (it still shows while
+   Santa reads the question), so the third row of names stays clear of the host bar. Numbers reveal: the line naming who was spot on or close
+   wraps inside the card. Hidden photo: "It's <name>!" moves to the top of the photo when a Did-you-know card takes the space below it. */
+body.tv #app .qwrap.whoq:not(.photo):has(>.tiles.w8):has(>.media>.emo:not(.big):not(.typ):only-child)>.media{display:none}
+body.tv #app .rl-sum{white-space:normal;max-width:100%;text-wrap:balance;line-height:1.25}
+body.tv #app .qwrap.qt-num.rv .rl-sum{font-size:min(1.9vw,3.4vh)}
+.qwrap.photo:has(.rvxdyk) .its{bottom:auto;top:2vh}
+/* names big enough for older eyes a few metres away (agreed with the text-size pass) */
+body.tv #app .qwrap.qt-who:not(.photo) .tiles .tile{font-size:min(2.3vw,4vh)!important}
+
 /* 21 Dec (Lewis: so much blank space in the middle, where the reindeer sits). A small decorative emoji used to hold a whole row between the
    question and the answers. On the answer screens it is gone (it still shows under the question while Santa reads it), the clock keeps to the
    top row, and the answers take the free height, up to a cap, centred in it and clear of the host bar. */
@@ -6516,8 +6526,8 @@ const TIEBREAK=[
  {q:'How many reindeer pull Santa\'s sleigh, counting Rudolph?',a:9}
 ];
 
-// 19 Dec: the core running order, 31 questions (the family round adds 24). Everything else above stays on file but is not played.
-(()=>{SAMPLE.all=SAMPLE.slice();const K=[0,1,2,3,7,8,9,11,12,13,16,17,18,21,22,23,24,25,26,27,28,35,36,41,43,45,52,53,54,55,56,58,59,60];
+// 19 Dec: the core running order, 29 questions since 23 Dec (the family round adds 27). Everything else above stays on file but is not played.
+(()=>{SAMPLE.all=SAMPLE.slice();const K=[0,1,2,3,7,8,9,11,12,13,16,17,18,21,22,23,24,25,26,27,28,35,36,41,43,45,54,55,56,58,59,60];
  const L=K.map(i=>SAMPLE[i]).map(x=>{const y={...x};delete y.m;if(y.type!=='game')delete y.g;if(y.w){delete y.w;y.r='Golden finale'}return y});SAMPLE.splice(0,SAMPLE.length,...L)})();
 // ---------- extra content: tune list, cracker jokes, host hype lines ----------
 
@@ -7215,7 +7225,7 @@ const Host={
  curQ(){const S=this.S,q0=this.quiz[S.qi];let q=q0;if(!q)return q;
   if(q.type==='mc'&&Array.isArray(S.perm)&&S.permQi===S.qi&&S.perm.length===(q.o||[]).length)q={...q,o:S.perm.map(i=>q0.o[i]),a:S.perm.indexOf(q0.a)};
   // closest wins: numbers to tap, smallest first (no: the numbers, ai: where the answer is); family says: words to tap
-  if(q.type==='num'){const r=numOpts(q0);q={...q,no:r.o,ai:r.ai,o:r.o.map(v=>fmtA(v,q0.q))}}
+  if(q.type==='num'){const r=numOpts(q0);q={...q,no:r.o,ai:r.ai,o:r.o.map(v=>fmtA(v,q0.q)),os:Array.isArray(q0.o)?q0.o:null,og:!Array.isArray(q0.o)}}
   if(q.type==='word')q={...q,o:this.wordOpts(q0)};
   // extra thinking time (on by default): every clock runs half as long again, for the slower tappers in the room
   if(this.set.slow)q={...q,t:Math.min(120,Math.round(q.t*1.5/5)*5)};
@@ -8392,7 +8402,7 @@ ${Spot.html()}`)}
    const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
    // when Santa reads the fact himself the TV shows no fact text and no second copy of the answer: just a small "Did you know?" sign
    // while he tells it. With no voice (sound off, clip missing) the answer and the fact are written out as before.
-   const factH=!rv?'':S.dyv?`<div class="fact said">${q.f?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${esc(q.f)}</p></div>`:''}`:''}</div>`
+   const fq=q.f&&!/^(it[\u2019']?s|it was)\s+\S+[!.]?$/i.test(String(q.f).trim())?q.f:'';const factH=!rv?'':S.dyv?`<div class="fact said">${fq?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${esc(fq)}</p></div>`:''}`:''}</div>`
     :(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${esc(q.f)}</p></div>`:''}</div>`:'';
    const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${drum?'':RVX.got(this,q,photo)}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}<div class="got" id="got">${S.hold===1&&!photo?'Listen...':''}</div>${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
@@ -9325,14 +9335,14 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  // four recordings where the pauses alone point at the wrong moments (he pauses after "Is it", or between a letter and its answer):
  // the moment each answer starts, measured from the recording (22 Dec)
  OTX:{"ca7xbq":[.9,2.33,3.67,5.25,6.73,8.15],"1lulluo":[.9,3.77,6.61,9.12],"obdjme":[.8,2.73,4.61,6.29],"1hzcz0c":[.9,2.08,3.3,4.65,6,7.18,8.4,9.38]},
- otimes(q,n){const X=this.OTX[this.qid2(q)];if(X&&X.length===n)return X.slice();const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
+ otimes(q,n){if(q.og)return null;const X=this.OTX[this.qid2(q)];if(X&&X.length===n)return X.slice();const v=OT[this.qid2(q)];if(!v||n<2)return null;const g=v.g,m=g.length;if(m<n-1)return null;let pick=null;
   if(m===n-1)pick=g.map((_,j)=>j);
   else{const after=j=>(j+1<m?g[j+1][0]:v.d)-g[j][1];let best=-1;
    const go=(j0,left,sum,acc)=>{if(!left){if(sum>best){best=sum;pick=acc.slice()}return}for(let j=j0;j<m-1;j++){if(after(j)>.85)continue;acc.push(j);go(j+2,left-1,sum+g[j][1]-g[j][0],acc);acc.pop()}};
    if(q.type==='mc'&&m>=2*(n-1))go(1,n-1,0,[]);
    if(!pick)pick=g.map((x,j)=>[x[1]-x[0],j]).sort((a,b)=>b[0]-a[0]).slice(0,n-1).map(x=>x[1]).sort((a,b)=>a-b)}
   return[0,...pick.map(j=>g[j][1])]},
- qid2(q){return this.qid(q.q+' '+(Array.isArray(q.o)?q.o.map(String).sort().join(' '):'')+(q.type==='who'&&q.an?' '+q.an:''))}, // who questions share their wording (six baby photos), so the answer is part of the name
+ qid2(q){const o=q.os!==undefined?q.os:q.o;return this.qid(q.q+' '+(Array.isArray(o)?o.map(String).sort().join(' '):'')+(q.type==='who'&&q.an?' '+q.an:''))}, // who questions share their wording (six baby photos), so the answer is part of the name
  // a line with a second version: one or the other
  v(id){return id&&this.has(id+'-2')&&Math.random()<.5?id+'-2':id},
  nm(p){return p?this.nid(String(p.name||'').split(/\s+/)[0]):''},
@@ -9367,16 +9377,16 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   const go=()=>{if(!live())return;H.startClock();if(S.hold===1&&this.autoOn())this.qt=setTimeout(()=>{if(H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===1&&!S.brk)H.startClock()},1500)};
   const answers=()=>{if(!live())return;const a=Clips.get('v-o-'+this.qid2(q)),d=a&&isFinite(a.duration)&&a.duration>1?a.duration:Math.max(2.4,n*.9);
    // the answers come up when his recording really starts, each one as he says it (S.ot); without timings they are spaced evenly as before
-   const ot=fast||!this.has('o-'+this.qid2(q))?null:this.otimes(q,n),v=Clips.voice();let shown=0;
+   const rip=!fast&&n>1&&(q.type==='who'||!!q.og);const ot=fast||!this.has('o-'+this.qid2(q))?null:this.otimes(q,n),v=Clips.voice();let shown=0;
    const show=()=>{v.removeEventListener('playing',show);if(shown)return;shown=1;if(!live())return;S.rdA=1;S.ot=ot;S.otAt=performance.now();
-    document.documentElement.style.setProperty('--said',(fast?.05:Math.max(.25,(d-.6)/Math.max(1,n))).toFixed(2)+'s');H.render();H.pub()};
+    document.documentElement.style.setProperty('--said',(fast?.05:rip?.2:Math.max(.25,(d-.6)/Math.max(1,n))).toFixed(2)+'s');H.render();H.pub()};
    if(ot){v.addEventListener('playing',show);setTimeout(show,1500)}else show();
    // the phones light up at the moment he starts "on your phones" (they used to wait until he had finished the sentence);
    // the clock is longer by the length of that sentence, so nobody loses thinking time to it
    const tap=Math.random()<.6?(this.pool('tap',8)||this.pool('phones',8)):this.pool('phones',8);
    if(tap&&!fast&&this.has(tap)&&!H.isHold(q))this.onClip=id=>{if(id!==tap)return;this.onClip=null;if(!live())return;S.tapOk=1;
     const x=({"phones-1":1.23,"phones-2":1.72,"phones-3":1.57,"phones-4":1.49,"tap-1":4.21,"tap-2":4.75,"tap-3":4.21,"tap-4":5.64,"phones-5":1.49,"phones-6":1.57,"phones-7":1.72,"phones-8":1.49,"tap-5":1.07,"tap-6":1.88,"tap-7":1.23,"tap-8":1.65})[tap]||2.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
-   if(!this.tell(['o-'+this.qid2(q),tap],()=>{this.onClip=null;S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};
+   const sayO=()=>{if(!live())return;if(!this.tell(['o-'+this.qid2(q),tap],()=>{this.onClip=null;S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};if(rip){show();this.qt=setTimeout(sayO,Math.round(n*200+700))}else sayO()};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
   const tk=H.tkey(q),tb=tk.startsWith('pic-')?'pic':tk;S.tys=S.tys||{};let pre=null;
