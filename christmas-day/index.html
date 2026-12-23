@@ -9443,7 +9443,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    // the clock is longer by the length of that sentence, so nobody loses thinking time to it
    const tap=Math.random()<.6?(this.pool('tap',8)||this.pool('phones',8)):this.pool('phones',8);
    if(tap&&!fast&&this.has(tap)&&!H.isHold(q))this.onClip=id=>{if(id!==tap)return;this.onClip=null;if(!live())return;S.tapOk=1;
-    const x=({"phones-1":1.23,"phones-2":1.72,"phones-3":1.57,"phones-4":1.49,"tap-1":4.21,"tap-2":4.75,"tap-3":4.21,"tap-4":5.64,"phones-5":1.49,"phones-6":1.57,"phones-7":1.72,"phones-8":1.49,"tap-5":1.07,"tap-6":1.88,"tap-7":1.23,"tap-8":1.65})[tap]||2.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
+    const x=({"phones-1":1.23,"phones-2":1.72,"phones-3":1.57,"phones-4":1.49,"tap-1":4.21,"tap-2":4.75,"tap-3":4.21,"tap-4":4.05,"phones-5":1.49,"phones-6":1.57,"phones-7":1.72,"phones-8":1.49,"tap-5":1.07,"tap-6":1.88,"tap-7":1.23,"tap-8":1.65})[tap]||2.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
    const sayO=()=>{if(!live())return;if(!this.tell(['o-'+this.qid2(q),tap],()=>{this.onClip=null;S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};if(rip){show();this.qt=setTimeout(sayO,Math.round(n*200+700))}else sayO()};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
