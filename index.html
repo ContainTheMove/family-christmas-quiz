@@ -3756,9 +3756,71 @@ body.rvxgold .tiles.rvx .tile .ok.rvxg{filter:drop-shadow(0 0 .02em #3a1f06) dro
 #ckx .seal p small{font-size:46px;letter-spacing:.01em;margin-top:2px}
 /* Family says (and other one-word answers): the empty balancing spacer on the right of each tile was squeezing long words to 60% */
 body.tv #app .qwrap.qt-word:not(.rv):not(.whoq) .tiles:not(.nl) .tile::after{width:.2em}
+</style><style id="nine-css">
+/* ===== Nine players on every screen (23 Dec). Faults found by playing the quiz with all nine and every answer split. ===== */
+/* Pause after "All answers in": the stamp stayed on top of the pause card and covered the rejoin QR code and its help */
+body:has(#app .brk) #endst{display:none!important}
+/* Closest wins with many on one number: the TV size rule (body.tv .ruler .rl-ps) overrode the smaller stacked faces,
+   so nine on one number climbed three big rows high and ran under the "Did you know?" card. Restore the smaller stack. */
+body.tv #app .ruler .rl-ps.n4{font-size:min(2.3vw,3.9vh)}
+body.tv #app .ruler .rl-ps.n9{font-size:min(1.9vw,3.3vh)}
+/* ---------- Points, answered and clock (Lewis 23 Dec 12:18: "this part of ui needs redesigning") ----------
+   Three separate items, each a small label over a big value: WORTH (red, with a fuse that burns down as the points fall),
+   ANSWERED, then the clock with room round it for its red final seconds and pulse. Text values keep their old wording
+   ("Worth 1,000", "9 of 9 answered") so nothing that reads them changes. */
+body.tv #app .qside .wrth,body.tv #app .qside .got:not(:empty){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.25em;font-family:var(--body);font-weight:700;font-size:max(22px,min(1.7vw,3vh));letter-spacing:.02em;text-transform:uppercase;color:var(--ink2);line-height:1;white-space:nowrap;min-height:0}
+body.tv #app .qside .got:not(:empty){flex-direction:column-reverse}
+body.tv #app .qside .wrth b,body.tv #app .qside .got b{display:block;font-family:var(--disp);font-weight:900;font-size:max(38px,min(3.8vw,6.6vh));letter-spacing:0;text-transform:none;line-height:.95;font-variant-numeric:tabular-nums lining-nums}
+body.tv #app .qside .wrth b{color:var(--red)}
+body.tv #app .qside .got b{color:var(--ink)}
+body.tv #app .qside .got b small{font-size:.6em;font-weight:700;padding:0 .08em}
+body.tv #app .qside .got.hw b{color:var(--green)}
+body.tv #app .qside .wrth i{display:block;align-self:stretch;height:max(4px,.55vh);border-radius:1vh;background:#1d1a161a;position:relative;overflow:hidden;margin-top:.15em}
+body.tv #app .qside .wrth i::after{content:"";position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--f,1));background:linear-gradient(90deg,var(--red),#d9a12b);transition:transform .2s linear}
+/* the picture layout: the three side by side under the answers, hairline rules between, clock last with breathing room */
+body.tv #app .qwrap.photo>.qside{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;justify-content:stretch!important;align-items:stretch!important;gap:0!important;width:100%!important;justify-self:stretch!important}
+body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding:0 1vw;font-size:max(22px,min(1.7vw,3vh))}
+body.tv #app .qwrap.photo>.qside>.wrth{padding-left:0}
+body.tv #app .qwrap.photo>.qside>.got:not(:empty){border-left:1px solid #1d1a1640;border-right:1px solid #1d1a1640}
+body.tv #app .qwrap.photo>.qside:has(>.got:empty)>.wrth{border-right:1px solid #1d1a1640}
+body.tv #app .qwrap.photo>.qside:not(:has(>.wrth))>.got{grid-column:1/3}
+body.tv #app .qwrap.photo>.qside>.ring{margin:.8vh 0 .8vh 1.8vw}
+body.tv #app .qwrap.photo>.qside>.ring{width:min(6.2vw,11vh);height:min(6.2vw,11vh)}
+/* the clock's own column (every other question): the same label-over-value look, centred under the clock */
+body.tv #app .qwrap:not(.photo)>.qside>.got:not(:empty),body.tv #app .qwrap:not(.photo)>.qside>.wrth{align-items:center;text-align:center}
+/* the count keeps one height from the first frame (empty, "Listen...", or counting), so the answers never move */
+body.tv #app .qwrap:not(.photo)>.qside>.got{min-height:calc(max(38px,min(3.8vw,6.6vh)) * .95 + max(22px,min(1.7vw,3vh)) * 1.25 + 2px);box-sizing:border-box}
+/* label tops, number baselines and the clock's centre share one line: both cells stack from the top, the count keeps
+   the fuse's height free below it, and the clock centres on the pair */
+body.tv #app .qwrap.photo>.qside>.wrth{justify-content:flex-start;padding-top:1vh}
+body.tv #app .qwrap.photo>.qside>.got:not(:empty){justify-content:flex-end;padding-top:1vh}
+body.tv #app .qwrap.photo>.qside>.wrth i{margin-top:.4em}
+body.tv #app .qwrap.photo>.qside>.ring{align-self:end;margin-bottom:0}
+/* the picture column is narrow at 16:10: numbers a touch smaller and the clock a touch smaller so nothing meets a rule */
+body.tv #app .qwrap.photo>.qside>.wrth b,body.tv #app .qwrap.photo>.qside>.got b{font-size:max(36px,min(3.6vw,6.2vh))}
+body.tv #app .qwrap.photo>.qside>.ring{width:min(5.8vw,10.2vh);height:min(5.8vw,10.2vh);margin-left:1.2vw}
+body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding-right:.8vw}
+body.tv #app .qwrap.photo>.qside>.got{padding-left:.9vw}
+/* the points row keeps its full height from the first frame (before the clock starts it has no points yet), so the words
+   and answers are sized for it once and never run into it */
+body.tv #app .qwrap.photo:not(.rv)>.qside{min-height:calc(max(22px,min(1.7vw,3vh)) * 1.65 + max(36px,min(3.6vw,6.2vh)) * .95 + max(4px,.55vh) + 1vh + 2px)}
+</style>
+<style id="sprout-css">
+/* ===== The Lonely Sprout (sp.js): the TV is a canvas behind the page; these are the phones ===== */
+body.spxon #app .stage,body.spxon #app .stage *{visibility:hidden!important;animation:none!important}
+.ckp .spb{font:900 min(120px,30vw,17vh)/1 var(--disp);letter-spacing:-.03em;color:#ffd76a}
+.ckp.good .spb{color:#ffe58c}
+.spv{display:flex;flex-direction:column;height:100%;min-height:0;gap:min(9px,1.1vh);padding:0 2px}
+.spv p{margin:0;text-align:center;font:800 min(22px,3vh)/1.2 var(--body)}
+.spv .sph{font-size:min(20px,2.8vh)}
+.spl{flex:1;min-height:0;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));gap:min(9px,1.1vh)}
+.spl button{border:0;border-radius:16px;background:#fff6e2;color:#1d1a16;font:800 min(27px,6.6vw,4.1vh)/1.05 var(--body);padding:0 14px;box-shadow:0 3px 0 #0005;overflow:hidden}
+.spl button.on{background:#ffd76a;box-shadow:inset 0 0 0 4px #a5241a,0 3px 0 #0005}
+.spl button.on::before{content:"\2713\00a0"}
 </style>
 <style id="show-css">
 @font-face{font-family:ShowTitle;src:url(art/fin/title.woff2) format('woff2');font-weight:900}
+body.svgo #app{visibility:hidden}
 @font-face{font-family:ShowTitle;src:url(art/fin/title-it.woff2) format('woff2');font-weight:600;font-style:italic}
 /* ===== the stage show (22 Dec): a canvas behind the page; Santa's scroll at the side, never over the result ===== */
 #show{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block;pointer-events:none;background:#050917}
@@ -3810,64 +3872,30 @@ body.iced #svid{visibility:hidden}body.iced.svpre #app{opacity:1}
 body.tv .cred{height:85vh}
 /* phones: a stamp or a result lands from a bigger size; for that moment the page must not become wider than the screen */
 body:not(.tv) #app{overflow-x:clip}
-</style><style id="nine-css">
-/* ===== Nine players on every screen (23 Dec). Faults found by playing the quiz with all nine and every answer split. ===== */
-/* Pause after "All answers in": the stamp stayed on top of the pause card and covered the rejoin QR code and its help */
-body:has(#app .brk) #endst{display:none!important}
-/* Closest wins with many on one number: the TV size rule (body.tv .ruler .rl-ps) overrode the smaller stacked faces,
-   so nine on one number climbed three big rows high and ran under the "Did you know?" card. Restore the smaller stack. */
-body.tv #app .ruler .rl-ps.n4{font-size:min(2.3vw,3.9vh)}
-body.tv #app .ruler .rl-ps.n9{font-size:min(1.9vw,3.3vh)}
-/* ---------- Points, answered and clock (Lewis 23 Dec 12:18: "this part of ui needs redesigning") ----------
-   Three separate items, each a small label over a big value: WORTH (red, with a fuse that burns down as the points fall),
-   ANSWERED, then the clock with room round it for its red final seconds and pulse. Text values keep their old wording
-   ("Worth 1,000", "9 of 9 answered") so nothing that reads them changes. */
-body.tv #app .qside .wrth,body.tv #app .qside .got:not(:empty){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.25em;font-family:var(--body);font-weight:700;font-size:max(22px,min(1.7vw,3vh));letter-spacing:.02em;text-transform:uppercase;color:var(--ink2);line-height:1;white-space:nowrap;min-height:0}
-body.tv #app .qside .got:not(:empty){flex-direction:column-reverse}
-body.tv #app .qside .wrth b,body.tv #app .qside .got b{display:block;font-family:var(--disp);font-weight:900;font-size:max(38px,min(3.8vw,6.6vh));letter-spacing:0;text-transform:none;line-height:.95;font-variant-numeric:tabular-nums lining-nums}
-body.tv #app .qside .wrth b{color:var(--red)}
-body.tv #app .qside .got b{color:var(--ink)}
-body.tv #app .qside .got b small{font-size:.6em;font-weight:700;padding:0 .08em}
-body.tv #app .qside .got.hw b{color:var(--green)}
-body.tv #app .qside .wrth i{display:block;align-self:stretch;height:max(4px,.55vh);border-radius:1vh;background:#1d1a161a;position:relative;overflow:hidden;margin-top:.15em}
-body.tv #app .qside .wrth i::after{content:"";position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--f,1));background:linear-gradient(90deg,var(--red),#d9a12b);transition:transform .2s linear}
-/* the picture layout: the three side by side under the answers, hairline rules between, clock last with breathing room */
-body.tv #app .qwrap.photo>.qside{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;justify-content:stretch!important;align-items:stretch!important;gap:0!important;width:100%!important;justify-self:stretch!important}
-body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding:0 1vw;font-size:max(22px,min(1.7vw,3vh))}
-body.tv #app .qwrap.photo>.qside>.wrth{padding-left:0}
-body.tv #app .qwrap.photo>.qside>.got:not(:empty){border-left:1px solid #1d1a1640;border-right:1px solid #1d1a1640}
-body.tv #app .qwrap.photo>.qside:has(>.got:empty)>.wrth{border-right:1px solid #1d1a1640}
-body.tv #app .qwrap.photo>.qside:not(:has(>.wrth))>.got{grid-column:1/3}
-body.tv #app .qwrap.photo>.qside>.ring{margin:.8vh 0 .8vh 1.8vw}
-body.tv #app .qwrap.photo>.qside>.ring{width:min(6.2vw,11vh);height:min(6.2vw,11vh)}
-/* the clock's own column (every other question): the same label-over-value look, centred under the clock */
-body.tv #app .qwrap:not(.photo)>.qside>.got:not(:empty),body.tv #app .qwrap:not(.photo)>.qside>.wrth{align-items:center;text-align:center}
-/* the count keeps one height from the first frame (empty, "Listen...", or counting), so the answers never move */
-body.tv #app .qwrap:not(.photo)>.qside>.got{min-height:calc(max(38px,min(3.8vw,6.6vh)) * .95 + max(22px,min(1.7vw,3vh)) * 1.25 + 2px);box-sizing:border-box}
-/* label tops, number baselines and the clock's centre share one line: both cells stack from the top, the count keeps
-   the fuse's height free below it, and the clock centres on the pair */
-body.tv #app .qwrap.photo>.qside>.wrth{justify-content:flex-start;padding-top:1vh}
-body.tv #app .qwrap.photo>.qside>.got:not(:empty){justify-content:flex-end;padding-top:1vh}
-body.tv #app .qwrap.photo>.qside>.wrth i{margin-top:.4em}
-body.tv #app .qwrap.photo>.qside>.ring{align-self:end;margin-bottom:0}
-/* the picture column is narrow at 16:10: numbers a touch smaller and the clock a touch smaller so nothing meets a rule */
-body.tv #app .qwrap.photo>.qside>.wrth b,body.tv #app .qwrap.photo>.qside>.got b{font-size:max(36px,min(3.6vw,6.2vh))}
-body.tv #app .qwrap.photo>.qside>.ring{width:min(5.8vw,10.2vh);height:min(5.8vw,10.2vh);margin-left:1.2vw}
-body.tv #app .qwrap.photo>.qside>.wrth,body.tv #app .qwrap.photo>.qside>.got{padding-right:.8vw}
-body.tv #app .qwrap.photo>.qside>.got{padding-left:.9vw}
+.kl-ph{margin:22px 0 14px;padding:10px 10px 0;background:#fbf5e6;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.kl-ph img{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#0b1b3d}
+.kl-ph figcaption{padding:8px 0 12px;text-align:center;font:italic 600 24px Georgia,serif;color:#7d1d16}
 </style>
-<style id="sprout-css">
-/* ===== The Lonely Sprout (sp.js): the TV is a canvas behind the page; these are the phones ===== */
-body.spxon #app .stage,body.spxon #app .stage *{visibility:hidden!important;animation:none!important}
-.ckp .spb{font:900 min(120px,30vw,17vh)/1 var(--disp);letter-spacing:-.03em;color:#ffd76a}
-.ckp.good .spb{color:#ffe58c}
-.spv{display:flex;flex-direction:column;height:100%;min-height:0;gap:min(9px,1.1vh);padding:0 2px}
-.spv p{margin:0;text-align:center;font:800 min(22px,3vh)/1.2 var(--body)}
-.spv .sph{font-size:min(20px,2.8vh)}
-.spl{flex:1;min-height:0;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));gap:min(9px,1.1vh)}
-.spl button{border:0;border-radius:16px;background:#fff6e2;color:#1d1a16;font:800 min(27px,6.6vw,4.1vh)/1.05 var(--body);padding:0 14px;box-shadow:0 3px 0 #0005;overflow:hidden}
-.spl button.on{background:#ffd76a;box-shadow:inset 0 0 0 4px #a5241a,0 3px 0 #0005}
-.spl button.on::before{content:"\2713\00a0"}
+<style id="panto-css">
+/* the panto: the film lies over the stage and under the quiz's own bar, status line and pause, which stay where they always are */
+body.pton #app .stage,body.pton #app .stage *{visibility:hidden!important;animation:none!important}
+#ptv{position:fixed;inset:0;z-index:6;background:#05030a;pointer-events:none;transition:opacity .5s ease-in}
+#ptv.go{opacity:0}
+#ptv img,#ptv .ptf,#ptv video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#ptv .ptf{opacity:0;background:#05030a;transition:opacity .35s}#ptv .ptf.up{opacity:1}
+#ptv .ptb:empty,#ptv .ptn:empty{display:none}
+#ptv .ptb{position:absolute;left:1.5vw;top:1.5vw;margin:0;padding:.45em 1em;border:.08em solid #ffdf98;border-radius:9em;background:rgba(8,4,18,.92);color:#ffdf98;font:800 clamp(28px,2.8vw,60px)/1.2 Archivo,Arial,sans-serif}
+#ptv .ptn{position:absolute;left:0;right:0;bottom:16vh;margin:0;text-align:center;color:#ffe6ad;font:800 clamp(30px,3.4vw,72px)/1.2 Archivo,Arial,sans-serif;text-shadow:0 .06em .3em #000}
+/* while it plays the status line only comes up with the buttons, in the top corner: at the bottom it would cover Santa's words */
+#hcst{transition:bottom .35s,opacity .35s}
+body.ptplay.idle:not(:has(.bar:hover)):not(:has(.bar:focus-within)) #hcst{opacity:0}
+body.ptplay #hcst{left:auto;right:1.2vw;top:1.6vh;bottom:auto!important}
+/* there is no clock here, so More time gives its place in the row to the skip button, and a laptop keeps one line on each button */
+.bar:has([data-a=ptx]) .hcb[data-a=hcmore]{display:none}
+@media (max-width:1700px){.bar:has([data-a=ptx]) .hcb small{display:none}}
+/* a player's phone: the part, the line and the move, as big as they will go */
+.ptc p{margin:0}.ptc .ptc1{font-size:20px;opacity:.75;margin-top:26px}.ptc .ptc1:first-child{margin-top:0}
+.ptc .ptc2{font-size:34px;font-weight:800;line-height:1.1}.ptc .ptc3{font-family:Fraunces,Georgia,serif;font-size:54px;font-weight:800;line-height:1.05;text-wrap:balance}.ptc .ptc4{font-size:28px;font-weight:700;line-height:1.2;text-wrap:balance}
 </style>
 <style id="pb-css">
 /* phones back out: the Welcome back tree, with the code only when someone needs it */
@@ -6440,7 +6468,7 @@ function countUp(el,a,b,ms=900){if(!el)return;if(FX.rm||a===b){el.textContent=fm
 const MODS={}; // round twists were cut on 19 Dec: one way to score, the same all night
 // ---------- recorded audio: Santa's voice (audio/v-*.mp3) and sound effects (audio/sfx-*.mp3) ----------
 // The pauses in each recording of a question's answers, in seconds (from the clips themselves): the TV shows each answer as he says it.
-const OT={"1k7dk0s":{"d":9.72,"g":[[0.53,0.98],[1.38,1.7],[2.63,3.21],[3.66,3.94],[4.9,5.41],[5.94,6.17],[7.11,7.51],[8.15,8.41]]},"11ybaz5":{"d":5.64,"g":[[0.99,1.32],[1.89,2.19],[2.92,3.24],[4.02,4.27]]},"12d9y8e":{"d":11.81,"g":[[0.47,0.89],[1.29,1.66],[3.22,3.77],[4.23,4.55],[5.88,6.42],[6.92,7.26],[8.78,9.24],[9.87,10.23]]},"12hbwty":{"d":4.6,"g":[[0.3,0.49],[0.92,1.19],[1.72,1.98],[2.55,2.89],[3.43,3.7]]},"137trzr":{"d":9.8,"g":[[0.54,0.9],[1.28,1.67],[2.67,3.2],[3.67,4.01],[5.23,5.74],[6.23,6.48],[7.56,7.92],[8.51,8.8]]},"179e0fa":{"d":8.36,"g":[[0.51,0.92],[1.3,1.69],[2.34,2.87],[3.33,3.62],[4.3,4.83],[5.34,5.52],[6.22,6.65],[7.32,7.5]]},"179srxt":{"d":8.28,"g":[[0.48,0.9],[1.27,1.58],[2.3,2.81],[3.26,3.59],[4.11,4.63],[5.16,5.43],[6.09,6.49],[7.13,7.42]]},"17x4a5m":{"d":10.03,"g":[[0.45,0.98],[1.39,1.79],[2.91,3.46],[3.9,4.34],[6.7,7.16],[7.83,8.2]]},"193aem7":{"d":12.43,"g":[[0.49,0.93],[1.32,1.75],[3.56,4.23],[4.7,5.11],[7.86,8.34],[8.95,9.35]]},"1abert7":{"d":5.56,"g":[[0.87,1.16],[1.86,2.2],[3.07,3.35],[4.26,4.45]]},"1fhjoze":{"d":9.48,"g":[[0.59,0.95],[1.31,1.59],[2.62,3.1],[3.57,3.78],[4.85,5.32],[5.8,6.09],[7.02,7.39],[8.04,8.3]]},"1hvhlb5":{"d":11.08,"g":[[0.59,1.05],[1.44,1.9],[4.11,4.71],[5.16,5.58],[7.34,7.84],[8.51,8.86]]},"1hzcz0c":{"d":10.61,"g":[[0.46,0.96],[1.58,2.08],[2.91,3.3],[4.19,4.65],[5.62,6.0],[6.77,7.18],[7.95,8.4],[8.98,9.38],[9.68,9.94]]},"1i1g3c8":{"d":8.99,"g":[[0.54,0.97],[1.36,1.74],[2.49,3.03],[3.48,3.77],[4.63,5.16],[5.67,5.94],[6.77,7.23],[7.88,8.18]]},"1idwtcm":{"d":6.27,"g":[[0.33,0.5],[1.04,1.48],[2.27,2.6],[3.39,3.73],[4.64,4.99]]},"1j6wwmx":{"d":8.05,"g":[[0.53,0.94],[1.34,1.66],[2.25,2.81],[3.3,3.59],[4.18,4.69],[5.21,5.51],[5.92,6.32],[7.0,7.27]]},"1kb40oy":{"d":8.75,"g":[[0.46,0.93],[1.32,1.66],[2.5,2.97],[3.42,3.72],[4.48,4.92],[5.42,5.71],[6.54,6.96],[7.64,7.93]]},"1kxhhgj":{"d":8.28,"g":[[0.53,0.95],[1.36,1.61],[2.27,2.81],[3.26,3.51],[4.19,4.7],[5.21,5.39],[5.98,6.43],[7.05,7.33]]},"1lulluo":{"d":12.51,"g":[[0.53,0.95],[1.34,1.74],[2.34,2.57],[3.23,3.77],[4.26,4.56],[5.17,5.35],[6.11,6.61],[7.13,7.48],[8.75,9.12],[9.8,10.02],[10.86,11.03]]},"1pgj0wz":{"d":9.33,"g":[[0.52,0.93],[1.35,1.63],[2.51,3.05],[3.54,3.86],[4.81,5.32],[5.86,6.11],[6.76,7.21],[7.9,8.17]]},"1q8gl44":{"d":12.51,"g":[[0.54,0.95],[1.34,1.78],[4.03,4.73],[5.18,5.62],[8.32,8.9],[9.54,9.92]]},"1qxpiao":{"d":5.96,"g":[[1.18,1.56],[2.34,2.68],[3.31,3.66],[4.46,4.77]]},"1r5rpnf":{"d":12.04,"g":[[0.49,0.85],[1.26,1.72],[3.12,3.62],[4.07,4.49],[6.89,7.37],[7.86,8.18],[9.45,9.86],[10.52,10.84]]},"1r7wdyg":{"d":8.99,"g":[[0.56,1.01],[1.42,1.77],[2.67,3.21],[3.66,3.93],[4.64,5.18],[5.67,5.97],[6.74,7.14],[7.75,8.0]]},"1up4ioy":{"d":9.64,"g":[[0.55,0.93],[1.35,1.61],[2.5,3.05],[3.54,3.87],[4.9,5.41],[5.96,6.19],[7.06,7.47],[8.12,8.41]]},"1vip3nl":{"d":10.68,"g":[[0.56,1.01],[1.42,1.77],[3.62,4.18],[4.62,4.88],[6.07,6.62],[7.08,7.4],[8.25,8.66],[9.31,9.59]]},"1xb57xp":{"d":9.33,"g":[[0.5,0.93],[1.31,1.7],[2.45,2.97],[3.46,3.75],[4.47,4.97],[5.53,5.84],[6.77,7.2],[7.84,8.13]]},"1xe61j5":{"d":9.87,"g":[[0.55,1.05],[1.44,1.78],[2.74,3.22],[3.64,3.94],[4.79,5.26],[5.74,6.03],[7.11,7.54],[8.17,8.48]]},"1xroid0":{"d":7.97,"g":[[0.54,0.98],[1.36,1.62],[2.19,2.71],[3.19,3.44],[4.09,4.6],[5.11,5.3],[5.89,6.34],[7.0,7.28]]},"33ybg0":{"d":11.39,"g":[[0.54,0.93],[1.33,1.74],[3.25,3.85],[4.31,4.69],[5.79,6.38],[6.87,7.2],[8.44,8.88],[9.51,9.83]]},"48fk4r":{"d":11.23,"g":[[0.52,0.95],[1.33,1.72],[2.91,3.45],[3.91,4.29],[5.9,6.38],[6.86,7.2],[8.29,8.73],[9.4,9.8]]},"5tpoab":{"d":13.17,"g":[[0.56,1.05],[1.42,1.87],[4.31,4.97],[5.41,5.86],[8.2,8.75],[9.41,9.78]]},"9pq52b":{"d":10.27,"g":[[0.54,0.93],[1.35,1.7],[2.81,3.37],[3.82,4.18],[5.23,5.71],[6.22,6.56],[7.62,8.03],[8.7,9.02]]},"9t6sok":{"d":9.33,"g":[[0.45,0.88],[1.28,1.56],[2.48,3.05],[3.49,3.79],[4.8,5.33],[5.83,6.12],[6.91,7.36],[8.02,8.31]]},"a7cari":{"d":12.83,"g":[[0.48,0.92],[1.34,1.78],[3.87,4.49],[4.98,5.41],[6.89,7.4],[8.12,8.5]]},"ca7xbq":{"d":9.72,"g":[[0.52,0.98],[1.72,2.33],[3.08,3.67],[4.72,5.25],[6.23,6.73],[7.77,8.15],[8.46,8.82]]},"f5kmqs":{"d":9.17,"g":[[0.56,1.04],[1.43,1.79],[2.34,2.88],[3.34,3.63],[4.57,5.1],[5.61,5.86],[6.85,7.31],[7.96,8.23]]},"frqzha":{"d":10.68,"g":[[1.78,2.23],[3.12,3.54],[5.36,5.76],[8.43,8.87]]},"h2t82q":{"d":10.27,"g":[[0.54,1.0],[1.41,1.84],[2.89,3.44],[3.9,4.26],[5.28,5.83],[6.37,6.74],[7.51,7.94],[8.6,8.96]]},"ikrs46":{"d":13.56,"g":[[2.76,3.22],[5.15,5.49],[9.38,9.79],[11.82,12.19]]},"kpc3pc":{"d":10.11,"g":[[0.53,0.95],[1.36,1.7],[2.67,3.21],[3.67,4.04],[5.52,6.01],[6.5,6.8],[7.61,8.0],[8.67,8.94]]},"l37o3":{"d":2.12,"g":[[0.6,1.13]]},"m3yfpk":{"d":11.0,"g":[[1.49,1.98],[3.79,4.29],[6.46,6.91],[8.5,8.97]]},"np4q9o":{"d":9.8,"g":[[0.47,0.84],[1.25,1.62],[2.67,3.22],[3.66,3.96],[5.3,5.82],[6.31,6.57],[7.62,8.03],[8.7,9.1]]},"nqg4ni":{"d":11.65,"g":[[0.43,0.74],[1.55,1.98],[3.15,3.61],[4.81,5.29],[5.83,6.3],[7.0,7.41],[8.11,8.52],[9.37,9.75],[10.11,10.4]]},"obdjme":{"d":7.89,"g":[[0.46,0.87],[1.25,1.57],[2.11,2.73],[3.18,3.41],[4.06,4.61],[5.88,6.29],[6.95,7.25]]},"opmpil":{"d":5.25,"g":[[0.97,1.23],[1.78,2.13],[2.76,3.13],[4.04,4.27]]},"oyr27e":{"d":2.12,"g":[[0.58,1.12]]},"q146o0":{"d":9.95,"g":[[0.55,0.98],[1.39,1.72],[2.52,3.05],[3.49,3.8],[5.17,5.65],[6.17,6.49],[7.47,7.87],[8.52,8.7]]},"r5crdf":{"d":8.59,"g":[[0.53,0.95],[1.34,1.62],[2.34,2.89],[3.34,3.78],[4.22,4.79],[5.33,5.62],[6.38,6.83],[7.48,7.81]]},"r6tzqc":{"d":10.68,"g":[[0.55,1.03],[1.44,1.86],[3.26,3.78],[4.22,4.57],[6.28,6.74],[7.37,7.76]]},"raxpn":{"d":7.97,"g":[[0.45,0.9],[1.29,1.57],[2.1,2.65],[3.13,3.36],[3.9,4.46],[5.0,5.27],[5.67,6.17],[6.79,7.1]]},"sqne5q":{"d":9.87,"g":[[0.46,0.88],[1.29,1.72],[1.99,2.17],[3.38,4.07],[4.55,4.97],[6.58,7.07],[7.78,8.18]]},"tzyll4":{"d":9.48,"g":[[0.47,0.93],[1.34,1.7],[2.6,3.12],[3.58,3.87],[4.82,5.34],[5.85,6.14],[6.75,7.2],[7.89,8.26]]},"xngd9h":{"d":9.56,"g":[[1.36,1.53],[3.16,3.53],[4.38,4.67],[7.31,7.69]]},"zcqt5w":{"d":9.64,"g":[[0.56,1.01],[1.44,1.78],[2.69,3.18],[3.66,3.95],[4.63,5.08],[5.6,5.93],[6.78,7.23],[7.89,8.14]]}};
+const OT={"1k7dk0s":{"d":9.72,"g":[[0.53,0.98],[1.38,1.7],[2.63,3.21],[3.66,3.94],[4.9,5.41],[5.94,6.17],[7.11,7.51],[8.15,8.41]]},"11ybaz5":{"d":5.64,"g":[[0.99,1.32],[1.89,2.19],[2.92,3.24],[4.02,4.27]]},"12d9y8e":{"d":11.81,"g":[[0.47,0.89],[1.29,1.66],[3.22,3.77],[4.23,4.55],[5.88,6.42],[6.92,7.26],[8.78,9.24],[9.87,10.23]]},"12hbwty":{"d":4.6,"g":[[0.3,0.49],[0.92,1.19],[1.72,1.98],[2.55,2.89],[3.43,3.7]]},"137trzr":{"d":9.8,"g":[[0.54,0.9],[1.28,1.67],[2.67,3.2],[3.67,4.01],[5.23,5.74],[6.23,6.48],[7.56,7.92],[8.51,8.8]]},"179e0fa":{"d":8.36,"g":[[0.51,0.92],[1.3,1.69],[2.34,2.87],[3.33,3.62],[4.3,4.83],[5.34,5.52],[6.22,6.65],[7.32,7.5]]},"179srxt":{"d":8.28,"g":[[0.48,0.9],[1.27,1.58],[2.3,2.81],[3.26,3.59],[4.11,4.63],[5.16,5.43],[6.09,6.49],[7.13,7.42]]},"17x4a5m":{"d":10.03,"g":[[0.45,0.98],[1.39,1.79],[2.91,3.46],[3.9,4.34],[6.7,7.16],[7.83,8.2]]},"193aem7":{"d":12.43,"g":[[0.49,0.93],[1.32,1.75],[3.56,4.23],[4.7,5.11],[7.86,8.34],[8.95,9.35]]},"1abert7":{"d":5.56,"g":[[0.87,1.16],[1.86,2.2],[3.07,3.35],[4.26,4.45]]},"1fhjoze":{"d":9.48,"g":[[0.59,0.95],[1.31,1.59],[2.62,3.1],[3.57,3.78],[4.85,5.32],[5.8,6.09],[7.02,7.39],[8.04,8.3]]},"1hvhlb5":{"d":11.08,"g":[[0.59,1.05],[1.44,1.9],[4.11,4.71],[5.16,5.58],[7.34,7.84],[8.51,8.86]]},"1hzcz0c":{"d":10.61,"g":[[0.46,0.96],[1.58,2.08],[2.91,3.3],[4.19,4.65],[5.62,6.0],[6.77,7.18],[7.95,8.4],[8.98,9.38],[9.68,9.94]]},"1i1g3c8":{"d":8.99,"g":[[0.54,0.97],[1.36,1.74],[2.49,3.03],[3.48,3.77],[4.63,5.16],[5.67,5.94],[6.77,7.23],[7.88,8.18]]},"1idwtcm":{"d":6.27,"g":[[0.33,0.5],[1.04,1.48],[2.27,2.6],[3.39,3.73],[4.64,4.99]]},"1j6wwmx":{"d":8.05,"g":[[0.53,0.94],[1.34,1.66],[2.25,2.81],[3.3,3.59],[4.18,4.69],[5.21,5.51],[5.92,6.32],[7.0,7.27]]},"1kb40oy":{"d":8.75,"g":[[0.46,0.93],[1.32,1.66],[2.5,2.97],[3.42,3.72],[4.48,4.92],[5.42,5.71],[6.54,6.96],[7.64,7.93]]},"1kxhhgj":{"d":8.28,"g":[[0.53,0.95],[1.36,1.61],[2.27,2.81],[3.26,3.51],[4.19,4.7],[5.21,5.39],[5.98,6.43],[7.05,7.33]]},"1lulluo":{"d":12.51,"g":[[0.53,0.95],[1.34,1.74],[2.34,2.57],[3.23,3.77],[4.26,4.56],[5.17,5.35],[6.11,6.61],[7.13,7.48],[8.75,9.12],[9.8,10.02],[10.86,11.03]]},"1pgj0wz":{"d":9.33,"g":[[0.52,0.93],[1.35,1.63],[2.51,3.05],[3.54,3.86],[4.81,5.32],[5.86,6.11],[6.76,7.21],[7.9,8.17]]},"1q8gl44":{"d":12.51,"g":[[0.54,0.95],[1.34,1.78],[4.03,4.73],[5.18,5.62],[8.32,8.9],[9.54,9.92]]},"1qxpiao":{"d":5.96,"g":[[1.18,1.56],[2.34,2.68],[3.31,3.66],[4.46,4.77]]},"1r5rpnf":{"d":12.04,"g":[[0.49,0.85],[1.26,1.72],[3.12,3.62],[4.07,4.49],[6.89,7.37],[7.86,8.18],[9.45,9.86],[10.52,10.84]]},"1r7wdyg":{"d":8.99,"g":[[0.56,1.01],[1.42,1.77],[2.67,3.21],[3.66,3.93],[4.64,5.18],[5.67,5.97],[6.74,7.14],[7.75,8.0]]},"1up4ioy":{"d":9.64,"g":[[0.55,0.93],[1.35,1.61],[2.5,3.05],[3.54,3.87],[4.9,5.41],[5.96,6.19],[7.06,7.47],[8.12,8.41]]},"1vip3nl":{"d":10.68,"g":[[0.56,1.01],[1.42,1.77],[3.62,4.18],[4.62,4.88],[6.07,6.62],[7.08,7.4],[8.25,8.66],[9.31,9.59]]},"1xb57xp":{"d":9.33,"g":[[0.5,0.93],[1.31,1.7],[2.45,2.97],[3.46,3.75],[4.47,4.97],[5.53,5.84],[6.77,7.2],[7.84,8.13]]},"1xe61j5":{"d":9.87,"g":[[0.55,1.05],[1.44,1.78],[2.74,3.22],[3.64,3.94],[4.79,5.26],[5.74,6.03],[7.11,7.54],[8.17,8.48]]},"1xroid0":{"d":7.97,"g":[[0.54,0.98],[1.36,1.62],[2.19,2.71],[3.19,3.44],[4.09,4.6],[5.11,5.3],[5.89,6.34],[7.0,7.28]]},"33ybg0":{"d":11.39,"g":[[0.54,0.93],[1.33,1.74],[3.25,3.85],[4.31,4.69],[5.79,6.38],[6.87,7.2],[8.44,8.88],[9.51,9.83]]},"48fk4r":{"d":11.23,"g":[[0.52,0.95],[1.33,1.72],[2.91,3.45],[3.91,4.29],[5.9,6.38],[6.86,7.2],[8.29,8.73],[9.4,9.8]]},"5tpoab":{"d":13.17,"g":[[0.56,1.05],[1.42,1.87],[4.31,4.97],[5.41,5.86],[8.2,8.75],[9.41,9.78]]},"9pq52b":{"d":10.27,"g":[[0.54,0.93],[1.35,1.7],[2.81,3.37],[3.82,4.18],[5.23,5.71],[6.22,6.56],[7.62,8.03],[8.7,9.02]]},"9t6sok":{"d":9.33,"g":[[0.45,0.88],[1.28,1.56],[2.48,3.05],[3.49,3.79],[4.8,5.33],[5.83,6.12],[6.91,7.36],[8.02,8.31]]},"a7cari":{"d":12.83,"g":[[0.48,0.92],[1.34,1.78],[3.87,4.49],[4.98,5.41],[6.89,7.4],[8.12,8.5]]},"ca7xbq":{"d":9.72,"g":[[0.52,0.98],[1.72,2.33],[3.08,3.67],[4.72,5.25],[6.23,6.73],[7.77,8.15],[8.46,8.82]]},"f5kmqs":{"d":9.17,"g":[[0.56,1.04],[1.43,1.79],[2.34,2.88],[3.34,3.63],[4.57,5.1],[5.61,5.86],[6.85,7.31],[7.96,8.23]]},"frqzha":{"d":10.68,"g":[[1.78,2.23],[3.12,3.54],[5.36,5.76],[8.43,8.87]]},"h2t82q":{"d":10.27,"g":[[0.54,1.0],[1.41,1.84],[2.89,3.44],[3.9,4.26],[5.28,5.83],[6.37,6.74],[7.51,7.94],[8.6,8.96]]},"ikrs46":{"d":13.56,"g":[[2.76,3.22],[5.15,5.49],[9.38,9.79],[11.82,12.19]]},"kpc3pc":{"d":10.11,"g":[[0.53,0.95],[1.36,1.7],[2.67,3.21],[3.67,4.04],[5.52,6.01],[6.5,6.8],[7.61,8.0],[8.67,8.94]]},"l37o3":{"d":2.12,"g":[[0.6,1.13]]},"1yd0nyz":{"d":2.04,"g":[[0.53,1.05]]},"kahhbn":{"d":2.12,"g":[[0.57,1.09]]},"9pib0h":{"d":6.77,"g":[[1.46,1.92],[2.52,2.94],[3.66,4.1],[4.61,5.03]]},"20f32v":{"d":2.27,"g":[[0.55,1.13]]},"m3yfpk":{"d":11.0,"g":[[1.49,1.98],[3.79,4.29],[6.46,6.91],[8.5,8.97]]},"np4q9o":{"d":9.8,"g":[[0.47,0.84],[1.25,1.62],[2.67,3.22],[3.66,3.96],[5.3,5.82],[6.31,6.57],[7.62,8.03],[8.7,9.1]]},"nqg4ni":{"d":11.65,"g":[[0.43,0.74],[1.55,1.98],[3.15,3.61],[4.81,5.29],[5.83,6.3],[7.0,7.41],[8.11,8.52],[9.37,9.75],[10.11,10.4]]},"obdjme":{"d":7.89,"g":[[0.46,0.87],[1.25,1.57],[2.11,2.73],[3.18,3.41],[4.06,4.61],[5.88,6.29],[6.95,7.25]]},"opmpil":{"d":5.25,"g":[[0.97,1.23],[1.78,2.13],[2.76,3.13],[4.04,4.27]]},"oyr27e":{"d":2.12,"g":[[0.58,1.12]]},"q146o0":{"d":9.95,"g":[[0.55,0.98],[1.39,1.72],[2.52,3.05],[3.49,3.8],[5.17,5.65],[6.17,6.49],[7.47,7.87],[8.52,8.7]]},"r5crdf":{"d":8.59,"g":[[0.53,0.95],[1.34,1.62],[2.34,2.89],[3.34,3.78],[4.22,4.79],[5.33,5.62],[6.38,6.83],[7.48,7.81]]},"r6tzqc":{"d":10.68,"g":[[0.55,1.03],[1.44,1.86],[3.26,3.78],[4.22,4.57],[6.28,6.74],[7.37,7.76]]},"raxpn":{"d":7.97,"g":[[0.45,0.9],[1.29,1.57],[2.1,2.65],[3.13,3.36],[3.9,4.46],[5.0,5.27],[5.67,6.17],[6.79,7.1]]},"sqne5q":{"d":9.87,"g":[[0.46,0.88],[1.29,1.72],[1.99,2.17],[3.38,4.07],[4.55,4.97],[6.58,7.07],[7.78,8.18]]},"tzyll4":{"d":9.48,"g":[[0.47,0.93],[1.34,1.7],[2.6,3.12],[3.58,3.87],[4.82,5.34],[5.85,6.14],[6.75,7.2],[7.89,8.26]]},"xngd9h":{"d":9.56,"g":[[1.36,1.53],[3.16,3.53],[4.38,4.67],[7.31,7.69]]},"zcqt5w":{"d":9.64,"g":[[0.56,1.01],[1.44,1.78],[2.69,3.18],[3.66,3.95],[4.63,5.08],[5.6,5.93],[6.78,7.23],[7.89,8.14]]}};
 // Plain files beside the page, listed in audio/index.json. All optional: with no files the quiz runs silently on timers.
 const Clips={man:null,cache:{},
  // The list is asked for until it arrives (a single failed request used to leave the whole evening silent): five quick tries, then every 10 s.
@@ -6797,8 +6825,8 @@ const TIEBREAK=[
  {q:'How many reindeer pull Santa\'s sleigh, counting Rudolph?',a:9}
 ];
 
-// 19 Dec: the core running order, 29 questions since 23 Dec (the family round adds 27). Everything else above stays on file but is not played.
-(()=>{SAMPLE.all=SAMPLE.slice();const K=[0,1,2,3,7,8,9,11,12,13,16,17,18,21,22,23,24,25,26,27,28,35,36,41,43,45,54,55,56,58,59,60];
+// 19 Dec: the core running order, 33 questions since 23 Dec (the family round adds 27). Everything else above stays on file but is not played.
+(()=>{SAMPLE.all=SAMPLE.slice();const K=[0,1,2,3,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,35,36,41,43,45,54,55,56,58,59,60];
  const L=K.map(i=>SAMPLE[i]).map(x=>{const y={...x};delete y.m;if(y.type!=='game')delete y.g;if(y.w){delete y.w;y.r='Golden finale'}return y});SAMPLE.splice(0,SAMPLE.length,...L)})();
 // thirty seconds: straight after Name that tune
 {let k=-1;SAMPLE.forEach((x,i)=>{if(x.r==='Name that tune')k=i});SAMPLE.splice(k+1,0,{type:'game',g:'blind',q:'Thirty seconds',s:30})}
@@ -7926,6 +7954,7 @@ ${Spot.html()}`)}
    if($('#modal')?.innerHTML)this.closeRemote();
    if(m.c==='next'){if(Santa.skipGap&&Santa.skipGap()){}else if(FSX.skip(this)){}else if(!(S.phase==='reveal'&&now<(this.drumUntil||0)))this.next()}
    else if(m.c==='tw'){if(['x','now'].includes(m.a))SING.cmd(m.a)}
+   else if(m.c==='pt'){if(m.a==='x')PANTO.cmd(m.a)}
    else if(m.c==='skip')this.act('skip',{dataset:{}});
    else if(m.c==='more')this.more();
    else if(m.c==='snd')this.act('snd',{dataset:{}});
@@ -8174,7 +8203,7 @@ ${Spot.html()}`)}
   // a photo shrinks first (fitPhoto's first guess misses the frame and the hint), then the words if that is not enough
   const im=photo&&w.querySelector('.media img.photo');if(im&&!im.complete){im.addEventListener('load',()=>this.fitQ(),{once:true});return}
   // beside a picture the words and answers have their own column: that column is made to fit first, so a tall list never costs the picture its size
-  if(photo){const col=()=>Math.max(0,...[...w.querySelectorAll('.qhead,.tiles,.qside')].map(e=>e.getBoundingClientRect().bottom));const S=this.S,k=S&&S.phase==='reveal'&&this.pz&&this.pz.q===S.qi?this.pz.z:1;let zz=k;if(k<1)parts.forEach(p=>p.style.zoom=k);for(const z of[.92,.85,.78,.72,.66,.6,.54]){if(col()<=lim)break;if(z<zz){zz=z;parts.forEach(p=>p.style.zoom=z)}}if(S&&S.phase==='question')this.pz={q:S.qi,z:zz}}
+  if(photo){const col=()=>{const b=Math.max(0,...[...w.querySelectorAll('.qhead,.tiles,.qside')].map(e=>e.getBoundingClientRect().bottom)),lt=[...w.querySelectorAll('.tiles>.tile')].pop(),sd=w.querySelector('.qside');const o=lt&&sd&&sd.offsetHeight?lt.getBoundingClientRect().bottom+Math.max(10,innerHeight*.015)-sd.getBoundingClientRect().top:0;return b+Math.max(0,o)};const S=this.S,k=S&&S.phase==='reveal'&&this.pz&&this.pz.q===S.qi?this.pz.z:1;let zz=k;if(k<1)parts.forEach(p=>p.style.zoom=k);for(const z of[.92,.85,.78,.72,.66,.6,.54]){if(col()<=lim)break;if(z<zz){zz=z;parts.forEach(p=>p.style.zoom=z)}}if(S&&S.phase==='question')this.pz={q:S.qi,z:zz}}
   const lowM=()=>{const m=w.querySelector('.media');return m?Math.max(0,...[m,...m.children].map(e=>e.getBoundingClientRect().bottom)):0};if(im)for(let k=0;k<6&&lowM()>lim;k++){const h=im.offsetHeight;if(h<=130)break;im.style.maxHeight=Math.max(120,Math.floor(h*.9))+'px'}
   if(!photo)for(const z of[.92,.85,.78,.72,.66]){if(low()<=lim)break;parts.forEach(p=>p.style.zoom=z)}},
  // a row of players under a game (the cast) never runs under the bar: tighter, then smaller
@@ -8745,7 +8774,7 @@ ${Spot.html()}`)}
   const S=this.S,q=S.qi>=0?this.curQ():null,N=this.quiz.length;
   if(light&&S.phase==='lobby'&&$('#chips')){$('#chips').innerHTML=this.chips()||'<span class="muted">Waiting for players...</span>';$('#pc').textContent=Object.keys(S.players).length;$('#wait').innerHTML=this.waiting();const tl=$('#tleg');if(tl)tl.innerHTML=this.tlegend();return}
   if(light&&S.phase!=='lobby')return;
-  const inQ=q&&!['final','lobby','tiebreak','crk','game','pbk','sing'].includes(S.phase),qn=this.qnum(S.qi),rp=this.rpos(S.qi),rlab=q?`Round ${rp.r}<span class="dot"></span>${esc(q.r)}`:'';
+  const inQ=q&&S.phase!=='panto'&&!['final','lobby','tiebreak','crk','game','pbk','sing'].includes(S.phase),qn=this.qnum(S.qi),rp=this.rpos(S.qi),rlab=q?`Round ${rp.r}<span class="dot"></span>${esc(q.r)}`:'';
   const ring=(left,total)=>`<div class="ring" style="--dz:${Math.round(left-5000)}ms"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#1d1a161f" stroke-width="5"/><circle id="rarc" cx="50" cy="50" r="45" fill="none" stroke="#1d1a16" stroke-width="5" stroke-dasharray="283" stroke-dashoffset="0"/></svg><div class="num" id="rnum">${total}</div></div>`;
   const top='';
   let body='',nextL='Next';
@@ -8822,7 +8851,7 @@ ${Spot.html()}`)}
    else{const rl=this.rankList();
    body=`<div class="board ${Math.min(rl.length,10)>6?'dense':''} ${S.bline?'hasl':''}" style="--n:${Math.min(rl.length,10)}"><div class="bhead"><h1>Leaderboard</h1><span>${rp.n>=rp.N?`End of round ${rp.r}`:`Round ${rp.r}, after question ${rp.n} of ${rp.N}`}</span></div>${S.bline?`<p class="bline">${esc(S.bline)}</p>`:''}<div class="sched">${rl.slice(0,10).map(([id,p],i)=>{const pr=S.prev[id];const mv=pr==null?0:pr-i;const gain=p.score-(S.ps&&typeof S.ps[id]==='number'?S.ps[id]:0);return`<div class="lb ${i<3?'m'+i:''}" style="--m:${Math.max(-9,Math.min(9,mv))};--d:${i*60}ms"><span class="r">${i+1}</span><span class="av">${this.avh(p)}</span><span class="nm">${esc(p.name)}</span><span class="ldr"></span><span class="d">${gain?`<span class="pts">+${fmt(gain)}</span>`:''}${mv>0?`<span class="up">up ${mv}</span>`:mv<0?`<span class="dn">down ${-mv}</span>`:''}</span><span class="s" data-from="${p.score-gain}" data-to="${p.score}">${fmt(p.score-gain)}</span></div>`}).join('')}</div>${rl.length>10?`<p class="more">and ${rl.length-10} more: check your phones</p>`:''}
     ${this.teamsOn()?`<div class="teams">${this.teamScores().map(t=>`<div><span class="tsw" style="background:${TCOL[t.i]}"></span><span class="tn">${esc(t.n)}</span><span class="ts">${fmt(t.s)}</span><span class="tc">avg of ${t.c}</span></div>`).join('')}</div>`:''}</div>`}
-   nextL=!S.tbeat&&this.teamsOn()?'Team standings':'Next question';
+   nextL=!S.tbeat&&this.teamsOn()?'Team standings':PANTO.due(this)?'On to the panto':'Next question';
   }else if(S.phase==='final'){
    const fr=S.fr||[],n=fr.length,k=S.fstep,shown=i=>i>=n-k,nw=i=>k>0&&i===n-k,done=k>=n,P=id=>S.players[id]||{name:'?',av:'',score:0};
    const pl=i=>ord(this.place(i)),m=Math.min(n,12);
@@ -8884,8 +8913,9 @@ ${Spot.html()}`)}
   }
   if(S.phase==='sing'){body=SING.body();nextL=SING.label()}
   if(S.phase==='pbk'){body='';nextL='Carry on'}
+  if(S.phase==='panto'){body=PANTO.body();nextL=PANTO.label()}
   if(S.brk){body=this.brkHtml();nextL='Carry on'}
-  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+(this.xtOk()?`<button class="btn ghost xtb" data-a="xtime">${this.armed('xtime')?'Tap again for extra time':'Extra time'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint">Space bar: next</span>'}<span class="bst">${this.reh?'<b class="rehb">Rehearsal</b>':''}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music':'Pause the music'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>Settings</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
+  const bar=`<div class="bar"><div class="bmain">${S.phase!=='final'||nextL?`<button class="btn" data-a="next">${nextL}</button>`:(S.phase==='final'&&Fam.has()&&S.fr&&S.fstep>=S.fr.length&&S.ftm!==1?`<button class="btn ${this.famShow?'ghost':''}" data-a="famShow">${this.famShow?'Back to the winners':'Family photos'}</button>`:'')+(this.xtOk()?`<button class="btn ghost xtb" data-a="xtime">${this.armed('xtime')?'Tap again for extra time':'Extra time'}</button>`:'')+`<button class="btn ghost" data-a="again">${this.armed('again')?'Tap again to start a new game':'Play again, same players'}</button>`}${S.phase==='question'?`<button class="btn ghost sm" data-a="skip">${this.armed('skip')?'Tap again to skip':'Skip question'}</button>`:''}${this.canUndo()?'<button class="btn ghost oops" data-a="undo">Oops, go back</button>':''}</div>${S.phase==='reveal'&&Date.now()>=(this.drumUntil||0)&&q&&!q.w&&this.moreQ()&&!this.boardDue()?(this.teamsOn()?`<div class="standw">${this.strip()}${this.teamLine('stt')}</div>`:this.strip()):'<span class="hint"></span>'}<span class="bst">${this.reh?'<b class="rehb">Rehearsal</b>':''}<span id="cst">${this.conn?'Connected':'Connecting...'}</span></span>${this.set.music||Spot.on?`<span class="mctl" aria-label="Music"><button class="ib" data-a="mpause" title="${this.mpaused?'Play the music':'Pause the music'}" aria-label="${this.mpaused?'Play the music':'Pause the music'}">${this.mpaused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'}</button>${Spot.on?`<button class="ib" data-a="mskip" title="Next song" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>`:''}</span>`:''}<details class="bmore"><summary>Settings</summary><div class="menu"><button class="btn ghost sm" data-a="snd">${Snd.on?'Sound on':'Sound off'}</button><button class="btn ghost sm" data-a="mus">${this.set.music?'Music on':'Music off'}</button>${S.phase==='lobby'?'<button class="btn ghost sm" data-a="sndtest">Test sound</button>':''}<button class="btn ghost sm" data-a="calm" aria-pressed="${!!this.set.calm}">${this.set.calm?'Calm motion: on':'Calm motion: off'}</button><button class="btn ghost sm" data-a="players">Players</button><button class="btn ghost sm" data-a="remote">Remote</button><button class="btn ghost sm" data-a="fs">Full screen</button><button class="btn ghost sm" data-a="howto">Help</button><button class="btn ghost sm" data-a="end">Close room</button></div></details></div>`;
   this.nl=S.phase==='final'&&!nextL?'':nextL;
   const turned=this.lastPh!==S.phase,CARD=['round','question','reveal'],same=CARD.includes(this.lastPh)&&CARD.includes(S.phase);/* card to card: the paper stays still, only its words change */
   if(turned){this.lastPh=S.phase;window.scrollTo(0,0)}
@@ -8912,7 +8942,7 @@ ${Spot.html()}`)}
  }
 };
 document.addEventListener('keydown',e=>{if(mode==='host'&&e.key==='Escape'&&$('#modal')?.innerHTML){e.preventDefault();Host.closeModal();return}},true);
-document.addEventListener('keydown',e=>{if(mode==='host'&&Host.S&&!$('#modal')?.innerHTML&&(e.code==='Space'||e.code==='ArrowRight')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();if(e.repeat)return;Host.keyNext()}});
+/*no keys: buttons only*/['keydown','keyup'].forEach(n=>document.addEventListener(n,e=>{if(mode==='host'&&(e.code==='Space'||e.key==='Enter')&&e.target&&e.target.tagName==='BUTTON')e.preventDefault()},true));
 
 // the More menu in the bottom bar closes on a tap anywhere else, or after picking something that opens a window
 document.addEventListener('click',e=>{if(mode!=='host')return;const m=document.querySelector('.bar details.bmore[open]');if(!m)return;const b=e.target.closest('[data-a]');if(!m.contains(e.target)||(b&&/remote|fs|howto|sndtest|players/.test(b.dataset.a)))m.open=false});
@@ -9224,6 +9254,7 @@ const Player={
    const r=this.myRank(),q=st.q,res=st.res&&st.res[this.id],sheetBtn=`<button class="btn ghost shb" data-a="sheet">Full scoreboard</button>`;
    if(st.sv)b=SV.phone(st,mp||{});
    else if(st.brk&&st.ph!=='lobby'&&st.ph!=='final')b=this.watch('One moment');
+   else if(st.ph==='panto')b=PANTO.crib(st,(r.p||{}).n||me.n);
    else if(st.ph==='pbk')b=PB.phone(mp||{},me.n);
    else if(st.ph==='sing')b=this.watch(st.sgs?'Phones down, sing up':'The Twelve Days of Christmas is next');
    else if(0){const mp=r.p||{},others=new Map((st.pl||[]).filter(p=>p.id!==this.id&&okM(p.m)).map(p=>[p.m,p.n]));this.busy=true;
@@ -10153,7 +10184,7 @@ if(typeof Santa!=='undefined'&&typeof Host!=='undefined'){
    if(alt){this.susId=alt;const a=Clips.get('v-'+alt),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:0;if(d)DRUM=Math.round(Math.min(5000,Math.max(1500,d*1000+250)))}}}
  // Ease off: E on the TV, or the button on the host's remote
  Santa.easeSet=function(v){this.ease=v==null?!this.ease:!!v;if(typeof toast==='function')toast(this.ease?'Santa: no more teasing':'Santa: teasing back on')};
- if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode!=='undefined'&&mode==='host'&&Host.S&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key.toLowerCase()==='e'){e.preventDefault();Santa.easeSet();Host.pub()}});
+ /*no keys: Santa eases off from Settings only*/
  // ?santalog on the host link: a small box in the corner says why he picked each line (rehearsals only)
  if(typeof SQ0!=='undefined'&&/[?&]santalog\b/.test(SQ0)&&typeof document!=='undefined'){
   Santa.dbg=function(kind,ids){let b=document.getElementById('srlog');if(!b){b=document.createElement('div');b.id='srlog';b.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99;max-width:34vw;font:12px/1.35 monospace;background:rgba(0,0,0,.75);color:#fff;padding:6px 8px;border-radius:6px;pointer-events:none';document.body.appendChild(b)}
@@ -10538,7 +10569,7 @@ if(typeof Santa!=='undefined'){
   clearTimeout(TEAMS.drT);TEAMS.drT=setTimeout(()=>{if(this.S!==S||S.ftm!==1)return;S.tdr=0;Snd.fanfare();this.render();this.pub()},2600)};
  const px0=H.pubX.bind(H);H.pubX=function(st){const r=px0.apply(this,arguments),S=this.S;if(S&&S.tdr&&S.tdr>Date.now())delete st.ft;return r};
  const ax0=H.afterX.bind(H);H.afterX=function(){const r=ax0.apply(this,arguments),S=this.S;if(!S||!S.teams)return r;
-  if(S.phase==='board'){const b=$('.bar [data-a=next]');if(b&&/Team standings/.test(b.textContent))b.textContent='Next question';
+  if(S.phase==='board'){const b=$('.bar [data-a=next]');if(b&&/Team standings/.test(b.textContent))b.textContent=PANTO.due(Host)?'On to the panto':'Next question';
    const sc=$('#scene'),rp=sc&&sc.querySelector('.tmrope'),hd=sc&&sc.querySelector('.scl');if(rp&&hd&&rp.previousElementSibling!==hd)hd.after(rp)}
   if(S.phase==='final'&&S.ftm===1){const c=$('.tfin');if(c){c.classList.toggle('tmdrum',!!(S.tdr&&S.tdr>Date.now()));const kk=c.querySelector('.kicker');if(kk)kk.textContent='Naughty v Nice';if(!c.querySelector('.tmrope'))c.querySelector('.tbars')?.insertAdjacentHTML('beforebegin',TEAMS.rope(this));const tw=this.tWin();if(tw&&tw.w.length===1){const wi=tw.w[0].i;c.classList.add(wi?'twg':'twn');
     // the winning team, together, under the rope
@@ -11881,7 +11912,7 @@ const Remote={
  names(ids){const pl=this.st.pl||[];return ids.map(id=>pl.find(p=>p.id===id)).filter(Boolean)},
  render(){
   const st=this.st,ph=st&&st.ph;
-  const PH={lobby:'Lobby',pbk:'Phones back out',round:'Round title',question:'Question',reveal:'Answer',board:'Leaderboard',sing:'The Twelve Days of Christmas',bets:'Bets revealed',wager:'Placing bets',crk:'Christmas cracker',game:'Party game',final:'Final countdown',tiebreak:'Sudden death',closed:'Finished'};
+  const PH={lobby:'Lobby',panto:'The family panto',pbk:'Phones back out',round:'Round title',question:'Question',reveal:'Answer',board:'Leaderboard',sing:'The Twelve Days of Christmas',bets:'Bets revealed',wager:'Placing bets',crk:'Christmas cracker',game:'Party game',final:'Final countdown',tiebreak:'Sudden death',closed:'Finished'};
   let body='';
   if(!st)body=`<div class="center"><div><div class="bav rb">${ROBIN}</div><h2>${this.conn?'Looking for the quiz...':'Connecting...'}</h2><p class="muted">Room ${esc(urlRoom)}</p></div></div>`;
   else if(ph==='closed')body=`<div class="center"><div><div class="bav rb">${ROBIN}</div><h2>The room is closed</h2></div></div>`;
@@ -11900,6 +11931,7 @@ const Remote={
    
    if(q&&(ph==='round'||ph==='reveal'||ph==='bets')){info=`<div class="rq"><div class="rmeta">${ph==='round'?(q.rn?`Round ${+q.rn}: `:'')+esc(q.r)+(q.rQ?` <span class="sep"></span>${+q.rQ} question${+q.rQ===1?'':'s'}`:''):q.rn?`Round ${+q.rn}<span class="sep"></span>Question ${+q.rq} of ${+q.rQ}`:'Question '+(+q.qn)+' of '+(+q.qN)}</div>${ph!=='round'?`<div class="rqt">${esc(q.q)}</div>`:''}</div>`}
    info+=this.cue(st,ph)+SING.rinfo(st);extra+=SING.remote(st);
+   info+=PANTO.rinfo(st);extra+=PANTO.remote(st);
    if(st.sv)extra=SV.rcard(st);else if(st.brk)extra=`<div class="card rbrk"><b>Paused</b><p>Everything is frozen: the clock, Santa and the phones. Carry on when the room is ready.</p></div>`;
    if(st.fv){const fb=(v,t,main)=>`<button class="btn ${main?'':'ghost'}" data-a="cmd" data-c="fv" data-v="${v}">${t}</button>`;extra+=`<div class="rend">${st.fv==='pod'?fb('cred','Roll the credits',1):''}${st.fam&&st.fv!=='fam'?fb('fam','Family photos',st.fv==='cred'):''}${st.fv!=='pod'?fb('pod','Back to the winners'):''}${st.fv==='fam'?fb('cred','Roll the credits again'):''}${st.xt?`<button class="btn ghost" data-a="cmd" data-c="xt">${this.xa&&Date.now()-this.xa<4000?'Tap again for extra time':'Extra time'}</button>`:''}</div>`}
    const tuneCue=q&&q.cue&&/clip\s*(\d+)/i.exec(q.cue),cur=tuneCue?+tuneCue[1]:0;
@@ -11926,13 +11958,17 @@ const Remote={
 // that leads with the saved quiz, a copy as a file, a welcome-back screen that lights each person up as their phone returns, and no time limit.
 // One picture carries it: the fire burns low while the quiz is stopped and comes back to life as the family does.
 // >>> tie-break look
-// TBX: the sudden death tie-break on the TV. Looks only: S.tb, the count, the times and Pause are Host's, as before.
+// TBX: the sudden death tie-break on the TV. S.tb, the count, the times and Pause are Host's, as before; TBR below moves it on and gives Santa his lines.
 const TBX={el:null,k:'',
+ // the times, in seconds from the end of the count: the first one lands once Santa has said it is the moment of truth, the winner's name after the last
+ at(S,tb){const N=(tb.rank||[]).filter(x=>S.players[x.id]).length,gap=N>4?.25:.8;if(tb.ld==null)tb.ld=TBR.talks('sus-11')?2.7:.5;return{N,gap,z:tb.ld+(N-1)*gap+1.3}},
  dial:()=>{let t='';for(let i=0;i<60;i++){const b=i%5===0;t+=`<path d="M100 ${b?22:24}V${b?32:28}" transform="rotate(${i*6} 100 100)" stroke="#14224a" stroke-width="${b?3.4:1.4}" stroke-linecap="round"/>`}
   return`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="tbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".35" stop-color="#e2ab43"/><stop offset=".6" stop-color="#a86a1c"/><stop offset="1" stop-color="#ffe08c"/></linearGradient><radialGradient id="tbd" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#ecdcb4"/></radialGradient></defs><rect x="88" y="-15" width="24" height="24" rx="5" fill="url(#tbg)"/><rect x="80" y="-24" width="40" height="13" rx="5" fill="url(#tbg)"/><rect x="157" y="16" width="20" height="15" rx="4" transform="rotate(45 167 23)" fill="url(#tbg)"/><circle cx="100" cy="100" r="99" fill="url(#tbg)"/><circle cx="100" cy="100" r="87" fill="#7a4a12"/><circle cx="100" cy="100" r="84" fill="url(#tbd)"/>${t}</svg>`},
- html(H,tb){const S=H.S,ids=tb.ids,n=ids.length,P=id=>S.players[id]||{name:'?',av:'',score:0},got=tb.res||{},st=tb.step,rk=(tb.rank||[]).filter(x=>S.players[x.id]),N=rk.length,
+ html(H,tb){const S=H.S,ids=tb.ids,n=ids.length,P=id=>S.players[id]||{name:'?',av:'',score:0},got=tb.res||{},st=tb.step,rk=(tb.rank||[]).filter(x=>S.players[x.id]),{N,gap,z}=st===2?this.at(S,tb):{N:0,gap:0,z:0},
    // when each time lands: the worst first and the winner last
-   gap=N>4?.25:.8,when=id=>{const i=rk.findIndex(x=>x.id===id);return .5+(N-1-i)*gap+(i===0?.4:0)},z=.5+(N-1)*gap+1.3;
+   when=id=>{const i=rk.findIndex(x=>x.id===id);return tb.ld+(N-1-i)*gap+(i===0?.4:0)};
+  // a pause while the times were landing: they go on from where they were
+  if(tb.pz){if(st===2)tb.end=(tb.end||0)+Date.now()-tb.pz;tb.pz=0}
   const tm=id=>{const x=rk.find(x=>x.id===id);if(!x)return'';return`<span style="--w:${when(id).toFixed(2)}">${x.ms==null?'<b>No press</b>':`<b>${(x.ms/1000).toFixed(1)} s</b><small>${x.d<50?'spot on!':(x.d/1000).toFixed(1)+' s '+(x.ms<tb.s*1000?'early':'late')}</small>`}</span>`};
   const who=(id,i)=>`<div class="tbp ${st===2&&tb.win===id?'win':''}" data-id="${esc(id)}" style="--i:${i}"><div class="bm"></div><div class="tbm"><i></i>${H.pf(P(id))}<u></u>${st===2&&tb.win===id?'<em></em>':''}</div><span class="nm">${esc(P(id).name)}</span><div class="tbres">${st===1?(got[id]?'<span class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pressed</span>':'Counting...'):st===2?tm(id):''}</div></div>`;
   const f=ids.map(who);if(n===2)f.splice(1,0,`<div class="tbw">${this.dial()}<p><b>${tb.s}</b>seconds</p></div>`);
@@ -11940,12 +11976,37 @@ const TBX={el:null,k:'',
   const s=st===2?`The target was <b>${tb.s} seconds</b>`:`Press when you think <b>${tb.s} seconds</b> have passed. Closest wins.`;
   return`<div class="tbx s${st} n${Math.min(5,n)}${n===5?' one':''}" style="--e:${st===2?Math.max(0,Date.now()-(tb.end||0)):0};--z:${z.toFixed(2)}"><div class="tbn"></div><div class="tbi"><h1>${h}</h1><div class="tba">${f.join('')}</div><p class="tbs">${s}</p></div></div>`},
  // after every redraw the screen already up goes back, with only what changed swapped in, so the pictures never blink
- sync(H){const S=H.S,n=document.querySelector('#app .stage .tbx');if(!n){if(!S||S.phase!=='tiebreak')this.el=null;return}if(n===this.el)return;
+ sync(H){const S=H.S,n=document.querySelector('#app .stage .tbx');if(!n){if(!S||S.phase!=='tiebreak')this.el=null;else if(S.brk&&S.tb&&!S.tb.pz)S.tb.pz=Date.now();return}if(n===this.el)return;
   const k=S.room+S.tbUsed+S.tb.ids.join(),o=this.el;if(o&&this.k===k){o.className=n.className;o.style.cssText=n.style.cssText;
    const put=(a,b)=>{if(a&&b&&a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML};put(o.querySelector('h1'),n.querySelector('h1'));put(o.querySelector('.tbs'),n.querySelector('.tbs'));
    const a=o.querySelectorAll('.tbp');n.querySelectorAll('.tbp').forEach((e,i)=>{if(!a[i])return;a[i].className=e.className;put(a[i],e)});n.replaceWith(o);return}
   this.el=n;this.k=k;if(S.tb.step===0){n.classList.add('in');setTimeout(()=>n.classList.remove('in'),2200)}}};
 {const ax=Host.afterX;Host.afterX=function(){const r=ax.apply(this,arguments);try{TBX.sync(this)}catch(e){}return r}}
+// TBR: the tie-break runs by itself, like the rest of the show, and Santa leads it. It only ever does what a press of Next does, so Next still
+// skips ahead. It counts the quiet after his last word, so Pause, Say it again and a clip that fails all simply hold it. He never speaks during the count.
+const TBR={k:'',q:0,t:0,need:0,named:0,told:0,
+ talks:id=>Snd.on&&!Santa.fast()&&Santa.has(id),
+ // the best fit for a stopwatch among the lines he has for each of the family
+ near:(n,spot)=>(spot?['so-'+n]:n==='graham'||n==='carol'?['near2-'+n,'near-'+n]:['near-'+n,'near2-'+n]).find(id=>TBR.talks(id)),
+ enter(H,S,tb){this.q=0;this.named=this.told=0;
+  if(tb.step===0){const how=this.talks('tb-how');this.need=Santa.tell(['tie-2','tb-how','ww-7'])?how?1800:3500:9000}
+  else if(tb.step===1){Santa.stop();Santa.last=null}
+  else if(Date.now()-(tb.end||0)<1200)Santa.tell(['sus-11'])},
+ // the status line
+ status(H){const S=H.S,tb=S.tb;if(!tb||!Santa.autoOn()||Santa.cur||Santa.gap)return'';if(tb.step===0)return'The count starts by itself in a moment';if(tb.step===2)return'The show is running by itself';
+  if(Date.now()<tb.go)return'Get ready';const l=tb.ids.filter(id=>S.players[id]);return'Counting \u00b7 '+l.filter(id=>tb.res[id]).length+' of '+l.length+' pressed \u00b7 next: Reveal now'},
+ run(){const H=Host,S=mode==='host'?H.S:null,n=Date.now(),d=Math.min(1500,n-this.t);this.t=n;
+  if(!S||S.phase!=='tiebreak'||!S.tb){this.k='';return}if(S.brk||S.sv||Santa.iced)return;
+  const tb=S.tb,k=[S.room,S.tbUsed,tb.step].join('|');if(k!==this.k){this.k=k;this.enter(H,S,tb);return}
+  if(tb.step===1){// everyone but one has pressed: once it is too late for them to win, nobody waits for a phone that has gone to sleep
+   const live=tb.ids.filter(id=>S.players[id]),best=Math.min(...live.map(id=>tb.res[id]&&tb.res[id].ms!=null?Math.abs(tb.res[id].ms-tb.s*1000):Infinity));
+   if(best<Infinity&&n-tb.go>Math.max(20000,tb.s*1000+best+2000))H.gmEnd(tb);return}
+  if(tb.step===2){const z=TBX.at(S,tb).z*1000,el=n-(tb.end||0);if(el<z)return;if(!this.told){this.told=1;H.pub()}
+   if(!this.named){if(el<z+350||Santa.cur||Santa.gap)return;this.named=1;this.q=0;const w=(tb.rank||[]).find(x=>x.id===tb.win),id=w&&w.ms!=null&&S.players[tb.win]&&this.near(Santa.nm(S.players[tb.win]),w.d<50);this.need=id&&Santa.tell([id])?2500:5000;return}}
+  if(Santa.cur||Santa.gap){this.q=0;return}this.q+=d;if(this.q>=this.need&&Santa.autoOn()){this.q=-4000;H.next()}}};
+setInterval(()=>{try{TBR.run()}catch(e){}},200);
+// the phones keep the result to themselves until the TV has named the winner
+{const g0=Host.gmPub;Host.gmPub=function(G){const S=this.S;if(S&&S.phase==='tiebreak'&&G===S.tb&&G.step===2&&Date.now()-(G.end||0)<TBX.at(S,G).z*1000)return g0.call(this,{...G,step:1});return g0.apply(this,arguments)}}
 // <<< tie-break look
 const SV={
  KEY:'fq-host',PKEY:'fq-host-p',OLD:'fq-old',MAX:8,AWAY:10*60e3,
@@ -11961,7 +12022,7 @@ const SV={
  // where the quiz is, in plain words. Worked out while it runs, so the front page can say it before anything is unlocked
  where(H){const S=H.S;if(!S)return null;const p=S.phase;if(p==='lobby')return{a:'Waiting room',b:'Not started yet'};if(p==='final'||p==='tiebreak')return{a:'The final results',b:''};
   let i=S.qi;while(i>0&&!H.isQ(H.quiz[i]))i--;const x=H.quiz[i];if(!x||!H.isQ(x))return{a:'Just started',b:''};const r=H.rpos(i),cur=H.quiz[S.qi];
-  const b=p==='round'?'About to start':p==='crk'?'At the Christmas cracker':p==='pbk'?'Phones back out':p==='sing'?'At the Twelve Days of Christmas':p==='game'?'At '+((GAMES[(cur||{}).g]||{}).t||'a party game'):p==='question'?`Question ${r.n} of ${r.N}`:`After question ${r.n} of ${r.N}`;
+  const b=p==='round'?'About to start':p==='crk'?'At the Christmas cracker':p==='panto'?'At the family panto':p==='pbk'?'Phones back out':p==='sing'?'At the Twelve Days of Christmas':p==='game'?'At '+((GAMES[(cur||{}).g]||{}).t||'a party game'):p==='question'?`Question ${r.n} of ${r.N}`:`After question ${r.n} of ${r.N}`;
   return{a:`Round ${r.r} of ${r.R}`,n:String(x.r||'').replace(/^round\s*\d+\s*:\s*/i,''),b}},
  // the family with their points, best first. In the final results the order would give the ending away: then no points and the usual order
  folk(S){const fin=['final','tiebreak'].includes(S.phase),l=Object.entries(S.players).map(([id,p])=>({id,n:String(p.name||''),m:p.m,hat:p.hat,s:+p.score||0,ri:p.ri==null?99:p.ri}));
@@ -12040,9 +12101,9 @@ const SV={
   $('#app').innerHTML=`<div class="svx in">${this.night()}${this.tree(s,.65)}<div class="svcol home"><img class="svlogo" src="art/title.webp" alt="The Smiths' Christmas Quiz 2026">${this.main('resume','Resume the quiz','play','',` data-r="${s.reh?1:0}"`)}<div class="svwh">${this.bulbs(w)}<p class="svn">${s.reh?'Practice, ':''}${esc(this.when(s.ts||Date.now()).replace(/^./,c=>s.reh?c:c.toUpperCase()))}</p></div>
    <div class="svds">${re&&pr?this.disc('resume','Practice','play',' data-r="1"'):''}${this.disc('setup','New quiz','plus')}${this.disc('olds',o?'Saved quizzes':'Open a backup','folder')}${this.disc('plain','Join on a phone','phone')}</div></div></div><div id="modal"></div>`;return true},
  // ----- resuming -----
- async resume(reh,force){const s=this.load(reh);if(!s){landing();return}ls.set('fq-reh',reh?1:0);document.body.classList.remove('svhome','svph');Host.init();await Round.ready;await Fam.load();if(Host.S)return;
+ async resume(reh,force){const s=this.load(reh);if(!s){landing();return}ls.set('fq-reh',reh?1:0);const gb=document.body.classList,seen=()=>gb.remove('svgo');gb.remove('svhome','svph');gb.add('svgo');setTimeout(seen,4000);Host.init();try{await Round.ready;await Fam.load()}catch(e){seen();throw e}if(Host.S){seen();return}
   const lost=!reh&&!!s.pk&&!Round.has(),dark=!reh&&!Fam.has()&&(!navigator.webdriver||P.has('gate'));
-  if(!force&&(lost||dark)){this.gate(s,lost);return}this.modal('');Host.open(s)},
+  if(!force&&(lost||dark)){seen();this.gate(s,lost);return}this.modal('');try{Host.open(s)}finally{seen()}},
  // this laptop has forgotten the photos and the family round (Safari clears them with everything else): ask for the password first
  gate(s,lost){this.modal(`<h2>One thing first</h2><p>This laptop needs the family password again to bring back ${lost?'the family round':'the photos'}. Your scores are safe.</p><input id="svpw" type="password" autocomplete="off" placeholder="Family password" aria-label="Family password"><p class="svn" id="svpe" role="alert"></p><div class="svbs">${this.btn('unlock','Unlock and resume','gold')}${!lost||s.qi<s.pk.at?this.btn('force',lost?'Resume without it':'Resume without photos'):''}</div>`);const i=$('#svpw');if(i)i.focus()},
  async unlock(b){const pw=(($('#svpw')||{}).value||'').trim(),er=$('#svpe');if(!pw){er.textContent='Type the password first';return}b.disabled=true;er.textContent='Unlocking...';
@@ -12196,7 +12257,7 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
  Host.brkSoon=function(){const S=this.S;if(!S||S.brk||S.phase==='lobby'||this.brkOk())return false;return S.phase!=='final'||(typeof FIN!=='undefined'&&!!FIN.on(this))};
  // Pause is always accepted: where it cannot land yet the press is kept and lands when the moment ends; a second press cancels
  Host.brkAsk=function(on){const S=this.S;if(!S)return;if(!on){this.brkWant=0;return this.brkSet(0)}if(S.brk)return;if(this.brkWant){this.brkWant=0;this.pub();return}if(this.brkOk())return this.brkSet(1);if(this.brkSoon()){this.brkWant=Date.now();this.pub()}};
- const state=()=>{const S=Host.S;return{brk:!!S.brk,want:!!Host.brkWant,pause:!!S.brk||Host.brkOk()||Host.brkSoon(),again:S.phase==='sing'?!S.brk&&(SING.on||!!Santa.last&&!S.sg.back):!S.brk&&!!Santa.last&&!(typeof FIN!=='undefined'&&FIN.due(Host)),more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo(),...(TGX.counting(S)?{again:false}:{})}};
+ const state=()=>{const S=Host.S;return{brk:!!S.brk,want:!!Host.brkWant,pause:!!S.brk||Host.brkOk()||Host.brkSoon(),again:S.phase==='sing'?!S.brk&&(SING.on||!!Santa.last&&!S.sg.back):!S.brk&&!!Santa.last&&!(typeof FIN!=='undefined'&&FIN.due(Host)),more:!S.brk&&S.phase==='question'&&!S.hold,undo:Host.canUndo(),...(S.phase==='panto'?{again:PANTO.on&&!S.brk}:{}),...(TGX.counting(S)?{again:false}:{})}};
  const row=()=>{const t=state(),B=(a,l,k,d,ok,on,ic)=>`<button class="hcb${on?' on':''}" data-a="${a}" ${ok?'':'disabled'}>${ICON[ic]||''}<span><b>${l}</b><small>${d}</small></span></button>`;
   return B('brk',t.brk?'Paused':t.want?'Pausing':'Pause','P',t.brk?'Carry on unfreezes':t.want?'When this moment ends':'Freezes everything',t.pause&&!t.brk,t.brk||t.want,'pause')+B('sayagain','Say it again','R','Santa repeats himself',t.again,0,'again')+B('hcmore','More time','T','Adds 10 seconds',t.more,0,'more')+B('undo','Undo','Z','Back one step',t.undo,0,'undo')+B('players','Players','J','Help someone join',true,0,'players')+(Host.svBtn?Host.svBtn(B):'')};
  const ax0=Host.afterX;Host.afterX=function(){const r=ax0.apply(this,arguments);try{if(isHost()){const bar=document.querySelector('.bar'),bm=bar&&bar.querySelector('.bmain');if(bm){
@@ -12228,10 +12289,10 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
   const arm=()=>{const a=document.getElementById('app');if(!a)return;new MutationObserver(()=>{if(document.querySelector('.rvw[data-rv]:not([data-ok])'))try{RV.tick()}catch(e){}}).observe(a,{childList:true,subtree:true})};
   if(document.getElementById('app'))arm();else document.addEventListener('DOMContentLoaded',arm)}
  {let off=0;setInterval(()=>{try{const B=document.body;if(!B.classList.contains('svpre'))return;const w=document.getElementById('svid'),up=(w&&w.classList.contains('on'))||(Santa.cur&&Santa.cur.tagName==='VIDEO');if(up){off=0;return}if(!off){off=Date.now();return}if(Date.now()-off>=450){off=0;B.classList.remove('svpre')}}catch(e){}},120)}
- const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))});else document.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true}))}catch(x){}return}return act0.apply(this,arguments)};
+ const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>Santa.logCopy());else Santa.logCopy()}catch(x){}return}return act0.apply(this,arguments)};
  // the status line, and the buttons' on and off states, follow the game a few times a second
  const label=()=>{const b=document.querySelector('.bar [data-a=next]');return b?(b.dataset.l||b.firstChild&&b.firstChild.textContent||b.textContent||'').trim():''};
- const status=()=>{const S=Host.S,H=Host;if(PB.here()){const w=PB.status();if(w)return w}if(S.phase==='sing'){const w=SING.status();if(w)return w}if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';if(H.brkWant)return'Pausing as soon as this moment ends \u00b7 press Pause again to cancel';
+ const status=()=>{const S=Host.S,H=Host;if(S.phase==='panto'){const w=PANTO.status();if(w)return w}if(PB.here()){const w=PB.status();if(w)return w}if(S.phase==='sing'){const w=SING.status();if(w)return w}if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';if(H.brkWant)return'Pausing as soon as this moment ends \u00b7 press Pause again to cancel';
   const lb=label(),then=lb?' \u00b7 then: '+lb:'',held=H.gHeld&&Date.now()-H.gHeld<5000;
   if(S.phase==='question'&&!S.hold){const act=H.active(),got=act.filter(([id])=>S.ans[id]).length;return'Clock running \u00b7 '+Math.max(0,Math.ceil((S.qEnd-Date.now())/1000))+' s left \u00b7 '+got+' of '+act.length+' answered'}
   if(Santa.auto&&Santa.auto>Date.now())return(lb||'Next')+' in '+Math.max(1,Math.ceil((Santa.auto-Date.now())/1000))+' s \u00b7 Pause stops it';
@@ -12241,6 +12302,8 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
   if(S.phase==='game'&&S.gm&&S.gm.g==='sprout'){const w=SPX.status(S,then);if(w)return w}
   if(S.phase==='game'&&S.gm&&S.gm.g==='hilo'&&S.gm.step===1){const G=S.gm,w=G.ids.filter(id=>S.players[id]&&!G.v[id]).map(id=>S.players[id].name);if(G.tn)return'The card is about to turn \u00b7 next: turn it now';if(G.sub==='v'&&!Santa.cur&&w.length&&Date.now()>G.go)return'Waiting for '+(w.length>3?w.length+' people':andList(w))+' to call it'+then}
   if(S.phase==='reveal'&&S.fs&&S.fs.qi===S.qi&&Date.now()<S.fs.at+S.fs.land)return S.fs.vt?'Opening the votes \u00b7 next: straight to the result':'Turning the answers over \u00b7 next: straight to the top answer';
+  if(typeof FIN!=='undefined'){const w=FIN.why(H);if(w)return w;if(FIN.busy(H)&&!Santa.cur)return'The show is running by itself'}
+  if(S.phase==='tiebreak'){const w=TBR.status(H);if(w)return w}
   if(typeof FIN!=='undefined'){const w=FIN.why(H);if(w)return w;if(FIN.busy(H)&&!Santa.cur)return'The show is running by itself'}
   const talk=!!Santa.cur||!!Santa.seq||!!Santa.gap||(S.phase==='question'&&S.hold===2)||(S.phase==='reveal'&&Santa.rvBusy===S.qi);
   if(BRD.race(H)&&!Santa.cur)return(held?'The scores are coming in \u00b7 press again to skip':'The scores are coming in')+then;
@@ -12284,9 +12347,9 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
  if(Santa.hello){const h1=Santa.hello.bind(Santa);Santa.hello=function(p){let was=0,clip=1;try{const id='hi-'+this.nm(p);clip=this.has(id);was=this.used[(Host.S&&Host.S.hid||'')+'|'+id]}catch(e){}const r=h1(p);this.lg('joined: '+(p&&p.name)+(!clip?', no hello (no clip for this name)':was?', no hello (already greeted in this room)':', hello queued'));return r}}
  {let n=0;const w=setInterval(()=>{if(++n>120)clearInterval(w);const m=Clips.man;if(!m||!Object.keys(m).length||typeof mode==='undefined'||mode!=='host')return;clearInterval(w);try{const ks=Object.keys(m).filter(k=>/^(v|music)-/.test(k)),rk=k=>/^v-(hi|lob)-/.test(k)?0:/^music-/.test(k)?1:/^v-(rd|rdq|ty|phones|tap|allin|sus|nq|ready)-/.test(k)?1:/^v-[qoaf]-/.test(k)?2:3;Clips.aprefetch(ks.map((k,i)=>[rk(k),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]));const t0=Date.now(),w2=setInterval(()=>{if(!Clips.aq.length&&!Clips.an){clearInterval(w2);Santa.lg('voice in memory: '+Object.keys(Clips.ab).length+' of '+ks.length+' after '+Math.round((Date.now()-t0)/1000)+' s')}},1000)}catch(e){}},500)}
  Santa.logText=function(){return['Santa log '+new Date().toISOString(),navigator.userAgent,'voice files: '+Clips.line()[1]+' ('+Object.keys(Clips.man||{}).length+'), sound '+(Snd.on?'on':'off')+', now '+st()+', in memory '+Object.keys(Clips.ab).length+', Santa '+(this.cur?'busy with '+nm(this.cur):'free'),''].concat(L).join('\n')};
- if(typeof document!=='undefined')document.addEventListener('keydown',e=>{if(typeof mode==='undefined'||mode!=='host'||e.key!=='L'||!e.shiftKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const t=Santa.logText();
-  const box=()=>{let a=document.getElementById('slogbox');if(!a){a=document.createElement('textarea');a.id='slogbox';a.readOnly=true;a.style.cssText='position:fixed;inset:8vh 8vw;z-index:99999;font:12px/1.4 monospace;padding:12px;background:#fff;color:#000';a.addEventListener('keydown',x=>{if(x.key==='Escape')a.remove()});document.body.appendChild(a)}a.value=t;a.focus();a.select();toast('Copy this text (Cmd+C), then press Esc')};
-  try{navigator.clipboard.writeText(t).then(()=>toast('Santa\u2019s log copied. Paste it to Claude.'),box)}catch(x){box()}})}
+ /*no keys: the log is copied from Settings*/Santa.logCopy=function(){const t=Santa.logText();
+  const box=()=>{let a=document.getElementById('slogbox');if(!a){a=document.createElement('textarea');a.id='slogbox';a.readOnly=true;a.style.cssText='position:fixed;inset:8vh 8vw;z-index:99999;font:12px/1.4 monospace;padding:12px;background:#fff;color:#000';a.addEventListener('blur',()=>a.remove());document.body.appendChild(a)}a.value=t;a.focus();a.select();toast('Copy this text, then click anywhere else to close it')};
+  try{navigator.clipboard.writeText(t).then(()=>toast('Santa\u2019s log copied. Paste it to Claude.'),box)}catch(x){box()}}}
 // >>> stage show
 // ---------- SHOW: the stage-show drawing kit (22 Dec) ----------
 // One canvas behind the page, drawn in a 1920x1080 space centred in the window, plus the pieces every big moment shares: gold type,
@@ -12490,7 +12553,7 @@ const P3={DIR:'art/fin/people/',st:0,S:null,V:null,rig:null,have:{},off:0,hd:0,l
  // the longer timeline that the walk-ons and the scrap need; KE and I are filled in once it is known who is on the podium
  TM:{G:42,H:49.7,Hh:53.3,N:56.3,CR:63.2,K:71.8,KE:94.3,I:95.1},
  // a quiz opened again in the middle of the finale waits a few seconds for them
- busy(){return !!(Host.S&&Host.S.fr&&/^(third|duo|win)$/.test(FIN.segOf(Host))&&!!this.t9&&performance.now()<this.t9&&this.st>=0&&FIN.d3==null&&!FIN.seg)},
+ busy(){return !!(Host.S&&Host.S.fr&&/^(team|third|duo|win)$/.test(FIN.segOf(Host))&&!!this.t9&&performance.now()<this.t9&&this.st>=0&&FIN.d3==null&&!FIN.seg)},
  async load(ks){ks=ks.filter(k=>this.WHO.includes(k)&&!this.have[k]);if(!ks.length)return;if(!this.t9){this.t9=performance.now()+7000;setTimeout(()=>{if(Host.S&&Host.S.phase==='final'&&!FIN.seg)Host.render()},7100)}await this.get(ks);if(ks.every(k=>this.have[k]!==1))this.t9=1;if(Host.S&&Host.S.phase==='final'&&!FIN.seg)Host.render()},
  async get(ks){try{if(!this.go)this.go=(async()=>{await new Promise((y,n)=>{const s=document.createElement('script');s.src=this.DIR+'people.js';s.onload=y;s.onerror=()=>{s.remove();n(0)};document.head.appendChild(s)});const r=await fetch(this.DIR+'rig.json');if(!r.ok)throw 0;const j=await r.json();this.rig=new PPL.Rig(j.J,j.P,j.H);this.V=new PPL.View(this.rig);const cv=this.V.r.domElement;cv.addEventListener('webglcontextlost',()=>{this.st=-1});cv.addEventListener('webglcontextrestored',()=>{this.st=1});this.st=1})();await this.go}catch(e){this.go=null;this.no=(this.no||0)+1;if(this.no<4)setTimeout(()=>this.get(ks),3000*this.no);else this.t9=1;return}
   for(const k of ks)if(!this.have[k]){this.have[k]=1;try{const r=await fetch(this.DIR+k+'.bin');if(!r.ok)throw 0;const b=await r.arrayBuffer();await new Promise(y=>setTimeout(y,30));this.V.add(k,b);this.have[k]=2}catch(e){this.have[k]=0}}},
@@ -12512,7 +12575,7 @@ const P3={DIR:'art/fin/people/',st:0,S:null,V:null,rig:null,have:{},off:0,hd:0,l
  cam(t,T,s,c0){const S=this.S,{lerp,sm}=SHOW.M;let z,f;if(t<T.K-1){const w=[[T.N-.4,1.04,0],[T.N+.6,1.06,-60],[T.N+3.4,1.20,-60],[T.N+6.0,1.30,0],[T.N+7.4,1.26,0],[T.N+9,1.12,0],[T.N+14,1.10,0]];[z,f]=this.key3(w,t)}else[z,f]=this.key3((this.KEY[S.mode==='scrap'&&!S.k.C?'two':S.mode]||[[0,.97,0]]).map(k=>[k[0]+T.K+(k[0]>11?S.E:0),k[1],k[2]]),t);const b=1180+(z-1)*720+10+75*sm(T.KE-1.6,T.KE,t),k=sm(T.N-.4,T.N+.1,t);
   const o={s,z:lerp(c0.z,lerp(z,.70,s),k),x:lerp(c0.x,lerp(960-f*z,470,s),k),b:lerp(c0.b,lerp(b,1086,s),k)};return o},
  key3(w,t){const e=SHOW.M.sm;let i=0;while(i<w.length-2&&t>=w[i+1][0])i++;const a=w[i],b=w[i+1]||a,k=b===a?0:e(a[0],b[0],t);return[a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]},
- draw(g,c,t,T,su,W,B){const S=this.S,V=this.V,M=SHOW.M,{sm,cl,lerp}=M,z=c.z,id=q=>S.k[q]||(S.rest.find(r=>r.id===q)||{}).k,v=this.time(t,su);if(!S.done&&v+.1>S.t)S.bake();
+ draw(g,c,t,T,su,W,B){const S=this.S,V=this.V;V.flat&&V.flat(false);const M=SHOW.M,{sm,cl,lerp}=M,z=c.z,id=q=>S.k[q]||(S.rest.find(r=>r.id===q)||{}).k,v=this.time(t,su);if(!S.done&&v+.1>S.t)S.bake();
   const P={};for(const q in S.P){const p=S.at(q,v);P[q]=p;V.pose(id(q),p)}const cw=S.cw(v);V.put(V.cw,cw&&cw.p,cw&&cw.q,1.36);
   const u=v-T.K,fl=S.balls.filter(b=>b.f&&b.e&&v>=b.t&&v<b.t+b.d).map(b=>{const k=(v-b.t)/b.d;return[lerp(b.f[0],b.e[0],k),lerp(b.f[1],b.e[1],k),lerp(b.f[2],b.e[2],k)+4*.55*k*(1-k),.13]});V.snow(fl);
   V.light(t<T.G-.05?1:t<T.N?.16:1);
@@ -12528,7 +12591,118 @@ const P3={DIR:'art/fin/people/',st:0,S:null,V:null,rig:null,have:{},off:0,hd:0,l
   for(const[q,t0,l]of[...S.dz,...(has?['A','C'].filter(q=>S.k[q]&&!S.vip[q]).map(q=>[q,b1+.8,2.3]):[])])if(v>t0&&v<t0+l){const h=at(q);if(h){const p=this.px(c,[h[0],h[1],h[2]+1.5]);POD.dizzy(g,p[0],p[1],v-t0,z*.8)}}
  }};
 // the front page offers a quiz that was stopped in the finale: fetch the family while it waits there
-setTimeout(()=>{try{const s=mode==='land'&&savedGame();if(s&&s.phase==='final'&&Array.isArray(s.fr)&&SHOW.ok!==0)P3.load(Object.values(s.players).map(p=>Santa.nm(p)))}catch(e){}},900);
+setTimeout(()=>{try{const s=mode==='land'&&savedGame();if(s&&s.phase==='final'&&Array.isArray(s.fr)&&SHOW.ok!==0){P3.load(Object.values(s.players).map(p=>Santa.nm(p)));TMS.load()}}catch(e){}},900);
+// ---------- TMS: Naughty v Nice as a scene of its own, under the great snow balance ----------
+// The nine of them in two camps. A striped beam swings over their heads with a tub of snow at each end while the points are added up; then one tub
+// goes over. Carol and Keith have their umbrellas up before anybody knows, whichever side they are on. (source: christmas-quiz/people, team.js and balance.js)
+// It needs everybody's model and its own pictures. Without them the first version, with the towers and the medals, is played instead.
+const TMS={S:null,key:'',$:{},ART:['moon','key','red','green','bulbs','ml','mr'],
+ // seconds: the count, the result, and the hand-over to the podium. SH is how much later everything after it falls
+ C:21,D:29.6,E:59.6,SH:33.3,HOLD:27.6,
+ load(){return this.lp||(this.lp=(async()=>{for(const k of this.ART)if(!this.$[k])this.$[k]=await SHOW.img('art/fin/t-'+k+'.webp');return true})().catch(()=>{this.lp=null;return false}))},
+ // on a tub there is room for Naughty, not for Naughty team
+ short(n){return String(n).replace(/\s+team$/i,'')||String(n)},
+ ready(){return this.ART.every(k=>this.$[k])},
+ can(D){const q=D&&D.tm;return !!q&&P3.st===1&&!!P3.V&&!!window.PPL&&!!PPL.Team3&&this.ready()&&q.l[0].length>0&&q.l[1].length>0&&D.p.every(p=>P3.have[p.k]===2)&&new Set(D.p.map(p=>p.k)).size===D.p.length},
+ plan(D,T){const q=D.tm,l=q.l.map(L=>L.map(p=>p.k)),key=JSON.stringify([l,q.w,q.nm]);if(this.key===key&&this.S)return;this.end();this.key=key;this.S=new PPL.Team3(P3.rig,{l,w:q.w,T:{B:T.B,C:T.C,D:T.D},say:FIN.SAY});this.dr=0;
+  if(this.bk!==String(q.nm)){if(this.b)P3.V.s.remove(this.b.g);this.b=new PPL.Balance(q.nm.map(this.short),'ShowTitle,Fraunces,Georgia,serif');this.bk=String(q.nm);this.b.g.visible=false;P3.V.s.add(this.b.g)}},
+ think(ms){const S=this.S;if(!S||S.done)return;S.bake(ms);if(S.done){PPL.dress(S,this.b);this.dr=1;/* one picture made in the dark, so that nothing is prepared while they walk on */try{this.pose(FIN.T.C);P3.V.render({x:960,b:1180,z:1},SHOW.B,64,36);this.away()}catch(e){}}},
+ away(){if(this.b)this.b.g.visible=false;if(P3.V){for(const k in P3.V.pp)P3.V.pose(k,null);P3.V.flat(false)}},
+ away1(){if(this.b&&this.b.g.visible)this.away()},
+ end(){this.S=null;this.key='';this.away()},
+ pose(t){P3.V.flat(true);P3.V.snow([]);P3.V.put(P3.V.cw,null);for(const k in P3.V.pp)P3.V.pose(k,null);return PPL.teamPose(this.S,P3.V,this.b,t)},
+ // the camera: wide while the tubs are up, then in towards whoever won
+ cam(t,s){const{sm,lerp,pulse}=SHOW.M,T=FIN.T,w=this.S?this.S.w:-1,h=T.D+.62;let z=1.0+.035*sm(T.B,T.C,t),f=0;z+=.03*sm(T.C+5.5,T.C+8,t)*(1-sm(T.D,T.D+.3,t));z+=.03*sm(T.D+6.2,T.D+8.4,t);if(w>=0)f=(w?1:-1)*36*sm(T.D+6.2,T.D+8.4,t);
+  const u=t-h,shake=u>0&&u<.8?(1-u/.8)*9*Math.sin(u*64):0;return{s,z:lerp(z,.60,s),x:lerp(960-f*z,470,s),b:lerp(1176+(z-1)*560,1070,s)+shake}},
+ lights(t){const{sm,lerp,pulse}=SHOW.M,T=FIN.T,S=this.S,o={moon:.36,key:.25,ml:.36,mr:.36,red:.09,green:.09,bulbs:.55};const c=pulse(t,T.C-.3,T.D+.2,.6),q=S.lean(t);o.key-=.12*c;o.bulbs-=.38*c;o.ml+=c*(.25*q-.05);o.mr+=c*(-.25*q-.05);o.red+=c*(.14+.17*q);o.green+=c*(.14-.17*q);
+  const k=sm(T.D+.05,T.D+.5,t);if(k>0){const W=S.w,f=Math.exp(-Math.max(0,t-T.D)*1.6),up=.60+.35*f,dn=.26;const a=W===0?up:W===1?dn:.7,b=W===1?up:W===0?dn:.7;o.ml=lerp(o.ml,a,k);o.mr=lerp(o.mr,b,k);o.red=lerp(o.red,W===0?.20:W===1?.03:.10,k);o.green=lerp(o.green,W===1?.20:W===0?.03:.10,k);o.key=lerp(o.key,.28,k);o.bulbs=lerp(o.bulbs,.62,k)}
+  const j=1-sm(T.C+7.4,T.C+7.9,t)*(1-sm(T.D,T.D+.1,t))*.35;for(const n in o)o[n]*=j;return o},
+ // ----- the picture -----
+ stage(g){const F=FIN,T=F.T,t=F.t,w=F.w,D=F.d,Q=D.tm,S=this.S,$=SHOW.$,M=SHOW.M,{cl,sm,lerp,pulse,eo,back,rnd}=M,c=F.cam(t),z=c.z,tx=(...a)=>SHOW.text(g,...a),fill=s=>SHOW.fill(g,s),PT=F.PT,X=p=>[c.x+(p[0]-1280)*z,c.b-(1280-p[1])*z];
+  if(!S||!S.done){fill('#02040c');return}const L=this.lights(t),h=S.hit;
+  g.save();const sk=SHOW.cover(g,$.bg,Math.max(1.03,1.06+(z-1)*.35),(c.x-960)*.07,0);const dim=1-cl(L.moon*1.5+.2,0,.85);fill(`rgba(3,6,18,${cl(dim)})`);SHOW.moon(g,...sk,cl(1.05-dim*.75));
+  for(const[a,col,x]of[[L.red,'255,40,20',150],[L.green,'30,255,110',1770]])if(a>.02){g.globalCompositeOperation='lighter';const G=g.createRadialGradient(x,760,0,x,760,1200);G.addColorStop(0,`rgba(${col},${.26*a})`);G.addColorStop(1,`rgba(${col},0)`);fill(G)}g.restore();
+  const wc=S.w===0?1:2,fl=SHOW.fireworks(g,t,F.FT.map(f=>f.c===3?{...f,c:wc}:f));
+  const lv=this.ART.map(k=>Math.round((L[k]+(k==='key'?fl*.4:0))*150)),key=lv.join();if(!this.pl)this.pl=SHOW.mk(1920,960);
+  if(key!==this.pk){this.pk=key;const s=this.pl.getContext('2d');s.globalCompositeOperation='source-over';s.globalAlpha=1;s.clearRect(0,0,1920,960);s.drawImage(this.$.moon,0,0);s.globalCompositeOperation='source-atop';s.fillStyle=`rgba(3,6,18,${1-cl(L.moon*1.7)})`;s.fillRect(0,0,1920,960);s.globalCompositeOperation='lighter';
+   this.ART.forEach((k,i)=>{if(k==='moon')return;let a=lv[i]/150*(k==='bulbs'?.62:1);while(a>.01){s.globalAlpha=Math.min(1,a);s.drawImage(this.$[k],0,0);a-=1}});
+   /* its two ends melt into the snow behind: with Santa's scroll up the right one is in view */s.globalCompositeOperation='destination-out';s.globalAlpha=1;for(const[a,b]of[[0,190],[1920,1730]]){const G=s.createLinearGradient(a,0,b,0);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=G;s.fillRect(Math.min(a,b),0,190,960)}}
+  const o=X([0,0]),yb=o[1]+1280*z;g.drawImage(this.pl,o[0],o[1],2560*z,1280*z);
+  if(yb<SHOW.B.y1+2){const B=SHOW.B,G=g.createLinearGradient(0,yb-150,0,yb-4);G.addColorStop(0,'rgba(6,9,22,0)');G.addColorStop(1,'#060916');g.fillStyle=G;g.fillRect(B.x0,yb-150,B.x1-B.x0,B.y1-yb+154)}
+  g.save();g.globalCompositeOperation='lighter';const bl=(p,r,a,sp)=>{if(a<=.01)return;const q=X(p);r*=z;g.globalAlpha=cl(a);g.drawImage(sp,q[0]-r,q[1]-r,r*2,r*2)},won=t>T.D+.2;
+  PT.fest.forEach((p,i)=>bl(p,28,.8*L.bulbs*(.75+.25*Math.sin(w*2.2+i*1.7)),$.gw));PT.rim.forEach((p,i)=>bl(p,24,.8*L.bulbs*(won?.5+.5*Math.sin(w*9+i*.8):.8),$.gw));for(const[ix,k]of[[0,'nau'],[1,'nic']])PT[k].forEach((p,i)=>bl(p,36,.5*L.bulbs*(won&&(S.w<0||S.w===ix)?.45+.55*Math.sin(w*10-i*.9):.75),ix?$.gg:$.gr));g.restore();
+  // the people, the beam and the snow
+  const v=this.time(t,F.su),P=this.pose(v),V=P3.V;V.light(lerp(.92,1,sm(T.D,T.D+.4,t)));P3.pace();const B_=SHOW.B,w_=Math.min(P3.Q[P3.qi],SHOW.cv.width),cv=V.render(c,B_,w_,Math.round(w_*SHOW.cv.height/SHOW.cv.width));g.drawImage(cv,B_.x0,B_.y0,B_.x1-B_.x0,B_.y1-B_.y0);
+  // where the load lands: powder, up and out
+  const u=t-h,sc=PPL.SC;if(u>-.25&&u<3.2)[0,1].forEach(s=>{if(!S.loses(s))return;const k=s?1:-1;g.save();for(let i=0;i<54;i++){const a=rnd(i+s*60),q=rnd(i+.3+s),e=u+.12-.5*rnd(i+.6);if(e<0||e>2.6)continue;const x3=k*(PPL.TX*sc+(a-.5)*2.7+(a-.5)*2.4*eo(e/1.4)),z3=.55+.3*q+(1.5*q+.5)*eo(e/1.1)-.25*e*e*.4,p=V.at(c,x3,-2.2-.8*q,z3),r=(70+120*rnd(i+.8))*(.5+.9*eo(e/1.2))*z;g.globalAlpha=.30*(1-e/2.6)*sm(0,.12,e);g.drawImage($.soft,p[0]-r,p[1]-r*.8,r*2,r*1.6)}g.restore()});
+  const beams=[];if(won){const a=.45*sm(T.D+.2,T.D+.8,t);for(const s of S.w<0?[0,1]:[S.w]){const p=V.at(c,(s?1:-1)*PPL.TX*sc,-1.3,.5),b=SHOW.beam(g,s?1500:420,SHOW.B.y0-60,p[0],p[1],520*z,a,w);if(b)beams.push(b)}}
+  SHOW.snow(g,w,beams,.8);
+  // ----- words -----
+  const cs=c.s,win=t>=T.D;
+  // a name over each head: everybody as they walk on, then only as Santa reads out the winners
+  const nl=[];for(const id in S.who){const W=S.who[id],p=P[id];if(!p)continue;const q=D.p.find(x=>x.k===W.k),r=P3.rig.of(W.k);let a=0,pop=1;const won_=win&&!S.loses(W.s),e=t-W.say;if(won_&&e>-.1){a=sm(-.1,.12,e);pop=back(cl((e+.1)/.4))*(1+.16*Math.exp(-Math.max(0,e)*3))}a*=1-sm(T.D+7.8,T.D+8.3,t);if(!a||!q)continue;const hd=V.pp[W.k].rig.o.head,k=V.pp[W.k].rig.k,um=W.v?.34:0,b=V.at(c,hd.x*sc,hd.y*sc,(hd.z+1.33*k+um)*sc),sz=SHOW.fit(q.n,54,180)*lerp(1,.80,cs);nl.push({n:q.n,x:b[0],y:b[1],sz,a,pop,c:W.s?'#c9ffd9':'#ffd9d0',w:SHOW.wide(q.n,sz)})}
+  // names that would touch: the higher one goes up a line
+  nl.sort((a,b)=>b.y-a.y).forEach((m,i)=>{for(let k=0;k<3;k++)for(const o of nl.slice(0,i))if(Math.abs(m.x-o.x)<(m.w+o.w)/2+10&&Math.abs(m.y-o.y)<m.sz*.95)m.y=o.y-m.sz*.97;g.save();g.translate(m.x,m.y);g.scale(m.pop,m.pop);tx(m.n,0,0,m.sz,{a:m.a,c:m.c});g.restore()});
+  if(win){const e=t-T.D,up=sm(5.0,6.4,e),hd=S.w<0?'Dead level!':this.short(Q.nm[S.w])+' wins!',big=SHOW.fit(hd,190,lerp(1500,1240,cs)),sml=SHOW.fit(hd,150,640),e2=e-.55;if(e2>0){const s=(e2<.16?lerp(2.0,.96,eo(e2/.16)):lerp(.96,1,sm(.16,.4,e2)))*lerp(1,.66,cs);g.save();g.translate(lerp(960,470,cs),lerp(lerp(345,196,up),236,cs));g.scale(s,s);const z_=lerp(sml,big,up)/big;g.scale(z_,z_);tx(hd,0,0,big,{gold:1,a:cl(e2*12),sweep:(e2-.5)/1.1});g.restore()}
+   // the points come last, when everybody has had their moment
+   const k=sm(9.2,9.8,e);if(k>0){const f=S.w===0?0:1,num=j=>e>10.8?fmt(Q.s[j]):F.num(e,9.2,10.7,Q.s[j]),live=e<=10.8,cj=j=>j?'#8df0ad':'#ffb3a6',xc=lerp(960,470,cs),sp=lerp(330,215,cs),y=lerp(304,318,cs);for(const[j,sg]of[[f,-1],[1-f,1]])tx(`${this.short(Q.nm[j])} ${num(j)}`,xc+sg*sp,y,SHOW.fit(`${this.short(Q.nm[j])} ${fmt(Q.s[j])}`,lerp(76,54,cs),lerp(620,410,cs)),{c:cj(j),a:k,live});tx('average points a player',xc,y+lerp(56,46,cs),lerp(42,36,cs),{f:'Ar',w:600,a:k*.95})}
+   if(e<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35*Math.exp(-e*6);fill(S.w===0?'#ffc4b8':'#b8ffd0');g.restore()}
+   SHOW.foil(g,t,T.D+.6,S.w===0?[[200,40,30],[240,240,225],[240,185,70]]:[[40,160,90],[240,240,225],[240,185,70]],110)}
+  // the lights go down for the podium
+  const dk=Math.max(1-sm(T.B+.05,T.B+.7,t),this.out());if(dk>0)fill(`rgba(2,4,12,${dk})`)},
+ // while the show waits for Santa they carry on: the last few seconds go to and fro
+ time(t,su){const d=this.su==null||su<this.su?0:Math.min(.1,su-this.su);this.su=su;if(Math.abs(t-this.lt)<1e-6){this.hd=(this.hd||0)+d;const q=this.hd%5.2;this.of=-(q<2.6?q:5.2-q)}else{this.hd=0;this.of=Math.min(0,(this.of||0)+d*.9);if(Math.abs(t-this.lt)>1)this.of=0}this.lt=t;return t+this.of},
+ // the hand-over: from the moment Santa starts it, one second to dark
+ go(su){if(this.fo==null)this.fo=su;return su-this.fo>=1.05},
+ out(){return this.fo==null?0:SHOW.M.sm(0,1,FIN.su-this.fo)},
+ // ----- what is heard -----
+ cues(e){const T=FIN.T,S=this.S,l=S.w<0?[0,1]:[1-S.w];e(T.B-.35,'whoosh',.7);for(let i=0;i<9;i++)e(T.B+.5+i*.21,'rvf-hop',.13);e(T.B+2.4,'whoosh',.45);e(T.B+3.95,'rvf-drop',.45);e(T.B+4.1,'bells',.3);e(T.B+12.2,'ck-strain',.5,{d:.9,fo:.3});e(T.B+12.8,'ck-strain',.35,{d:.8,fo:.3});
+  e(T.C,'rvb-vt',.5,{d:2.75});e(T.C+2.2,'drum',.5,{d:6.2,fi:.6,fo:.05});e(T.D-2.2,'roll',.3,{d:2.2,fo:.03});for(const[x,v]of[[.7,.3],[1.8,.38],[3,.46],[4.1,.54],[5.1,.42],[5.9,.34]])e(T.C+x,'ck-strain',v,{d:.8,fo:.3});for(const x of[4.3,4.75])e(T.C+x+1.9,'rvf-hop',.4);
+  e(T.D+.01,'rvs-sweep',.55);e(T.D+.04,'whoosh',.75);for(const s of l){e(S.hit,'bang',.55);e(S.hit+.03,'nw-hit',.7);e(S.hit+.1,'rvf-drop2',.7)}e(T.D+.75,'gold',.55);e(T.D+.8,'rvs-gold',.4);if(S.w>=0)for(const id in S.who){const W=S.who[id];if(W.s===S.w)e(W.say-.04,'rvf-hop',.35)}for(let i=0;i<4;i++)e(S.hit+1.35+i*.38,'rvf-drop2',.22);e(T.D+4.5,'whoosh',.45);e(T.D+9.2,'rvf-tally',.4)}
+};
+// ---------- PHO: the family photo, taken on the podium before the letters go out ----------
+// All nine squeeze in, look at the camera and hold it for the flash; the picture then hangs on the screen for the real family to stand in front of.
+// The same picture, made ahead with this same code, is on the site for every top three (art/fin/photo/first-second-third.webp), and goes to the phones with Santa's letter.
+const PHO={S:null,key:'',F:9.4,LEN:29,
+ // everybody in the family is in it, whoever is playing, as long as the first three are family
+ ok(H){try{const D=H&&H.S&&Array.isArray(H.S.fr)?H.S.fr.slice(0,3).map(id=>Santa.nm(H.S.players[id])):[];return D.length===3&&new Set(D).size===3&&D.every(k=>P3.WHO.includes(k))?D:null}catch(e){return null}},
+ name(k){return'art/fin/photo/'+k.join('-')+'.webp'},
+ can(H){return !!this.ok(H)&&P3.st===1&&!!window.PPL&&!!PPL.Photo3&&P3.WHO.every(k=>P3.have[k]===2)},
+ plan(k){const key=k.join();if(this.key===key&&this.S)return;this.key=key;this.pic=null;this.S=new PPL.Photo3(P3.rig,{top:k,rest:P3.WHO.filter(x=>!k.includes(x)),T:{F:this.F}})},
+ think(ms){if(this.S&&!this.S.done)this.S.bake(ms)},
+ L:{moon:.5,s1:.8,s2:.55,s3:.55,key:.5,bulbs:.85},
+ // the podium, the people and the crown at one moment; c = where the podium picture lies, B = the window
+ paint(g,c,t,B,W,H,w=0){const $=SHOW.$,z=c.z,S=this.S,V=P3.V,X=p=>[c.x+(p[0]-1280)*z,c.b-(1280-p[1])*z];
+  {const bw=B.x1-B.x0,bh=B.y1-B.y0,s=Math.max(bw/$.bg.width,bh/$.bg.height)*1.16,x=(B.x0+B.x1)/2-$.bg.width*s/2,y=(B.y0+B.y1)/2-$.bg.height*s/2;g.drawImage($.bg,x,y,$.bg.width*s,$.bg.height*s);g.fillStyle='rgba(3,6,18,.30)';g.fillRect(B.x0,B.y0,bw,bh);SHOW.moon(g,x,y,s,.9)}
+  if(!this.pl){this.pl=SHOW.mk(1920,960);const s=this.pl.getContext('2d');s.drawImage($.moon,0,0);s.globalCompositeOperation='source-atop';s.fillStyle='rgba(3,6,18,.15)';s.fillRect(0,0,1920,960);s.globalCompositeOperation='lighter';for(const k of['s1','s2','s3','key','bulbs']){s.globalAlpha=this.L[k]*(k==='bulbs'?.62:1);s.drawImage($[k],0,0)}}
+  const o=X([0,0]);g.drawImage(this.pl,o[0],o[1],2560*z,1280*z);
+  g.save();g.globalCompositeOperation='lighter';const bl=(p,r,a,sp)=>{const q=X(p);r*=z;g.globalAlpha=a;g.drawImage(sp,q[0]-r,q[1]-r,r*2,r*2)},PT=FIN.PT;PT.fest.forEach((p,i)=>bl(p,28,.7*(.75+.25*Math.sin(w*2.2+i*1.7)),$.gw));PT.rim.forEach(p=>bl(p,24,.65,$.gw));for(const k of['nau','nic'])PT[k].forEach(p=>bl(p,36,.42,$.gw));g.restore();
+  V.flat(false);V.snow([]);for(const k in V.pp)V.pose(k,null);for(const q in S.P)V.pose(S.P[q].k,S.at(q,t));const cw=S.cw(t);V.put(V.cw,cw&&cw.p,cw&&cw.q,1.36);V.light(1.04);g.drawImage(V.render(c,B,W,H),B.x0,B.y0,B.x1-B.x0,B.y1-B.y0)},
+ // the finished picture, 8 by 5
+ shot(w=1280){const h=w*.625,c=SHOW.mk(w,h),g=c.getContext('2d'),k=w/1728;g.scale(k,k);g.imageSmoothingQuality='high';this.paint(g,{x:864,b:1292,z:1.23},this.F,{x0:0,y0:0,x1:1728,y1:1080},w,h);return c},
+ // on a phone: fetched as soon as the letter is open and turned into a JPEG, so that the share sheet opens straight from the tap
+ get(k){if(this.gk===k)return this.gp;this.gk=k;this.gb=null;return this.gp=new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);c.toBlob(b=>{this.gb=b;r(b)},'image/jpeg',.93)};i.onerror=()=>{this.gk='';r(null)};i.src='art/fin/photo/'+k+'.webp'})},
+ save(){const n='Smiths Christmas 2026.jpg',b=this.gb;if(!b)return this.gp&&this.gp.then(b=>{if(b)Keep.dl(b,n)});const f=new File([b],n,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}Keep.dl(b,n)},
+ // ----- the card -----
+ draw(g){const{cl,sm,lerp,eo,rnd}=SHOW.M,$=SHOW.$,tx=(...a)=>SHOW.text(g,...a),B=SHOW.B,w=FIN.w,S=this.S;if(!S||!S.done){SHOW.cover(g,$.bg,1.09);SHOW.fill(g,'rgba(4,8,26,.6)');SHOW.snow(g,w,[],.8);this.t0=FIN.su;return}
+  const u=FIN.su-(this.t0||0),F=this.F,e=u-F;this.u=u;
+  if(e<0){const k=sm(F-5,F-1.2,u),z=lerp(.90,1.23,k),c={x:960,b:lerp(1146,1292,k),z},w_=Math.min(P3.Q[P3.qi],SHOW.cv.width);P3.pace();this.paint(g,c,u,B,w_,Math.round(w_*SHOW.cv.height/SHOW.cv.width),w);SHOW.snow(g,w,[],.7);
+   tx('Family photo!',960,150,140,{gold:1,a:sm(.5,1.1,u)*(1-sm(F-4.2,F-3.8,u)),sweep:(u-1)/1.2});
+   const n=Math.ceil(-e),v=1-(-e-Math.floor(-e));if(n<=3&&n>0){const s=lerp(1.35,1,eo(v/.3));g.save();g.translate(1700,250);g.scale(s,s);tx(n,0,70,260,{gold:1,a:cl(v*8)*(1-sm(.85,1,v))});g.restore()}
+   SHOW.fill(g,`rgba(2,4,12,${1-sm(0,.7,u)})`);return}
+  if(!this.pic)this.pic=this.shot(1600);
+  // it drops into its frame, a little crooked, with the lights of the stage out of focus behind it
+  const sk=SHOW.cover(g,$.bgsoft,1.12);SHOW.fill(g,'rgba(4,8,26,.55)');g.save();g.globalCompositeOperation='lighter';for(let i=0;i<34;i++){const x=lerp(B.x0,B.x1,rnd(i)),y=lerp(B.y0,B.y1,rnd(i+.3)),r=40+90*rnd(i+.6);g.globalAlpha=(.28+.16*Math.sin(w*(.5+rnd(i+.2))+i))*sm(.2,1.2,e);g.drawImage([$.gw,$.gr,$.gg][i%3],x-r,y-r,r*2,r*2)}g.restore();
+  const k=eo((e-.25)/.8),s=lerp(1.34,1,k),W=1400,H=W*.625,m=30,ft=92;g.save();g.translate(960,540);g.rotate(-.018*k);g.scale(s,s);g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=60;g.shadowOffsetY=24;g.fillStyle='#fbf5e6';g.fillRect(-W/2-m,-(H+ft)/2-m,W+2*m,H+ft+m);g.shadowColor='transparent';g.drawImage(this.pic,-W/2,-(H+ft)/2,W,H);
+  g.strokeStyle='rgba(60,30,8,.35)';g.lineWidth=2;g.strokeRect(-W/2,-(H+ft)/2,W,H);g.font=SHOW.font(66,{it:1,w:600});g.textAlign='center';g.fillStyle='#7d1d16';g.globalAlpha=sm(1,1.6,e);g.fillText('Christmas 2026',0,(H+ft)/2-26);g.restore();
+  SHOW.snow(g,w,[],.6);if(e<1.2){g.save();g.globalAlpha=e<.08?1:Math.exp(-(e-.08)*4.2);SHOW.fill(g,'#fff');g.restore()}},
+ cues(a,b){const F=this.F+(this.t0||0);for(const[t,id,v]of[[.05,'whoosh',.6],[.9,'rvf-hop',.35],[1.5,'rvf-hop',.35],[2.1,'rvf-hop',.3],[2.7,'rvf-hop',.3],[F-3,'nw-tick',.6],[F-2,'nw-tick',.6],[F-1,'nw-tick',.6],[F-.02,'rvf-click',1],[F+.02,'rvf-flip',.7],[F+.3,'paper',.8],[F+1,'gold',.4]])if(t>a&&t<=b)SHOW.snd(id,v)}
+};
+// ----- on the phones: the photo under the letter, once the letter is open -----
+{const ph0=Keep.phoneHtml.bind(Keep),lt0=Keep.letters.bind(Keep);
+ Keep.letters=function(H){const o=lt0(H),k=PHO.ok(H);if(k)for(const id in o)o[id].ph=k.join('-');return o};
+ Keep.phoneHtml=function(L,open){const h=ph0(L,open);const on=open&&L&&/^[a-z]+-[a-z]+-[a-z]+$/.test(L.ph||'');if(on)PHO.get(L.ph);return on?h+`<figure class="kl-ph"><img src="${'art/fin/photo/'+L.ph+'.webp'}" alt="The whole family on the podium with the winner's crown, Christmas 2026" onerror="this.closest('figure').remove()"><figcaption>Christmas 2026</figcaption></figure><button class="btn red big" data-a="kphoto">Save the photo</button>`:h}
+ if(typeof Player!=='undefined'&&Player.act){const a0=Player.act;Player.act=function(a){if(a==='kphoto'){PHO.save();return}return a0.apply(this,arguments)}}}
 // ---------- The final results as a stage show (22 Dec, approved by Lewis from a film) ----------
 // Drawn with SHOW. FIN.t is a place on one timeline (T, in seconds). Each step of the final owns a stretch of it: the clock runs to the
 // end of the stretch and waits there until the quiz moves on, so Santa can take as long as he likes. FIN.w keeps running for snow and lights.
@@ -12552,22 +12726,29 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   return d},
  // ----- which stretch of the timeline the quiz is in -----
  segOf(H){const S=H.S,n=S.fr.length,k=S.fstep;if(Keep.recOn(H))return'rec'+S.rec.k;if(k>=n)return'win';if(k===0)return S.ftm===1&&H.teamsOn()?'team':S.ftm===2||!H.teamsOn()?'hush':'open';return n-k===1?'duo':n-k===0?'win':'third'},
- enter(H,seg){const T=this.T,S=H.S,was=this.seg,first=!was;this.seg=seg;this.su=0;this.gate=null;const ser=++this.ser;SHOW.hush();clearTimeout(this.nx);this.nxF=null;this.held=null;this.data(H);this.dk=0;this.cast3(seg);
+ enter(H,seg){const T=this.T,S=H.S,was=this.seg,first=!was;this.seg=seg;this.su=0;this.gate=null;const ser=++this.ser;SHOW.hush();clearTimeout(this.nx);this.nxF=null;this.held=null;this.data(H);this.dk=0;this.castT(seg,first);this.cast3(seg);
   const same=()=>H.S===S&&this.ser===ser&&!S.brk&&this.on(H),next=ms=>spoke=>{if(!spoke||!Santa.autoOn())return;clearTimeout(this.nx);this.nxF=()=>{if(same()&&!Santa.cur){this.nxF=null;H.next()}};this.nxGo(ms)};this.next=next;this.same=same;
   const p=this.d.p;if(!/^rec/.test(seg)){this.fg={};for(const q of p)this.fg[q.id]=POD.ready(q);this.kc=null}
   if(seg==='open'){this.t=first||this.t>T.B?0:this.t;this.told=0;this.wm=0}
   else if(seg==='team'){if(S.tdr){this.t=T.C;S.tdr=Date.now()+9e5}else{this.t=T.D+6;this.teamSay(H)}}
-  else if(seg==='hush'){this.t=T.E;if(!H.teamsOn())this.t=0;this.told=0}
+  else if(seg==='hush'){this.t=T.E;/* the lights come up again from dark after the team scene */if(this.tm3&&was==='team'&&TMS.fo==null)TMS.fo=0;if(!H.teamsOn())this.t=0;this.told=0}
   else if(seg==='third'){if(S.fpub!=null||!first){this.t=T.F;this.hold('fin3-'+p[2].k,T.Fn,next(this.d3?5600:3500))}else this.t=T.Fn+2}
   else if(seg==='duo'){this.t=T.G;this.hb=0;Santa.tell(['fin-two'],next(2500))}
   else if(seg==='win'){if(S.fpub!=null){this.wm=0;/* sudden death has already shown who won: a beat of darkness, then the crown */this.t=S.tbDone&&S.tbN>1?T.N-1:T.H;const w=p[0];if(p.length<2)this.hb=0;this.hold('fin1-'+w.k,T.N,null,[...(Santa.has('nkwin-'+w.k)?[Santa.v('nkwin-'+w.k)]:[])]);this.cl=0}
    else{this.wm=1;/* closed in the middle of the scrap and opened again: the scrap is played from its start */const sc=first&&!S.scr&&!S.recDone&&!S.rec&&POD.on(this.d);this.t=sc?T.K-1.5:T.I+.8;this.cl=sc?0:1;if(!sc&&!S.recDone&&!S.rec&&first)Santa.tell(this.close())}}
   else{const c=(Keep.list||[])[S.rec.k]||{};this.card=c;if(this.f0!==Keep.list){this.f0=Keep.list;this.rs=null}if(!this.rs)this.rs=this.series(H);this.wm=1;if(was&&!/^rec/.test(was)||first){this.ru=0;this.cx=-1}
-   if(!(c.f==='open'||c.f==='race'||c.f==='letter')){this.cp=this.ci;this.ci=c;this.cx=(this.cx||0)+1}this.pics(c)}
+   if(c.f==='group')PHO.t0=0;if(!(c.f==='open'||c.f==='race'||c.f==='letter'||c.f==='group')){this.cp=this.ci;this.ci=c;this.cx=(this.cx||0)+1}this.pics(c)}
   H.music()},
  // people or mascots: settled once, as third place comes up (or whenever the quiz is opened again), and kept to the end
  cast3(seg){if(/^rec/.test(seg))return;const late=/^(third|duo|win)$/.test(seg);if(!late){if(this.d3!=null){this.d3=null;P3.end();this.tl()}return}if(this.d3==null){this.d3=P3.can(this.d);this.tl()}if(this.d3){if(P3.can(this.d)){const k=P3.key;P3.plan(this.d,this.T);if(k!==P3.key)this.CUE=null}else{this.d3=false;P3.end();this.tl()}}},
- tl(){if(!this.T0)this.T0={...this.T};Object.assign(this.T,this.T0,this.d3?P3.TM:{});this.CUE=null;this.init()},
+ // Naughty v Nice with the family in it (TMS), or the first version: settled before the teams walk on, and kept
+ castT(seg,first){if(/^rec/.test(seg))return;if(seg==='open'||seg==='team'&&first){this.tm3=0;TMS.end();TMS.fo=null;this.tl();if(seg==='team')this.tryT()}else if(seg==='team'&&this.tm3)TMS.plan(this.d,this.T);else if(/^(third|duo|win)$/.test(seg)&&TMS.S)TMS.end()},
+ tryT(){if(this.tm3||!TMS.can(this.d))return;this.tm3=1;this.tl();TMS.plan(this.d,this.T)},
+ // the 3D picture was lost in the middle of the scene: the first version takes over from the same moment
+ dropT(){const T=this.T,C=T.C,D=T.D,t=this.t;this.tm3=0;TMS.end();TMS.fo=null;this.tl();if(t>T.B)this.t=t<C?Math.min(t,T.C-.35):t<D?Math.min(T.C+t-C,T.D-.01):Math.min(T.D+t-D,T.E-.3)},
+ // in the scene right now
+ inT(){return !!this.tm3&&this.t>=this.T.B&&this.t<this.T.E&&/^(open|team)$/.test(this.seg)},
+ tl(){if(!this.T0)this.T0={...this.T};const T=Object.assign(this.T,this.T0,this.d3?P3.TM:{});if(this.tm3){for(const k of['E','F','Fn','G','H','Hh','N','CR','K','KE','I'])if(T[k]!=null&&(k!=='CR'||this.d3))T[k]+=TMS.SH;T.C=TMS.C;T.D=TMS.D}this.CUE=null;this.init()},
  close(){return Santa.has('close-1')?['close-1','close-2','close-nick','close-nice','close-nice2','close-3']:['fin-thanks']},
  // Santa's line with a name in it: he stops before the name until the moment comes
  hold(id,at,done,more=[]){const g=this.GAP[id],spoke=Santa.tell([id,...more.filter(Boolean)],done||undefined);this.gate={id,at,g:spoke&&Santa.has(id)?g:null,sp:spoke,st:0,t0:performance.now(),done}},
@@ -12610,16 +12791,19 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  teamSay(H){const w=this.d.tm?this.d.tm.w:-1,k=w<0?'':TEAMS.ab(w);Santa.tell([...(k?[Santa.v('tm-res-'+k),...TEAMS.parts('tm-pd-'+k)]:[Santa.v('tm-res-tie')]),Santa.v('tm-res-hand'),'fin-open'],this.next(1200))},
  // how far the clock may run in this stretch
  lim(H){const T=this.T,S=H.S,s=this.seg,q=Santa.seq,id=q?q.list[q.i]||'':'',G=this.gate,wait=G&&!G.out&&G.g;
-  if(s==='open')return T.C-.35;
+  /* the family needs a moment to get ready: the show waits at the title for them, but not for long */
+  if(s==='open')return this.t<T.B&&!this.told&&this.waitT()?T.B-.5:T.C-.35;
+  if(s==='team'&&this.tm3){if(!TMS.S||!TMS.S.done)return this.t;if(S.tdr)return T.D;if(this.t>=T.E)return T.F-.5;if(/^(tm-res-hand|fin-open)/.test(id)&&this.t>T.D+1&&TMS.go(this.su)){this.t=T.E;return T.F-.5}return T.D+TMS.HOLD}
   if(s==='team'){if(S.tdr)return T.D;if(this.t>=T.E||/^(tm-res-hand|fin-open)/.test(id)&&this.t>T.D+1){if(this.t<T.E)this.t=T.E;return T.F-.5}return T.E-.3}
   if(s==='hush')return this.told&&!Santa.cur?T.F-.5:this.t<T.B?T.B-.6:T.F-.5;
   if(s==='third')return wait?(G.st===0?T.Fn-.6:T.Fn-.01):T.G-.7;
   if(s==='duo')return T.H-.35;
   if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;/* the scrap waits for Santa to finish with the winner */if(this.t<T.K)return Santa.seq||Santa.cur?T.K-.05:T.KE;return T.I+6}
   return 1e9},
- step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(this.d3)P3.think(5);if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg){/* a quiz stopped during the recap and opened again: the cards are dealt again and this one starts afresh */if(!this.seg&&/^rec/.test(seg))Keep.run(H);this.enter(H,seg)}if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
+ waitT(){if(!this.tm3&&this.d&&this.d.tm&&P3.st>=0)this.tryT();const n=performance.now();if(this.t<this.T.B-.55){this.w9=n+8000;return true}if(this.tm3?TMS.S&&TMS.S.done:!(this.d.tm&&P3.st>=0&&TMS.lp&&this.d.p.every(p=>P3.WHO.includes(p.k))))return false;if(n<this.w9)return true;if(this.tm3){this.tm3=0;TMS.end();this.tl()}return false},
+ step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(this.d3)P3.think(5);if(this.tm3&&P3.st!==1&&this.t<T.E&&/^(open|team)$/.test(this.seg))this.dropT();if(this.tm3)TMS.think(this.t<this.T.B-.55?6:28);if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg){/* a quiz stopped during the recap and opened again: the cards are dealt again and this one starts afresh */if(!this.seg&&/^rec/.test(seg))Keep.run(H);this.enter(H,seg)}if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
   if(!/^rec/.test(seg)){const L=this.lim(H);if(this.t<L)this.t=Math.min(L,this.t+dt);
-   if(seg==='open'&&!this.told&&this.t>=T.B-.2){this.told=1;Santa.tell(['tm-res-open'],this.next(900))}
+   if(seg==='open'&&!this.told&&this.t>=T.B-.2){this.told=1;Santa.tell(['tm-res-open'],this.next(this.tm3?250:900))}
    if(seg==='hush'&&!this.told&&(H.teamsOn()||this.t>=T.B-.65)){this.told=1;this.t=T.E;if(!H.teamsOn()||S.ftm===2&&!this.d.tm)Santa.tell(['fin-open'],this.next(1200))}
    if(seg==='team'&&S.tdr&&this.t>=T.D)this.teamWin(H);
    this.gateStep();
@@ -12633,23 +12817,23 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if(!S.recDone&&!S.rec)Santa.tell(this.close())}
    if(seg==='win'&&(this.t<T.I||Santa.seq))Keep.quiet=0;/* a gap between two of his closing lines is not the end of them */
    this.cues(t0,this.t)}
-  else{const c=this.card,r0=this.ru;if(c.f==='open')this.ru=Math.min(1.55,this.ru+dt);if(c.f==='race')this.ru=Math.max(this.ru,1.56)+dt;if(c.f==='open'||c.f==='race')this.rcues(r0,this.ru);else this.ccues(this.su-dt,this.su,c);
+  else{const c=this.card,r0=this.ru;/* the family photo is got ready while the other cards are up */if((Keep.list||[]).some(x=>x.f==='group')){if(!PHO.S||PHO.key!==(PHO.ok(H)||[]).join()){if(PHO.can(H))PHO.plan(PHO.ok(H))}PHO.think(c.f==='group'?28:5);if(c.f==='group'&&this.su>9&&!(PHO.S&&PHO.S.done)&&S.rec){Keep.next(H,S.rec);return}}if(c.f==='open')this.ru=Math.min(1.55,this.ru+dt);if(c.f==='race')this.ru=Math.max(this.ru,1.56)+dt;if(c.f==='open'||c.f==='race')this.rcues(r0,this.ru);else if(c.f==='group')PHO.cues(this.su-dt,this.su);else this.ccues(this.su-dt,this.su,c);
    if(c.f==='letter'&&this.su>=6.3&&!S.lt){S.lt=1;H.saveS();H.pub()}}
   // Santa's scroll: at the side, and only when there is no name on its way
-  const scr=document.getElementById('svid'),vid=!!scr&&scr.classList.contains('on')&&Santa.cur&&Santa.cur.tagName==='VIDEO',hide=seg==='team'&&this.t<T.D+5.2||seg==='win'&&this.t<T.I-.4;SHOW.side(true,hide);this.s+=((vid&&!hide&&!/^rec/.test(seg)?1:0)-this.s)*(1-Math.exp(-dt*4.2));if(this.s<.002)this.s=0},
+  const scr=document.getElementById('svid'),vid=!!scr&&scr.classList.contains('on')&&Santa.cur&&Santa.cur.tagName==='VIDEO',hide=/* the family has the stage: Santa is heard, not seen */!!this.tm3&&seg==='open'&&this.t>T.B-.6||seg==='team'&&this.t<T.D+(this.tm3?8.2:5.2)||seg==='win'&&this.t<T.I-.4;SHOW.side(true,hide);this.s+=((vid&&!hide&&!/^rec/.test(seg)?1:0)-this.s)*(1-Math.exp(-dt*4.2));if(this.s<.002)this.s=0},
  // ----- sound cues, played as the clock passes them -----
  CUE:null,
  cues(a,b){if(b<=a||b-a>1.2)return;const T=this.T;if(!this.CUE){const c=[],e=(t,id,v,o)=>c.push([t,id,v*1.1,o]);
    for(const t of[1,1.55,2.1]){e(t,'rvf-click',.9);e(t+.02,'rvf-lock',.22)}e(.2,'rvf-dim',.25);e(2.6,'rvb-fy',.6);e(2.75,'rvs-gold',.42);e(T.B-.4,'whoosh',.7);for(let i=0;i<9;i++)e(T.B+.5+i*.14,'rvf-pop',.16);
-   e(T.C,'rvb-vt',.55,{d:2.75});e(T.C+1.6,'drum',.55,{d:3.3,fi:.3,fo:.05});e(T.D-2,'roll',.28,{d:2,fo:.03});for(let i=0;i<13;i++)e(T.C+4.9*Math.pow((i+1)/13,1.25)-.02,'rvf-tally',.35);
-   e(T.D+.01,'rvs-sweep',.6);e(T.D+.03,'bang',.5);e(T.D+4.9,'whoosh',.6);e(T.E+.02,'rvf-dim',.5);
+   if(this.tm3&&TMS.S){c.splice(c.findIndex(x=>x[1]==='whoosh'));TMS.cues(e)}else{e(T.C,'rvb-vt',.55,{d:2.75});e(T.C+1.6,'drum',.55,{d:3.3,fi:.3,fo:.05});e(T.D-2,'roll',.28,{d:2,fo:.03});for(let i=0;i<13;i++)e(T.C+4.9*Math.pow((i+1)/13,1.25)-.02,'rvf-tally',.35);
+   e(T.D+.01,'rvs-sweep',.6);e(T.D+.03,'bang',.5);e(T.D+4.9,'whoosh',.6)}e(T.E+.02,'rvf-dim',.5);
    e(T.F+.1,'rvb-sp',.6,{d:2.6});e(T.F+.6,'rvf-hop',.3);e(T.F+1.5,'rvf-hop',.3);e(T.Fn+.01,'rvs-ok-c',.6);e(T.Fn+.02,'stamp',.5);e(T.Fn+.5,'rvs-ok-d',.3);
    e(T.G+.02,'rvf-dim',.4);e(T.H+.4,'tense',.35);e(T.Hh+.02,'drum',.6,{d:2.45,fi:.6,fo:.03});e(T.N-2.35,'roll',.35,{d:1.8,fi:.3,fo:.02});e(T.N-.56,'rvf-click',.9);
    e(T.N+.01,'bang',.7);e(T.N+.02,'rvs-gold',.75);e(T.N+.2,'rvs-sweep',.55);e(T.N+1,'fanfare',.4);if(this.d3&&P3.S)for(const q of P3.S.cues)e(...q);else{e(T.N+2.1,'rvf-drop',.6);e(T.N+2.25,'gold',.6);e(T.N+1.8,'stamp',.4)}e(T.N+4.4,'bells',.8);
    if(!this.d3){const k=T.K,s=(t,id,v,o)=>e(k+t,id,v,o);s(.45,'rvf-hop',.5);s(1.1,'ck-strain',.5,{d:1.6,fo:.2});for(const x of[1.15,1.75,2.35])s(x,'ck-hop',.45);s(1.45,'rvf-hop',.45);s(2.18,'whoosh',.5);s(2.62,'rvs-gold',.4);s(3.2,'whoosh',.6);s(3.5,'bang',.45);s(3.55,'drum',.4,{d:5.1,fi:.3,fo:.15});for(const[x,id,v]of[[3.75,'ck-hit',.7],[4.35,'nw-hit',.45],[4.95,'ck-hit',.7],[5.5,'ck-hop',.5],[6.15,'ck-hit',.7],[6.7,'nw-hit',.45],[7.4,'ck-hit',.7],[8,'ck-hop',.5]])s(x,id,v);for(let i=0;i<10;i++)s(4.5+i*.42,'rvf-drop2',.28);s(8.7,'ck-bang',.6);s(8.75,'whoosh',.6);s(9.45,'rvf-hop',.6);s(9.9,'rvf-drop',.6);s(10,'gold',.5);s(10.98,'whoosh',.4);s(11.6,'rvf-drop2',.9);s(11.62,'nw-hit',.4);s(12.3,'ho',.6)}
    for(const f of this.FW)if(f.t>T.N+.2)e(f.t,'BOOM',f.t<T.N+4?.34:.2);this.CUE=c}
   for(const[t,id,v,o]of this.CUE)if(t>a&&t<=b){if(id==='BOOM')SHOW.boom(v);else SHOW.snd(id,v,o)}
-  if(b>T.D&&a<T.D+7&&this.d.tm&&this.d.tm.w>=0)this.d.tm.l[this.d.tm.w].forEach((p,i)=>{const x=T.D+this.land(p,i)-.05;if(x>a&&x<=b)SHOW.snd('rvf-hop',.33)})},
+  if(!this.tm3&&b>T.D&&a<T.D+7&&this.d.tm&&this.d.tm.w>=0)this.d.tm.l[this.d.tm.w].forEach((p,i)=>{const x=T.D+this.land(p,i)-.05;if(x>a&&x<=b)SHOW.snd('rvf-hop',.33)})},
  rcues(a,b){for(const[t,id,v]of[[.02,'rvb-sl',.7],[2.6,'bells',.55],[9.3,'rvs-ok-b',.6]])if(t>a&&t<=b)SHOW.snd(id,v)},
  ccues(a,b,c){const l=c.f==='letter'?[[.01,'whoosh',.85],[.5,'paper',1],[5.6,'rvb-sl',.55],...[...Array(Math.min(9,Object.keys(Host.S.players).length))].flatMap((_,i)=>[[4.3+i*.07,'rvf-hop',.16],[6.4+i*.05,'rvf-pop',.14]])]:[[.01,'whoosh',.75],[1.05,'rvs-only',.35]];for(const[t,id,v]of l)if(t>a&&t<=b)SHOW.snd(id,v)},
  land(p,i){return this.SAY[p.k]&&Santa.has('tm-res-nau')?this.SAY[p.k]:this.d.tm.w<0?1+i*.18:1.6+i*.6},
@@ -12657,29 +12841,29 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  FW:null,
  init(){const T=this.T,F=this.FW=[];for(const[dt,x,y,c,s]of[[.05,960,250,0,1.35],[.5,420,220,1,1],[.75,1500,210,2,1.05],[1.5,700,170,0,1],[1.9,1240,190,1,1.1],[2.7,330,260,2,.95],[3.1,1600,250,0,1.05],[4,960,150,2,1.2],[4.7,520,190,0,1],[5.3,1400,180,1,1.05],[6.3,300,230,2,.95],[6.9,1620,220,0,1],[7.4,820,160,1,1.05],[8,1200,200,0,1],[19.4,420,230,0,1.2],[19.7,1500,220,1,1.2],[22.6,300,200,2,1],[22.9,1620,210,0,1.05]])F.push({t:T.N+dt,x,y,c,s});this.FT=[[.05,430,240],[.35,1480,220],[1.3,900,190]].map(([dt,x,y],i)=>({t:T.D+dt,x,y,c:i===2?0:3,s:.9}))},
  cam(t){const{sm,lerp,pulse}=SHOW.M,T=this.T,s=this.s;let z=1+.07*sm(0,4.6,t)*(1-s);z+=.10*pulse(t,T.F,T.G,1.4)+.05*sm(T.H,T.N-.4,t)*(1-sm(T.N,T.N+.5,t))+.03*sm(T.N+3,T.N+11,t)*(1-sm(T.KE,T.I+2,t))+.20*pulse(t,T.K-.4,T.I,1);const dx=170*pulse(t,T.F+.4,T.G+.1,1.4),shake=t>T.N&&t<T.N+.7?(1-(t-T.N)/.7)*7*Math.sin(t*70):0;
-  const o={s,z:lerp(z,.70,s),x:lerp(960-dx,470,s),b:lerp(1180-(z-1)*300+62*sm(T.G,T.G+.6,t)+46*sm(T.N-.1,T.N+.1,t)+64*pulse(t,T.K-.4,T.I,1),1086,s)+shake};return this.d3&&t>T.N-.4?P3.cam(t,T,s,o):o},
+  const o={s,z:lerp(z,.70,s),x:lerp(960-dx,470,s),b:lerp(1180-(z-1)*300+62*sm(T.G,T.G+.6,t)+46*sm(T.N-.1,T.N+.1,t)+64*pulse(t,T.K-.4,T.I,1),1086,s)+shake};return this.inT()?TMS.cam(t,s):this.d3&&t>T.N-.4?P3.cam(t,T,s,o):o},
  beamX(t){const T=this.T;if(t<T.F-1.4||t>T.Fn+.02)return null;const u=(Math.min(t,T.Fn)-(T.F-1.4))/(T.Fn-T.F+1.4);return u>.93?356:Math.sin(u*9.2)*430*(1-u*.12)},
  duo(t){const{sm}=SHOW.M,T=this.T,w=Math.sin(this.hb),on=sm(T.G+.2,T.G+.8,t)*(t>T.N-.55?0:1);return{a:on*(.55+.45*w),b:on*(.55-.45*w)}},
  // bounded and always neck and neck: the towers never show who is ahead
  tower(t){const{cl,sm}=SHOW.M,T=this.T;if(t<T.C)return[0,0];if(t>=T.D){const w=this.d.tm?this.d.tm.w:-1,l=13-7.15*sm(T.D+.2,T.D+1.4,t);return[w===1?l:14,w===0?l:14]}const u=(t-T.C)/(T.D-T.C),b=13*Math.pow(u,.8);return[cl(b+1.1*Math.sin(u*17),0,13),cl(b-1.1*Math.sin(u*17),0,13)]},
  lights(t){const{sm,lerp,pulse}=SHOW.M,T=this.T,o={moon:.34,s1:0,s2:0,s3:0,red:0,green:0,key:0,bulbs:0},strike=a=>t<a?0:t<a+.05?1.5:t<a+.12?.35:lerp(1.25,1,sm(a+.12,a+.6,t));
-  o.s2=strike(1)*.75;o.s3=strike(1.55)*.75;o.s1=strike(2.1)*.9;o.bulbs=sm(2.7,3.8,t);o.key=.35*sm(2.7,4.2,t);const team=pulse(t,T.B-.4,T.E+.1,.6);o.s1*=1-.75*team;o.s2*=1-.7*team;o.s3*=1-.7*team;
+  o.s2=strike(1)*.75;o.s3=strike(1.55)*.75;o.s1=strike(2.1)*.9;o.bulbs=sm(2.7,3.8,t);o.key=.35*sm(2.7,4.2,t);const team=this.tm3?0:pulse(t,T.B-.4,T.E+.1,.6);o.s1*=1-.75*team;o.s2*=1-.7*team;o.s3*=1-.7*team;
   const ten=pulse(t,T.C,T.D,.5);if(t>T.C-.4&&t<T.D){const q=(t-T.C)/(T.D-T.C),w=Math.sin(t*5.2);o.red=ten*(.3+.35*q+.16*w);o.green=ten*(.3+.35*q-.16*w);o.key*=1-.9*ten;o.bulbs*=1-.8*ten;o.moon=lerp(.34,.2,ten)}
-  const tm=this.d.tm;if(tm&&t>=T.D&&t<T.E+.6){const k=1-sm(T.E-.2,T.E+.6,t),W=k*(.95+.5*Math.exp(-(t-T.D)*4)),L=k*.55*Math.exp(-(t-T.D)*3);o.green=tm.w===1?W:tm.w===0?L:W*.6;o.red=tm.w===0?W:tm.w===1?L:W*.6;o.key=.4*k;o.bulbs=k;o.moon=.4}
+  const tm=this.d.tm;if(tm&&!this.tm3&&t>=T.D&&t<T.E+.6){const k=1-sm(T.E-.2,T.E+.6,t),W=k*(.95+.5*Math.exp(-(t-T.D)*4)),L=k*.55*Math.exp(-(t-T.D)*3);o.green=tm.w===1?W:tm.w===0?L:W*.6;o.red=tm.w===0?W:tm.w===1?L:W*.6;o.key=.4*k;o.bulbs=k;o.moon=.4}
   const hush=sm(T.E+.4,T.E+1.6,t);if(t>=T.E){o.bulbs=.28*(1-.3*hush)+(t<T.E+.6?(1-sm(T.E-.2,T.E+.6,t))*.7:0);o.key=Math.max(.4*(1-sm(T.E-.2,T.E+.6,t)),.07);o.s1=o.s2=o.s3=0;o.moon=.3;const b=this.beamX(t);if(b!=null)for(const[k,x]of[['s2',-356],['s1',0],['s3',356]])o[k]=.8*Math.exp(-Math.pow((b-x)/150,2))}
   if(t>=T.Fn-.005){const u=t-T.Fn;o.s3=(1.25+.6*Math.exp(-u*5))*(1-.75*sm(T.G-.6,T.G,t));o.s1=o.s2=0;o.key=.32*sm(T.Fn,T.Fn+.6,t);o.bulbs=.6*sm(T.Fn,T.Fn+.4,t)}
   if(t>=T.G){o.s3=.12;o.s1=0;o.s2=0;o.key=.32*(1-sm(T.G-.1,T.H+2,t));o.bulbs=lerp(.6,.12,sm(T.G,T.H+3,t));o.moon=lerp(.3,.16,sm(T.H,T.Hh+1,t));if(t>T.N-.55){o.bulbs=.02;o.key=0;o.moon=.08;o.s3=0}}
   if(t>=T.N){const u=t-T.N;o.s1=1.05+.9*Math.exp(-u*4);o.s2=.75*sm(T.N+1.4,T.N+1.8,t);o.s3=.75*sm(T.N+3.4,T.N+3.8,t);o.key=.62*sm(T.N+.1,T.N+2,t)+.5*Math.exp(-u*3);o.bulbs=1;o.moon=.5}
   return o},
  num(t,a,b,v){return fmt(Math.round(v*SHOW.M.eo((t-a)/(b-a))))},
- stage(g){const{cl,sm,lerp,pulse,eo,back,rnd}=SHOW.M,$=SHOW.$,T=this.T,t=this.t,w=this.w,D=this.d,PT=this.PT,c=this.cam(t),L=this.lights(t),tx=(...a)=>SHOW.text(g,...a),fill=s=>SHOW.fill(g,s),X=(p)=>[c.x+(p[0]-1280)*c.z,c.b-(1280-p[1])*c.z],med=(...a)=>SHOW.medal(g,...a);
+ stage(g){if(this.inT())return TMS.stage(g);if(this.tm3)TMS.away1();const{cl,sm,lerp,pulse,eo,back,rnd}=SHOW.M,$=SHOW.$,T=this.T,t=this.t,w=this.w,D=this.d,PT=this.PT,c=this.cam(t),L=this.lights(t),tx=(...a)=>SHOW.text(g,...a),fill=s=>SHOW.fill(g,s),X=(p)=>[c.x+(p[0]-1280)*c.z,c.b-(1280-p[1])*c.z],med=(...a)=>SHOW.medal(g,...a);
   // sky and trees move less than the stage does: depth
   g.save();const sk=SHOW.cover(g,$.bg,Math.max(1.03,1.06+(c.z-1)*.35),(c.x-960)*.07,0);const dim=1-cl(L.moon*1.5+.12*L.key+.1*(L.green+L.red),0,.85);fill(`rgba(3,6,18,${cl(dim)})`);
   SHOW.moon(g,...sk,cl(1.05-dim*.75));
   for(const[k,col,x]of[['red','255,40,20',200],['green','30,255,110',1720]])if(L[k]>.02){g.globalCompositeOperation='lighter';const G=g.createRadialGradient(x,760,0,x,760,1300);G.addColorStop(0,`rgba(${col},${.30*L[k]})`);G.addColorStop(1,`rgba(${col},0)`);fill(G);g.globalCompositeOperation='source-over'}g.restore();
-  const wc=D.tm&&D.tm.w===0?1:2,fl=SHOW.fireworks(g,t,this.FW)+(D.tm?SHOW.fireworks(g,t,this.FT.map(f=>f.c===3?{...f,c:wc}:f)):0);
+  const wc=D.tm&&D.tm.w===0?1:2,fl=SHOW.fireworks(g,t,this.FW)+(D.tm&&!this.tm3?SHOW.fireworks(g,t,this.FT.map(f=>f.c===3?{...f,c:wc}:f)):0);
   // relight the plates: one render per lamp, added together at whatever level each lamp is at now; kept while nothing changes
-  const tw=D.tm?this.tower(t):[0,0],ten=!!D.tm&&t>T.C&&t<T.E,key=[L.moon,L.s1,L.s2,L.s3,L.red,L.green,L.key+fl*.55,L.bulbs,ten?tw[0]:0,ten?tw[1]:0].map(x=>Math.round(x*150)).join();
+  const tw=D.tm?this.tower(t):[0,0],ten=!!D.tm&&!this.tm3&&t>T.C&&t<T.E,key=[L.moon,L.s1,L.s2,L.s3,L.red,L.green,L.key+fl*.55,L.bulbs,ten?tw[0]:0,ten?tw[1]:0].map(x=>Math.round(x*150)).join();
   if(!this.pl)this.pl=SHOW.mk(1920,960);if(key!==this.plk){this.plk=key;const s=this.pl.getContext('2d');s.globalCompositeOperation='source-over';s.globalAlpha=1;s.clearRect(0,0,1920,960);s.drawImage($.moon,0,0);s.globalCompositeOperation='source-atop';s.fillStyle=`rgba(3,6,18,${1-cl(L.moon*1.7)})`;s.fillRect(0,0,1920,960);s.globalCompositeOperation='lighter';
    const add=(k,a)=>{while(a>.01){s.globalAlpha=Math.min(1,a);s.drawImage($[k],0,0);a-=1}};for(const k of['s1','s2','s3','red','green'])add(k,L[k]);add('key',L.key+fl*.55);if(L.bulbs>.01&&!(ten&&t<T.D))add('bulbs',L.bulbs*.62*(ten?sm(T.D,T.D+.3,t):1));
    if(ten)for(const[ix,k]of[[0,'nau'],[1,'nic']]){if(!this.tq)this.tq=SHOW.mk(260,760);const P=PT[k],y=lerp(P[0][1]+30,P[13][1]-40,cl(tw[ix]/14))*.75,q=this.tq.getContext('2d');q.globalCompositeOperation='copy';q.drawImage($['tw'+ix],0,0);q.globalCompositeOperation='destination-in';const G=q.createLinearGradient(0,y-30,0,y+30);G.addColorStop(0,'rgba(0,0,0,0)');G.addColorStop(1,'#000');q.fillStyle=G;q.fillRect(0,0,260,760);s.globalAlpha=t<T.D?.8:.35;s.drawImage(this.tq,ix?1385:270,0)}}
@@ -12716,7 +12900,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   // ----- words, and what belongs to each beat -----
   if(t<T.B){const a=sm(2.6,3.3,t)*(1-sm(T.B-.5,T.B,t)),s=lerp(.94,1,eo((t-2.6)/1.2));if(a>0){g.save();g.translate(960,250);g.scale(s,s);tx('The final results',0,30,178,{gold:1,a,sweep:(t-3)/1.2});g.restore()}}
   // both teams walk on; nobody's score is shown until Santa has said it
-  if(D.tm&&t>T.B-.3&&t<T.E+.4){const Q=D.tm,out=sm(T.E-.2,T.E+.3,t),win=t>=T.D,S=c.s,L2=(p,q)=>lerp(p,q,S);
+  if(this.tm3){/* dark either side of the scene */const a=Math.max(sm(T.B-.45,T.B-.05,t)*(t<T.B+.1?1:0),TMS.fo!=null&&t>=T.E?1-sm(T.E,T.E+1.1,t):0);if(a>0)fill(`rgba(2,4,12,${a})`)}
+  if(D.tm&&!this.tm3&&t>T.B-.3&&t<T.E+.4){const Q=D.tm,out=sm(T.E-.2,T.E+.3,t),win=t>=T.D,S=c.s,L2=(p,q)=>lerp(p,q,S);
    if(!win)[-1,1].forEach((sg,si)=>{const ls=Q.l[si],cx=L2(960+sg*430,462+sg*236),sp=L2(128,90)*Math.min(1,5/Math.max(1,ls.length));tx(Q.nm[si],L2(960+sg*430,462+sg*214),L2(225,418),Math.min(...Q.nm.map(n=>SHOW.fit(n,L2(116,84),L2(760,396)))),{c:si?'#8df0ad':'#ff8f7d',a:sm(T.B+.2+si*.3,T.B+.8+si*.3,t)*(1-sm(T.D-.15,T.D,t))});ls.forEach((p,i)=>{const u=t-(T.B+.5+i*.14+si*.3);if(u<0)return;const col=i-(ls.length-1)/2;med(p,cx+col*sp,L2(395,536)+Math.abs(col)*L2(14,9)+(1-back(u/.5))*120,L2(118,84),cl(u*3)*(.86+.14*Math.sin(w*5.2+si*Math.PI)),0)})});
    else{const u=t-T.D,a=1-out,s=(u<.16?lerp(2.2,.96,eo(u/.16)):lerp(.96,1,sm(.16,.4,u)))*L2(1,.64),h=Q.w<0?'Dead level!':Q.nm[Q.w]+' wins!',ls=Q.w<0?[...Q.l[0],...Q.l[1]]:Q.l[Q.w],sp=Math.min(L2(196,164),L2(900,800)/Math.max(1,ls.length)),md=Math.min(L2(180,136),sp*.86);
     g.save();g.translate(L2(960,466),L2(222,262));g.scale(s,s);tx(h,0,0,SHOW.fit(h,205,L2(1500,1290)),{gold:1,a:a*cl(u*12),sweep:(u-.5)/1.1});g.restore();
@@ -12736,7 +12921,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const kz=SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I,.8):0;g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14),sweep:((v-.5)%4.5)/1.2});g.restore();
    tx(`Christmas Number One  \u00b7  ${u>2.65?fmt(p1.score):this.num(u,.9,2.6,p1.score)} points`,lerp(960,470,cs),lerp(230,234,cs),lerp(42,31,cs),{f:'Ar',w:700,a:sm(.8,1.2,u)*(1-kz),live:u<=2.65});
    if(u<1.2){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9*Math.exp(-u*5);fill('#fff1d0');g.restore()}SHOW.foil(g,t,T.N+.05,[[240,185,70],[255,225,140],[200,40,30],[245,240,225]],230);SHOW.foil(g,t,T.N+4.4,[[240,185,70],[255,225,140],[30,130,70]],120)}
-  if(D.tm&&t>=T.D&&t<T.E){const u=t-T.D;if(u<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.6*Math.exp(-u*6);fill(D.tm.w===0?'#ffc4b8':'#b8ffd0');g.restore()}SHOW.foil(g,t,T.D+.05,D.tm.w===0?[[200,40,30],[240,240,225],[240,185,70]]:[[40,160,90],[240,240,225],[240,185,70]],130)}},
+  if(D.tm&&!this.tm3&&t>=T.D&&t<T.E){const u=t-T.D;if(u<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.6*Math.exp(-u*6);fill(D.tm.w===0?'#ffc4b8':'#b8ffd0');g.restore()}SHOW.foil(g,t,T.D+.05,D.tm.w===0?[[200,40,30],[240,240,225],[240,185,70]]:[[40,160,90],[240,240,225],[240,185,70]],130)}},
  // ----- the scrap for the crown: POD says where everybody is, this puts it on the stage -----
  brawl(g,c,X,SC,u,row,HX,FH,fg,CR,CW){const{cl,lerp,sm}=SHOW.M,K=this.kc,D=this.d,z=c.z,P=this.PT,C=SC.cloud,cols=K.F.flatMap(p=>POD.COL[p.k]||['#c62b1f','#1f6b42']),who={W:K.W,A:K.A,C:K.C},put=(k)=>{const q=SC[k];if(!q||q.in)return;const x=X([q.x,q.y]);POD.one(g,who[k],x[0],x[1]+6*z,FH,{...q,fig:fg(who[k]),sh:q.r>.3||q.r<-.3?0:1})},head=(k)=>{const q=SC[k];if(!q)return[0,0,0];if(q.in)return[...X([C.x,C.y-175-40*Math.abs(Math.sin(u*6.2))]),.5*Math.sin(u*7)];const x=X([q.x,q.y]);return POD.top(who[k],x[0],x[1]+6*z,FH,{...q,fig:fg(who[k])})};
   const front=u>=8.7?['A','C','W']:u<1?['W','A','C']:['W','C','A'];
@@ -12802,6 +12987,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   const R=w*.105,sy=h*.08,S=g.createRadialGradient(-R*.35,sy-R*.4,R*.1,0,sy,R*1.15);S.addColorStop(0,'#e8503f');S.addColorStop(.5,'#b3201a');S.addColorStop(1,'#6e0f0c');g.shadowColor='rgba(60,0,0,.5)';g.fillStyle=S;g.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,q=R*(1+.05*Math.sin(a*5+1)+.03*Math.sin(a*9));g.lineTo(q*Math.cos(a),sy+q*Math.sin(a))}g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(70,8,6,.6)';g.lineWidth=R*.07;g.beginPath();g.arc(0,sy,R*.74,0,7);g.stroke();
   if(this.robin)g.drawImage(this.robin,-R*.56,sy-R*.52,R*1.12,R*1.03);if(n){g.font=SHOW.font(w*.085,{it:1,w:600});g.textAlign='center';g.fillStyle='#2b1608';g.fillText(n,0,h*.38)}return c[n]={c:k,w:w+100,h:h+100}},
  env(g,x,y,w,r,n){const e=this.envl(n),s=w/520;g.save();g.translate(x,y);g.rotate(r);g.drawImage(e.c,-e.w/2*s,-(e.h/2-6)*s,e.w*s,e.h*s);g.restore()},
+ group(g){PHO.draw(g)},
  letter(g){const{cl,sm,lerp,eo}=SHOW.M,$=SHOW.$,u=this.su,w=this.w,tx=(...a)=>SHOW.text(g,...a),spl=4.3,L=this.d.p.slice().sort((a,b)=>a.n.localeCompare(b.n)).slice(0,12),n=L.length;const sk=SHOW.cover(g,$.bg,1.09,0,-u*3);SHOW.fill(g,'rgba(4,8,26,.45)');SHOW.moon(g,...sk,.8);
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.4*sm(.4,1.4,u);g.drawImage($.gw,260,-120,1400,1400);g.restore();
   if(u<spl){const k=eo(u/1.3);this.env(g,960,lerp(-420,560,k)+8*Math.sin(w*2),lerp(420,760,k),(1-k)*-.5+.02*Math.sin(w*1.6),'')}
@@ -12811,7 +12997,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  draw(g,w,dt){const H=Host;if(!this.on(H)){this.sync(H);return}this.step(H,dt);if(!this.seg)return;
   // paused: the picture is painted once and kept, snow and all, so a long break costs the laptop nothing
   if(H.S.brk){SHOW.w-=dt;const z=SHOW.cv.width+'x'+SHOW.cv.height;if(this.pzS===z)return;this.pzS=z}else this.pzS='';
-  const s=this.seg,c=this.card||{},v=!/^rec/.test(s)?'stage':c.f==='open'||c.f==='race'?'race':c.f==='letter'?'letter':'cards';
+  const s=this.seg,c=this.card||{},v=!/^rec/.test(s)?'stage':c.f==='open'||c.f==='race'?'race':c.f==='letter'?'letter':c.f==='group'?'group':'cards';
   if(v!==this.v){this.v0=this.v;this.v=v;this.xt=this.v0?0:1}if(this.xt<1){this.xt=Math.min(1,this.xt+dt/.55);const q=this.q2&&this.q2.width===SHOW.cv.width&&this.q2.height===SHOW.cv.height?this.q2:(this.q2=SHOW.mk(SHOW.cv.width,SHOW.cv.height)),x=q.getContext('2d');
    // the old scene is kept as the picture it last was, so only one scene is worked out at a time
    if(this.xt<=dt/.55+1e-6){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(SHOW.cv,0,0)}this[v](g);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-SHOW.M.sm(0,1,this.xt);g.drawImage(q,0,0);g.restore();return}
@@ -12878,7 +13064,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  Hs.fnextLabel=function(){const S=this.S,l=fl0();return FIN.on(this)&&l==='The last two'&&S.tbDone&&S.tbN>1?'Crown the winner':l};
  Santa.again=function(){return FIN.on(Host)?FIN.again(Host):ag0()};
  Hs.pubX=function(st){const r=px0.apply(this,arguments);try{FIN.pubx(this,st)}catch(e){}return r};
- Hs.afterX=function(){const r=ax0.apply(this,arguments);/* only in the finale itself. Always a true or a false: given undefined, toggle flips the class at every redraw */document.body.classList.toggle('finh',!!this.S&&this.S.phase==='final'&&!this.S.brk&&!!P3.busy());try{if(this.S&&this.S.phase!=='lobby'&&SHOW.ok&&(this.S.phase==='final'||this.S.qi>=this.quiz.length-8))P3.load(Object.values(this.S.players).map(p=>Santa.nm(p)));if(this.S&&this.S.phase!=='lobby'){const w=!SHOW.ok&&!FIN.wl;if(w)FIN.wl=1;const l=SHOW.load();/* after a refresh in the final the art arrives late: the show takes over as soon as it is there */if(w&&l&&l.then)l.then(ok=>{FIN.wl=0;const S=Host.S;if(!S||S.phase!=='final')return;if(!FIN.on(Host)&&S.fpub!=null&&!S.cred){S.fpub=null;Host.pub()}Santa.watch(Host);Host.render()})}FIN.sync(this);if(this.S)FIN.roomy(this)}catch(e){}return r};
+ Hs.afterX=function(){const r=ax0.apply(this,arguments);/* only in the finale itself. Always a true or a false: given undefined, toggle flips the class at every redraw */document.body.classList.toggle('finh',!!this.S&&this.S.phase==='final'&&!this.S.brk&&!!P3.busy());try{if(this.S&&this.S.phase!=='lobby'&&SHOW.ok&&(this.S.phase==='final'||this.S.qi>=this.quiz.length-8)){P3.load(Object.values(this.S.players).map(p=>Santa.nm(p)));if(this.teamsOn())TMS.load()};if(this.S&&this.S.phase!=='lobby'){const w=!SHOW.ok&&!FIN.wl;if(w)FIN.wl=1;const l=SHOW.load();/* after a refresh in the final the art arrives late: the show takes over as soon as it is there */if(w&&l&&l.then)l.then(ok=>{FIN.wl=0;const S=Host.S;if(!S||S.phase!=='final')return;if(!FIN.on(Host)&&S.fpub!=null&&!S.cred){S.fpub=null;Host.pub()}Santa.watch(Host);Host.render()})}FIN.sync(this);if(this.S)FIN.roomy(this)}catch(e){}return r};
  Hs.scene=function(){const S=this.S,x=sc0.apply(this,arguments);if(!x||!S||S.phase!=='final'||!FIN.on(this))return x;const n=S.fr.length;if(S.fstep>=n)return FIN.wm?'winner':'';return n-S.fstep===1?'':'finale'};
  Hs.tplay=function(){if(FIN.on(this))return;return tp0.apply(this,arguments)};
  FX.rain=function(){if(FIN.on(Host))return;return rn0.apply(this,arguments)};
@@ -12889,8 +13075,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   // the credits and the photos follow the show: he has already said his goodbyes
   if(H&&H.S&&H.S.phase==='final'&&(H.S.cred||H.famShow)){this.autoStop();return}return w0.apply(this,arguments)};
  // the recap cards also carry their words as data, for the prints; the letters reach the phones as the envelopes leave the TV
- Keep.cards=function(H){const l=kc0(H),F=this.facts(H),P=id=>FIN.P(id),one=x=>x?[P(x)]:[],crk=[...new Set(F.crk)];for(const c of l){const v=c.v[0]||'';c.f='card';
-   if(v==='rec-open')c.f='open';else if(v==='rec-race')c.f='race';else if(v==='rec-letter'){c.f='letter';if(FIN.on(H))c.ms=Math.max(c.ms,9950)}
+ Keep.cards=function(H){const l=kc0(H);if(FIN.on(H)&&P3.st>=0&&PHO.ok(H)){const i=l.findIndex(c=>c.v[0]==='rec-letter');if(i>=0)l.splice(i,0,{v:['rec-group'],ms:PHO.LEN*1000,h:'<div class="kp kp-open"><p class="kicker">Everybody squeeze in</p><h1>Family photo</h1></div>'})}const F=this.facts(H),P=id=>FIN.P(id),one=x=>x?[P(x)]:[],crk=[...new Set(F.crk)];for(const c of l){const v=c.v[0]||'';c.f='card';
+   if(v==='rec-group'){c.f='group';continue}if(v==='rec-open')c.f='open';else if(v==='rec-race')c.f='race';else if(v==='rec-letter'){c.f='letter';if(FIN.on(H))c.ms=Math.max(c.ms,9950)}
    else if(v==='rec-hard'){const r=F.hard.ok.length;Object.assign(c,{k:'The one that floored the room',q:'\u201c'+this.qtext(H,F.hard.qi)+'\u201d',who:r===1?one(F.hard.ok[0]):[],sub:r===0?'Nobody got it':r===1?'Only '+P(F.hard.ok[0]).n+' got it':r+' of '+F.hard.n+' got it'})}
    else if(v==='rec-only')Object.assign(c,{k:'Only one person knew',q:'\u201c'+this.qtext(H,F.only.qi)+'\u201d',who:one(F.only.ok[0]),sub:P(F.only.ok[0]).n});
    else if(v==='rec-fast')Object.assign(c,{k:'Quickest finger in the house',who:one(F.fast.id),sub:P(F.fast.id).n+', in '+(F.fast.ms/1000).toFixed(1)+' seconds'});
@@ -13124,7 +13310,7 @@ const BRD={ok:false,bad:false,$:{},B:null,live:false,PT:{"course":{"lamps":[[120
 // Nothing done in Setup can put him out of step with the screen: multiple choice answers are always SHOWN in the order he recorded,
 // whatever order the saved quiz holds, and a clip that no longer fits (answers of another kind re-ordered, or a different right answer)
 // is not played at all, so he stays quiet instead of saying something the screen does not show.
-const REC={"1xroid0":{"o":["Blue","Gold","Green","Red"],"a":"Red"},"oyr27e":{"o":["True","False"],"a":"True"},"12d9y8e":{"o":["Five calling birds","Five gold rings","Five swans a-swimming","Five French hens"],"a":"Five gold rings"},"1qxpiao":{"o":["28","29","30","31","32"],"a":"31"},"1pgj0wz":{"o":["Madagascar","The Lion King","Narnia","The Jungle Book"],"a":"The Lion King"},"1r7wdyg":{"o":["The Snowman","Frozen","Happy Feet","Cinderella"],"a":"Frozen"},"1i1g3c8":{"o":["A sparrow","A blackbird","A blue tit","A robin"],"a":"A robin"},"h2t82q":{"o":["A chocolate cake","A mince pie","A trifle","A Christmas pudding"],"a":"A Christmas pudding"},"1k7dk0s":{"o":["Brenda Lee","Dolly Parton","Kylie Minogue","Connie Francis"],"a":"Brenda Lee"},"ca7xbq":{"o":["Shortbread","Gingerbread","Chocolate fingers","Jammie Dodgers","Custard creams","Bourbons"]},"1j6wwmx":{"o":["Seven","Twelve","Eight","Nine"],"a":"Nine"},"l37o3":{"o":["True","False"],"a":"True"},"9t6sok":{"o":["Steve Martin","Robin Williams","Eddie Murphy","Jim Carrey"],"a":"Jim Carrey"},"r5crdf":{"o":["Swansea","Barry","Billericay","Cardiff"],"a":"Barry"},"1lulluo":{"o":["Jamie, the writer","Daniel, the stepdad","Harry, the boss","Billy Mack, the ageing rock star"],"a":"Billy Mack, the ageing rock star"},"np4q9o":{"o":["Arthur Christmas","The Polar Express","The Santa Clause","Elf"],"a":"The Polar Express"},"48fk4r":{"o":["Stop the Cavalry","Driving Home for Christmas","Stay Another Day","Lonely This Christmas"],"a":"Driving Home for Christmas"},"33ybg0":{"o":["Mistletoe and Wine","Last Christmas","Stay Another Day","Step into Christmas"],"a":"Last Christmas"},"137trzr":{"o":["Arthur Christmas","Jingle All the Way","Bad Santa","Nativity!"],"a":"Jingle All the Way"},"obdjme":{"o":["4","5","6","8"],"a":"6"},"1up4ioy":{"o":["The Butchers","The Fishmongers","The Grocers","The Goldsmiths"],"a":"The Grocers"},"kpc3pc":{"o":["Mr Bingley","Lady Catherine de Bourgh","The Bennets","Mr Darcy"],"a":"Lady Catherine de Bourgh"},"zcqt5w":{"o":["Blue whale","Giraffe","Christmas tree","Double-decker bus"],"a":"Giraffe"},"1xb57xp":{"o":["Nurses","Farmers","Dinner ladies","Firefighters"],"a":"Farmers"},"tzyll4":{"o":["Red fox","Grey seal","Hedgehog","Basking shark"],"a":"Hedgehog"},"1kxhhgj":{"o":["Spain","France","Brazil","Argentina"],"a":"Spain"},"179srxt":{"o":["Slade","Mud","Wham!","Wizzard"],"a":"Slade"},"1vip3nl":{"o":["The Pogues and Kirsty MacColl","Shakin' Stevens","Chris de Burgh","Elton John"],"a":"The Pogues and Kirsty MacColl"},"1fhjoze":{"o":["Mariah Carey","Celine Dion","Kylie Minogue","Whitney Houston"],"a":"Mariah Carey"},"f5kmqs":{"o":["Wizzard","The Wombles","Showaddywaddy","Slade"],"a":"Wizzard"},"1hzcz0c":{"o":["Cosy","Chaotic","Magical","Delicious","Noisy","Sleepy","Merry","Busy"]},"nqg4ni":{"o":["Sprouts","Roast potatoes","Pigs in blankets","Turkey","Stuffing","Gravy","Yorkshire pudding","Cranberry sauce"]},"9s4rbv":{"a":"364"},"pyyiqt":{"a":"1984"},"ps1876":{"a":"1990"},"q146o0":{"o":["The Gherkin","Nakatomi Plaza","Overlook Tower","Stark Tower"],"a":"Nakatomi Plaza"},"1r5rpnf":{"o":["Do They Know It's Christmas?","Candle in the Wind 1997","Bohemian Rhapsody","White Christmas"],"a":"White Christmas"},"179e0fa":{"o":["Denmark","Norway","Finland","Sweden"],"a":"Norway"},"raxpn":{"o":["Four","Three","Two","Five"],"a":"Four"},"9pq52b":{"o":["George V","Edward VIII","Queen Victoria","George VI"],"a":"George V"}};
+const REC={"1xroid0":{"o":["Blue","Gold","Green","Red"],"a":"Red"},"oyr27e":{"o":["True","False"],"a":"True"},"12d9y8e":{"o":["Five calling birds","Five gold rings","Five swans a-swimming","Five French hens"],"a":"Five gold rings"},"1qxpiao":{"o":["28","29","30","31","32"],"a":"31"},"1pgj0wz":{"o":["Madagascar","The Lion King","Narnia","The Jungle Book"],"a":"The Lion King"},"1r7wdyg":{"o":["The Snowman","Frozen","Happy Feet","Cinderella"],"a":"Frozen"},"1i1g3c8":{"o":["A sparrow","A blackbird","A blue tit","A robin"],"a":"A robin"},"h2t82q":{"o":["A chocolate cake","A mince pie","A trifle","A Christmas pudding"],"a":"A Christmas pudding"},"1k7dk0s":{"o":["Brenda Lee","Dolly Parton","Kylie Minogue","Connie Francis"],"a":"Brenda Lee"},"ca7xbq":{"o":["Shortbread","Gingerbread","Chocolate fingers","Jammie Dodgers","Custard creams","Bourbons"]},"1j6wwmx":{"o":["Seven","Twelve","Eight","Nine"],"a":"Nine"},"l37o3":{"o":["True","False"],"a":"True"},"1yd0nyz":{"o":["True","False"],"a":"True"},"kahhbn":{"o":["True","False"],"a":"False"},"9pib0h":{"o":["Oundle","Deeping","Stamford","Glinton","Hemel Hempstead"],"a":"Glinton"},"20f32v":{"o":["True","False"],"a":"True"},"9t6sok":{"o":["Steve Martin","Robin Williams","Eddie Murphy","Jim Carrey"],"a":"Jim Carrey"},"r5crdf":{"o":["Swansea","Barry","Billericay","Cardiff"],"a":"Barry"},"1lulluo":{"o":["Jamie, the writer","Daniel, the stepdad","Harry, the boss","Billy Mack, the ageing rock star"],"a":"Billy Mack, the ageing rock star"},"np4q9o":{"o":["Arthur Christmas","The Polar Express","The Santa Clause","Elf"],"a":"The Polar Express"},"48fk4r":{"o":["Stop the Cavalry","Driving Home for Christmas","Stay Another Day","Lonely This Christmas"],"a":"Driving Home for Christmas"},"33ybg0":{"o":["Mistletoe and Wine","Last Christmas","Stay Another Day","Step into Christmas"],"a":"Last Christmas"},"137trzr":{"o":["Arthur Christmas","Jingle All the Way","Bad Santa","Nativity!"],"a":"Jingle All the Way"},"obdjme":{"o":["4","5","6","8"],"a":"6"},"1up4ioy":{"o":["The Butchers","The Fishmongers","The Grocers","The Goldsmiths"],"a":"The Grocers"},"kpc3pc":{"o":["Mr Bingley","Lady Catherine de Bourgh","The Bennets","Mr Darcy"],"a":"Lady Catherine de Bourgh"},"zcqt5w":{"o":["Blue whale","Giraffe","Christmas tree","Double-decker bus"],"a":"Giraffe"},"1xb57xp":{"o":["Nurses","Farmers","Dinner ladies","Firefighters"],"a":"Farmers"},"tzyll4":{"o":["Red fox","Grey seal","Hedgehog","Basking shark"],"a":"Hedgehog"},"1kxhhgj":{"o":["Spain","France","Brazil","Argentina"],"a":"Spain"},"179srxt":{"o":["Slade","Mud","Wham!","Wizzard"],"a":"Slade"},"1vip3nl":{"o":["The Pogues and Kirsty MacColl","Shakin' Stevens","Chris de Burgh","Elton John"],"a":"The Pogues and Kirsty MacColl"},"1fhjoze":{"o":["Mariah Carey","Celine Dion","Kylie Minogue","Whitney Houston"],"a":"Mariah Carey"},"f5kmqs":{"o":["Wizzard","The Wombles","Showaddywaddy","Slade"],"a":"Wizzard"},"1hzcz0c":{"o":["Cosy","Chaotic","Magical","Delicious","Noisy","Sleepy","Merry","Busy"]},"nqg4ni":{"o":["Sprouts","Roast potatoes","Pigs in blankets","Turkey","Stuffing","Gravy","Yorkshire pudding","Cranberry sauce"]},"9s4rbv":{"a":"364"},"pyyiqt":{"a":"1984"},"ps1876":{"a":"1990"},"q146o0":{"o":["The Gherkin","Nakatomi Plaza","Overlook Tower","Stark Tower"],"a":"Nakatomi Plaza"},"1r5rpnf":{"o":["Do They Know It's Christmas?","Candle in the Wind 1997","Bohemian Rhapsody","White Christmas"],"a":"White Christmas"},"179e0fa":{"o":["Denmark","Norway","Finland","Sweden"],"a":"Norway"},"raxpn":{"o":["Four","Three","Two","Five"],"a":"Four"},"9pq52b":{"o":["George V","Edward VIII","Queen Victoria","George VI"],"a":"George V"}};
 {const mk=Host.mkPerm;Host.mkPerm=function(){mk.call(this);try{const S=this.S,q=this.quiz[S.qi];S.recBad=null;const B=this.recState(q);if(!B)return;if(B.p){S.perm=B.p;S.permQi=S.qi}if(B.o||B.a)S.recBad={h:B.h,o:B.o,a:B.a}}catch(e){}};
  // how a question stands against the recordings: p = the order to show (multiple choice), o = his answers clip no longer fits, a = his answer clip no longer fits
  Host.recState=function(q){if(!q||!q.q)return null;const h=Santa.qid2(q),R=REC[h];if(!R)return null;const o=Array.isArray(q.o)?q.o.map(String):null;let bo=0,ba=0,p=null;
@@ -13213,7 +13399,7 @@ const RCARD={on:1,q:null,at:0,
   else{if(!this.at)this.at=now;const e=now-this.at;if(e<4000&&!el.classList.contains('go')){el.style.setProperty('--e',-e+'ms');el.classList.add('go')}}
   this.t=setTimeout(()=>this.sync(H),this.at?250:40)}};
 const JOIN={on:1,k:null,s:null,p:null,
- night(){const b=document.body.classList,d=document.documentElement.classList;return b.contains('brdx')||b.contains('twon')||b.contains('finx')||d.contains('ckon')||d.contains('gmon')||!!document.querySelector('#app .stage:is(.ph-lobby,.ph-round:has(.rcn))')},
+ night(){const b=document.body.classList,d=document.documentElement.classList;return b.contains('brdx')||b.contains('twon')||b.contains('finx')||b.contains('pton')||d.contains('ckon')||d.contains('gmon')||!!document.querySelector('#app .stage:is(.ph-lobby,.ph-round:has(.rcn))')},
  sig(S){return S?[S.phase==='reveal'?'question':S.phase,S.qi,S.phase==='question'&&S.hold===2&&!S.rdA?(S.tyc?'t':'q'):'a',S.phase==='reveal'&&(!S.rvxo||S.rvxo.qi!==S.qi)?'r':'',S.brk?1:0].join(':'):''},
  head(st){const h=st&&st.querySelector('h1.qtext');if(!h)return null;const R=document.createRange();R.selectNodeContents(h);const r=R.getBoundingClientRect(),f=parseFloat(getComputedStyle(h).fontSize)*(r.width&&h.offsetWidth?h.getBoundingClientRect().width/h.offsetWidth:1);return{h,t:h.textContent,l:r.left,y:r.top,n:Math.round(r.height/f),f}},
  // a still copy of the screen that is leaving
@@ -13666,6 +13852,113 @@ SING.film=FILM.make({url:'video/twelve.mp4',name:'singalong',held:()=>SING.held(
  // fetched once the room is open and Santa's own voice is in memory, so it never competes with the quiz for the wifi
  let w=0;const t=setInterval(()=>{try{if(typeof mode==='undefined'||mode!=='host'||!H.S)return;if((Clips.aq.length||Clips.an||Clips.vq.length||Clips.vbusy)&&++w<60&&!here())return;clearInterval(t);SING.load()}catch(e){}},2000)}
 // <<< singalong
+// >>> panto
+// PANTO: the family panto as a step of the quiz. It comes once, just before the family round, as a phase of its own (S.phase 'panto').
+// First a title that waits for the host; the red button starts it, and the end of it goes on to the next round. It is not a question in the list, so
+// saved lists are untouched. S.pto = {st: 0 waiting, 1 playing, T: seconds into it}; S.ptd = it has been. All of it is in the saved quiz.
+// The whole panto, picture and sound, is one film (video/panto.mp4), so nothing is drawn here and the film is the only clock. Pause is the quiz's own
+// Pause (S.brk): the film follows it and stands on the same frame until Carry on. PANTO.IT is what happens when: [id, kind, from, seconds, scene, who, words];
+// kinds: P before the curtain, S Santa, B Blitzen, E Pip the elf, N the announcer, C somebody's line, W somebody makes it up, G a song, F something happens on the stage.
+// Where somebody makes up their own words the film plays the band under them for a good while and then goes on by itself.
+const PANTO={on:false,busy:false,ok:false,T:0,i:-1,SAY:{S:'Santa',B:'Blitzen',E:'Pip',N:'The announcer'},IT:[],film:null,get need(){return this.on&&!!this.film.need},
+ PART:{Keith:['The Brigadier','Stand by your beds!','Salute'],Graham:['Dame Stamford Bridget','It wasn\u2019t meeeee!','Sing it, any silly voice'],Tsering:['The Sat Nav','Recalculating!','Point two ways at once'],Jamie:['The Look-out','Five more minutes...','Big stretch, big yawn'],Natalie:['The Lady of the House','Not on my roof!','Hands on hips'],Kerry:['The Strongest Elf','Heave!','Pull a big rope'],Kirstie:['The Good Fairy','Leave it to me!','Wave your wand'],Carol:['The Great Detective','A likely story!','One eyebrow up'],Lewis:['The Baker','It\u2019s meant to look like that!','Hands out, all innocent']},
+ // ----- where it belongs: between the last round before the family round and the family round itself -----
+ due(H){const S=H.S;if(!S||S.ptd||H.reh||!S.pk||S.pk.x||!(S.pk.n>0)||S.qi<0||S.qi>=S.pk.at||S.phase==='panto'||S.phase==='final')return false;let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;return k>=S.pk.at&&k<H.quiz.length},
+ // for trying it out: ?host&dev&at=panto with the rehearsal quiz goes from the waiting room straight to this step, then on into the rehearsal
+ jump(H){return !!H.reh&&typeof P!=='undefined'&&P.has('dev')&&P.get('at')==='panto'},
+ here(){const S=Host.S;return !!S&&S.phase==='panto'&&!!S.pto&&typeof mode!=='undefined'&&mode==='host'},
+ enter(H){const S=H.S;S.pto={st:0,T:0};S.phase='panto';S.undo=null;Santa.stop();Santa.last=Santa.lastD=Santa.againCb=null;this.arm=0;this.en=Date.now();H.saveS();H.render();H.pub()},
+ // ----- fetching: the film waits in memory from the second half of the evening, and its player is only opened when the step begins -----
+ async load(){if(this.ok||this.busy)return;this.busy=true;this.err=null;try{if(!await this.film.load())throw this.film.err;this.ok=true}catch(e){this.err=e}
+  this.busy=false;const H=Host;if(!H.S||!this.here())return;if(!this.ok&&this.want){this.want=0;toast('The panto could not load. Press the red button to try again, or skip it.')}if(this.want){this.want=0;if(!H.S.brk)return this.go()}H.render();H.pub()},
+ open(){this.tidy(20000);return this.film.open().then(()=>this.hang())},
+ tidy(ms){clearTimeout(this.fT);this.fT=setTimeout(()=>{if(this.here())this.tidy(20000);else this.film.free()},ms)},
+ // ----- playing -----
+ held(){const S=Host.S;return !!(S&&S.brk)},
+ // the red button on the title, and Carry on after a night's stop: from the saved second. The film has to start inside the press itself
+ go(){const H=Host,S=H.S;if(!this.here()||S.brk||this.on)return;
+  if(!this.ok||!this.film.v){this.want=1;if(!this.ok)this.load();else this.open().then(()=>{if(this.want&&this.here()&&!H.S.brk){this.want=0;this.go()}},()=>{this.want=0;toast('The panto could not open. Press the red button to try again, or skip it.');H.render()});H.render();H.pub();return}
+  this.want=0;const T=Math.max(0,+S.pto.T||0);S.pto.st=1;this.on=true;this.hs=false;this.T=T;this.arm=0;this.skT=0;this.i=-1;Bed.set('');
+  if(typeof Spot!=='undefined'&&Spot.on&&!H.mpaused){this.spot=1;H.act('mpause',{dataset:{}})}
+  clearInterval(this.tick);this.tick=setInterval(()=>this.watch(),200);this.film.start(T);
+  try{Santa.lg('panto starts at '+T.toFixed(1))}catch(e){}H.saveS();H.render();H.pub()},
+ ix(t){const B=this.IT;let i=0;while(i<B.length-1&&t>=B[i+1][2]-.02)i++;return i},
+ now(){return this.IT[this.ix(this.T)]||[]},
+ to(i){const B=this.IT;if(i>=B.length)return this.done();i=Math.max(0,i);this.T=B[i][2]+.01;Host.S.pto.T=this.T;this.i=i;this.film.to(this.T);Host.saveS();Host.render();Host.pub()},
+ // Next: moves on from somebody's turn at once; anything else asks for a second press first, so nobody cuts Santa off by accident.
+ // Before the curtain it goes straight to the curtain
+ next(){const H=Host,now=Date.now();if(this.need)return this.film.press();const i=this.ix(this.T),k=this.IT[i][1],turn=k==='C'||k==='W';
+  if(turn&&this.T-this.IT[i][2]<1)return;/* a press meant for the line before it */
+  if(turn||now-(this.skT||0)<5000){this.skT=turn?0:now;let j=i+1;if(k==='P')while(this.IT[j]&&this.IT[j][1]==='P')j++;return this.to(j)}
+  this.skT=now;H.gHeld=now;toast(this.SAY[k]?this.SAY[k]+' is talking. Press again to skip.':k==='G'?'It is a song. Press again to skip it.':'Watch the stage. Press again to skip ahead.')},
+ // Say it again: the last thing said, from its beginning; pressed again at once, the one before that
+ again(){if(!this.on||this.held())return;const B=this.IT,said=k=>!!this.SAY[k];let i=this.ix(this.T);if(said(B[i][1])&&this.T-B[i][2]<1.6)i--;while(i>0&&!said(B[i][1]))i--;this.to(i)},
+ // Undo: this turn from its beginning; in its first two seconds, or between turns, the turn before, for when Next was pressed too soon
+ canUndo(){if(!this.on||this.held())return false;return this.IT.slice(0,this.ix(this.T)+1).some(b=>b[1]==='C'||b[1]==='W')},
+ undo(){if(!this.canUndo())return;const B=this.IT,turn=i=>B[i][1]==='C'||B[i][1]==='W',n=this.ix(this.T);let i=n;if(turn(n)&&this.T-B[n][2]<2&&B.slice(0,n).some((b,j)=>turn(j)))i--;while(i>0&&!turn(i))i--;this.to(i)},
+ // the panto is over or skipped: on to the family round
+ done(){const H=Host,S=H.S;if(!this.here())return;this.stop();this.tidy(3000);S.ptd=1;S.pto=null;this.want=0;this.arm=0;S.brk=0;H.go();H.saveS()},
+ stop(){clearInterval(this.tick);if(!this.on)return;try{Santa.lg('panto over at '+this.T.toFixed(1))}catch(e){}this.on=false;this.film.stop();this.tidy(3000);const H=Host;if(this.spot){this.spot=0;if(H.mpaused)H.act('mpause',{dataset:{}})}},
+ // the skip button, on the laptop and on the phone: two presses
+ leave(){if(!this.here())return;const g=Date.now()-(this.arm||0);if(g<900)return;/* one nervous double tap is not two decisions */if(g<4000)return this.done();this.arm=Date.now();clearTimeout(this.armT);this.armT=setTimeout(()=>{if(this.here()){this.arm=0;Host.render();Host.pub()}},4100);Host.render();Host.pub()},
+ // ----- the picture: the title card, and the film itself on top of it -----
+ box(){let d=document.getElementById('ptv');if(!d){d=document.createElement('div');d.id='ptv';d.innerHTML='<img alt="" src="art/pt/title.jpg"><p class="ptn"></p><div class="ptf"></div><p class="ptb"></p>';document.body.appendChild(d)}return d},
+ // a film that broke off is replaced by a fresh player, so what is on the screen is looked at again on every tick
+ hang(){const d=document.getElementById('ptv');if(!d)return;const f=d.querySelector('.ptf'),v=this.film.v;if(v&&v.parentNode!==f)f.replaceChildren(v);const up=this.on&&!!v&&v.readyState>=2;if(up)f.classList.add('up');else if(!this.on)f.classList.remove('up');
+  const w=this.need?'Click anywhere on this screen to start':this.on&&this.held()?'Paused':'',b=d.querySelector('.ptb');if(b.textContent!==w)b.textContent=w;const P=Host.S&&Host.S.pto,n=!this.on&&P&&P.st&&P.T>1?'We carry on where we stopped':'',q=d.querySelector('.ptn');if(q.textContent!==n)q.textContent=n},
+ sync(H){const S=H.S,b=document.body.classList;
+  if(!this.here()){this.stop();if(b.contains('pton'))this.unhang();if(this.due(H)&&this.ok)(new Image).src='art/pt/title.jpg';return}
+  if(!this.ok&&!this.busy&&!this.err)this.load();
+  if(this.ok&&!this.film.v&&!this.on&&!this.pre){this.pre=1;this.open().catch(()=>{}).then(()=>{this.pre=0})}
+  if(this.on){const h=!!S.brk;if(h!==!!this.hs){this.hs=h;if(h){this.film.halt();this.T=S.pto.T=this.film.pos}else this.film.go()}}
+  else if(S.pto.st&&!S.brk&&!this.want)setTimeout(()=>{if(this.here()&&H.S.pto.st&&!H.S.brk&&!this.on&&!this.want)this.go()},0);
+  const show=this.on||!S.brk;if(show&&!b.contains('pton')){b.add('pton');const d=this.box();clearTimeout(this.uT);d.classList.remove('go')}else if(!show&&b.contains('pton'))this.unhang();
+  b.toggle('ptplay',this.on);this.hang()},
+ // the last picture fades off whatever comes next, so nothing is cut
+ unhang(){const d=document.getElementById('ptv');document.body.classList.remove('pton','ptplay');if(!d)return;d.classList.add('go');clearTimeout(this.uT);this.uT=setTimeout(()=>{if(!document.body.classList.contains('pton'))d.remove()},560)},
+ watch(){if(!this.on)return;const H=Host;if(!this.here())return this.stop();const S=H.S;this.film.tick();if(!this.on)return;this.T=S.pto.T=this.film.pos;this.hang();
+  if(!S.brk&&Date.now()-(+S.ts||0)>1000)SV.beat();const i=this.ix(this.T);if(i!==this.i){this.i=i;H.render();H.pub()}},
+ // ----- words for the quiz's own bar, its status line and the phones -----
+ body(){return`<div class="qread ptt"><p class="tyq">Next up</p><h1 class="qtext short">The Night Santa\u2019s Sleigh Broke Down</h1></div>`},
+ label(){const S=Host.S,k=this.now()[1];if(!this.on)return this.want?'Getting ready':S.pto&&S.pto.st?'Carry on with the panto':'Start the panto';return this.need?'Play the panto':k==='C'||k==='W'?'Next':'Skip ahead'},
+ // who is on, for the host
+ at(){const b=this.now(),k=b[1];return k==='W'?b[5]+': '+b[6]:k==='C'?b[5]+': \u201c'+b[6]+'\u201d':k==='G'?(b[5]==='Graham'?'Graham sings':'Everybody sings'):k==='P'?'Before the curtain':k==='F'?'On stage':(this.SAY[k]||'Santa')+' is talking'},
+ status(){const S=Host.S;if(this.on){if(this.need)return'The panto is waiting \u00b7 click the red button on this screen';const b=this.now();return this.at()+(S.brk?' \u00b7 paused':b[1]==='W'?' \u00b7 goes on by itself \u00b7 Pause gives them longer':b[4]?' \u00b7 Scene '+b[4]+' of 11':'')}if(S.brk)return'';if(this.want)return'The panto is loading \u00b7 it starts by itself';return'Waiting for you \u00b7 a good place for a break \u00b7 next: '+this.label()},
+ // Graham's part stays a surprise on everybody's phone until the light goes on
+ bridget(){const b=this.IT.find(b=>b[0]==='3.5');return b?b[2]:0},
+ pub(st){if(!this.here())return;st.pts=this.on?1:0;st.ptw=this.on?this.need?'Click the red button on the Mac':this.at():'';if(!this.on)st.na=1;if(this.on&&this.T>=this.bridget())st.ptr=1;if(this.canUndo())st.undo=1;if(Date.now()-(this.arm||0)<4000)st.pta=1},
+ rinfo(st){return st.ph==='panto'?`<div class="rq"><div class="rqt">${esc(st.pts?String(st.ptw||''):'The family panto. A good place for a break')}</div></div>`:''},
+ remote(st){return st.brk||st.ph!=='panto'?'':`<div class="rrow"><button class="btn ghost" data-a="cmd" data-c="pt" data-v="x">${st.pta?'Tap again to '+(st.pts?'end':'skip')+' the panto':(st.pts?'End':'Skip')+' the panto'}</button></div>`},
+ cmd(a){if(a==='x')this.leave()},
+ // a player's own phone: their part, their line and their move, and nothing to press
+ crib(st,name){const k=Santa.nid?Santa.nid(String(name||'').split(/\s+/)[0]):'',n=k?k[0].toUpperCase()+k.slice(1):'',p=this.PART[n],und=n==='Graham'&&!st.ptr;if(!p)return`<div class="center watch"><div><p class="wtv">The family panto</p></div></div>`;
+  return`<div class="center watch ptc"><div><p class="ptc1">You are</p><p class="ptc2">${esc(und?'The Sergeant, undercover':p[0])}</p><p class="ptc1">Your line</p><p class="ptc3">${esc(p[1])}</p><p class="ptc1">Your move</p><p class="ptc4">${esc(p[2])}</p></div></div>`}
+};
+PANTO.film=FILM.make({url:'video/panto.mp4',name:'panto',held:()=>PANTO.held(),muted:()=>!Snd.on,onChange(){Host.render();Host.pub();PANTO.hang()},onEnd(){PANTO.done()},onPause(){Host.brkSet(1)}});
+// how it hangs on the quiz. Every hook hands straight on unless the quiz is at this step
+{const H=Host,here=()=>PANTO.here(),g0=H.go;
+ // Setup, rehearsal only: straight to this step
+ (H.stepsX=H.stepsX||[]).push({t:'the family panto',go(H){H.S.opn=1;PANTO.enter(H);return true}});
+ H.go=function(){const S=this.S;if(S.phase==='lobby'){S.ptd=0;S.pto=null;if(PANTO.jump(this)){S.opn=1;return PANTO.enter(this)}}else if(PANTO.due(this)){this.logX();return PANTO.enter(this)}return g0.apply(this,arguments)};
+ const ok0=H.brkOk;H.brkOk=function(){return here()||ok0.apply(this,arguments)};
+ // in the panto: the same Pause, but nothing of Santa's to hold or give back
+ const b0=H.brkSet;H.brkSet=function(on){const S=this.S;if(!here()||!S.pto.st)return b0.apply(this,arguments);if(!!on===!!S.brk)return;S.brk=on?1:0;if(on)S.brkAt=Date.now();else S.sv=0;S.brkM=0;PANTO.sync(this);this.saveS();this.render();this.pub();SV.sync();try{Santa.lg('panto '+(on?'paused':'carries on')+' at '+(+S.pto.T).toFixed(2))}catch(e){}};
+ const n0=H.next;H.next=function(){if(!here())return n0.apply(this,arguments);if(this.S.brk)return this.brkSet(0);if(!PANTO.on){if(Date.now()-(PANTO.en||0)<1500)return;/* a second press meant for the leaderboard */return PANTO.go()}PANTO.next()};
+ const x0=H.act;H.act=function(a){if(a==='ptx')return PANTO.leave();return x0.apply(this,arguments)};
+ const cu0=H.canUndo;H.canUndo=function(){return here()?PANTO.canUndo():cu0.apply(this,arguments)};
+ const u0=H.undo;H.undo=function(){return here()?PANTO.undo():u0.apply(this,arguments)};
+ const a0=Santa.again;Santa.again=function(){return here()?PANTO.again():a0.apply(this,arguments)};
+ const s0=Santa.say;Santa.say=function(){if(PANTO.on)return false;return s0.apply(this,arguments)};
+ const d0=Bed.set;Bed.set=function(id){return d0.call(this,PANTO.on?'':id)};
+ const c0=H.scene;H.scene=function(){const s=c0.apply(this,arguments);return s&&here()?this.S.pto.st?'':'lobby':s};
+ const p0=H.pubX;H.pubX=function(st){const r=p0.apply(this,arguments);try{PANTO.pub(st)}catch(e){}return r};
+ const f0=H.afterX;H.afterX=function(){const r=f0.apply(this,arguments);try{PANTO.sync(this);const S=this.S;
+   if(here()&&!S.brk)document.querySelector('.bar .bmain')?.insertAdjacentHTML('beforeend',`<button class="btn ghost sm" data-a="ptx">${Date.now()-(PANTO.arm||0)<4000?'Press again to '+(PANTO.on?'end':'skip'):(PANTO.on?'End':'Skip')+' the panto'}</button>`)}catch(e){try{Santa.lg('panto sync: '+e.message)}catch(x){}}return r};
+ document.addEventListener('click',e=>{if(PANTO.on&&PANTO.need&&!(e.target.closest&&e.target.closest('.bar')))PANTO.next()},true);
+ // fetched once the quiz is under way and Santa's own voice is in memory, so it never competes with the quiz for the wifi
+ let w=0;const t=setInterval(()=>{try{if(typeof mode==='undefined'||mode!=='host'||!H.S||(!H.S.pk||H.S.qi<1)&&!here()&&!PANTO.jump(H))return;if((Clips.aq.length||Clips.an||Clips.vq.length||Clips.vbusy||(typeof SING!=='undefined'&&(SING.busy||SING.on)))&&++w<200&&!here()&&!PANTO.jump(H))return;clearInterval(t);PANTO.load()}catch(e){}},2000)}
+PANTO.IT=[["p1","P",0,24.4,0,"",""],["p2","P",24.4,4.4,0,"",""],["dr-pip","P",28.8,8.52,0,"pip",""],["dr-keith","P",37.32,4.32,0,"keith",""],["dr-jamie","P",41.64,4.32,0,"jamie",""],["dr-kirstie","P",45.96,4.28,0,"kirstie",""],["dr-kerry","P",50.24,4.12,0,"kerry",""],["dr-natalie","P",54.36,4.28,0,"natalie",""],["dr-tsering","P",58.64,4.96,0,"tsering",""],["dr-carol","P",63.6,4.28,0,"carol",""],["dr-graham","P",67.88,5.04,0,"graham",""],["dr-lewis","P",72.92,5.48,0,"lewis",""],["p3","P",78.4,12.56,0,"",""],["p4","P",90.96,4.4,0,"",""],["1.1","F",95.36,11.0,1,"",""],["pe-04","N",106.36,10.36,1,"",""],["pf-02","E",116.72,6.56,1,"",""],["pf-03","E",123.28,5.04,1,"",""],["pf-04","E",128.32,7.08,1,"",""],["pf-05","E",135.4,6.36,1,"",""],["pc-01~5","C",141.76,5.92,1,"Everybody","HELLO, PIP!"],["pf-06","E",147.68,7.04,1,"",""],["pie0","F",154.72,1.52,1,"",""],["pf-37","E",156.24,5.68,1,"",""],["pie0c","C",161.92,5.92,1,"Everybody","PIP, THE PIE!"],["pe-05","N",167.84,7.72,1,"",""],["pc-01","S",175.56,2.04,1,"",""],["1.3","C",177.6,5.92,1,"Everybody","Hello, Santa!"],["pc-02","S",183.52,8.2,1,"",""],["1.5","C",191.72,5.88,1,"Everybody","HELLO, SANTA!"],["pc-03","S",197.6,5.28,1,"",""],["pc-04","S",202.88,12.16,1,"",""],["pd-01","B",215.04,3.8,1,"",""],["1.9","F",218.84,3.0,1,"",""],["1.10","C",221.84,5.92,1,"Everybody","BOOOO!"],["pc-05","S",227.76,13.28,1,"",""],["ps-10","S",241.04,13.04,3,"",""],["pe-06","N",254.08,7.8,3,"",""],["pc-08","S",261.88,8.64,3,"",""],["3.2","C",270.52,6.32,3,"Keith","Stand by your beds!"],["pc-09","S",276.84,5.64,3,"",""],["pc-10","S",282.48,10.84,3,"",""],["3.5","F",293.32,4.0,3,"",""],["pe-07","N",297.32,6.32,3,"",""],["pc-11","S",303.64,7.36,3,"",""],["pc-12","S",311.0,5.56,3,"",""],["3.8","C",316.56,6.0,3,"Graham","It wasn’t meeeee!"],["pd-02","B",322.56,4.24,3,"",""],["pc-37","S",326.8,9.12,3,"",""],["pf-26","E",335.92,3.48,3,"",""],["3.11","W",339.4,10.88,3,"Graham","Pick a man and blow him a kiss"],["pc-38","S",350.28,4.04,3,"",""],["jk1","C",354.32,14.6,3,"Graham","I went out with a fireman. Lovely big hose. Went off before the alarm!"],["pe-08","N",368.92,6.32,3,"",""],["pc-13","S",375.24,6.44,3,"",""],["3.14","C",381.68,5.28,3,"Tsering","Recalculating!"],["pc-14","S",386.96,3.76,3,"",""],["pe-09","N",390.72,2.68,3,"",""],["pf-08","E",393.4,1.8,3,"",""],["pe-26","N",395.2,1.36,3,"",""],["pf-28","E",396.56,2.84,3,"",""],["pe-10","N",399.4,6.12,3,"",""],["pc-15","S",405.52,8.08,3,"",""],["3.17","C",413.6,6.0,3,"Jamie","Five more minutes..."],["pc-39","S",419.6,6.28,3,"",""],["pe-11","N",425.88,4.68,3,"",""],["pc-16","S",430.56,9.16,3,"",""],["3.20","C",439.72,6.36,3,"Natalie","Not on my roof!"],["pc-17","S",446.08,5.2,3,"",""],["pie1","F",451.28,3.0,3,"",""],["pie1c","C",454.28,5.88,3,"Everybody","PIP, THE PIE!"],["pf-38","E",460.16,3.04,3,"",""],["pe-12","N",463.2,3.4,3,"",""],["pc-18","S",466.6,8.12,3,"",""],["3.23","C",474.72,4.4,3,"Kerry","Heave!"],["3.24","C",479.12,4.4,3,"Everybody","Ho!"],["pe-13","N",483.52,4.88,3,"",""],["pc-19","S",488.4,10.32,3,"",""],["3.26","C",498.72,6.32,3,"Kirstie","Leave it to me!"],["pe-14","N",505.04,4.16,3,"",""],["pc-20","S",509.2,9.16,3,"",""],["3.28","C",518.36,5.96,3,"Carol","A likely story!"],["pa-13","S",524.32,3.8,3,"",""],["pe-15","N",528.12,6.16,3,"",""],["pc-21","S",534.28,8.68,3,"",""],["3.31","C",542.96,7.04,3,"Lewis","It’s meant to look like that!"],["pd-03","B",550.0,4.04,3,"",""],["pa-15","S",554.04,4.44,3,"",""],["3.34","C",558.48,5.92,3,"Everybody","Oh yes you did!"],["pb-02","B",564.4,5.36,3,"",""],["ps-11","S",569.76,13.96,4,"",""],["pe-16","N",583.72,4.28,4,"",""],["pf-09","E",588.0,4.88,4,"",""],["pa-16","S",592.88,11.52,4,"",""],["4.2","C",604.4,5.16,4,"Jamie","All clear! Mostly!"],["pa-17","S",609.56,6.2,4,"",""],["4.4","C",615.76,5.48,4,"Tsering","Straight on! What chimney?"],["pc-40","S",621.24,5.96,4,"",""],["4.6","F",627.2,5.2,4,"",""],["pc-22","S",632.4,4.64,4,"",""],["4.8","F",637.04,4.6,4,"",""],["jr","C",641.64,5.16,4,"Jamie","That wasn’t me!"],["pd-04","B",646.8,3.24,4,"",""],["pc-23","S",650.04,4.44,4,"",""],["pc-24","S",654.48,5.32,4,"",""],["4.12","C",659.8,5.48,4,"Natalie","Not on my roof!"],["pc-25","S",665.28,8.68,4,"",""],["pf-10","E",673.96,4.4,4,"",""],["4.14","W",678.36,11.08,4,"Natalie","What do you want for the damage?"],["pa-20","S",689.44,4.12,4,"",""],["pc-41","S",693.56,6.56,4,"",""],["pf-22","E",700.12,5.0,5,"",""],["pa-21~1","C",705.12,4.4,5,"Kerry","Heave!"],["pa-21~2","C",709.52,4.4,5,"Everybody","Ho!"],["pieg","F",713.92,1.6,5,"",""],["pe-17","N",715.52,3.0,5,"",""],["pa-21","S",718.52,8.52,5,"",""],["5.2","C",727.04,5.48,5,"Keith","Stand by your beds!"],["pa-22","S",732.52,4.52,5,"",""],["pc-26","S",737.04,2.88,5,"",""],["ps-01","S",739.92,3.88,5,"",""],["pf-29","E",743.8,4.92,5,"",""],["pc-27","S",748.72,8.4,5,"",""],["pf-11","E",757.12,3.92,5,"",""],["5.6","W",761.04,11.08,5,"Keith","Order Graham to sing"],["pf-59","E",772.12,8.76,5,"",""],["5.7","G",780.88,32.88,5,"Graham",""],["pc-28","S",813.76,5.16,5,"",""],["pf-24","E",818.92,3.64,5,"",""],["pc-29~1","C",822.56,5.48,5,"Natalie","Not with that voice!"],["jk2","C",828.04,12.6,5,"Graham","Santa got his sack out. I said, that wants ironing!"],["pie2","F",840.64,2.8,5,"",""],["pie2c","C",843.44,5.92,5,"Everybody","PIP, THE PIE!"],["pf-39","E",849.36,3.48,5,"",""],["pc-29","S",852.84,7.84,5,"",""],["5.10","C",860.68,5.16,5,"Graham","It wasn’t meeeee!"],["5.11","C",865.84,5.92,5,"Everybody","Oh yes it was!"],["5.12","C",871.76,5.16,5,"Graham","It wasn’t meeeee!"],["5.13","C",876.92,5.88,5,"Everybody","OH YES IT WAS!"],["pe-18","N",882.8,4.48,6,"",""],["pa-26","S",887.28,8.2,6,"",""],["6.2","C",895.48,5.16,6,"Carol","A likely story!"],["ps-02","S",900.64,6.16,6,"",""],["pf-30","E",906.8,4.64,6,"",""],["pf-21","E",911.44,4.96,6,"",""],["pc-30~3","C",916.4,5.48,6,"Kirstie","Leave it to me!"],["pc-30","S",921.88,5.24,6,"",""],["6.4","F",927.12,6.0,6,"",""],["pa-28","S",933.12,6.32,6,"",""],["pf-13","E",939.44,8.0,6,"",""],["6.6","W",947.44,23.96,6,"Graham","Where were you at midnight?"],["pa-29","S",971.4,1.28,6,"",""],["6.8","C",972.68,5.16,6,"Carol","A likely story!"],["pf-60","E",977.84,6.0,6,"",""],["w-ts","W",983.84,11.08,6,"Tsering","Where was Bridget at midnight?"],["ps-12","S",994.92,4.76,6,"",""],["6.9","C",999.68,5.92,6,"Everybody","Oh yes you did!"],["kp6","C",1005.6,5.48,7,"Keith","Pull yourself together, Sergeant!"],["pe-19","N",1011.08,5.0,7,"",""],["pf-31","E",1016.08,5.36,7,"",""],["pc-31","S",1021.44,12.68,7,"",""],["pc-32","S",1034.12,8.24,7,"",""],["pf-14","E",1042.36,5.52,7,"",""],["7.3","F",1047.88,3.2,7,"",""],["7.4","C",1051.08,5.88,7,"Everybody","It’s behind you!"],["7.5","F",1056.96,2.48,7,"",""],["pf-23","E",1059.44,2.84,7,"",""],["pa-31~1","C",1062.28,6.12,7,"Tsering","At the next cake, turn around!"],["pa-31","S",1068.4,5.16,7,"",""],["7.7","C",1073.56,6.12,7,"Jamie","Only a massive cake. Night night!"],["7.8","C",1079.68,5.92,7,"Everybody","IT’S BEHIND YOU!"],["pa-32","S",1085.6,1.88,7,"",""],["7.10","C",1087.48,5.92,7,"Everybody","OH YES IT IS!"],["pb-03","B",1093.4,2.44,7,"",""],["7.12","F",1095.84,3.0,7,"",""],["pc-33","S",1098.84,1.64,7,"",""],["pd-05","B",1100.48,3.68,7,"",""],["pie3","F",1104.16,3.2,7,"",""],["pie3c","C",1107.36,5.92,7,"Everybody","PIP, THE PIE!"],["pf-40","E",1113.28,4.6,7,"",""],["pf-61","E",1117.88,2.68,7,"",""],["kp7","C",1120.56,5.48,7,"Keith","Nobody panic! Panic quietly!"],["7.ch","F",1126.04,9.6,7,"",""],["pc-42","S",1135.64,11.2,7,"",""],["7.16","C",1146.84,5.16,7,"Graham","It wasn’t meeeee!"],["7.17","F",1152.0,3.0,7,"",""],["pc-43","S",1155.0,4.68,7,"",""],["pf-62","E",1159.68,3.32,8,"",""],["ky7","C",1163.0,5.48,8,"Kerry","I’ll sit on it!"],["jk3","C",1168.48,14.08,8,"Graham","The butcher offered me nine inches. I said, go on then. It’s Christmas!"],["pe-20","N",1182.56,3.84,8,"",""],["pf-32","E",1186.4,3.56,8,"",""],["pa-34","S",1189.96,13.0,8,"",""],["ps-13","S",1202.96,4.76,8,"",""],["w-ja","W",1207.72,11.08,8,"Jamie","What did you see?"],["ps-14","S",1218.8,5.36,8,"",""],["pf-15","E",1224.16,5.8,8,"",""],["8.2","F",1229.96,8.2,8,"",""],["pa-35","S",1238.16,2.92,8,"",""],["8.4","C",1241.08,6.28,8,"Lewis","It’s meant to look like that!"],["8.5","C",1247.36,5.92,8,"Everybody","BOOOO!"],["pd-06","B",1253.28,3.0,8,"",""],["pc-34","S",1256.28,4.52,8,"",""],["pa-36","S",1260.8,12.08,8,"",""],["8.9","W",1272.88,11.08,8,"Lewis","Confess!"],["pa-37","S",1283.96,3.04,8,"",""],["8.11","C",1287.0,5.8,8,"Carol","I knew it was you!"],["ps-15","S",1292.8,3.56,9,"",""],["kp8","C",1296.36,5.48,9,"Keith","Washing up. For life!"],["ps-16","S",1301.84,2.44,9,"",""],["kn8","C",1304.28,5.8,9,"Natalie","He’s paying for my roof!"],["pe-21","N",1310.08,2.92,9,"",""],["ps-03","S",1313.0,4.76,9,"",""],["pf-33","E",1317.76,2.76,9,"",""],["ps-04","S",1320.52,1.68,9,"",""],["pf-34","E",1322.2,4.04,9,"",""],["ps-05","S",1326.24,2.0,9,"",""],["lad","F",1328.24,8.8,9,"",""],["pf-35","E",1337.04,2.84,9,"",""],["ps-06","S",1339.88,3.96,9,"",""],["pf-36","E",1343.84,3.0,9,"",""],["pa-38","S",1346.84,11.2,9,"",""],["pf-25","E",1358.04,2.88,9,"",""],["9.2~1","C",1360.92,5.8,9,"Keith","Get in line, you shower!"],["pf-16","E",1366.72,7.32,9,"",""],["9.2","C",1374.04,3.48,9,"Kerry","Heave!"],["9.3","C",1377.52,3.52,9,"Everybody","Ho!"],["9.4","C",1381.04,3.52,9,"Kerry","Heave!"],["9.5","C",1384.56,3.52,9,"Everybody","HO!"],["9.6","F",1388.08,1.52,9,"",""],["pc-35","S",1389.6,5.28,9,"",""],["9.8","F",1394.88,2.48,9,"",""],["pd-07","B",1397.36,3.96,9,"",""],["pa-39","S",1401.32,3.96,9,"",""],["9.11","C",1405.28,3.52,9,"Kerry","Heave!"],["9.12","C",1408.8,3.52,9,"Everybody","HO!"],["pa-40","S",1412.32,11.12,9,"",""],["9.14","C",1423.44,5.48,9,"Kirstie","Leave it to me!"],["pa-41","S",1428.92,4.56,9,"",""],["pf-63","E",1433.48,4.04,9,"",""],["9.16","W",1437.52,10.88,9,"Kirstie","Make up a magic word!"],["9.17","F",1448.4,6.0,9,"",""],["pa-42","S",1454.4,8.24,9,"",""],["pf-18","E",1462.64,2.8,9,"",""],["9.19","W",1465.44,9.04,9,"Tsering","Which way is home?"],["pa-47","S",1474.48,3.6,9,"",""],["pe-22","N",1478.08,4.84,10,"",""],["ps-17","S",1482.92,16.48,10,"",""],["pf-19","E",1499.4,5.24,10,"",""],["10.14","G",1504.64,39.48,10,"Everybody",""],["pe-25","N",1544.12,6.68,10,"",""],["10.15","F",1550.8,6.48,10,"",""],["pa-45","S",1557.28,11.4,11,"",""],["11.2","F",1568.68,24.4,11,"",""],["pc-44","S",1593.08,7.36,11,"",""],["pd-08","B",1600.44,2.64,11,"",""],["ps-18","S",1603.08,5.68,13,"",""],["pf-64","E",1608.76,4.04,13,"",""],["ps-19","S",1612.8,3.12,13,"",""],["pd-10","B",1615.92,4.88,13,"",""],["cor","C",1620.8,6.44,13,"Graham","Who’s helping me out of this corset?"],["notme","C",1627.24,5.88,13,"Everybody","NOT ME!"],["pf-20","E",1633.12,5.04,13,"",""],["pf-27","E",1638.16,3.88,13,"",""],["11.7~2","C",1642.04,5.6,13,"Everybody","MERRY CHRISTMAS!"],["pe-24","N",1647.64,6.68,13,"",""],["11.7","F",1654.32,12.6,13,"",""]];
+// <<< panto
 // >>> phones back
 // PB: "Phones back out" (Lewis, 22 Dec 23:06). After an activity with the phones down (Twelve Days, the panto) everyone has to come back to the quiz.
 // The tree from Welcome back: a light comes on as each phone answers. It is also the family's breather (Lewis, 22 Dec 23:37), so it
@@ -13699,9 +13992,12 @@ const PB={QR:10000,el:null,sig:'',lit:{},
 };
 {const H=Host,here=()=>PB.here(),g0=H.go,n0=H.next,k0=H.brkOk,b0=H.brkSet,c0=H.scene,a0=H.afterX,x0=H.act;
  // Twelve Days hands over here when it ends or is skipped. Started from Settings it goes straight back to where it was: that round is only paused
- if(typeof SING!=='undefined')SING.after=R=>{if(R&&R.back)SING.land(R);else PB.enter(Host,'twelve')};
+ if(typeof SING!=='undefined')SING.after=R=>{if(R&&R.back)SING.land(R);else if(PB.nv){PB.nv=0;SING.land(R)}else PB.enter(Host,'twelve')};
  // the panto: it has tidied itself away and asks for the next round, and this comes first
- H.go=function(){const S=this.S;if(S&&S.phase==='panto'&&!S.pto)return PB.enter(this,'panto');return g0.apply(this,arguments)};
+ H.go=function(){const S=this.S;if(S&&S.phase==='panto'&&!S.pto&&!PB.nv)return PB.enter(this,'panto');PB.nv=0;return g0.apply(this,arguments)};
+ // skipped before it began: nobody put a phone away and there is nothing for Santa to look back on
+ if(typeof SING!=='undefined'){const d=SING.done;SING.done=function(){const g=Host.S&&Host.S.sg;PB.nv=this.here()&&g&&!g.st&&!g.back?1:0;return d.apply(this,arguments)}}
+ if(typeof PANTO!=='undefined'){const d=PANTO.done;PANTO.done=function(){const g=Host.S&&Host.S.pto;PB.nv=this.here()&&g&&!g.st?1:0;return d.apply(this,arguments)}}
  H.brkSet=function(on){const r=b0.apply(this,arguments);if(here()&&!this.S.brk)PB.say(500);PB.sync();return r};
  H.brkOk=function(){return here()||k0.apply(this,arguments)};
  H.next=function(){if(!here()||this.S.brk)return n0.apply(this,arguments);const now=Date.now();if(now-(PB.en||0)<1200)return;/* a second press meant for the song */
@@ -13711,7 +14007,7 @@ const PB={QR:10000,el:null,sig:'',lit:{},
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sv=pbgo]'))Host.next()});
  setInterval(()=>{try{PB.tick()}catch(e){}},300)}
 // <<< phones back
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={PB,P3,POD,PB,FILM,SING,TW,CD,RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={PB,PANTO,P3,TMS,PHO,POD,PB,P3,POD,PB,FILM,SING,TW,CD,RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
