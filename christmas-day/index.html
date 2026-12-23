@@ -3601,6 +3601,8 @@ body.tv .bar.snug .bmain .btn:not(.sm){min-width:0;padding-left:12px;padding-rig
 body.iced #svid{visibility:hidden}body.iced.svpre #app{opacity:1}
 /* the credits run to the foot of the paper, so that their last line is never in the faded edge */
 body.tv .cred{height:85vh}
+/* phones: a stamp or a result lands from a bigger size; for that moment the page must not become wider than the screen */
+body:not(.tv) #app{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -12121,12 +12123,18 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  // no press is ever swallowed without a word
  Hs.endNext=function(){const S=this.S;if(FIN.on(this)&&S.fpub!=null)return FIN.skip(this);if(this.endOk()&&Date.now()-(this.fwAt||0)<4000){toast('One moment: the winner has only just been named.');return}if(this.endOk()&&(this.famShow||S.cred&&!Fam.has())){toast('That is the end of the show. The buttons on the TV have the rest.');return}return en0.apply(this,arguments)};
  const bo0=Hs.brkOk.bind(Hs),bs0=Hs.brkSet.bind(Hs),fl0=Hs.fnextLabel.bind(Hs),ag0=Santa.again.bind(Santa);
- Hs.brkOk=function(){if(FIN.on(this))return!FIN.due(this)&&!FIN.fresh(this);return FIN.coda(this)||bo0()};
+ const tie=S=>!!S&&S.phase==='tiebreak'&&!!S.tb;
+ Hs.brkOk=function(){if(tie(this.S))return true;if(FIN.on(this))return!FIN.due(this)&&!FIN.fresh(this);return FIN.coda(this)||bo0()};
+ // the showdown for first place. Nobody can stop counting in their head, so a pause during the count ends that go: Carry on gives everyone
+ // a new 3, 2, 1 with nothing kept from before. The same after the page was closed in the middle of a count.
+ {const gt=Hs.gmTick.bind(Hs),op=Hs.open;Hs.gmTick=function(){if(this.S.brk&&tie(this.S))return;return gt.apply(this,arguments)};
+  Hs.open=function(r){if(r&&this.S!==r&&tie(r)&&r.tb.step===1&&!r.brk){r.tb.step=0;r.tb.res={}}return op.apply(this,arguments)}}
+ const tieBrk=(H,on)=>{const S=H.S,b=S.tb;if(!!S.brk===!!on)return;S.brk=on?1:0;S.undo=null;if(on)Santa.ice();else{if(Santa.iced)Santa.melt();else H.music();if(b.step===1)return H.gmGo(b,b.ids)}H.saveS();H.render();H.pub()};
  // the goodbye at the end of the credits always fits its window whole: the type gives way a little on a small screen
  {const cr=Hs.credRoll.bind(Hs);Hs.credRoll=function(){const b=document.getElementById('cred'),e=document.getElementById('crend');if(b&&e&&!FX.rm&&b.clientHeight){e.style.fontSize=e.style.gap='';for(let k=1;k<12&&e.offsetHeight>b.clientHeight*.82;k++){e.style.fontSize=1-k*.04+'em';e.style.gap=3.2*(1-k*.04)+'vh'}}return cr()}}
  // the credits and the photos can be paused too: the roll goes on from the same line, the photos from the same picture
  FIN.coda=H=>{const S=H.S;return!!S&&S.phase==='final'&&H.endOk()&&!!(S.cred||H.famShow)};
- Hs.brkSet=function(on){const S=this.S;if(!S||!FIN.on(this)&&!FIN.coda(this))return bs0(on);if(!!S.brk===!!on||on&&!this.brkOk())return;S.brk=on?1:0;S.undo=null;if(on)FIN.freeze(this);else if(S.cp!=null){this.credT0=Date.now()-S.cp;S.cp=null}this.saveS();this.render();this.pub();if(!on)FIN.thaw(this)};
+ Hs.brkSet=function(on){const S=this.S;if(tie(S))return tieBrk(this,on);if(!S||!FIN.on(this)&&!FIN.coda(this))return bs0(on);if(!!S.brk===!!on||on&&!this.brkOk())return;S.brk=on?1:0;S.undo=null;if(on)FIN.freeze(this);else if(S.cp!=null){this.credT0=Date.now()-S.cp;S.cp=null}this.saveS();this.render();this.pub();if(!on)FIN.thaw(this)};
  // everything that makes a sound, stopped where it is and started again from there
  {const hold=a=>{if(a&&!a._ic){a._ic=1;a.addEventListener('play',()=>{if(Santa.iced)a.pause()})}},bs=Bed.set.bind(Bed),bk=Bed.kick.bind(Bed),cb=Clips.bless.bind(Clips),si=Snd.init.bind(Snd);
   Santa.ice=function(){if(this.iced)return;const n=Date.now(),g=this.gap,a=this.cur,b=Bed.a(),z=this.iced={tok:this.tok,seq:this.seq,g:g?Math.max(0,g.at-n):0,bed:!b.paused&&!!Bed.want};hold(Clips.voice());hold(Clips.video());document.body.classList.add('iced');
