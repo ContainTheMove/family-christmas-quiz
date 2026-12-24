@@ -13808,8 +13808,27 @@ const FILM={spare:[],cur:null,mem:/[?&]film=site/.test(location.search)?false:/[
   lg(s){try{Santa.lg(this.o.name+': '+s)}catch(e){}},
   chg(n){if(this.need===n)return;this.need=n;try{this.o.onChange()}catch(e){}},
   held(){return this.holding||!!this.o.held()},
-  // the bytes, early in the evening, so nothing is fetched when it matters
-  async load(){if(this.ok||this.busy)return this.ok;this.busy=true;this.err=null;try{for(let n=0;!this.b;n++)try{const r=await fetch(this.o.url);if(!r.ok)throw new Error('answer '+r.status);this.b=await r.blob()}catch(e){if(n>3)throw e;await new Promise(z=>setTimeout(z,3000*(n+1)))}this.ok=true}catch(e){this.err=e;this.lg('not loaded, '+e.message)}this.busy=false;return this.ok},
+  // the bytes, early in the evening, so nothing is fetched when it matters. In small pieces with a rest after each (24 Dec: one 98 MB download in one go can fill the
+  // wifi just when the phones need it). While nobody is waiting for the film a rest is 2 seconds, and never shorter than the piece took; once the quiz stands at the
+  // film's own step it is as long as the piece took, so half the line stays free. While the TV or a phone has lost its link the next piece waits: up to 45 s, at the step 6 s
+  link(){const H=Host,n=Date.now();if(!H.S)return true;if(!H.conn)return false;return!Object.values(H.S.players||{}).some(p=>n-p.seen>13000&&n-p.seen<60000)},
+  async load(){if(this.ok||this.busy)return this.ok;this.busy=true;this.err=null;const Z=ms=>new Promise(z=>setTimeout(z,ms)),N=1500000,hu=()=>{try{return!!(this.o.hurry&&this.o.hurry())}catch(e){return false}},t0=Date.now();let held=0;
+   try{let G=this.got||(this.got={p:[],n:0,all:0,tag:null});
+    for(let bad=0;!this.b;){
+     for(const h0=Date.now();!this.link()&&Date.now()-h0<(hu()?6000:45000);held+=250)await Z(250);
+     const a=Date.now();try{
+      const r=await fetch(this.o.url,{headers:{Range:'bytes='+G.n+'-'+(G.n+N-1)},cache:'no-store'});
+      if(r.status===200){this.b=await r.blob();break}/* a server that only gives whole files */
+      const m=/bytes (\d+)-(\d+)\/(\d+)/.exec(r.headers.get('content-range')||''),tag=r.headers.get('etag');if(r.status!==206||!m)throw new Error('answer '+r.status);
+      if(+m[1]!==G.n||(G.n&&(+m[3]!==G.all||tag!==G.tag))){G=this.got={p:[],n:0,all:0,tag:null};throw new Error('the file changed')}
+      const b=await r.blob();if(b.size!==m[2]-m[1]+1)throw new Error('a short piece');
+      G.p.push(b);G.n+=b.size;G.all=+m[3];G.tag=tag;bad=0;this.pct=Math.floor(G.n/G.all*100);
+      if(G.n>=G.all){this.b=new Blob(G.p,{type:'video/mp4'});this.got=null;break}
+     }catch(e){if(++bad>5)throw e;await Z(1500*bad);continue}
+     if(this.o.onLoad)try{this.o.onLoad(this.pct)}catch(e){}
+     const took=Date.now()-a;for(const g0=Date.now();Date.now()-g0<Math.min(8000,Math.max(hu()?100:2000,took));)await Z(100)}
+    this.ok=true;this.lg('loaded in '+Math.round((Date.now()-t0)/1000)+' s, waited '+Math.round(held/1000)+' s for the phones')}catch(e){this.err=e;this.lg('not loaded, '+e.message)}
+   this.busy=false;return this.ok},
   // the player. Tried six times, each on a fresh one: three times from the one source, then from the other, and straight from the other if the first is only slow
   open(){if(this.v&&!this.v.error)return Promise.resolve(this.v);if(this.opn)return this.opn;
    const g=this.gen=(this.gen||0)+1,p=(async()=>{let er,own=this.own;for(let n=0;n<6;n++){if(n)await new Promise(z=>setTimeout(z,250*n));if(g!==this.gen)throw new Error('let go');
@@ -14178,7 +14197,7 @@ const SING={ok:false,on:false,busy:false,T:0,sec:'',u:0,film:null,get v(){return
  cmd(a){const H=Host;if(a==='x')return this.leave();if(a==='now'&&this.can(H)){if(Date.now()-(this.armN||0)<4000){this.armN=0;return this.now(H)}this.armN=Date.now();H.pub();setTimeout(()=>{if(H.S)H.pub()},4100)}}
 };
 // how it hangs on the quiz. Every hook hands straight on unless the quiz is at this step
-SING.film=FILM.make({url:'video/twelve.mp4',name:'singalong',held:()=>SING.held(),muted:()=>!Snd.on,onChange(){Host.render();Host.pub()},onEnd(){SING.done()},onPause(){Host.brkSet(1)}});
+SING.film=FILM.make({url:'video/twelve.mp4',name:'singalong',hurry:()=>SING.here(),held:()=>SING.held(),muted:()=>!Snd.on,onChange(){Host.render();Host.pub()},onEnd(){SING.done()},onPause(){Host.brkSet(1)}});
 {const H=Host,here=()=>SING.here(),g0=H.go;
  // Setup, rehearsal only: straight to this step
  (H.stepsX=H.stepsX||[]).push({t:'the Twelve Days of Christmas',go(H){const i=H.quiz.findIndex(q=>q.type==='game'&&q.g==='hilo');if(i<0)return false;H.S.qi=i;H.S.opn=1;SING.enter(H);return true}});
@@ -14285,7 +14304,7 @@ const PANTO={on:false,busy:false,ok:false,T:0,i:-1,SAY:{S:'Santa',B:'Blitzen',E:
  crib(st,name){const k=Santa.nid?Santa.nid(String(name||'').split(/\s+/)[0]):'',n=k?k[0].toUpperCase()+k.slice(1):'',p=this.PART[n],und=n==='Graham'&&!st.ptr;if(!p)return`<div class="center watch"><div><p class="wtv">The family panto</p></div></div>`;
   return`<div class="center watch ptc"><div><p class="ptc1">You are</p><p class="ptc2">${esc(und?'The Sergeant, undercover':p[0])}</p><p class="ptc1">Your line</p><p class="ptc3">${esc(p[1])}</p><p class="ptc1">Your move</p><p class="ptc4">${esc(p[2])}</p></div></div>`}
 };
-PANTO.film=FILM.make({url:'video/panto.mp4',name:'panto',held:()=>PANTO.held(),muted:()=>!Snd.on,onChange(){Host.render();Host.pub();PANTO.hang()},onEnd(){PANTO.done()},onPause(){Host.brkSet(1)}});
+PANTO.film=FILM.make({url:'video/panto.mp4',name:'panto',hurry:()=>PANTO.here()||PANTO.jump(Host),onLoad:p=>{const b=document.querySelector('.bar [data-a=next]');if(b&&PANTO.want&&PANTO.here()&&/^Getting ready/.test(b.textContent))b.textContent='Getting ready, '+p+'%'},held:()=>PANTO.held(),muted:()=>!Snd.on,onChange(){Host.render();Host.pub();PANTO.hang()},onEnd(){PANTO.done()},onPause(){Host.brkSet(1)}});
 // how it hangs on the quiz. Every hook hands straight on unless the quiz is at this step
 {const H=Host,here=()=>PANTO.here(),g0=H.go;
  // Setup, rehearsal only: straight to this step
