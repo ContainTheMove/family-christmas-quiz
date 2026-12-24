@@ -10692,7 +10692,7 @@ if(typeof Santa!=='undefined'){
     if(E.length>=2){const pc=E.map(e=>{const v=Object.values(e.p);return v.length?v.filter(y=>y[0]).length/v.length:.5}),m=pc.reduce((a,b)=>a+b,0)/pc.length,lo=Math.min(...pc);
      if(m>=.8)room('rr-easy-1','rr-easy-2');else if(!ease&&m<=.3)room('rr-hard-1','rr-hard-2');else if(!ease&&N>=5&&lo<=.2&&m>=.4&&pc.filter(y=>y<=.2).length===1)room('rr-trap-1','rr-trap-2');
      const f=P.slice().sort((a,b)=>a.ms-b.ms)[0];if(f&&st.every(y=>!y.a||y.id===f.id||y.ms>f.ms)&&f.ok*2>=f.a&&T.length>1&&can('qr-'+f.k))add({id:'qr-'+f.k,w:[f.k]})}
-    if(!ease){add(one('drop-',T.filter(x=>x.on&&!x.low&&!named(x.k)&&x.prev!=null&&x.i-x.prev>=2)));
+    if(!ease){{const ps=S.ps||{},kb=x=>rl.filter(([,q])=>q.score>x.score).length,ka=x=>Object.keys(ps).filter(o=>ps[o]>ps[x.id]).length;add(one('drop-',T.filter(x=>x.on&&!x.low&&!named(x.k)&&x.prev!=null&&x.i-x.prev>=2&&(ps[x.id]==null||kb(x)-ka(x)>=2))))}
      // two particular neighbours on the table, with a real gap but a small one
      for(const[p,a,b]of[['hh-lj','lewis','jamie'],['hh-nc','natalie','carol'],['hh-kk','kerry','kirstie'],['hh-tn','tsering','natalie']]){const x=by(a),y=by(b);if(!x||!y||named(a)||named(b)||Math.abs(x.i-y.i)!==1)continue;const g=x.score-y.score,id=p+(g>0?'-1':'-2');if(g&&Math.abs(g)<=1500&&!(g>0?y:x).low&&can(id))add({id,w:[a,b]})}
      const mid=T.slice(2,-1);if(N>=7)for(let i=0;i+2<mid.length;i++)if(mid[i].score-mid[i+2].score<=400&&mid[i+2].score>0){room('rr-mid-1','rr-mid-2');break}}
