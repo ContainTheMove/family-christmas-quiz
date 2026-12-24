@@ -3843,6 +3843,23 @@ body.tv #app .qwrap.photo>.qside>.got{padding-left:.9vw}
 /* the points row keeps its full height from the first frame (before the clock starts it has no points yet), so the words
    and answers are sized for it once and never run into it */
 body.tv #app .qwrap.photo:not(.rv)>.qside{min-height:calc(max(22px,min(1.7vw,3vh)) * 1.65 + max(36px,min(3.6vw,6.2vh)) * .95 + max(4px,.55vh) + 1vh + 2px)}
+/* ---------- "Tap a name" with the whole family (review 24 Dec, 5e): three rows of three, never 4 + 4 + 1 or 2 + 2 + 2 + 2 + 1
+   with one person alone at the bottom. Order is unchanged (row by row, as Santa reads them). ---------- */
+/* TV, no picture (and the family vote): three wide tiles a row, names larger */
+body.tv #app .qwrap:not(.photo) .tiles.who:has(>.tile:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important;font-size:max(20px,min(2.3vw,4.1vh))}
+body.tv #app .qwrap:not(.photo) .tiles.who:has(>.tile:nth-child(5)) .tile .k.av svg{width:1.9em;height:1.9em}
+/* TV, beside a picture: three a row, each tile the mascot over the name, so the narrow column still fits names at a larger size */
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1.2vh .8vw!important;font-size:max(18px,min(1.9vw,3.4vh))}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;gap:.3vh;padding:.9vh .3vw!important;position:relative;min-height:0!important}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile .k{border:0!important;box-shadow:none!important;padding:0!important;justify-content:center}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile .tx{flex:0 0 auto!important;text-align:center;white-space:nowrap}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile::after{display:none}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile .cnt{position:absolute;top:.35em;right:.45em;width:auto;margin:0}
+/* phones: three a row, mascot over name, the name as large as before */
+.names.wq:has(>button:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+.names.wq:has(>button:nth-child(5)) button{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;padding:8px 4px;min-height:84px}
+.ph.tight .names.wq:has(>button:nth-child(5)) button{min-height:52px;padding:4px}
+.names.wq:has(>button:nth-child(5)) button b{white-space:nowrap;max-width:100%}
 </style>
 <style id="sprout-css">
 /* ===== The Lonely Sprout (sp.js): the TV is a canvas behind the page; these are the phones ===== */
