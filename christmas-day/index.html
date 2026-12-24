@@ -3843,6 +3843,23 @@ body.tv #app .qwrap.photo>.qside>.got{padding-left:.9vw}
 /* the points row keeps its full height from the first frame (before the clock starts it has no points yet), so the words
    and answers are sized for it once and never run into it */
 body.tv #app .qwrap.photo:not(.rv)>.qside{min-height:calc(max(22px,min(1.7vw,3vh)) * 1.65 + max(36px,min(3.6vw,6.2vh)) * .95 + max(4px,.55vh) + 1vh + 2px)}
+/* ---------- "Tap a name" with the whole family (review 24 Dec, 5e): three rows of three, never 4 + 4 + 1 or 2 + 2 + 2 + 2 + 1
+   with one person alone at the bottom. Order is unchanged (row by row, as Santa reads them). ---------- */
+/* TV, no picture (and the family vote): three wide tiles a row, names larger */
+body.tv #app .qwrap:not(.photo) .tiles.who:has(>.tile:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important;font-size:max(20px,min(2.3vw,4.1vh))}
+body.tv #app .qwrap:not(.photo) .tiles.who:has(>.tile:nth-child(5)) .tile .k.av svg{width:1.9em;height:1.9em}
+/* TV, beside a picture: three a row, each tile the mascot over the name, so the narrow column still fits names at a larger size */
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1.2vh .8vw!important;font-size:max(18px,min(1.9vw,3.4vh))}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;gap:.3vh;padding:.9vh .3vw!important;position:relative;min-height:0!important}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile .k{border:0!important;box-shadow:none!important;padding:0!important;justify-content:center}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile .tx{flex:0 0 auto!important;text-align:center;white-space:nowrap}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile::after{display:none}
+body.tv #app .qwrap.photo.qt-who .tiles:has(>.tile:nth-child(5)) .tile .cnt{position:absolute;top:.35em;right:.45em;width:auto;margin:0}
+/* phones: three a row, mascot over name, the name as large as before */
+.names.wq:has(>button:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+.names.wq:has(>button:nth-child(5)) button{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;padding:8px 4px;min-height:84px}
+.ph.tight .names.wq:has(>button:nth-child(5)) button{min-height:52px;padding:4px}
+.names.wq:has(>button:nth-child(5)) button b{white-space:nowrap;max-width:100%}
 </style>
 <style id="sprout-css">
 /* ===== The Lonely Sprout (sp.js): the TV is a canvas behind the page; these are the phones ===== */
@@ -7324,14 +7341,17 @@ const Round={d:null,buf:null,ready:null,its:null,
  load(){return this.ready=this.get().then(async d=>{this.use(this.ok(d)?d:null);if(this.has())await this.fresh();return this.has()})},
  // a newer round.pack reaches a laptop that unlocked an older one, with the key in family.pack.key (see Fam.fresh). Never while a
  // real quiz is saved, because it must resume on the round it was played with; go = a new quiz is being started
- async fresh(go){if(this.ck||!this.has()||Host.S||(!go&&SV.load(0)))return;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000),o={cache:'no-store',signal:ac.signal};
-  try{const r=await fetch('../family.pack.key',o),k=r.ok&&(await r.json()).round;if(!k)return;if(this.d.pid===k.id){this.ck=1;return}
+ async fresh(go){if(this.ck||!(this.has()||go&&Fam.has())||Host.S||(!go&&SV.load(0)))return;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000),o={cache:'no-store',signal:ac.signal};
+  try{const r=await fetch('../family.pack.key',o),k=r.ok&&(await r.json()).round;if(!k)return;if(this.d&&this.d.pid===k.id){this.ck=1;return}
    const key=await Fam.wrapped(k),q=await fetch('../round.pack',o);if(!key||!q.ok)return;const u=new Uint8Array(await q.arrayBuffer()),d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(24,36)},key,u.subarray(36))));
-   if(!this.ok(d)||Host.S||ac.signal.aborted)return;d.pid=k.id;await this.put(d);this.use(d);this.ck=1}catch(e){if(ac.signal.aborted)this.ck=1}finally{clearTimeout(t)}},
+   if(!this.ok(d)||Host.S||ac.signal.aborted)return;d.pid=k.id;await this.put(d).catch(()=>{});this.use(d);this.buf=null;this.ck=1}catch(e){if(ac.signal.aborted)this.ck=1}finally{clearTimeout(t)}},
  use(d){this.d=d;this.its=null},
  has(){return this.ok(this.d)&&this.main().length>0},
  // a round.pack is on the server but not unlocked here (photos may already be on)
- locked(){return !!this.buf&&!this.has()},
+ locked(){return (!!this.buf||!!this.miss)&&!this.has()},
+ // before a real quiz opens: wait for an unlock that is still running (25 s at most), then make sure the round is here. false = it is not
+ async need(){if(Fam.job&&!(Fam.has()&&this.has()))await Promise.race([Fam.job,new Promise(z=>setTimeout(z,25000))]);await this.ready;await this.fresh(1);
+  if(this.has())return true;if(!Fam.has())return false;this.miss=1;return false},
  title(){return String((this.d&&this.d.title)||'Our 2026').slice(0,40)},
  from(){const f=parseInt(this.d&&this.d.from,10);return f>0?f:0},
  // the playable items, checked like any pasted quiz (Host.clean); the same objects every time, so a game rebuilds identically
@@ -7758,14 +7778,26 @@ const Host={
   // closest wins: numbers to tap, smallest first (no: the numbers, ai: where the answer is); family says: words to tap
   if(q.type==='num'){const r=numOpts(q0);q={...q,no:r.o,ai:r.ai,o:r.o.map(v=>fmtA(v,q0.q)),os:Array.isArray(q0.o)?q0.o:null,og:!Array.isArray(q0.o)}}
   if(q.type==='word')q={...q,o:this.wordOpts(q0)};
+  /*pace24:facts+music*/
+  // music questions (a "play clip N" cue): a flat 20 seconds, and extra thinking time does not stretch it (Lewis, 23 Dec: 45 s was far too long)
+  const tn24=/\bclip\s*\d/i.test(q0.cue||'');if(tn24)q={...q,t:20};
+  // "Did you know?" on about one question in three, never two in a row: the others lose the card and Santa's fact line (Lewis, 23 Dec)
+  if(q.f&&!this.factOn(q0))q={...q,f:'',ft:''};
   // extra thinking time (on by default): every clock runs half as long again, for the slower tappers in the room
-  if(this.set.slow)q={...q,t:Math.min(120,Math.round(q.t*1.5/5)*5)};
+  if(this.set.slow&&!tn24)q={...q,t:Math.min(120,Math.round(q.t*1.5/5)*5)};
   // speed round: three quarters of the time, never under 12 seconds
   if(this.mod(q)==='speed')q={...q,t:Math.max(12,Math.round(q.t*.75))};
   return q},
  // "Waiting for the music": the clock only starts when the host says so. Automatic for a clip cue ("Host: play clip 1"); hold 1 or 0 overrides.
  tkey(q){if(!q)return'mc';if(q.img&&q.type!=='who'){const k=RV.kind(q,this.S.qi,this.quiz);return'pic-'+(k||'none')}if(q.type==='who')return'who';if(q.e&&q.big)return'emoji';if(q.clue)return'clue';if(/\bclip\b/i.test(q.cue||'')||/tune/i.test(q.r||''))return'tune';return q.type==='tf'?'tf':q.type==='num'?'num':q.type==='word'?'word':'mc'},
  tlabel(q){const k=this.tkey(q);return k.startsWith('pic-')?'Picture':{who:'About the family',emoji:'Emojis',clue:'Clues',tune:'Name that tune',tf:'True or false',num:'Closest wins',word:'Family says',mc:'Multiple choice'}[k]},
+ // which questions keep their fact: the questions that have one are taken three at a time in playing order and the best of each
+ // three stays (a fact with a number, a date or a surprise in it, of a comfortable length), unless it would follow the last one kept
+ factOn(q0){const Q=this.quiz;if(!q0||!q0.f)return false;if(this._fk&&this._fq===Q&&this._fn===Q.length)return this._fk.has(q0);
+  const sc=x=>{const f=String(x.f||''),n=f.length;let v=0;if(/\d/.test(f))v+=2;if(/\b(only|first|never|record|million|billion|actually|still|every|longest|biggest|oldest|youngest|invented|banned|secret)\b/i.test(f))v+=1;if(n>=45&&n<=150)v+=1;if(n<25)v-=3;if(x.ft)v+=1;return v};
+  const L=Q.map((x,i)=>({x,i})).filter(o=>this.isQ(o.x)&&o.x.f&&!/^(it[\u2019']?s|it was)\s+\S+[!.]?$/i.test(String(o.x.f).trim())&&!(o.x.type==='who'&&/^\S+$/.test(String(o.x.f).trim())));
+  const keep=new Set();let last=-9;for(let g=0;g<L.length;g+=3){const c=L.slice(g,g+3).map((o,k)=>({o,k:g+k,v:sc(o.x)})).sort((a,b)=>b.v-a.v||a.k-b.k);const p=c.find(z=>z.k-last>=2)||null;if(p){keep.add(p.o.x);last=p.k}}
+  this._fk=keep;this._fq=Q;this._fn=Q.length;return keep.has(q0)},
  isHold(q){return !!q&&!this.brk(q)&&(q.hold===1||(q.hold!==0&&/\bclip\b/i.test(q.cue||'')))},
  startClock(){$('#gbx')?.remove();const S=this.S,q=this.curQ();if(S.phase!=='question'||!S.hold)return;if(S.hold===2){Santa.stop();S.hold=this.isHold(q)?1:0;if(S.hold){this.render();this.pub();return}}S.hold=0;S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;Snd.live();this.render();this.pub();
   // the moment the answers open is said three times: a phone that misses one message must not sit on Listen while others tap
@@ -8691,7 +8723,7 @@ ${Spot.html()}`)}
    ['tb',(s,id)=>id===tbw?1:null,()=>'Won the sudden death showdown',null,0,1],
    ['mind',s=>s.mind||null,v=>`Mind reader: matched the family's top pick ${tm(v)}`,v=>`Matched the family's top pick ${tm(v)}`,1],
    ['spot',s=>s.spot||null,v=>`Spot on in Closest wins ${tm(v)}`,v=>`Spot on in Closest wins ${tm(v)}`,1],
-   ['haul',s=>s.haul||null,v=>`Biggest single score: ${fmt(v)} points on one question`,v=>`Best single question: ${fmt(v)} points`,1],
+   ['haul',s=>{const v=Object.values(st).map(x=>x.haul),m=Math.max(...v);return s.haul&&(s.haul===m?v.filter(x=>x===m).length===1:s.haul>1000)?s.haul:null},v=>`Biggest single score: ${fmt(v)} points on one question`,v=>`Best single question: ${fmt(v)} points`,1],
    ['crk',s=>s.crk||null,v=>v>1?`Won ${v} Christmas crackers`:'Won a paper hat in the cracker pull',null,0,2],
    ['round',s=>{const b=Object.entries(s.rp).sort((a,b)=>b[1]-a[1])[0];return b?b[1]:null},(v,s)=>{const b=Object.entries(s.rp).sort((a,b)=>b[1]-a[1])[0];return`Best round: ${b[0]} (${fmt(b[1])} points)`},null,0,4],
    ['played',s=>s.ans||null,v=>`Played ${v} question${v>1?'s':''}`,null,0,6]];
@@ -8776,9 +8808,9 @@ ${Spot.html()}`)}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
   if(a==='rdel'){this.set.roster.splice(+b.dataset.i,1);this.saveSet();this.renderSetup();return}
   if(a==='famOn'){const gate=!!b.closest('.famgate'),pw=((gate?$('#famPw2'):$('#famPw'))||{}).value||'';if(!pw.trim()){toast('Type the family password first');return}Fam.busy=true;Fam.err='';this.renderSetup();
-   (Fam.has()?Promise.resolve(true):(this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf))).then(async ok=>{const had=Round.has(),rk=ok&&!had?await Round.unlock(pw.trim()).catch(()=>null):null;Fam.busy=false;
-    if(ok&&rk!==false){toast(rk?(Fam.list.length?Fam.list.length+' family photos and the '+Round.title()+' round unlocked':'The '+Round.title()+' round is unlocked'):Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
-   .catch(()=>{Fam.busy=false;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
+   Fam.job=(Fam.has()?Promise.resolve(true):(this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf))).then(async ok=>{const had=Round.has(),rk=ok&&!had?await Round.unlock(pw.trim()).catch(()=>null):null;Fam.busy=false;Fam.job=null;
+    if(ok&&rk===null&&!Round.has()){Round.miss=1;Fam.err='The family round could not be loaded. Check the internet connection and try again.'}else if(ok&&rk!==false){toast(rk?(Fam.list.length?Fam.list.length+' family photos and the '+Round.title()+' round unlocked':'The '+Round.title()+' round is unlocked'):Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
+   .catch(()=>{Fam.busy=false;Fam.job=null;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
   if(a==='famOff'){Promise.all([Fam.forget(),Round.forget()]).then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
   if(a==='famShow')return this.act('fview',{dataset:{v:this.famShow?'pod':'fam'}});
   if(a==='fview'){const v=b.dataset.v;if(!this.endOk()||(v==='fam'&&!Fam.has()))return;if(v==='cred'&&(this.famShow||!S.cred))this.credT0=Date.now();this.famShow=v==='fam';if(v==='cred')S.cred=1;else if(v==='pod')S.cred=0;this.saveS();this.render();this.pub();return}
@@ -8806,7 +8838,7 @@ ${Spot.html()}`)}
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="iocopy">Copy</button><button class="btn" data-a="ioload">Load pasted quiz</button></div></div></div>`;return}
   if(a==='iocopy'){navigator.clipboard?.writeText($('#ioT').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'));return}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
-  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Fam.cur=0;Fam.last={};Round.ready.then(()=>this.reh?0:Round.fresh(1)).then(()=>{if(!this.S)this.open()});return}
+  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;const gt=!navigator.webdriver||P.has('gate');if(a==='open'&&!this.reh&&(Fam.job||Fam.has()&&!Round.has())&&!this.needy){const l=b&&b.textContent;this.needy=1;if(b){b.disabled=true;b.textContent='Getting the family round...'}Round.need().then(ok=>{this.needy=0;if(b){b.disabled=false;b.textContent=l}if(this.S)return;if(!ok&&Fam.has()&&gt){this.famGate=true;Fam.err='The family round has not loaded on this computer yet. Check the internet connection, then type the password to try again.';this.renderSetup();return}if(!ok&&gt){this.famGate=true;this.renderSetup();return}this.famGate=false;Fam.cur=0;Fam.last={};this.open()});return}if(this.needy&&a==='open')return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Fam.cur=0;Fam.last={};Round.ready.then(()=>this.reh?0:Round.fresh(1)).then(()=>{if(!this.S)this.open()});return}
   if(a==='resume'){const r=this.resumeOffer;Round.ready.then(()=>{if(!this.S&&r)this.open(r)});return}
   // last resort mid-quiz, when the relay itself has gone: move the same game (players, scores, place in the quiz) to the other relay.
   // Never automatic once people have joined: the host decides. Phones that hear nothing for a while look on the other relay themselves.
@@ -9900,21 +9932,21 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  // the card with the rules of a game: from the moment it is really on screen it stays long enough to be read across a room (about three
  // words a second), with the count on the button. G.cd remembers that it has been reached, so Carry on never plays the film again
  cardUp(H){const S=H.S,G=S&&S.gm,ok=()=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===0&&!S.brk;if(!G||!ok())return;G.cd=1;H.saveS();if(!this.autoOn())return;
-  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}const el=document.querySelector('#app .gi2'),n=el?el.innerText.trim().split(/\s+/).length:30;this.countTo(Math.min(18,Math.max(10,Math.ceil(n/3)+1))*1000,ok,()=>H.next())};go()},
+  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}const el=document.querySelector('#app .gi2'),n=el?el.innerText.trim().split(/\s+/).length:30;this.countTo(Math.min(9,Math.max(5,Math.ceil(n/6)))*1000,ok,()=>H.next())};go()},
  // the same for a round: Santa's film was skipped, or the round card was already up when the quiz was paused or reloaded
  roundUp(H){const S=H.S,qi=S.qi,q=H.quiz[qi],ok=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;S.rcd=qi;S.rqd=qi;H.saveS();this.last=['rd-'+this.qid(q.r),'rdx-'+this.qid(q.r)];this.againCb=()=>{if(ok())this.roundUp(H)};if(!this.autoOn())return;
-  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}this.countTo(8000,ok,()=>H.next())};go()},
+  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}this.countTo(5000,ok,()=>H.next())};go()},
  autoStop(){clearTimeout(this.autoT);clearInterval(this.autoI);this.auto=0;const b=document.querySelector('.bar [data-a=next]');if(b&&b.dataset.l){b.textContent=b.dataset.l;delete b.dataset.l}},
  autoOn(){return !navigator.webdriver||/[?&]auto\b/.test(SQ0)},
  // after a reveal he moves on by himself: a 4 second countdown on the button, cancelled by Hold or any other press
  autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk)return;
   const ok=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   // the last question of all: he says so, tells everyone to put their phones down, and takes us to the results himself
-  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},1500)};if(!this.tell(['nxt-final-1'],go))go()},1500);return}
-  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},700)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},1500);return}
-  this.auto=Date.now()+4000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
+  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},600)};if(!this.tell(['nxt-final-1'],go))go()},600);return}
+  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},300)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},600);return}
+  this.auto=Date.now()+1500;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
-  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},4000)},
+  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},1500)},
  // the question: he reads it, then the answers appear one by one as he reads them, then the phones light up and the clock starts
  question(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),live=()=>H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===2&&!S.brk;
   const n=q.type==='who'?(S.who||[]).length:(q.o||[]).length,fast=this.fast();
@@ -9978,7 +10010,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    if(!this.tell([this.pool('dyk',12),'f-'+h2,Math.random()<.34?this.pool('aft',6):null],after))after()};
   const answer=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk)this.rvHeld=answer;return}
    if(!split){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell(['r-'+h2],after))none();return}
-   if(!this.tell(['a-'+h2,this.has('pr2-'+h2)?this.v('pr2-'+h2):null,...this.react(H,q)],()=>{this.ansT=setTimeout(fact,fast?0:900)}))fact()};
+   if(!this.tell(['a-'+h2,this.has('pr2-'+h2)?this.v('pr2-'+h2):null,...this.react(H,q)],()=>{this.ansT=setTimeout(fact,fast?0:500)}))fact()};
   const wait=Math.max(0,(H.drumUntil||0)-Date.now());clearTimeout(this.ansT);
   if(!wait){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell([this.endId,this.susId,'r-'+this.qid2(q)],after))none();return}
   this.tell([this.endId,this.susId]);this.ansT=setTimeout(answer,wait)},
@@ -10025,7 +10057,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    const rdg=this.rdG=(this.rdG||0)+1,rdc='rd-'+this.qid(q.r),rxc='rdx-'+this.qid(q.r),after=(spoke,nj)=>{if(!spoke||!still())return;S.rcd=qi;if(S.rqd===qi)S.rqd=null;
     // (Lewis, 20 Dec) nobody is rushed out of an explanation: he asks whether everyone followed, then a visible 8 second
     // countdown runs before the first question. Hold stops it; Say that again repeats the explanation and the countdown starts afresh.
-    const wait=()=>{S.rqd=qi;H.saveS();this.last=[rdc,rxc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc,rxc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
+    const wait=()=>{S.rqd=qi;H.saveS();this.last=[rdc,rxc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc,rxc];if(this.autoOn())this.countTo(3000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
     let ag=0;const ask=()=>{if(!still())return;const hx=this.has(rxc),ex=FSX.is(q)&&!(S.tys&&S.tys.word)&&this.has('ty-word-0'),l=ex?(hx?[rxc]:[]):[...(hx?[rxc,'~0.8']:[]),...(hx||/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b'))];if(!this.tell(l,wait)){wait();return}if(hx){const fl=[rdc,...l];this.last=fl;this.lastD={l:fl,done:wait,key:this.key};this.againCb=null}},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
@@ -10036,7 +10068,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
    // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
    const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
-   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',cq=H.quiz[S.qi],mid=!!(nx&&cq&&H.isQ(nx)&&nx.r===cq.r),late=H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6,plain=()=>{const o=mid?(Math.random()<.5?'brdout-2':'brdout-4'):this.pool('brdout',4);return o==='brdout-1'&&late?'brdout-2':o},out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?(S.ngs?(Math.random()<.5?'brdout-2':'brdout-4'):(S.ngs=1,'nxt-game-1')):kind==='round'&&!mid&&nx&&(/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test('rd-'+this.qid(nx.r))||this.has('rdx-'+this.qid(nx.r)))&&Math.random()<.6?(this.pool('nxt-round',2)||plain()):plain();const fl=kind==='round'&&!mid?this.floor(H):null;if(!this.tell(fl?[fl,'~0.8',out]:[out],go))go()},spoke?5000:11000)};
+   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',cq=H.quiz[S.qi],mid=!!(nx&&cq&&H.isQ(nx)&&nx.r===cq.r),late=H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6,plain=()=>{const o=mid?(Math.random()<.5?'brdout-2':'brdout-4'):this.pool('brdout',4);return o==='brdout-1'&&late?'brdout-2':o},out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?(S.ngs?(Math.random()<.5?'brdout-2':'brdout-4'):(S.ngs=1,'nxt-game-1')):kind==='round'&&!mid&&nx&&(/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test('rd-'+this.qid(nx.r))||this.has('rdx-'+this.qid(nx.r)))&&Math.random()<.6?(this.pool('nxt-round',2)||plain()):plain();const fl=kind==='round'&&!mid?this.floor(H):null;if(!this.tell(fl?[fl,'~0.8',out]:[out],go))go()},spoke?2500:8000)};
    // who leads (or who has just taken the lead), and how tight it is
    const rl=H.rankList(),a=rl[0],b=rl[1],ln=a?this.nm(a[1]):'',was=S.sl||'',gap=a&&b?a[1].score-b[1].score:null;S.sl=ln;
    const lead=!a||a[1].score<=0?null:gap===0?this.pool('tie',2):this.v(was&&was!==ln&&this.has('newlead-'+ln)?'newlead-'+ln:'lead-'+ln);
@@ -10054,7 +10086,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     const ci=this.has('crk-intro2')?'crk-intro2':'crk-intro';if(Snd.on&&this.has(ci)&&!this.fast()){c.vo=1;c.dr=c.at+CKX.plan(1).dr;c.go=Date.now()+60000;H.render();H.pub();if(!this.tell([ci],fire))fire();this.againCb=fire}else this.tell([ci])}
    else if(c.step===1){const f=on(2200),hat='hat-'+this.nm(P(c.win)),jk=c.j?'j-'+this.qid(c.j):null,ha=this.has(hat)?Clips.get('v-'+hat):null,hd=ha&&isFinite(ha.duration)&&ha.duration>.4?ha.duration*1000:2600,wait=Math.max(0,(c.bang||0)+2950-Date.now());
     c.ja=(c.bang||Date.now())+Math.max(3500,2950+hd);const go=()=>{if(H.S!==S||S.phase!=='crk'||S.crk!==c||c.step!==1||S.brk)return;if(!this.tell([hat,jk],f))f(false)};if(this.fast())go();else PZ.set('crkT',go,wait)}
-   else if(c.step===2){const f=on(5000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
+   else if(c.step===2){const f=on(3000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
   else if(S.phase==='game'&&G&&G.g==='hilo'){const okG=st=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===st&&!S.brk,auto=(st,ms)=>spoke=>{if(!this.autoOn())return;this.gmT=PZ.set('gmT',()=>{if(okG(st)&&!this.cur)H.next()},spoke?ms:ms+6000)};
    PZ.clr('gmT');this.spoke=0;
    if(G.step===0){const f=()=>this.cardUp(H);if(G.cd||!this.tell(['hilo-intro'],f))f()}
@@ -10062,7 +10094,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     this.spoke=this.tell(G.k?[last?'hllast':null,this.pool('hlask',4)]:(this.has('card-'+G.cards[0])?[this.pool('hlfirst',2),'card-'+G.cards[0],this.pool('hlask',4)]:['hilo-go']))?1:0}
    else if(G.step===1&&G.sub==='s'){const vals=Object.values(G.last||{}),r=vals.filter(Boolean).length;
     this.spoke=this.tell(['~0.4','card-'+G.cards[G.k],this.pool(G.lastW==='h'?'hlhi':'hllo',3),!vals.length?null:r===vals.length?this.pool('hlall',2):r===0?'hlnone':this.pool('hlout',3)])?1:0}
-   else if(G.step===2){const w=(G.rank||[]).filter(x=>x.pl===1&&x.ok),f=auto(2,5000),nw=w.length===1?'hlwin-'+this.nm(P(w[0].id)):w.length?'tie-2':null;if(this.tell(['hilo-end','~2',nw],f)){if(!G.p1&&!this.fast()){const a=Clips.get('v-hilo-end'),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:4.36;G.p1=Math.round(Date.now()-(G.end||Date.now())+d*1000+1750);H.pub()}}else f(false)}}
+   else if(G.step===2){const w=(G.rank||[]).filter(x=>x.pl===1&&x.ok),f=auto(2,3000),nw=w.length===1?'hlwin-'+this.nm(P(w[0].id)):w.length?'tie-2':null;if(this.tell(['hilo-end','~2',nw],f)){if(!G.p1&&!this.fast()){const a=Clips.get('v-hilo-end'),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:4.36;G.p1=Math.round(Date.now()-(G.end||Date.now())+d*1000+1750);H.pub()}}else f(false)}}
   else if(TGX.mine(S)&&G)TGX.say(this,H,S,G);
   else if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fstep,i=n-k,p=P(S.fr[Math.max(0,i)]);
    const fin=ms=>spoke=>{if(!spoke||!this.autoOn())return;clearTimeout(this.finT);this.finT=setTimeout(()=>{if(H.S===S&&S.phase==='final'&&S.fstep===k&&!S.brk&&!this.cur)H.next()},ms)};clearTimeout(this.finT);
@@ -10100,10 +10132,10 @@ Santa.tapped=function(H,id,chg){const S=H.S,qi=S.qi,q=H.curQ(),k=this.nm(S.playe
   if(W.c&&Date.now()-W.c.at<6000&&!this.ease)id=free(['chg-'+W.c.k])[0];
   if(!id&&!W.on){W.c=null;return}
   if(W.rm==null)W.rm=n>=4&&Math.random()<.25;
-  if(!id&&(this.ease||W.rm))id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));
+  if(!id&&(this.ease||W.rm)&&Date.now()-(S.qStart||0)>=10000)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));
   if(!id&&!this.ease){const N=S.sureN||(S.sureN={}),c=Object.keys(W.t).map(k=>({k,l:free([1,2,3,4,5].map(i=>'sure-'+k+'-'+i)).filter(i=>H.reh||i!=='sure-lewis-1'),n:N[k]||0})).filter(x=>x.l.length),lo=Math.min(...c.map(x=>x.n)),x=pk(c.filter(x=>x.n===lo)),mn=Math.min(...H.active().map(([,p])=>N[this.nm(p)]||0));
    // the quickest finger should not get every line: give somebody he has spoken to less a few seconds to tap
-   if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=x.l.find(i=>i==='sure-lewis-4'||i==='sure-natalie-5')||pk(x.l)}}
+   if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2&&Date.now()-(S.qStart||0)>=10000)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=x.l.find(i=>i==='sure-lewis-4'||i==='sure-natalie-5')||pk(x.l)}}
   end();if(!id)return;U[id]=1;const l=this.last;this.tell([id]);this.last=l};
  clearInterval(this.wqT);this.wqT=setInterval(step,250);if(H.active().length<3)step()};
 // between rounds he holds the floor for a moment before the next one: each speech once a quiz, about a person only if they are here,
@@ -12266,7 +12298,7 @@ const SV={
  // this laptop has forgotten the photos and the family round (Safari clears them with everything else): ask for the password first
  gate(s,lost){this.modal(`<h2>One thing first</h2><p>This laptop needs the family password again to bring back ${lost?'the family round':'the photos'}. Your scores are safe.</p><input id="svpw" type="password" autocomplete="off" placeholder="Family password" aria-label="Family password"><p class="svn" id="svpe" role="alert"></p><div class="svbs">${this.btn('unlock','Unlock and resume','gold')}${!lost||s.qi<s.pk.at?this.btn('force',lost?'Resume without it':'Resume without photos'):''}</div>`);const i=$('#svpw');if(i)i.focus()},
  async unlock(b){const pw=(($('#svpw')||{}).value||'').trim(),er=$('#svpe');if(!pw){er.textContent='Type the password first';return}b.disabled=true;er.textContent='Unlocking...';
-  try{const a=Fam.has()||await Fam.unlock(pw,await Fam.fetchPack()),r=a&&!Round.has()?await Round.unlock(pw):true;if(a&&r!==false)return this.resume(0,1);er.textContent='That password did not work. Check it and try again.'}catch(e){er.textContent='Could not reach the internet. Check the connection and try again.'}b.disabled=false},
+  try{const a=Fam.has()||await Fam.unlock(pw,await Fam.fetchPack()),r=a&&!Round.has()?await Round.unlock(pw):true;if(a&&r===null)throw new Error('round');if(a&&r!==false)return this.resume(0,1);er.textContent='That password did not work. Check it and try again.'}catch(e){er.textContent='Could not reach the internet. Check the connection and try again.'}b.disabled=false},
  modal(h){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';$('#app').appendChild(m)}m.innerHTML=h?`<div class="modal svmo"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`:''},
  // a new quiz while one is saved: a clear second step, and the old one is kept twice over
  fresh(a){const s=Host.resumeOffer,w=s.wh||{};this.after=a;this.modal(`<h2>Start a new quiz?</h2><p>Your saved ${s.reh?'practice ':''}quiz is kept under Saved quizzes, with a backup in Downloads.</p><div class="svbs">${this.btn('resume','Go back to the saved quiz','gold','play',` data-r="${s.reh?1:0}"`)}${this.btn('new','Start a new quiz')}</div>`)},
@@ -12342,9 +12374,9 @@ else if(P.get('state')==='fqspot'&&(P.get('code')||P.get('error'))){const code=P
  (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.sec='music';Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
 else if(urlRoom&&P.get('k'))Remote.init();
 else if(urlRoom)Player.init();
-else if(P.has('host')||famKey){Host.init();if(famKey)Promise.all([Fam.load(),Round.ready]).then(async()=>{const nf=!Fam.has(),nr=!Round.has();if(!nf&&!nr)return;Fam.busy=true;
+else if(P.has('host')||famKey){Host.init();if(famKey)Fam.job=Promise.all([Fam.load(),Round.ready]).then(async()=>{const nf=!Fam.has(),nr=!Round.has();if(!nf&&!nr)return;Fam.busy=true;
   // the photos, then the sealed family round (round.pack, if there is one) with the same password
-  const ok=nf?await Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).catch(()=>null):true,rk=ok!==false&&nr?await Round.unlock(famKey).catch(()=>null):null;Fam.busy=false;
+  const ok=nf?await Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).catch(()=>null):true,rk=ok!==false&&nr?await Round.unlock(famKey).catch(()=>null):null;Fam.busy=false;Fam.job=null;
   const parts=[nf&&ok?Fam.list.length+' family photos':'',rk?'the '+Round.title()+' round':''].filter(Boolean).join(' and ');
   if(ok===false||rk===false)toast('That photo link did not work. Type the password in Setup instead.');else if(parts)toast(parts[0].toUpperCase()+parts.slice(1)+' unlocked');
   if(!Host.S&&(nf||rk!=null))Host.renderSetup()})}
@@ -12828,7 +12860,7 @@ const P3={DIR:'../art/fin/people/',st:0,S:null,V:null,rig:null,have:{},off:0,hd:
  // the camera during the scene: [seconds from K, zoom, where to look (picture units from the middle)]
  KEY:{scrap:[[-1,1.10,0],[1.0,1.46,-150],[8.0,1.46,-120],[9.4,1.40,-10],[10.6,1.14,0],[14.0,1.16,-30],[15.6,1.18,0],[19.4,1.32,0],[21.2,1.32,0],[22.5,.97,0]],two:[[-1,1.10,0],[1.0,1.46,-150],[7.4,1.46,-150],[8.8,1.36,-170],[12.5,1.20,-120],[16.2,1.30,-90],[17,.97,0]],sides:[[-1,1.10,0],[1.4,1.44,0],[8.0,1.44,0],[9.2,1.12,0],[13.5,1.14,0],[16.3,1.25,0],[17.5,.97,0]],cheek:[[-1,1.10,0],[1.4,1.42,0],[8.0,1.42,0],[9.2,1.12,0],[14.4,1.25,0],[15.5,.97,0]],kind:[[-1,1.10,0],[1.2,1.40,-90],[5,1.40,-90],[7,.97,0]]},
  cam(t,T,s,c0){const S=this.S,{lerp,sm}=SHOW.M;let z,f;if(t<T.K-1){const w=[[T.N-.4,1.04,0],[T.N+.6,1.06,-60],[T.N+3.4,1.20,-60],[T.N+6.0,1.30,0],[T.N+7.4,1.26,0],[T.N+9,1.12,0],[T.N+14,1.10,0]];[z,f]=this.key3(w,t)}else[z,f]=this.key3((this.KEY[S.mode==='scrap'&&!S.k.C?'two':S.mode]||[[0,.97,0]]).map(k=>[k[0]+T.K+(k[0]>11?S.E:0),k[1],k[2]]),t);const b=1180+(z-1)*720+10+75*sm(T.KE-1.6,T.KE,t),k=sm(T.N-.4,T.N+.1,t);
-  const o={s,z:lerp(c0.z,lerp(z,.70,s),k),x:lerp(c0.x,lerp(960-f*z,470,s),k),b:lerp(c0.b,lerp(b,1086,s),k)};return o},
+  const o={s,z:lerp(c0.z,lerp(z,.62,s),k),x:lerp(c0.x,lerp(960-f*z,480,s),k),b:lerp(c0.b,lerp(b,Math.max(1086,SHOW.B.y1+6),s),k)};return o},
  key3(w,t){const e=SHOW.M.sm;let i=0;while(i<w.length-2&&t>=w[i+1][0])i++;const a=w[i],b=w[i+1]||a,k=b===a?0:e(a[0],b[0],t);return[a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]},
  draw(g,c,t,T,su,W,B){const S=this.S,V=this.V;V.flat&&V.flat(false);const M=SHOW.M,{sm,cl,lerp}=M,z=c.z,id=q=>S.k[q]||(S.rest.find(r=>r.id===q)||{}).k,v=this.time(t,su);if(!S.done&&v+.1>S.t)S.bake();
   const P={};for(const q in S.P){const p=S.at(q,v);P[q]=p;V.pose(id(q),p)}const cw=S.cw(v);V.put(V.cw,cw&&cw.p,cw&&cw.q,1.36);
@@ -12990,7 +13022,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   else if(seg==='third'){if(S.fpub!=null||!first){this.t=T.F;this.hold('fin3-'+p[2].k,T.Fn,next(this.d3?5600:3500))}else this.t=T.Fn+2}
   else if(seg==='duo'){this.t=T.G;this.hb=0;Santa.tell(['fin-two'],next(2500))}
   else if(seg==='win'){if(S.fpub!=null){this.wm=0;/* sudden death has already shown who won: a beat of darkness, then the crown */this.t=S.tbDone&&S.tbN>1?T.N-1:T.H;const w=p[0];if(p.length<2)this.hb=0;this.hold('fin1-'+w.k,T.N,null,[...(Santa.has('nkwin-'+w.k)?[Santa.v('nkwin-'+w.k)]:[])]);this.cl=0}
-   else{this.wm=1;/* closed in the middle of the scrap and opened again: the scrap is played from its start */const sc=first&&!S.scr&&!S.recDone&&!S.rec&&POD.on(this.d);this.t=sc?T.K-1.5:T.I+.8;this.cl=sc?0:1;if(!sc&&!S.recDone&&!S.rec&&first)Santa.tell(this.close())}}
+   else{this.wm=1;/* closed in the middle of the scrap and opened again: the scrap is played from its start */const sc=first&&!S.scr&&!S.recDone&&!S.rec&&POD.on(this.d);this.t=sc?T.K-1.5:T.KE+5.7;this.cl=sc?0:1;if(!sc&&!S.recDone&&!S.rec&&first)Santa.tell(this.close())}}
   else{const c=(Keep.list||[])[S.rec.k]||{};this.card=c;if(this.f0!==Keep.list){this.f0=Keep.list;this.rs=null}if(!this.rs)this.rs=this.series(H);this.wm=1;if(was&&!/^rec/.test(was)||first){this.ru=0;this.cx=-1}
    if(c.f==='group')PHO.t0=0;if(!(c.f==='open'||c.f==='race'||c.f==='letter'||c.f==='group')){this.cp=this.ci;this.ci=c;this.cx=(this.cx||0)+1}this.pics(c)}
   H.music()},
@@ -13004,6 +13036,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  // in the scene right now
  inT(){return !!this.tm3&&this.t>=this.T.B&&this.t<this.T.E&&/^(open|team)$/.test(this.seg)},
  tl(){if(!this.T0)this.T0={...this.T};const T=Object.assign(this.T,this.T0,this.d3?P3.TM:{});if(this.tm3){for(const k of['E','F','Fn','G','H','Hh','N','CR','K','KE','I'])if(T[k]!=null&&(k!=='CR'||this.d3))T[k]+=TMS.SH;T.C=TMS.C;T.D=TMS.D}this.CUE=null;this.init()},
+ // second place has a moment too, once the crown is back where it belongs: how long it lasts (nothing if nobody is second)
+ sec(){const D=this.d;return D&&D.p.length>1&&D.pl[1]===2?4.9:0},
  close(){return Santa.has('close-1')?['close-1','close-2','close-nick','close-nice','close-nice2','close-3']:['fin-thanks']},
  // Santa's line with a name in it: he stops before the name until the moment comes
  hold(id,at,done,more=[]){const g=this.GAP[id],spoke=Santa.tell([id,...more.filter(Boolean)],done||undefined);this.gate={id,at,g:spoke&&Santa.has(id)?g:null,sp:spoke,st:0,t0:performance.now(),done}},
@@ -13053,7 +13087,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(s==='hush')return this.told&&!Santa.cur?T.F-.5:this.t<T.B?T.B-.6:T.F-.5;
   if(s==='third')return wait?(G.st===0?T.Fn-.6:T.Fn-.01):T.G-.7;
   if(s==='duo')return T.H-.35;
-  if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;/* the scrap waits for Santa to finish with the winner */if(this.t<T.K)return Santa.seq||Santa.cur?T.K-.05:T.KE;return T.I+6}
+  if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;/* the scrap waits for Santa to finish with the winner */if(this.t<T.K)return Santa.seq||Santa.cur?T.K-.05:T.KE;return T.KE+7.9}
   return 1e9},
  waitT(){if(!this.tm3&&this.d&&this.d.tm&&P3.st>=0)this.tryT();const n=performance.now();if(this.t<this.T.B-.55){this.w9=n+8000;return true}if(this.tm3?TMS.S&&TMS.S.done:!(this.d.tm&&P3.st>=0&&TMS.lp&&this.d.p.every(p=>P3.WHO.includes(p.k))))return false;if(n<this.w9)return true;if(this.tm3){this.tm3=0;TMS.end();this.tl()}return false},
  step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(this.d3)P3.think(5);if(this.tm3&&P3.st!==1&&this.t<T.E&&/^(open|team)$/.test(this.seg))this.dropT();if(this.tm3)TMS.think(this.t<this.T.B-.55?6:28);if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg){/* a quiz stopped during the recap and opened again: the cards are dealt again and this one starts afresh */if(!this.seg&&/^rec/.test(seg))Keep.run(H);this.enter(H,seg)}if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
@@ -13069,13 +13103,13 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    // somebody on their own has nobody to fight
    if(seg==='win'&&this.t>=T.K-.06&&this.t<T.KE&&!POD.on(this.d))this.t=T.KE;
    // the crown is back where it belongs: his closing words
-   if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if(!S.recDone&&!S.rec)Santa.tell(this.close())}
-   if(seg==='win'&&(this.t<T.I||Santa.seq))Keep.quiet=0;/* a gap between two of his closing lines is not the end of them */
+   if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE+this.sec()&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if(!S.recDone&&!S.rec)Santa.tell(this.close())}
+   if(seg==='win'&&(this.t<T.I||!this.cl||Santa.seq))Keep.quiet=0;/* a gap between two of his closing lines is not the end of them */
    this.cues(t0,this.t)}
   else{const c=this.card,r0=this.ru;/* the family photo is got ready while the other cards are up */if((Keep.list||[]).some(x=>x.f==='group')){if(!PHO.S||PHO.key!==(PHO.ok(H)||[]).join()){if(PHO.can(H))PHO.plan(PHO.ok(H))}PHO.think(c.f==='group'?28:5);if(c.f==='group'&&this.su>9&&!(PHO.S&&PHO.S.done)&&S.rec){Keep.next(H,S.rec);return}}if(c.f==='open')this.ru=Math.min(1.55,this.ru+dt);if(c.f==='race')this.ru=Math.max(this.ru,1.56)+dt;if(c.f==='open'||c.f==='race')this.rcues(r0,this.ru);else if(c.f==='group')PHO.cues(this.su-dt,this.su);else this.ccues(this.su-dt,this.su,c);
    if(c.f==='letter'&&this.su>=6.3&&!S.lt){S.lt=1;H.saveS();H.pub()}}
   // Santa's scroll: at the side, and only when there is no name on its way
-  const scr=document.getElementById('svid'),vid=!!scr&&scr.classList.contains('on')&&Santa.cur&&Santa.cur.tagName==='VIDEO',hide=/* the family has the stage: Santa is heard, not seen */!!this.tm3&&seg==='open'&&this.t>T.B-.6||seg==='team'&&this.t<T.D+(this.tm3?8.2:5.2)||seg==='win'&&this.t<T.I-.4;SHOW.side(true,hide);this.s+=((vid&&!hide&&!/^rec/.test(seg)?1:0)-this.s)*(1-Math.exp(-dt*4.2));if(this.s<.002)this.s=0},
+  const scr=document.getElementById('svid'),vid=!!scr&&scr.classList.contains('on')&&Santa.cur&&Santa.cur.tagName==='VIDEO',hide=/* the family has the stage: Santa is heard, not seen */!!this.tm3&&seg==='open'&&this.t>T.B-.6||seg==='team'&&this.t<T.D+(this.tm3?8.2:5.2)||seg==='win'&&this.t<T.I-.4+this.sec();SHOW.side(true,hide);this.s+=((vid&&!hide&&!/^rec/.test(seg)?1:0)-this.s)*(1-Math.exp(-dt*4.2));if(this.s<.002)this.s=0},
  // ----- sound cues, played as the clock passes them -----
  CUE:null,
  cues(a,b){if(b<=a||b-a>1.2)return;const T=this.T;if(!this.CUE){const c=[],e=(t,id,v,o)=>c.push([t,id,v*1.1,o]);
@@ -13083,7 +13117,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    if(this.tm3&&TMS.S){c.splice(c.findIndex(x=>x[1]==='whoosh'));TMS.cues(e)}else{e(T.C,'rvb-vt',.55,{d:2.75});e(T.C+1.6,'drum',.55,{d:3.3,fi:.3,fo:.05});e(T.D-2,'roll',.28,{d:2,fo:.03});for(let i=0;i<13;i++)e(T.C+4.9*Math.pow((i+1)/13,1.25)-.02,'rvf-tally',.35);
    e(T.D+.01,'rvs-sweep',.6);e(T.D+.03,'bang',.5);e(T.D+4.9,'whoosh',.6)}e(T.E+.02,'rvf-dim',.5);
    e(T.F+.1,'rvb-sp',.6,{d:2.6});e(T.F+.6,'rvf-hop',.3);e(T.F+1.5,'rvf-hop',.3);e(T.Fn+.01,'rvs-ok-c',.6);e(T.Fn+.02,'stamp',.5);e(T.Fn+.5,'rvs-ok-d',.3);
-   e(T.G+.02,'rvf-dim',.4);e(T.H+.4,'tense',.35);e(T.Hh+.02,'drum',.6,{d:2.45,fi:.6,fo:.03});e(T.N-2.35,'roll',.35,{d:1.8,fi:.3,fo:.02});e(T.N-.56,'rvf-click',.9);
+   e(T.G+.02,'rvf-dim',.4);e(T.H+.4,'tense',.35);if(this.sec()){e(T.KE+.42,'rvs-gold',.55);e(T.KE+.45,'stamp',.4);e(T.KE+.9,'rvs-ok-d',.4)}e(T.Hh+.02,'drum',.6,{d:2.45,fi:.6,fo:.03});e(T.N-2.35,'roll',.35,{d:1.8,fi:.3,fo:.02});e(T.N-.56,'rvf-click',.9);
    e(T.N+.01,'bang',.7);e(T.N+.02,'rvs-gold',.75);e(T.N+.2,'rvs-sweep',.55);e(T.N+1,'fanfare',.4);if(this.d3&&P3.S)for(const q of P3.S.cues)e(...q);else{e(T.N+2.1,'rvf-drop',.6);e(T.N+2.25,'gold',.6);e(T.N+1.8,'stamp',.4)}e(T.N+4.4,'bells',.8);
    if(!this.d3){const k=T.K,s=(t,id,v,o)=>e(k+t,id,v,o);s(.45,'rvf-hop',.5);s(1.1,'ck-strain',.5,{d:1.6,fo:.2});for(const x of[1.15,1.75,2.35])s(x,'ck-hop',.45);s(1.45,'rvf-hop',.45);s(2.18,'whoosh',.5);s(2.62,'rvs-gold',.4);s(3.2,'whoosh',.6);s(3.5,'bang',.45);s(3.55,'drum',.4,{d:5.1,fi:.3,fo:.15});for(const[x,id,v]of[[3.75,'ck-hit',.7],[4.35,'nw-hit',.45],[4.95,'ck-hit',.7],[5.5,'ck-hop',.5],[6.15,'ck-hit',.7],[6.7,'nw-hit',.45],[7.4,'ck-hit',.7],[8,'ck-hop',.5]])s(x,id,v);for(let i=0;i<10;i++)s(4.5+i*.42,'rvf-drop2',.28);s(8.7,'ck-bang',.6);s(8.75,'whoosh',.6);s(9.45,'rvf-hop',.6);s(9.9,'rvf-drop',.6);s(10,'gold',.5);s(10.98,'whoosh',.4);s(11.6,'rvf-drop2',.9);s(11.62,'nw-hit',.4);s(12.3,'ho',.6)}
    for(const f of this.FW)if(f.t>T.N+.2)e(f.t,'BOOM',f.t<T.N+4?.34:.2);this.CUE=c}
@@ -13121,7 +13155,8 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   const tw=D.tm?this.tower(t):[0,0],ten=!!D.tm&&!this.tm3&&t>T.C&&t<T.E,key=[L.moon,L.s1,L.s2,L.s3,L.red,L.green,L.key+fl*.55,L.bulbs,ten?tw[0]:0,ten?tw[1]:0].map(x=>Math.round(x*150)).join();
   if(!this.pl)this.pl=SHOW.mk(1920,960);if(key!==this.plk){this.plk=key;const s=this.pl.getContext('2d');s.globalCompositeOperation='source-over';s.globalAlpha=1;s.clearRect(0,0,1920,960);s.drawImage($.moon,0,0);s.globalCompositeOperation='source-atop';s.fillStyle=`rgba(3,6,18,${1-cl(L.moon*1.7)})`;s.fillRect(0,0,1920,960);s.globalCompositeOperation='lighter';
    const add=(k,a)=>{while(a>.01){s.globalAlpha=Math.min(1,a);s.drawImage($[k],0,0);a-=1}};for(const k of['s1','s2','s3','red','green'])add(k,L[k]);add('key',L.key+fl*.55);if(L.bulbs>.01&&!(ten&&t<T.D))add('bulbs',L.bulbs*.62*(ten?sm(T.D,T.D+.3,t):1));
-   if(ten)for(const[ix,k]of[[0,'nau'],[1,'nic']]){if(!this.tq)this.tq=SHOW.mk(260,760);const P=PT[k],y=lerp(P[0][1]+30,P[13][1]-40,cl(tw[ix]/14))*.75,q=this.tq.getContext('2d');q.globalCompositeOperation='copy';q.drawImage($['tw'+ix],0,0);q.globalCompositeOperation='destination-in';const G=q.createLinearGradient(0,y-30,0,y+30);G.addColorStop(0,'rgba(0,0,0,0)');G.addColorStop(1,'#000');q.fillStyle=G;q.fillRect(0,0,260,760);s.globalAlpha=t<T.D?.8:.35;s.drawImage(this.tq,ix?1385:270,0)}}
+   if(ten)for(const[ix,k]of[[0,'nau'],[1,'nic']]){if(!this.tq)this.tq=SHOW.mk(260,760);const P=PT[k],y=lerp(P[0][1]+30,P[13][1]-40,cl(tw[ix]/14))*.75,q=this.tq.getContext('2d');q.globalCompositeOperation='copy';q.drawImage($['tw'+ix],0,0);q.globalCompositeOperation='destination-in';const G=q.createLinearGradient(0,y-30,0,y+30);G.addColorStop(0,'rgba(0,0,0,0)');G.addColorStop(1,'#000');q.fillStyle=G;q.fillRect(0,0,260,760);s.globalAlpha=t<T.D?.8:.35;s.drawImage(this.tq,ix?1385:270,0)}
+   /* its two ends melt into the snow behind, as in tms.js */s.globalCompositeOperation='destination-out';s.globalAlpha=1;for(const[a,b]of[[0,190],[1920,1730]]){const G=s.createLinearGradient(a,0,b,0);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=G;s.fillRect(Math.min(a,b),0,190,960)}}
   const o=X([0,0]),yb=o[1]+1280*c.z;g.drawImage(this.pl,o[0],o[1],2560*c.z,1280*c.z);
   // a window taller than 16:9 sees below the snow: it fades into the night there
   if(yb<SHOW.B.y1+2){const B=SHOW.B,G=g.createLinearGradient(0,yb-150,0,yb-4);G.addColorStop(0,'rgba(6,9,22,0)');G.addColorStop(1,'#060916');g.fillStyle=G;g.fillRect(B.x0,yb-150,B.x1-B.x0,B.y1-yb+154)}
@@ -13173,8 +13208,11 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
     [[D.duo[0],xa,d.a,-1],[D.duo[1],xb,d.b,1]].forEach(([p,x,l,W])=>{if(!p)return;const S=lerp(400,440,sh)*(1+.035*l),y=838+(1-eo((t-T.G-.2)/.8))*300;g.save();g.globalAlpha=on;if(fg(p))POD.one(g,p,x,y,S*1.42,{fig:1,pose:t>T.Hh?'shock':'stand',v:t>T.Hh?t-T.Hh:9,l:cl(l*1.15),r:.012*Math.sin(w*2+W),f:-W});else med(p,x,y,S,cl(l*1.15),.012*Math.sin(w*2+W),1);tx(p.n,x,y+92,88,{a:.35+.65*cl(l)});g.restore()});
     if(two&&t<T.H+.3)tx('Only two left',960,190,120,{a:pulse(t,T.G+.2,T.H+.3,.4)});if(t>=T.H+.3||!two)tx('Christmas Number One is...',960,190,112,{a:sm(T.H+.3,T.H+.8,t)});if(two&&t<T.H)tx('or',960,700,92,{it:1,w:600,c:'#f3c45c',a:on*(1-sm(T.H-.4,T.H,t))});SHOW.snow(g,w,[],.6)}
    else{fill('rgba(1,2,8,.86)');SHOW.snow(g,w,[],.55)}}
-  if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const kz=SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I,.8):0;g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14),sweep:((v-.5)%4.5)/1.2});g.restore();
+  if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const X2=this.sec(),kz=Math.max(SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I+X2,.8):0,X2?pulse(t,T.KE-.6,T.I+X2,.8):0);g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14),sweep:((v-.5)%4.5)/1.2});g.restore();
    tx(`Christmas Number One  \u00b7  ${u>2.65?fmt(p1.score):this.num(u,.9,2.6,p1.score)} points`,lerp(960,470,cs),lerp(230,234,cs),lerp(42,31,cs),{f:'Ar',w:700,a:sm(.8,1.2,u)*(1-kz),live:u<=2.65});
+   if(X2&&t>T.KE+.3&&t<T.KE+X2+.4){const v=t-T.KE-.4,a=1-sm(X2-.6,X2-.1,v+.4),z=lerp(1.5,1,eo(v/.25));g.save();g.translate(1000,190);g.scale(z,z);tx(p2.n,0,0,SHOW.fit(p2.n,206,900),{gold:1,a:a*cl(.25+v*8)*(v>0?1:0),sweep:(v-.4)/1});g.restore();tx(`${D.pl[2]===2?'Joint second':'Second'} place  \u00b7  ${v>1.55?fmt(p2.score):this.num(v,.4,1.5,p2.score)} points`,1000,262,46,{f:'Ar',w:700,a:a*sm(.3,.7,v),live:v<=1.55})}
+   // Santa's goodbye is not the end: a line that keeps everybody in their seats
+   if(cs>.02&&!Host.S.recDone&&!Host.S.rec){if(!TD){/* the first version's garland hangs just here */const q=g.createRadialGradient(0,0,20,0,0,100);q.addColorStop(0,'rgba(5,10,32,.95)');q.addColorStop(.6,'rgba(5,10,32,.85)');q.addColorStop(1,'rgba(5,10,32,0)');g.save();g.globalAlpha=cs;g.translate(470,318);g.scale(5.4,1.15);g.fillStyle=q;g.fillRect(-100,-100,200,200);g.restore()}['Stay in your seats! Still to come:',TD&&PHO.ok(Host)?'the family photo and your letters':'a letter from Santa for each of you'].forEach((s,i)=>tx(s,470,300+i*58,SHOW.fit(s,48,860,{f:'Ar',w:800}),{f:'Ar',w:800,c:'#ffe6ad',a:cs}))}
    if(u<1.2){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9*Math.exp(-u*5);fill('#fff1d0');g.restore()}SHOW.foil(g,t,T.N+.05,[[240,185,70],[255,225,140],[200,40,30],[245,240,225]],230);SHOW.foil(g,t,T.N+4.4,[[240,185,70],[255,225,140],[30,130,70]],120)}
   if(D.tm&&!this.tm3&&t>=T.D&&t<T.E){const u=t-T.D;if(u<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.6*Math.exp(-u*6);fill(D.tm.w===0?'#ffc4b8':'#b8ffd0');g.restore()}SHOW.foil(g,t,T.D+.05,D.tm.w===0?[[200,40,30],[240,240,225],[240,185,70]]:[[40,160,90],[240,240,225],[240,185,70]],130)}},
  // ----- the scrap for the crown: POD says where everybody is, this puts it on the stage -----
@@ -13212,13 +13250,15 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(R.n>=2&&(this.card.f==='race'||this.rk0||(Keep.list||[]).some(c=>c.f==='race'))){const S0={};for(const id of ids)S0[id]=this.sc(id,f);
    const lead=ids.slice().sort((a,b)=>S0[b]-S0[a])[0],q=Math.min(R.n,Math.max(1,Math.ceil(f*R.n)));if(u>2.2&&end<1&&S0[lead]>0){const a=sm(2.4,2.9,u)*(1-end),qi=R.k[q-1],it=qi!=null&&Host.quiz[qi],lb=it&&it.type==='crk'?'Christmas cracker':it&&it.type==='game'?'Party game':'Question '+(qi!=null?R.k.slice(0,q).filter(k=>Host.quiz[k]&&Host.isQ(Host.quiz[k])).length:q);tx(lb,110,112,46,{f:'Ar',w:800,al:'left',a,c:'#ffe6ad'});tx(`${this.P(lead).n} leads`,110,186,76,{al:'left',a})}
    // places change hands smoothly: each one is averaged over a short stretch of the race
-   const at=[];for(let i=-6;i<=6;i++){const F=cl(f+i*.0028,.001,1);at.push(ids.map(id=>this.sc(id,F)))}const rk=ids.map((_,i)=>at.reduce((a,s)=>a+s.filter((v,j)=>j!==i&&v>s[i]).length,0)/13),n=ids.length,gap=Math.min(86,690/Math.max(1,n-1)),rest=this.d.rest.map(p=>p.id);
+   const at=[];for(let i=-6;i<=6;i++){const F=cl(f+i*.0028,.001,1);at.push(ids.map(id=>this.sc(id,F)))}const rk=ids.map((_,i)=>at.reduce((a,s)=>a+s.filter((v,j)=>j!==i&&(v>s[i]||v===s[i]&&j<i)).length,0)/13),n=ids.length,gap=Math.min(86,690/Math.max(1,n-1)),rest=this.d.rest.map(p=>p.id);
    {const sx=1690,sy=250;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55+.15*Math.sin(w*3);g.drawImage($.gw,sx-260,sy-260,520,520);g.globalAlpha=1;g.drawImage($.gw,sx-70,sy-70,140,140);g.restore()}
-   ids.slice().reverse().forEach(id=>{const i=ids.indexOf(id),p=this.P(id),podi=i<3,k=rk[i];let x=lerp(200,300+1240*Math.max(0,S0[id]/R.top),sm(1.6,2.6,u)),y=lerp(300+(i*5%n)*gap,292+k*gap+7*Math.sin(w*3+i*2),sm(1.6,2.6,u)),d=lerp(92,122,cl(1-k));const ex=podi?[960,560,1360][i]:960+(rest.indexOf(id)-(rest.length-1)/2)*Math.min(264,1500/Math.max(1,rest.length)),ey=podi?[560,600,600][i]:905;x=lerp(x,ex,end);y=lerp(y,ey,end);d=lerp(d,podi?[270,220,220][i]:124,end);const a=sm(.5+(i*5%n)*.04,1+(i*5%n)*.04,u);if(a<=0)return;
+   const LB=[],MD=[];ids.slice().reverse().forEach(id=>{const i=ids.indexOf(id),p=this.P(id),podi=i<3,k=rk[i];let x=lerp(200,300+1240*Math.max(0,S0[id]/R.top),sm(1.6,2.6,u)),y=lerp(300+(i*5%n)*gap,292+k*gap+7*Math.sin(w*3+i*2),sm(1.6,2.6,u)),d=lerp(92,122,cl(1-k));const ex=podi?[960,560,1360][i]:960+(rest.indexOf(id)-(rest.length-1)/2)*Math.min(264,1500/Math.max(1,rest.length)),ey=podi?[560,600,600][i]:905;x=lerp(x,ex,end);y=lerp(y,ey,end);d=lerp(d,podi?[270,220,220][i]:124,end);const a=sm(.5+(i*5%n)*.04,1+(i*5%n)*.04,u);if(a<=0)return;
     if(end<1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a*(1-end);const len=150+420*f,G=g.createLinearGradient(x-len,0,x,0);G.addColorStop(0,'rgba(255,190,90,0)');G.addColorStop(1,k<1?'rgba(255,214,130,.85)':'rgba(170,200,255,.42)');g.fillStyle=G;g.beginPath();g.moveTo(x-len,y);g.quadraticCurveTo(x-len*.3,y-d*.1,x,y-d*.3);g.lineTo(x,y+d*.3);g.quadraticCurveTo(x-len*.3,y+d*.1,x-len,y);g.fill();
      for(let j=0;j<16;j++){const v=((j/16+t*1.3)%1),r=(1-v)*5*rnd(j+Math.floor(t*12));g.globalAlpha=a*(1-end)*(1-v);g.drawImage($.gw,x-v*len-r*2,y+(rnd(j*3+i)-.5)*d*.7*(1-v*.5)-r*2,r*4,r*4)}g.restore()}
-    g.save();g.globalAlpha=a;SHOW.medal(g,p,x,y+d/2,d,1,.05*Math.sin(w*4+i));if(end<.6)tx(p.n,x+d*.62,y+13,38,{f:'Ar',w:800,al:'left',a:1-end*1.7});if(end>.4){tx(p.n,x,ey+d/2+(podi?62:44),podi?56:32,{f:podi?'Fr':'Ar',w:podi?900:800,a:sm(.4,1,end)});if(podi)tx(String(this.d.pl[i]),x,ey-d/2-(i?16:22),i?70:84,{gold:1,a:sm(.5,1,end)})}g.restore()});
-   tx('And everyone home in time for Christmas',960,822,46,{it:1,w:600,a:sm(9.6,10.2,u)})}
+    g.save();g.globalAlpha=a;SHOW.medal(g,p,x,y+d/2,d,1,.05*Math.sin(w*4+i));MD.push([x,y,d]);if(end<.6)LB.push({n:p.n,x:x+d*.62,x0:x,y,a:a*(1-end*1.7)});if(end>.4){tx(p.n,x,ey+d/2+(podi?62:44),podi?56:32,{f:podi?'Fr':'Ar',w:podi?900:800,a:sm(.4,1,end)});if(podi)tx(String(this.d.pl[i]),x,ey-d/2-(i?16:22),i?70:84,{gold:1,a:sm(.5,1,end)})}g.restore()});
+   // the names go on last: kept a line apart, and clear of anybody else's picture, however close the scores are
+   if(LB.length){LB.sort((p,q)=>p.y-q.y);const s=Math.min(46,gap*.9),Y=LB.map(l=>l.y);for(let k=0;k<30;k++)for(let i=1;i<Y.length;i++){const o=s-(Y[i]-Y[i-1]);if(o>0){Y[i-1]-=o/2;Y[i]+=o/2}}LB.forEach((l,i)=>{let x=l.x;for(const[mx,my,d]of MD)if(Math.abs(my-Y[i])<d/2+16&&mx>=l.x0&&mx-d/2<x+190)x=Math.max(x,mx+d*.62);tx(l.n,x,Y[i]+13,38,{f:'Ar',w:800,al:'left',a:l.a})})}
+   }
   const p=u/11.4;if(p<1.2)g.drawImage($.sleigh,lerp(X0-300,B.x1+180,p),110-Math.sin(p*3)*40,230,88)},
  // ----- best moments: photo prints on a line of lights -----
  pics(c){this.im=this.im||{};for(const s of c.pics||[])if(!this.im[s]){this.im[s]=1;SHOW.img(s).then(i=>{this.im[s]=i}).catch(()=>{})}},
@@ -13229,7 +13269,10 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  print(g,c,x,line,v){const{cl,sm,back}=SHOW.M,w=this.w,tx=(...a)=>SHOW.text(g,...a),a=.05*Math.exp(-Math.max(0,v)*.9)*Math.sin(v*3.4+.6)+.014;g.save();g.translate(x,line(x));g.rotate(a);
   if(!this.sheet){const q=this.sheet=SHOW.mk(1340,960),h=q.getContext('2d');h.shadowColor='rgba(0,0,0,.6)';h.shadowBlur=46;h.shadowOffsetY=26;const G=h.createLinearGradient(60,40,1280,850);G.addColorStop(0,'#fffaf0');G.addColorStop(1,'#eadfc8');h.fillStyle=G;h.fillRect(60,50,1220,810);h.shadowColor='transparent';const P=h.createRadialGradient(670,354,40,670,354,640);P.addColorStop(0,'#2d4a86');P.addColorStop(1,'#101c3d');h.fillStyle=P;h.fillRect(105,96,1130,520)}
   g.drawImage(this.sheet,-670,-24);g.save();g.beginPath();g.rect(-565,72,1130,520);g.clip();const on=sm(1,1.5,v),who=c.who||[],ps=(c.pics||[]).map(s=>this.im&&this.im[s]).filter(i=>i&&i.width);
-  if(c.pics){const n=Math.max(1,ps.length),cw=1130/n;ps.forEach((im,i)=>{const s=Math.max(cw/im.width,520/im.height),W=im.width*s,H=im.height*s,x0=-565+i*cw;g.save();g.beginPath();g.rect(x0+4,76,cw-8,512);g.clip();g.globalAlpha=sm(.2+i*.35,.7+i*.35,v);g.drawImage(im,x0+cw/2-W/2,332-H/2-(H-520)*.12,W,H);g.restore()})}
+  if(c.pics){const n=Math.max(1,ps.length),cw=1130/n;ps.forEach((im,i)=>{const f=c.foc&&c.foc[i]||[.5,.38,1],s=Math.max(cw/im.width,520/im.height)*f[2],W=im.width*s,H=im.height*s,x0=-565+i*cw;g.save();g.beginPath();g.rect(x0+4,76,cw-8,512);g.clip();g.globalAlpha=sm(.2+i*.35,.7+i*.35,v);g.drawImage(im,Math.min(x0,Math.max(x0+cw-W,x0+cw/2-W*f[0])),Math.min(72,Math.max(592-H,332-H*f[1])),W,H);g.restore()})}
+  else if(c.an){SHOW.beam(g,-40,-40,0,560,560,.7*on,w);tx(c.k,0,136,SHOW.fit(c.k,46,1050,{f:'Ar',w:800}),{f:'Ar',w:800,c:'#ffe6ad'});const W1=who.length?1:0,qs=c.em?40:W1?44:56,ls=SHOW.wrap(c.q,qs,1040),y1=(c.em?200:W1?205:240),ye=y1+(ls.length-1)*qs*1.12;ls.forEach((s,i)=>tx(s,0,y1+i*qs*1.12,qs));
+   let y=ye;if(c.em){const z=W1?84:150;g.save();g.textAlign='center';g.textBaseline='alphabetic';let f=z;const F=n=>`${n}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.font=F(f);const wd=g.measureText(c.em).width;if(wd>1000)g.font=F(f*=1000/wd);g.fillStyle='#fff';g.fillText(c.em,0,y+=z*1.12);g.restore()}
+   const as=SHOW.fit(c.an,W1?56:84,1040);y+=(W1?66:c.em?112:118);tx(c.an,0,y,as,{gold:1,a:on});if(W1){const d=Math.min(210,556-y);who.forEach(p=>SHOW.medal(g,p,0,570+(1-back((v-1)/.5))*300,d,on))}}
   else{SHOW.beam(g,-40,-40,0,560,560,.7*on,w);const L=c.q?SHOW.wrap(c.q,58,1040):[],big=who.length?58:L.length>3?62:76,LL=c.q&&big!==58?SHOW.wrap(c.q,big,1040):L,fs=LL.length>3&&who.length?46:big,L3=fs===46?SHOW.wrap(c.q,46,1040):LL;
    if(c.k)tx(c.k,0,150,SHOW.fit(c.k,46,1050,{f:'Ar',w:800}),{f:'Ar',w:800,c:'#ffe6ad'});const y0=who.length?(c.k?226:190):(c.k?360:340)-(L3.length-1)*fs*.55+fs*.2;L3.forEach((s,i)=>tx(s,0,y0+i*fs*1.1,fs));
    const room=566-(L3.length?y0+(L3.length-1)*fs*1.1+16:176),d=Math.min(320,room*.88,1000/Math.max(1,who.length));who.forEach((p,i)=>SHOW.medal(g,p,(i-(who.length-1)/2)*(d+24),566+(1-back((v-1)/.5))*300,d,on))}
@@ -13247,7 +13290,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.4*sm(.4,1.4,u);g.drawImage($.gw,260,-120,1400,1400);g.restore();
   if(u<spl){const k=eo(u/1.3);this.env(g,960,lerp(-420,560,k)+8*Math.sin(w*2),lerp(420,760,k),(1-k)*-.5+.02*Math.sin(w*1.6),'')}
   else L.forEach((p,i)=>{const v=u-spl-i*.07,a=n>1?(i-(n-1)/2)/((n-1)/2):0,k=eo(v/.7),dn=cl((v-1.7)/.75),x=960+a*lerp(60,Math.min(800,n*100),k)*(1+dn*.12),y=lerp(560,520+Math.abs(a)*60,k)+dn*dn*(SHOW.B.y1-180);if(dn<1)this.env(g,x,y,lerp(700,Math.min(192,1720/n),k),a*.2*k+.03*Math.sin(w*3+i),p.n)});
-  SHOW.snow(g,w,[],.8);tx('Check your phones',960,190,150,{gold:1,a:sm(2.2,2.8,u),sweep:(u-2.6)/1.2});tx('Santa has written each of you a letter',960,940,54,{a:sm(2.8,3.4,u),w:600,it:1});SHOW.fill(g,`rgba(0,0,0,${sm(9.2,9.9,u)})`)},
+  SHOW.snow(g,w,[],.8);/* the words come to the middle once the letters have gone, and stay there while everybody reads (Next moves on; by itself after 45 seconds) */const m=sm(6.8,7.9,u),z=lerp(1,1.12,m);tx('Check your phones',960,lerp(190,470,m),150*z,{gold:1,a:sm(2.2,2.8,u),sweep:((u-2.6)%7)/1.2});tx('Santa has written each of you a letter',960,lerp(940,600,m),lerp(54,64,m),{a:sm(2.8,3.4,u),w:600,it:1});const left=Keep.tf&&!Host.S.brk?(Keep.tz-Date.now())/1000:9;SHOW.fill(g,`rgba(0,0,0,${1-sm(.05,.7,left)})`)},
  // ----- one frame: the scene, and a short cross-fade when it changes -----
  draw(g,w,dt){const H=Host;if(!this.on(H)){this.sync(H);return}this.step(H,dt);if(!this.seg)return;
   // paused: the picture is painted once and kept, snow and all, so a long break costs the laptop nothing
@@ -13258,7 +13301,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    if(this.xt<=dt/.55+1e-6){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.drawImage(SHOW.cv,0,0)}this[v](g);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-SHOW.M.sm(0,1,this.xt);g.drawImage(q,0,0);g.restore();return}
   this[v](g)},
  // put the show up, or take it away (credits, family photos, calm motion, a new game)
- busy(H){return this.on(H)&&!H.S.brk&&(/^rec/.test(this.seg)||this.seg==='open'&&!this.told||!!H.S.tdr||!!this.gate&&!this.gate.out||this.seg==='win'&&this.t<this.T.I)},
+ busy(H){return this.on(H)&&!H.S.brk&&(/^rec/.test(this.seg)||this.seg==='open'&&!this.told||!!H.S.tdr||!!this.gate&&!this.gate.out||this.seg==='win'&&this.t<this.T.I+this.sec())},
  sync(H){const on=this.on(H),B=document.body.classList;B.toggle('finpz',on&&!!H.S.brk);if(on||H.S&&H.S.brk&&this.coda(H))this.bar(H);if(on&&!B.contains('finx')){B.add('finx');SHOW.mount('fin',(g,w,dt)=>this.draw(g,w,dt))}else if(!on&&B.contains('finx')){B.remove('finx');SHOW.side(false);SHOW.unmount('fin');SHOW.hush(400);clearTimeout(this.nx);this.seg='';this.v='';this.ser++;this.gate=null;this.cp=this.ci=null}},
  // ----- what the phones are told: only what the TV has already shown -----
  pubx(H,st){const S=H.S;if(!S||S.phase!=='final'||!Array.isArray(S.fr)||!S.fr.length)return;const n=S.fr.length,k=S.fpub??S.fstep,i=n-k;let b,w;const ab=()=>S.fr.slice(0,2).sort((x,y)=>this.P(x).n.localeCompare(this.P(y).n));
@@ -13331,12 +13374,13 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(H&&H.S&&H.S.phase==='final'&&(H.S.cred||H.famShow)){this.autoStop();return}return w0.apply(this,arguments)};
  // the recap cards also carry their words as data, for the prints; the letters reach the phones as the envelopes leave the TV
  Keep.cards=function(H){const l=kc0(H);if(FIN.on(H)&&P3.st>=0&&PHO.ok(H)){const i=l.findIndex(c=>c.v[0]==='rec-letter');if(i>=0)l.splice(i,0,{v:['rec-group'],ms:PHO.LEN*1000,h:'<div class="kp kp-open"><p class="kicker">Everybody squeeze in</p><h1>Family photo</h1></div>'})}const F=this.facts(H),P=id=>FIN.P(id),one=x=>x?[P(x)]:[],crk=[...new Set(F.crk)];for(const c of l){const v=c.v[0]||'';c.f='card';
-   if(v==='rec-group'){c.f='group';continue}if(v==='rec-open')c.f='open';else if(v==='rec-race')c.f='race';else if(v==='rec-letter'){c.f='letter';if(FIN.on(H))c.ms=Math.max(c.ms,9950)}
-   else if(v==='rec-hard'){const r=F.hard.ok.length;Object.assign(c,{k:'The one that floored the room',q:'\u201c'+this.qtext(H,F.hard.qi)+'\u201d',who:r===1?one(F.hard.ok[0]):[],sub:r===0?'Nobody got it':r===1?'Only '+P(F.hard.ok[0]).n+' got it':r+' of '+F.hard.n+' got it'})}
+   if(v==='rec-group'){c.f='group';continue}if(v==='rec-open')c.f='open';else if(v==='rec-race')c.f='race';else if(v==='rec-letter'){c.f='letter';if(FIN.on(H))c.ms=45000}
+   else if(v==='rec-hard'){const r=F.hard.ok.length;{/* "nearly all of you" is only said when it was nearly all */if(r!==1&&r!==2&&Santa.has('rec-hard-2'))c.v=['rec-hard-2'];const Q=H.quiz[F.hard.qi]||{};if(Q.type==='mc'&&Array.isArray(Q.o)&&Q.o[Q.a]!=null){c.an=String(Q.o[Q.a]);if(Q.e&&Q.big)c.em=String(Q.e)}}
+    Object.assign(c,{k:'The one that floored the room',q:'\u201c'+this.qtext(H,F.hard.qi)+'\u201d',who:r===1?one(F.hard.ok[0]):[],sub:r===0?'Nobody got it':r===1?'Only '+P(F.hard.ok[0]).n+' got it':r+' of '+F.hard.n+' got it'})}
    else if(v==='rec-only')Object.assign(c,{k:'Only one person knew',q:'\u201c'+this.qtext(H,F.only.qi)+'\u201d',who:one(F.only.ok[0]),sub:P(F.only.ok[0]).n});
    else if(v==='rec-fast')Object.assign(c,{k:'Quickest finger in the house',who:one(F.fast.id),sub:P(F.fast.id).n+', in '+(F.fast.ms/1000).toFixed(1)+' seconds'});
    else if(v==='rec-crk')Object.assign(c,{k:'Cracker champion'+(crk.length>1?'s':''),who:crk.map(P),sub:andList(crk.map(id=>P(id).n))});
-   else if(v==='rec-photo')Object.assign(c,{pics:F.pics,sub:F.picK});
+   else if(v==='rec-photo'){Object.assign(c,{pics:F.pics,sub:F.picK});/* this year's own pictures: the ones with family in them, and larger */try{const N=Round.main().filter(x=>x.img&&!/baby|little one|old family/i.test(x.r+' '+x.q));if(N.length===8){c.pics=[0,1,6].map(i=>N[i].img);c.foc=[[.45,.52,1.25],[.5,.55,1],[.53,.56,1.75]]}}catch(e){}}
    else if(v==='rec-pred')Object.assign(c,{k:'Looking ahead',q:'Your predictions for 2027'});
    else if(/^pred-/.test(v)){const d=document.createElement('div');d.innerHTML=c.h;const h=d.querySelector('.kq'),k=d.querySelector('.kicker');Object.assign(c,{k:k?k.textContent:'',q:h?h.textContent:''})}}return l};
  Keep.run=function(H){const S=H.S,R=S.rec;if(!R||!FIN.on(H))return kr0(H);const was=S.lt,r=(()=>{const list=this.list&&this.listFor===S.hid+':'+(S.seq0||'')?this.list:null,c=list&&list[R.k];if(c&&c.lt&&!was){c.lt=0;try{return kr0(H)}finally{c.lt=1}}return kr0(H)})();return r};
@@ -13349,8 +13393,8 @@ if(typeof Player!=='undefined'){const r0=Player.render.bind(Player),CL=['finp','
    md=(id,o={})=>{const p=pl(id);return`<div class="mdl ${o.c||''}">${okM(p.m)?mcs(p.m):`<span class="mdi">${esc(String(p.n||'?')[0])}</span>`}${o.crown?'<img class="crn" src="../art/fin/crown.webp" alt="">':''}</div>`},wrap=(h,c='')=>[h,c],tm=st.teams&&this.okT(me.tm)?me.tm:null,tn=i=>esc(st.teams[i]),I=md(this.id),place=mine&&mine[1]<=3?`<p class="plc">${mine[2]?'Joint ':''}${mine[2]?ord(mine[1])+' place':ord1[mine[1]]}</p>`:'';
   switch(f.b){
    case'open':return wrap(`${I}<h1>The final results</h1><p>Eyes on the TV</p>`);
-   case'race':return wrap(`${I}<h1>${tm==null?'Which team?':'Team '+tn(tm)}</h1><p>Neck and neck...</p>`,tm===0?'fn-nau':tm===1?'fn-nic':'');
-   case'team':{const w=f.w||[],dr=w.length>1,won=tm!=null&&w.includes(tm);return wrap(`${I}<h1>${dr?'Dead level!':won?'Your team won!':tm==null?tn(w[0])+' wins!':'So close!'}</h1><p>${dr?'Honours shared':won?`Take a bow, Team ${tn(tm)}`:tm==null?'What a contest':`Team ${tn(tm)} put up quite a fight`}</p>`,tm===0?'fn-nau':tm===1?'fn-nic':'')}
+   case'race':return wrap(`${I}<h1>${tm==null?'Which team?':tn(tm)}</h1><p>Neck and neck...</p>`,tm===0?'fn-nau':tm===1?'fn-nic':'');
+   case'team':{const w=f.w||[],dr=w.length>1,won=tm!=null&&w.includes(tm);return wrap(`${I}<h1>${dr?'Dead level!':won?'Your team won!':tm==null?tn(w[0])+' wins!':'So close!'}</h1><p>${dr?'Honours shared':won?`Take a bow, ${tn(tm)}`:tm==null?'What a contest':`${/ team$/i.test(st.teams[tm])?'The ':''}${tn(tm)} put up quite a fight`}</p>`,tm===0?'fn-nau':tm===1?'fn-nic':'')}
    case'hush':return wrap(`${I}<h1>Who is number one?</h1><p>Third place is coming up</p>`);
    case'third':return wrap(`${I}<h1>Who is number one?</h1><p>In third place...</p>`);
    case'thirdn':return f.w[0]===this.id?wrap(`${I}${place}<h1>That's you, ${nm(this.id)}!</h1><p>Take a bow</p>`,'fn-gold'):wrap(`${md(f.w[0])}<p class="plc">Third place</p><h1>${nm(f.w[0])}</h1><p>Two to go</p>`);
