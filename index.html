@@ -7676,7 +7676,7 @@ const Host={
    const q={r:str(x.r,50).trim()||'Round',type:x.type,q:str(x.q,220).trim(),t:Math.max(5,Math.min(120,parseInt(x.t,10)||20))};if(!q.q)continue;
    for(const k of ['e','cue','f'])if(str(x[k],240))q[k]=str(x[k],k==='e'?40:k==='cue'?60:240);
    if(typeof x.img==='string'&&/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(x.img))q.img=x.img;
-   if(['blur','pixel','tiles','zoom','spot','none'].includes(x.rv))q.rv=x.rv;if(x.type!=='word'&&x.type!=='num'&&RV.parts(str(x.clue,160)).length)q.clue=str(x.clue,160).trim();if(q.clue&&!/[A-Za-z0-9]/.test(q.clue)){q.e=q.clue.slice(0,40);q.big=1;delete q.clue}else if(x.big&&q.e)q.big=1;if(x.ph)q.ph=1;if(x.hold===1||x.hold===0)q.hold=x.hold;if(MODS[x.m])q.m=x.m;
+   if(['blur','pixel','tiles','zoom','spot','none','advent','frost'].includes(x.rv))q.rv=x.rv;if(Array.isArray(x.rvf)&&x.rvf.length===2&&x.rvf.every(v=>typeof v==='number'&&v>=0&&v<=1))q.rvf=[x.rvf[0],x.rvf[1]];if(x.type!=='word'&&x.type!=='num'&&RV.parts(str(x.clue,160)).length)q.clue=str(x.clue,160).trim();if(q.clue&&!/[A-Za-z0-9]/.test(q.clue)){q.e=q.clue.slice(0,40);q.big=1;delete q.clue}else if(x.big&&q.e)q.big=1;if(x.ph)q.ph=1;if(x.hold===1||x.hold===0)q.hold=x.hold;if(MODS[x.m])q.m=x.m;
    if(x.type==='mc'){const o=(Array.isArray(x.o)?x.o:[]).map(v=>str(String(v??''),70).trim()).filter(Boolean).slice(0,6);if(o.length<2)continue;q.o=o;const a=parseInt(x.a,10);q.a=a>=0&&a<o.length?a:0}
    else if(x.type==='tf'){q.o=['True','False'];q.a=x.a===1||x.a==='1'?1:0}
    else if(x.type==='num'){const a=Number(x.a);if(x.a===null||x.a===''||!isFinite(a))continue;q.a=a;
@@ -7685,7 +7685,7 @@ const Host={
    else if(x.type==='word'){if(Array.isArray(x.a)){const l=x.a.map(v=>str(String(v??''),30).trim()).filter(Boolean).slice(0,12);if(l.length)q.a=l}
     // the answers to tap (2 to 8); an older quiz without them gets a themed set (see wordOpts)
     q.o=this.wordOpts({q:q.q,o:x.o,a:q.a})}
-   else if(x.type==='who'){if(Number.isInteger(x.ans)&&x.ans>=0){q.ans=x.ans;if(str(x.an,18))q.an=str(x.an,18)}}
+   else if(x.type==='who'){if(Number.isInteger(x.ans)&&x.ans>=0){q.ans=x.ans;if(str(x.an,18))q.an=str(x.an,18);if(Array.isArray(x.alt)){const l=x.alt.map(v=>str(v,18).trim()).filter(Boolean).slice(0,8);if(l.length)q.alt=l}}}
    out.push(q)}
   return out},
  // the current question as played: multiple-choice answers are shuffled once per question (most typed-in quizzes put the right answer first)
@@ -8528,7 +8528,7 @@ ${Spot.html()}`)}
    const ai=this.ansRi(q);
    S.who=S.ros.map((r,i)=>{const h=ents.find(([,p])=>p.ri===i);return{n:r.n,av:h?h[1].av:r.av,m:h?h[1].m:r.m,ri:i,keep:!!h||!S.away[i]||ai===i}}).filter(w=>w.keep).map(({n,av,m,ri})=>({n,av,m,ri}))
     .concat(ents.filter(([,p])=>p.ri==null).map(([id,p])=>({n:p.name,av:p.av,m:p.m,id})));
-   S.whoAns=ai>=0?S.who.findIndex(w=>w.ri===ai):-1}
+   S.whoAns=ai>=0?S.who.findIndex(w=>w.ri===ai):-1;S.whoAlt=S.whoAns>=0&&Array.isArray(q.alt)?q.alt.map(n=>S.who.findIndex(w=>String(w.n).toLowerCase()===String(n).toLowerCase())).filter(i=>i>=0&&i!==S.whoAns):[]}
   S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;S.x5050={};
   S.hold=2;S.rdA=0;S.ot=null;S.tapOk=0;S.rvW=0;S.allW=0;S.qStart=S.qEnd=null;
   // the golden bauble is announced as the question arrives (no longer a secret until the reveal)
@@ -8548,7 +8548,7 @@ ${Spot.html()}`)}
   const right=q.type==='who'?S.whoAns:q.a;
   if(q.type==='mc'||q.type==='tf'||(q.type==='who'&&S.whoAns>=0)){
    for(const[id,x]of ents){const p=S.players[id];if(!p)continue;
-    if(x.a===right){p.streak++;const span=Math.max(1,(S.qEnd-S.qStart)||q.t*1000),pts=rk?Math.round((200+800*Math.max(0,Math.min(1,(span-(+x.ms||0))/(S.xtQ===S.qi?q.t*1000:span))))/10)*10:1000;p.score+=pts;p.tb=(p.tb||0)+(+x.ms||0);p.last={qi:S.qi,pts,ok:true}}
+    if(x.a===right||(q.type==='who'&&Array.isArray(S.whoAlt)&&S.whoAlt.includes(x.a))){p.streak++;const span=Math.max(1,(S.qEnd-S.qStart)||q.t*1000),pts=rk?Math.round((200+800*Math.max(0,Math.min(1,(span-(+x.ms||0))/(S.xtQ===S.qi?q.t*1000:span))))/10)*10:1000;p.score+=pts;p.tb=(p.tb||0)+(+x.ms||0);p.last={qi:S.qi,pts,ok:true}}
     else p.streak=0}
    for(const[id,p]of Object.entries(S.players))if(!S.ans[id])p.streak=0;
   }else if(q.type==='word'){
