@@ -6596,30 +6596,66 @@ const Fuzz={raf:0,src:null,g:null,t0:0,
 // The soundtrack (Lewis, 20 Dec): one continuous bed of recorded music that follows the screen, at a steady LOW level.
 // It never dips or cuts for Santa. A change of scene fades the old piece out and the new one in. One element, started by
 // the first click or key press on the TV page, so Safari lets it change piece by itself afterwards.
-const Bed={el:null,cur:'',want:'',LV:{list:.1,winner:.11,finale:.12},
- a(){if(!this.el){this.el=new Audio();this.el.loop=true;this.el.preload='auto'}return this.el},
- // the six carols were mastered up to 2 dB apart: one factor each, in playlist order
- CV:[.91,1,.92,1.05,.81,1],
- lv(id){return CD.ducked?0:(this.LV[id]||.15)*(id==='carol'&&this.CV[this.ci]||1)},
- fade(to,ms,done){clearInterval(this.ft);const a=this.a(),from=a.volume,t0=Date.now();this.ft=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k>=1){clearInterval(this.ft);if(done)done()}},50)},
- // carols (21 Dec, Lewis: one loop all evening would wear thin): under round cards and questions the carol tracks music-round-1..6 play
- // one after another. Each time that music comes back (a new round, after a scoreboard, a game or a tune clip) it starts on the next carol.
- cars(){return[1,2,3,4,5,6].map(i=>'round-'+i).filter(k=>Clips.has('music-'+k))},ci:-1,
- car(a,step){const c=this.cars();if(!c.length)return false;this.ci=(this.ci+step+c.length)%c.length;const k=c[this.ci];a.src=Clips.ab['music-'+k]||'audio/music-'+k+'.mp3';this.srcId='carol:'+k;a.loop=false;
-  a.onended=()=>{if(this.want!=='carol'||!this.car(a,1))return;try{a.volume=this.lv('carol')}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{})};return true},
- set(id){if((id==='think'||id==='round')&&this.cars().length)id='carol';else if(id&&!Clips.has('music-'+id))id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;const a=this.a();
-  const up=()=>{if(this.want!==id)return;if(!id){try{a.pause()}catch(e){}this.cur='';return}this.cur=id;if(id==='carol')this.car(a,1);else{a.onended=null;if(this.srcId!==id||a.error||!a.src){a.src=Clips.ab['music-'+id]||'audio/music-'+id+'.mp3';this.srcId=id}a.loop=true}a.muted=false;try{a.volume=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});this.fade(this.lv(id),1100)};
-  if(this.cur&&!a.paused)this.fade(0,700,up);else up()},
- // a click or key press: if the music should be playing and the browser held it back, start it now
- kick(){const a=this.el;if(a&&this.want&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.fade(this.lv(this.want),900)}}};
+const Bed={el:null,k:0,D:[],cur:'',want:'',LV:{list:.1,winner:.11,finale:.12},
+ // Two players take turns, so one tune can fade in while the last one fades out. a() is the one that is up now.
+ d(i){return this.D[i]||(this.D[i]=(()=>{const a=new Audio();a.loop=false;a.preload='auto';a.addEventListener('ended',()=>this.over(i));return{a,id:'',ft:0,ok:0}})())},
+ a(){return this.el=this.d(this.k).a},
+ // One long playlist runs under the round cards, questions, reveals and scoreboards, a short one under the games. Each scene remembers where its music had got to and carries on from there;
+ // the big playlist is remembered from game to game as well, so an evening does not always open with the same carol. A tune with no recording yet is left out.
+ PL:{carol:['round-1','mix-17','mix-7','mix-22','mix-11','round-2','mix-23','mix-8','mix-18','think','mix-21','round-3','mix-20','mix-14','mix-10','mix-19','round-4','mix-13','mix-9','mix-25','round-5','mix-16','mix-24','board','round-6','round'],game:['game','mix-12','mix-26','mix-15']},
+ // the first recordings were mastered up to 3 dB apart: one factor each, so that all of them sit where the carols always sat under Santa
+ CV:{'round-1':.91,'round-3':.92,'round-4':1.05,'round-5':.81,think:.94,round:.78,board:1.06,'mix-12':1.07},
+ at:{},// scene -> [place in its list, seconds in]
+ li(s){const l=(this.PL[s]||[s]).filter(k=>Clips.has('music-'+k));return l.length?l:[]},
+ lv(s){return CD.ducked?0:(this.LV[s]||.15)*((s==='carol'||s==='game')&&this.CV[this.d(this.k).id]||1)},
+ // slow at both ends, so that neither the start nor the end of a fade can be heard as a step; a busy moment on the page makes a fade a little longer, never a jump
+ ramp(x,to,ms,done){clearInterval(x.ft);const a=x.a,from=a.volume;let t0=Date.now(),el=0;x.ft=setInterval(()=>{const now=Date.now();el+=Math.min(120,now-t0);t0=now;const k=ms>0?Math.min(1,el/ms):1,e=k*k*(3-2*k);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*e))}catch(e){}if(k>=1){clearInterval(x.ft);x.ft=0;if(done)done()}},40)},
+ fade(to,ms,done){this.ramp(this.d(this.k),to,ms,done)},
+ keep(x){if(!x.id||!x.sc)return;const l=this.li(x.sc),i=l.indexOf(x.id);if(i<0)return;this.at[x.sc]=[i,x.a.currentTime||0];if(x.sc==='carol')ls.set('fq-bed',{id:x.id,t:Math.round(x.a.currentTime||0)})},
+ put(x,id){const a=x.a,src=Clips.ab['music-'+id]||'audio/music-'+id+'.mp3';if(x.id!==id||a.error||!a.src||x.src!==src){x.id=id;x.src=src;a.src=src}},
+ // the player that is up goes down and stops, and its place is kept
+ out(x,ms){if(x.a.paused){clearInterval(x.ft);x.ft=0;return}this.ramp(x,0,ms,()=>{if(x!==this.d(this.k)||!this.cur){try{x.a.pause()}catch(e){}}})},
+ // tune i of scene s comes up on the other player, t seconds in
+ into(s,i,t,ms){const l=this.li(s);if(!l.length)return;i=((i%l.length)+l.length)%l.length;const id=l[i],was=this.d(this.k),hot=!was.a.paused,n=this.pn=(this.pn||0)+1;let x=this.d(1-this.k);
+  // two changes in quick succession: the other player may still be on its way down. If it holds the very tune that is wanted it turns round; otherwise it finishes first, quickly, and then changes
+  if(!this.solo&&!x.a.paused&&x.a.volume>.012&&!x.bl){this.out(was,ms);if(x.id===id&&x.sc===s&&Math.abs(x.a.currentTime-t)<6){this.k=1-this.k;this.a();x.use=1;this.at[s]=[i,x.a.currentTime];this.srcId=(s==='carol'?'carol:':'')+id;this.ramp(x,this.lv(s),ms);return}
+   this.ramp(x,0,420,()=>{try{x.a.pause()}catch(e){}if(this.pn===n&&this.cur===s)this.into(s,i,t,ms)});return}
+  if(this.solo&&hot&&was.a.volume>.012){this.ramp(was,0,700,()=>{try{was.a.pause()}catch(e){}if(this.pn===n&&this.cur===s)this.into(s,i,t,ms)});return}
+  if(hot)this.out(was,ms);if(this.solo)x=was;else this.k=1-this.k;clearInterval(x.ft);x.ft=0;x.use=1;const a=this.a();x.sc=s;this.at[s]=[i,t];
+  this.put(x,id);this.srcId=(s==='carol'?'carol:':'')+id;a.muted=false;try{a.volume=0}catch(e){}
+  const go=()=>{if(x.id===id&&Math.abs(a.currentTime-t)>.4)try{a.currentTime=t}catch(e){}};if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go,{once:true});
+  // the rise begins when the sound does, so that a slow download is a longer fade and not a late jump
+  const p=a.play(),up=()=>{if(this.pn===n&&this.d(this.k)===x&&!Santa.iced)this.ramp(x,this.lv(s),ms)};if(p&&p.then)p.then(up,()=>{});else up();
+  // a browser that lets only the first player start without a press: carry on with that one alone, down and then up
+  if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'&&was.ok&&this.d(this.k)===x&&!this.solo&&!Santa.iced){this.solo=1;this.k=1-this.k;clearInterval(x.ft);this.ramp(was,0,300,()=>{if(this.want===s)this.into(s,i,t,ms)})}})},
+ set(id){if((id==='think'||id==='round'||id==='board')&&this.li('carol').length)id='carol';else if(id&&!this.li(id).length)id=Clips.has('music-think')?'think':'';if(id===this.want)return;this.want=id;
+  const x=this.d(this.k);if(this.cur)this.keep(x);if(!id){this.cur='';this.pn=(this.pn||0)+1;this.out(x,1200);return}const quiet=!this.cur||x.a.paused;this.cur=id;
+  if(!this.at[id]){const s=id==='carol'&&ls.get('fq-bed',null),l=this.li(id),i=s?l.indexOf(s.id):-1;this.at[id]=i>=0?[i,+s.t||0]:[0,0]}
+  const[i,t]=this.at[id];this.into(id,i,Math.max(0,t-1),quiet?2200:2600)},
+ // near its end a tune hands over to the next one in the list (a scene with one tune hands over to itself, so there is no seam)
+ XF:3.2,
+ tick(){const x=this.d(this.k),a=x.a;if(!this.cur||Santa.iced)return;
+  // a tune that will not load or has got stuck for six seconds must not leave the room silent: go on to the next one
+  if(a.error||(!a.paused&&a.currentTime===x.lt)){if((x.st=(x.st||0)+1)>=24){x.st=0;x.id='';this.into(this.cur,this.at[this.cur][0]+1,0,1500);return}}else x.st=0;x.lt=a.currentTime;
+  if(a.paused||!(a.duration>8))return;const left=a.duration-a.currentTime;this.n=(this.n||0)+1;if(this.n%20===0)this.keep(x);
+  // the next tune is fetched a little ahead, one file at a time
+  const y=this.d(1-this.k),l=this.li(this.cur);if(left<20&&!this.solo&&y.ok&&!y.bl&&y.a.paused&&l.length)this.put(y,l[(this.at[this.cur][0]+1)%l.length]);
+  if(left<this.XF&&!this.solo)this.into(this.cur,this.at[this.cur][0]+1,0,this.XF*1000-300)},
+ over(i){if(i===this.k&&this.cur&&!Santa.iced)this.into(this.cur,(this.at[this.cur]||[0])[0]+1,0,900)},
+ // a click or key press: if the music should be playing and the browser held it back, start it now; and let the second player make its (silent) first start, so that it may fade in later without one
+ kick(){const x=this.d(this.k),a=x.a;if(this.want&&a.paused&&a.src){const p=a.play();if(p&&p.catch)p.catch(()=>{});if(a.volume<.02)this.ramp(x,this.lv(this.want),1500)}if(!a.paused)x.ok=1;
+  const y=this.d(1-this.k),b=y.a;if(y.ok||y.bl||!b.paused)return;y.bl=1;y.use=0;b.muted=true;if(!b.src){y.id='';y.src='';b.src=Clips.SIL}let p;try{p=b.play()}catch(e){}
+  Promise.resolve(p).then(()=>{y.ok=1;if(!y.use){try{b.pause()}catch(e){}}}).catch(()=>{}).then(()=>{y.bl=0;b.muted=false})}};
+setInterval(()=>{try{if(typeof mode!=='undefined'&&mode==='host')Bed.tick()}catch(e){}},250);
 // The second half of every question clock. The tune is one recording whose final hit is HT seconds in, and it is always lined up from the end:
 // it joins at the right second after More time, Carry on or a short clock, and steps aside for a pause, an early finish and a tune question.
 const CD={HT:20,T:10,on:0,end:0,sec:-1,hit:0,src:null,g:null,ducked:0,
  left(H){const S=H.S;if(S&&S.phase==='question'){const q=H.curQ();this.T=Math.min(this.HT,Math.max(5,Math.ceil((q&&q.t||20)/2)))}return S&&S.phase==='question'&&!S.hold&&!S.brk&&S.qEnd&&!S.allAt&&H.conn?(S.qEnd-Date.now())/1000:-99},
  // the music comes down for the tune and goes back up for the reveal
- duck(on){if(on===this.ducked)return;this.ducked=on;if(Bed.want&&Bed.cur===Bed.want)Bed.fade(on?0:Bed.lv(Bed.want),on?450:900)},
+ duck(on){if(on===this.ducked)return;this.ducked=on;if(Bed.want&&Bed.cur===Bed.want)Bed.fade(on?0:Bed.lv(Bed.want),on?this.on?450:1400:2400)},
  stop(f){if(this.src){const s=this.src,g=this.g,c=Snd.ctx;this.src=this.g=null;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(.0001,c.currentTime,f||.1);s.stop(c.currentTime+1)}catch(e){}}this.on=0},
- play(H,l){const c=Snd.ctx,b=Sfx.buf.cd2;if(!b||!c||c.state!=='running'||!Snd.on||!H.set.music||H.mpaused||H.scene()==='')return;
+ can(H){const c=Snd.ctx;return !!(Sfx.buf.cd2&&c&&c.state==='running'&&Snd.on&&H.set.music&&!H.mpaused&&H.scene()!=='')},
+ play(H,l){const c=Snd.ctx,b=Sfx.buf.cd2;if(!this.can(H))return;
   const s=c.createBufferSource(),g=c.createGain(),w=Math.max(0,l-this.T-.03),o=Math.max(0,this.HT-l+w),t=c.currentTime+w,go=l>this.T-.3;s.buffer=b;s.connect(g).connect(c.destination);
   g.gain.setValueAtTime(.0001,c.currentTime);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+(go?.01:.12));s.start(t,o);
   const h=go&&Sfx.buf['nw-hit'];if(h){const x=c.createBufferSource(),v=c.createGain();x.buffer=h;v.gain.value=.9;x.connect(v).connect(g);x.start(t)} // an opening blow, so nobody misses the start
@@ -6630,10 +6666,11 @@ const CD={HT:20,T:10,on:0,end:0,sec:-1,hit:0,src:null,g:null,ducked:0,
   {r.animate([{transform:`scale(${s<=5?1.09:1.06})`},{transform:'scale(1)'}],{duration:520,easing:'ease-out'});let e=$('#cdg');if(!e){e=document.createElement('div');e.id='cdg';e.setAttribute('aria-hidden','true');document.body.appendChild(e)}
    const z=Math.max(0,10-s);e.animate([{opacity:.3+.05*z},{opacity:.12+.02*z}],{duration:900,easing:'ease-out'})}},
  run(H){const S=H.S,l=this.left(H);
-  if(this.on&&(l<0||Math.abs(S.qEnd-this.end)>120)){if(l<0&&S&&S.phase==='question'&&!S.brk&&!S.allAt&&S.qEnd===this.end){this.on=0;this.src=this.g=null;this.hit=S.qEnd}else this.stop(S&&S.allAt?.16:.03)}
+  if(this.on&&(l<0||Math.abs(S.qEnd-this.end)>120)){if(l<0&&S&&S.phase==='question'&&!S.brk&&!S.allAt&&S.qEnd===this.end){this.on=0;this.src=this.g=null;this.hit=S.qEnd}else this.stop(S&&S.allAt?.3:.03)}
+  if(!this.on&&!this.ducked&&l<=this.T+1.7&&l>this.T+.4&&this.can(H))this.duck(1);
   if(l>0){if(!this.on&&l<=this.T+.4&&l>.6)this.play(H,l)}
   if(this.on&&this.g){const t=Santa.cur?.45:1;if(t!==this.lo){this.lo=t;this.g.gain.setTargetAtTime(t,Snd.ctx.currentTime,.12)}}
-  if(!this.on&&this.ducked&&(!S||S.phase!=='question'||S.brk||S.allAt||l>this.T+1))this.duck(0);
+  if(!this.on&&this.ducked&&(!S||S.phase!=='question'||S.brk||S.allAt||l>this.T+2.2))this.duck(0);
   this.look(H,l)}};
 setInterval(()=>{try{if(typeof mode!=='undefined'&&mode==='host'&&Host.S)CD.run(Host)}catch(e){}},50);
 const SQ0=location.search; // as the page was opened: the address bar is rewritten once a room is open
@@ -10944,7 +10981,7 @@ const CKX={
  boom(v,crack){if(Sfx.play('ck-hit',Math.min(1,v*1.25)))return;try{const c=Snd.ctx;if(!c||!Snd.on||c.state!=='running')return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
   o.type='sine';o.frequency.setValueAtTime(crack?150:88,t);o.frequency.exponentialRampToValueAtTime(crack?34:46,t+(crack?.5:.16));g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+(crack?.8:.24));o.connect(g).connect(c.destination);o.start(t);o.stop(t+.9);
   if(crack){const s=c.createBufferSource(),h=c.createBiquadFilter(),n=c.createGain();s.buffer=Snd.nbuf();h.type='highpass';h.frequency.value=1500;n.gain.setValueAtTime(v*.8,t);n.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(h).connect(n).connect(c.destination);s.start(t);s.stop(t+.2)}}catch(e){}},
- bed(on){try{if(on)Bed.fade(Bed.lv(Bed.want||'game'),1200);else if(Bed.want)Bed.fade(.015,500)}catch(e){}},
+ bed(on){try{if(on)Bed.fade(Bed.lv(Bed.want||'game'),2200);else if(Bed.want)Bed.fade(.015,900)}catch(e){}},
  seal(){let d='';for(let i=0;i<40;i++){const r=i%2?46:50,a=i*Math.PI/20;d+=(i?'L':'M')+(50+Math.sin(a)*r).toFixed(1)+' '+(50-Math.cos(a)*r).toFixed(1)}
   return`<i class="rb"></i><svg viewBox="0 0 100 100"><defs><linearGradient id="ckg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#f0bd3c"/><stop offset="1" stop-color="#b47a12"/></linearGradient></defs><path d="${d}z" fill="url(#ckg)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#7a4d05" stroke-width=".9" stroke-dasharray="1.6 1.6"/></svg><p>${CRK_PTS}<small>points</small></p>`},
  HAT:'<svg viewBox="0 0 230 130" aria-hidden="true"><path d="M8 122L2 34l42 38L72 8l43 58L158 8l28 64 42-38-6 88z" fill="#2f8f5b"/><path d="M8 122L2 34l42 38L72 8l43 58z" fill="#3aa96d"/><path d="M8 122l-3-30h220l-3 30z" fill="#ffd76a"/><path d="M72 8l20 96M158 8l-20 96M115 66v40M44 72l8 34M186 72l-8 34" stroke="#1c6a40" stroke-width="2.5" opacity=".5" fill="none"/></svg>',
@@ -13215,10 +13252,10 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  {const hold=a=>{if(a&&!a._ic){a._ic=1;a.addEventListener('play',()=>{if(Santa.iced)a.pause()})}},bs=Bed.set.bind(Bed),bk=Bed.kick.bind(Bed),cb=Clips.bless.bind(Clips),si=Snd.init.bind(Snd);
   Santa.ice=function(){if(this.iced)return;const n=Date.now(),g=this.gap,a=this.cur,b=Bed.a(),z=this.iced={tok:this.tok,seq:this.seq,g:g?Math.max(0,g.at-n):0,bed:!b.paused&&!!Bed.want};hold(Clips.voice());hold(Clips.video());document.body.classList.add('iced');
    clearTimeout(this.bt);if(g){clearTimeout(g.t);clearTimeout(g.p)}if(a&&!a.ended)try{a.pause()}catch(e){}
-   if(z.bed)Bed.fade(0,250,()=>{if(this.iced)b.pause()});const c=Snd.ctx;if(c&&c.state==='running')c.suspend().catch(()=>{})};
+   if(z.bed){Bed.keep(Bed.d(Bed.k));Bed.fade(0,600,()=>{if(this.iced)b.pause()});Bed.out(Bed.d(1-Bed.k),500)}const c=Snd.ctx;if(c&&c.state==='running')c.suspend().catch(()=>{})};
   // true when he goes on from where he was (or in the silence between two lines)
   Santa.melt=function(){const z=this.iced;if(!z)return false;this.iced=null;document.body.classList.remove('iced');const c=Snd.ctx;if(c&&c.state!=='running')c.resume().catch(()=>{});
-   if(z.bed){const w=Bed.want;if(Bed.cur!==w){Bed.want='\u2026';Bed.set(w)}else{const p=Bed.a().play();if(p&&p.catch)p.catch(()=>{});Bed.fade(Bed.lv(w),500)}}
+   if(z.bed){const w=Bed.want;if(Bed.cur!==w){Bed.want='\u2026';Bed.set(w)}else{const p=Bed.a().play();if(p&&p.catch)p.catch(()=>{});Bed.fade(Bed.lv(w),1800)}}
    if(!z.seq||this.tok!==z.tok||!this.seq)return false;const g=this.gap,a=this.cur;
    if(g){g.at=Date.now()+z.g;g.t=setTimeout(g.go,z.g);if(z.g>2100)g.p=setTimeout(g.pre,z.g-2100)}
    else if(this.bf){const f=this.bf;this.bt=setTimeout(()=>{this.bf=null;f()},300)}
