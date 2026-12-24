@@ -7758,14 +7758,26 @@ const Host={
   // closest wins: numbers to tap, smallest first (no: the numbers, ai: where the answer is); family says: words to tap
   if(q.type==='num'){const r=numOpts(q0);q={...q,no:r.o,ai:r.ai,o:r.o.map(v=>fmtA(v,q0.q)),os:Array.isArray(q0.o)?q0.o:null,og:!Array.isArray(q0.o)}}
   if(q.type==='word')q={...q,o:this.wordOpts(q0)};
+  /*pace24:facts+music*/
+  // music questions (a "play clip N" cue): a flat 20 seconds, and extra thinking time does not stretch it (Lewis, 23 Dec: 45 s was far too long)
+  const tn24=/\bclip\s*\d/i.test(q0.cue||'');if(tn24)q={...q,t:20};
+  // "Did you know?" on about one question in three, never two in a row: the others lose the card and Santa's fact line (Lewis, 23 Dec)
+  if(q.f&&!this.factOn(q0))q={...q,f:'',ft:''};
   // extra thinking time (on by default): every clock runs half as long again, for the slower tappers in the room
-  if(this.set.slow)q={...q,t:Math.min(120,Math.round(q.t*1.5/5)*5)};
+  if(this.set.slow&&!tn24)q={...q,t:Math.min(120,Math.round(q.t*1.5/5)*5)};
   // speed round: three quarters of the time, never under 12 seconds
   if(this.mod(q)==='speed')q={...q,t:Math.max(12,Math.round(q.t*.75))};
   return q},
  // "Waiting for the music": the clock only starts when the host says so. Automatic for a clip cue ("Host: play clip 1"); hold 1 or 0 overrides.
  tkey(q){if(!q)return'mc';if(q.img&&q.type!=='who'){const k=RV.kind(q,this.S.qi,this.quiz);return'pic-'+(k||'none')}if(q.type==='who')return'who';if(q.e&&q.big)return'emoji';if(q.clue)return'clue';if(/\bclip\b/i.test(q.cue||'')||/tune/i.test(q.r||''))return'tune';return q.type==='tf'?'tf':q.type==='num'?'num':q.type==='word'?'word':'mc'},
  tlabel(q){const k=this.tkey(q);return k.startsWith('pic-')?'Picture':{who:'About the family',emoji:'Emojis',clue:'Clues',tune:'Name that tune',tf:'True or false',num:'Closest wins',word:'Family says',mc:'Multiple choice'}[k]},
+ // which questions keep their fact: the questions that have one are taken three at a time in playing order and the best of each
+ // three stays (a fact with a number, a date or a surprise in it, of a comfortable length), unless it would follow the last one kept
+ factOn(q0){const Q=this.quiz;if(!q0||!q0.f)return false;if(this._fk&&this._fq===Q&&this._fn===Q.length)return this._fk.has(q0);
+  const sc=x=>{const f=String(x.f||''),n=f.length;let v=0;if(/\d/.test(f))v+=2;if(/\b(only|first|never|record|million|billion|actually|still|every|longest|biggest|oldest|youngest|invented|banned|secret)\b/i.test(f))v+=1;if(n>=45&&n<=150)v+=1;if(n<25)v-=3;if(x.ft)v+=1;return v};
+  const L=Q.map((x,i)=>({x,i})).filter(o=>this.isQ(o.x)&&o.x.f&&!/^(it[\u2019']?s|it was)\s+\S+[!.]?$/i.test(String(o.x.f).trim())&&!(o.x.type==='who'&&/^\S+$/.test(String(o.x.f).trim())));
+  const keep=new Set();let last=-9;for(let g=0;g<L.length;g+=3){const c=L.slice(g,g+3).map((o,k)=>({o,k:g+k,v:sc(o.x)})).sort((a,b)=>b.v-a.v||a.k-b.k);const p=c.find(z=>z.k-last>=2)||null;if(p){keep.add(p.o.x);last=p.k}}
+  this._fk=keep;this._fq=Q;this._fn=Q.length;return keep.has(q0)},
  isHold(q){return !!q&&!this.brk(q)&&(q.hold===1||(q.hold!==0&&/\bclip\b/i.test(q.cue||'')))},
  startClock(){$('#gbx')?.remove();const S=this.S,q=this.curQ();if(S.phase!=='question'||!S.hold)return;if(S.hold===2){Santa.stop();S.hold=this.isHold(q)?1:0;if(S.hold){this.render();this.pub();return}}S.hold=0;S.qStart=Date.now();S.qEnd=S.qStart+q.t*1000;Snd.live();this.render();this.pub();
   // the moment the answers open is said three times: a phone that misses one message must not sit on Listen while others tap
@@ -9900,21 +9912,21 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  // the card with the rules of a game: from the moment it is really on screen it stays long enough to be read across a room (about three
  // words a second), with the count on the button. G.cd remembers that it has been reached, so Carry on never plays the film again
  cardUp(H){const S=H.S,G=S&&S.gm,ok=()=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===0&&!S.brk;if(!G||!ok())return;G.cd=1;H.saveS();if(!this.autoOn())return;
-  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}const el=document.querySelector('#app .gi2'),n=el?el.innerText.trim().split(/\s+/).length:30;this.countTo(Math.min(18,Math.max(10,Math.ceil(n/3)+1))*1000,ok,()=>H.next())};go()},
+  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}const el=document.querySelector('#app .gi2'),n=el?el.innerText.trim().split(/\s+/).length:30;this.countTo(Math.min(9,Math.max(5,Math.ceil(n/6)))*1000,ok,()=>H.next())};go()},
  // the same for a round: Santa's film was skipped, or the round card was already up when the quiz was paused or reloaded
  roundUp(H){const S=H.S,qi=S.qi,q=H.quiz[qi],ok=()=>H.S===S&&S.phase==='round'&&S.qi===qi&&!S.brk;S.rcd=qi;S.rqd=qi;H.saveS();this.last=['rd-'+this.qid(q.r),'rdx-'+this.qid(q.r)];this.againCb=()=>{if(ok())this.roundUp(H)};if(!this.autoOn())return;
-  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}this.countTo(8000,ok,()=>H.next())};go()},
+  const go=()=>{if(!ok())return;if(this.cur||RCARD.hid()){PZ.set('gmT',go,150);return}this.countTo(5000,ok,()=>H.next())};go()},
  autoStop(){clearTimeout(this.autoT);clearInterval(this.autoI);this.auto=0;const b=document.querySelector('.bar [data-a=next]');if(b&&b.dataset.l){b.textContent=b.dataset.l;delete b.dataset.l}},
  autoOn(){return !navigator.webdriver||/[?&]auto\b/.test(SQ0)},
  // after a reveal he moves on by himself: a 4 second countdown on the button, cancelled by Hold or any other press
  autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk)return;
   const ok=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   // the last question of all: he says so, tells everyone to put their phones down, and takes us to the results himself
-  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},1500)};if(!this.tell(['nxt-final-1'],go))go()},1500);return}
-  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},700)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},1500);return}
-  this.auto=Date.now()+4000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
+  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},600)};if(!this.tell(['nxt-final-1'],go))go()},600);return}
+  if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},300)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},600);return}
+  this.auto=Date.now()+1500;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
-  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},4000)},
+  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},1500)},
  // the question: he reads it, then the answers appear one by one as he reads them, then the phones light up and the clock starts
  question(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),live=()=>H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===2&&!S.brk;
   const n=q.type==='who'?(S.who||[]).length:(q.o||[]).length,fast=this.fast();
@@ -9978,7 +9990,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    if(!this.tell([this.pool('dyk',12),'f-'+h2,Math.random()<.34?this.pool('aft',6):null],after))after()};
   const answer=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk)this.rvHeld=answer;return}
    if(!split){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell(['r-'+h2],after))none();return}
-   if(!this.tell(['a-'+h2,this.has('pr2-'+h2)?this.v('pr2-'+h2):null,...this.react(H,q)],()=>{this.ansT=setTimeout(fact,fast?0:900)}))fact()};
+   if(!this.tell(['a-'+h2,this.has('pr2-'+h2)?this.v('pr2-'+h2):null,...this.react(H,q)],()=>{this.ansT=setTimeout(fact,fast?0:500)}))fact()};
   const wait=Math.max(0,(H.drumUntil||0)-Date.now());clearTimeout(this.ansT);
   if(!wait){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell([this.endId,this.susId,'r-'+this.qid2(q)],after))none();return}
   this.tell([this.endId,this.susId]);this.ansT=setTimeout(answer,wait)},
@@ -10025,7 +10037,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    const rdg=this.rdG=(this.rdG||0)+1,rdc='rd-'+this.qid(q.r),rxc='rdx-'+this.qid(q.r),after=(spoke,nj)=>{if(!spoke||!still())return;S.rcd=qi;if(S.rqd===qi)S.rqd=null;
     // (Lewis, 20 Dec) nobody is rushed out of an explanation: he asks whether everyone followed, then a visible 8 second
     // countdown runs before the first question. Hold stops it; Say that again repeats the explanation and the countdown starts afresh.
-    const wait=()=>{S.rqd=qi;H.saveS();this.last=[rdc,rxc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc,rxc];if(this.autoOn())this.countTo(8000,still,()=>H.next())};
+    const wait=()=>{S.rqd=qi;H.saveS();this.last=[rdc,rxc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc,rxc];if(this.autoOn())this.countTo(3000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
     let ag=0;const ask=()=>{if(!still())return;const hx=this.has(rxc),ex=FSX.is(q)&&!(S.tys&&S.tys.word)&&this.has('ty-word-0'),l=ex?(hx?[rxc]:[]):[...(hx?[rxc,'~0.8']:[]),...(hx||/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b'))];if(!this.tell(l,wait)){wait();return}if(hx){const fl=[rdc,...l];this.last=fl;this.lastD={l:fl,done:wait,key:this.key};this.againCb=null}},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
@@ -10036,7 +10048,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   else if(S.phase==='board'){const top=H.rankList()[0],qi=S.qi;
    // the scoreboard arrives and leaves by itself: he talks us through it, leaves a few seconds to take it in, then moves on (Hold stops it)
    const okB=()=>H.S===S&&S.phase==='board'&&S.qi===qi&&!S.brk;
-   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',cq=H.quiz[S.qi],mid=!!(nx&&cq&&H.isQ(nx)&&nx.r===cq.r),late=H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6,plain=()=>{const o=mid?(Math.random()<.5?'brdout-2':'brdout-4'):this.pool('brdout',4);return o==='brdout-1'&&late?'brdout-2':o},out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?(S.ngs?(Math.random()<.5?'brdout-2':'brdout-4'):(S.ngs=1,'nxt-game-1')):kind==='round'&&!mid&&nx&&(/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test('rd-'+this.qid(nx.r))||this.has('rdx-'+this.qid(nx.r)))&&Math.random()<.6?(this.pool('nxt-round',2)||plain()):plain();const fl=kind==='round'&&!mid?this.floor(H):null;if(!this.tell(fl?[fl,'~0.8',out]:[out],go))go()},spoke?5000:11000)};
+   const f=spoke=>{if(!this.autoOn())return;clearTimeout(this.brdT);this.brdT=setTimeout(()=>{if(!okB()||this.cur)return;const go=()=>{if(okB())H.next()};let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],kind=!nx?'':nx.type==='crk'?'crk':nx.type==='game'?'game':'round',cq=H.quiz[S.qi],mid=!!(nx&&cq&&H.isQ(nx)&&nx.r===cq.r),late=H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6,plain=()=>{const o=mid?(Math.random()<.5?'brdout-2':'brdout-4'):this.pool('brdout',4);return o==='brdout-1'&&late?'brdout-2':o},out=kind==='crk'&&this.has('nxt-crk-1')?'nxt-crk-1':kind==='game'&&this.has('nxt-game-1')?(S.ngs?(Math.random()<.5?'brdout-2':'brdout-4'):(S.ngs=1,'nxt-game-1')):kind==='round'&&!mid&&nx&&(/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test('rd-'+this.qid(nx.r))||this.has('rdx-'+this.qid(nx.r)))&&Math.random()<.6?(this.pool('nxt-round',2)||plain()):plain();const fl=kind==='round'&&!mid?this.floor(H):null;if(!this.tell(fl?[fl,'~0.8',out]:[out],go))go()},spoke?2500:8000)};
    // who leads (or who has just taken the lead), and how tight it is
    const rl=H.rankList(),a=rl[0],b=rl[1],ln=a?this.nm(a[1]):'',was=S.sl||'',gap=a&&b?a[1].score-b[1].score:null;S.sl=ln;
    const lead=!a||a[1].score<=0?null:gap===0?this.pool('tie',2):this.v(was&&was!==ln&&this.has('newlead-'+ln)?'newlead-'+ln:'lead-'+ln);
@@ -10054,7 +10066,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     const ci=this.has('crk-intro2')?'crk-intro2':'crk-intro';if(Snd.on&&this.has(ci)&&!this.fast()){c.vo=1;c.dr=c.at+CKX.plan(1).dr;c.go=Date.now()+60000;H.render();H.pub();if(!this.tell([ci],fire))fire();this.againCb=fire}else this.tell([ci])}
    else if(c.step===1){const f=on(2200),hat='hat-'+this.nm(P(c.win)),jk=c.j?'j-'+this.qid(c.j):null,ha=this.has(hat)?Clips.get('v-'+hat):null,hd=ha&&isFinite(ha.duration)&&ha.duration>.4?ha.duration*1000:2600,wait=Math.max(0,(c.bang||0)+2950-Date.now());
     c.ja=(c.bang||Date.now())+Math.max(3500,2950+hd);const go=()=>{if(H.S!==S||S.phase!=='crk'||S.crk!==c||c.step!==1||S.brk)return;if(!this.tell([hat,jk],f))f(false)};if(this.fast())go();else PZ.set('crkT',go,wait)}
-   else if(c.step===2){const f=on(5000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
+   else if(c.step===2){const f=on(3000);if(!(c.j&&this.tell(['p-'+this.qid(c.j),this.pool('groan',6)],f)))f(false)}}
   else if(S.phase==='game'&&G&&G.g==='hilo'){const okG=st=>H.S===S&&S.phase==='game'&&S.gm===G&&G.step===st&&!S.brk,auto=(st,ms)=>spoke=>{if(!this.autoOn())return;this.gmT=PZ.set('gmT',()=>{if(okG(st)&&!this.cur)H.next()},spoke?ms:ms+6000)};
    PZ.clr('gmT');this.spoke=0;
    if(G.step===0){const f=()=>this.cardUp(H);if(G.cd||!this.tell(['hilo-intro'],f))f()}
@@ -10062,7 +10074,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
     this.spoke=this.tell(G.k?[last?'hllast':null,this.pool('hlask',4)]:(this.has('card-'+G.cards[0])?[this.pool('hlfirst',2),'card-'+G.cards[0],this.pool('hlask',4)]:['hilo-go']))?1:0}
    else if(G.step===1&&G.sub==='s'){const vals=Object.values(G.last||{}),r=vals.filter(Boolean).length;
     this.spoke=this.tell(['~0.4','card-'+G.cards[G.k],this.pool(G.lastW==='h'?'hlhi':'hllo',3),!vals.length?null:r===vals.length?this.pool('hlall',2):r===0?'hlnone':this.pool('hlout',3)])?1:0}
-   else if(G.step===2){const w=(G.rank||[]).filter(x=>x.pl===1&&x.ok),f=auto(2,5000),nw=w.length===1?'hlwin-'+this.nm(P(w[0].id)):w.length?'tie-2':null;if(this.tell(['hilo-end','~2',nw],f)){if(!G.p1&&!this.fast()){const a=Clips.get('v-hilo-end'),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:4.36;G.p1=Math.round(Date.now()-(G.end||Date.now())+d*1000+1750);H.pub()}}else f(false)}}
+   else if(G.step===2){const w=(G.rank||[]).filter(x=>x.pl===1&&x.ok),f=auto(2,3000),nw=w.length===1?'hlwin-'+this.nm(P(w[0].id)):w.length?'tie-2':null;if(this.tell(['hilo-end','~2',nw],f)){if(!G.p1&&!this.fast()){const a=Clips.get('v-hilo-end'),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:4.36;G.p1=Math.round(Date.now()-(G.end||Date.now())+d*1000+1750);H.pub()}}else f(false)}}
   else if(TGX.mine(S)&&G)TGX.say(this,H,S,G);
   else if(S.phase==='final'&&S.fr){const n=S.fr.length,k=S.fstep,i=n-k,p=P(S.fr[Math.max(0,i)]);
    const fin=ms=>spoke=>{if(!spoke||!this.autoOn())return;clearTimeout(this.finT);this.finT=setTimeout(()=>{if(H.S===S&&S.phase==='final'&&S.fstep===k&&!S.brk&&!this.cur)H.next()},ms)};clearTimeout(this.finT);
@@ -10100,10 +10112,10 @@ Santa.tapped=function(H,id,chg){const S=H.S,qi=S.qi,q=H.curQ(),k=this.nm(S.playe
   if(W.c&&Date.now()-W.c.at<6000&&!this.ease)id=free(['chg-'+W.c.k])[0];
   if(!id&&!W.on){W.c=null;return}
   if(W.rm==null)W.rm=n>=4&&Math.random()<.25;
-  if(!id&&(this.ease||W.rm))id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));
+  if(!id&&(this.ease||W.rm)&&Date.now()-(S.qStart||0)>=10000)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));
   if(!id&&!this.ease){const N=S.sureN||(S.sureN={}),c=Object.keys(W.t).map(k=>({k,l:free([1,2,3,4,5].map(i=>'sure-'+k+'-'+i)).filter(i=>H.reh||i!=='sure-lewis-1'),n:N[k]||0})).filter(x=>x.l.length),lo=Math.min(...c.map(x=>x.n)),x=pk(c.filter(x=>x.n===lo)),mn=Math.min(...H.active().map(([,p])=>N[this.nm(p)]||0));
    // the quickest finger should not get every line: give somebody he has spoken to less a few seconds to tap
-   if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=x.l.find(i=>i==='sure-lewis-4'||i==='sure-natalie-5')||pk(x.l)}}
+   if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2&&Date.now()-(S.qStart||0)>=10000)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=x.l.find(i=>i==='sure-lewis-4'||i==='sure-natalie-5')||pk(x.l)}}
   end();if(!id)return;U[id]=1;const l=this.last;this.tell([id]);this.last=l};
  clearInterval(this.wqT);this.wqT=setInterval(step,250);if(H.active().length<3)step()};
 // between rounds he holds the floor for a moment before the next one: each speech once a quiz, about a person only if they are here,
