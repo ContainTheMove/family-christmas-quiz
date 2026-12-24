@@ -12216,7 +12216,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
     if(!still&&!S.brk){S.brk=1;S.brkAt=+S.ts||now;S.brkM=typeof PZ!=='undefined'&&PZ.mine(S)?1:0}
     for(const p of Object.values(S.players))p.seen=0}
    // the question he stopped at, even if the list has changed since
-   if(S.qk&&S.qi>=0){const f0=this.seal;this.seal=function(){const r=f0.apply(this,arguments);delete this.seal;const at=i=>this.quiz[i]&&Santa.qid2(this.quiz[i])===S.qk;if(!at(S.qi)){const k=this.quiz.findIndex((_,i)=>at(i));if(k>=0)S.qi=k}return r}}}
+   if(S.qk&&S.qi>=0){const f0=this.seal;this.seal=function(){const r=f0.apply(this,arguments);this.seal=f0;const at=i=>this.quiz[i]&&Santa.qid2(this.quiz[i])===S.qk;if(!at(S.qi)){const k=this.quiz.findIndex((_,i)=>at(i));if(k>=0)S.qi=k}return r}}}
   else if(!resume)this.svR=0;
   const r=op0.apply(this,arguments);SV.sync();return r};
  Host.brkSet=function(on){if(!on&&this.S&&this.S.sv)this.S.sv=0;const r=bs0.apply(this,arguments);SV.sync();return r};
