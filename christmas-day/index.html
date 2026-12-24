@@ -6443,10 +6443,11 @@ function stateOk(v,m){
 
 // Phones lock and laptops sleep: after the page has been hidden for a while (or the link dropped), start a fresh connection when it comes back,
 // and keep the screen awake while the quiz is on (where the browser allows it).
-function onWake(redial){let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>15000)redial();else if(hid&&mode==='player'&&typeof Player!=='undefined'&&Player.conn&&Player.inRoom&&Player.inRoom()){try{Player.send({t:'look'})}catch(e){}}hid=0;Wake.again()})}
+function onWake(redial){let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(hid&&Date.now()-hid>15000)redial();else if(hid&&mode==='player'&&typeof Player!=='undefined'&&Player.conn&&Player.inRoom&&Player.inRoom()){const t0=Date.now(),far=t0-hid>2000;try{Player.send({t:'look'})}catch(e){}if(far)setTimeout(()=>{if(!document.hidden&&mode==='player'&&!Player.left&&(Player.newAt||0)<t0)redial()},3500)}hid=0;Wake.again()})}
 const Wake={l:null,want:false,
- async on(){this.want=true;try{if(navigator.wakeLock&&!this.l){this.l=await navigator.wakeLock.request('screen');this.l.addEventListener('release',()=>{this.l=null})}}catch(e){}},
+ async on(){this.want=true;if(this.b)return;this.b=1;try{if(navigator.wakeLock&&!this.l&&!document.hidden){const l=await navigator.wakeLock.request('screen');this.l=l;l.addEventListener('release',()=>{if(this.l===l)this.l=null;setTimeout(()=>this.again(),300)})}}catch(e){}this.b=0},
  again(){if(this.want&&!document.hidden)this.on()}};
+/*conn24*/document.addEventListener('pointerdown',()=>Wake.again(),true);setInterval(()=>Wake.again(),10000);
 
 // ---------- sound ----------
 const Snd={ctx:null,on:true,
@@ -8312,7 +8313,7 @@ ${Spot.html()}`)}
   if(this.conn&&!S.brk)this.pub()},
  tick(){
   const S=this.S;if(!S)return;
-  this.clk();if(S.brk)return;
+  this.clk();if(S.brk){/*conn24*/if(this.cli&&Date.now()-(this.pubAt||0)>4000)this.pub();return}
   if(S.phase==='question'&&!S.hold){
    const q=this.curQ(),rem=Math.max(0,S.qEnd-Date.now()),cap=S.xtQ===S.qi&&q&&q.t?q.t*1000:1e12,sec=Math.ceil(Math.min(rem,cap)/1000);
    const n=$('#rnum');if(n&&n.textContent!=String(sec)){n.textContent=sec;if(sec<=5&&sec>0&&!CD.on&&!S.allAt)Snd.tick()}
@@ -8341,7 +8342,7 @@ ${Spot.html()}`)}
    // during a question, refresh the published time left every few seconds (late joiners, refreshed phones, +10 seconds)
    else if((S.phase==='question'||(S.phase==='tiebreak'&&S.tb&&S.tb.step===1)||(S.phase==='game'&&S.gm&&S.gm.step===1))&&Date.now()-(this.pubAt||0)>2000)this.pub()
    // and republish every 8 seconds whatever the phase, so a phone never depends on the broker keeping the retained copy
-   else if(Date.now()-(this.pubAt||0)>8000)this.pub()}
+   else if(Date.now()-(this.pubAt||0)>4000)this.pub()}
   // the relay can't be reached from this device after 12 seconds: switch to the other one (the QR code follows, so phones do too)
   // only while nobody has joined: once phones are in, the TV stays on their relay whatever happens (they wait for it there)
   if(!this.conn&&!this.upAt&&this.openAt&&Date.now()-this.openAt>12000&&BROKERS.length>1&&this.S&&!Object.keys(this.S.players||{}).length){this.S.b=((+this.S.b||0)+1)%BROKERS.length;toast('Trying the backup connection...');this.open(this.S);return}
@@ -9135,7 +9136,7 @@ const Player={
  },
  // leave this room (Back to the landing page, or a different code): stop listening and every timer
  leave(){this.left=true;try{this.cli&&this.cli.end(true)}catch(e){}this.cli=null;for(const t of ['hbT','timer','wdT'])clearInterval(this[t]);for(const t of ['joinT','rs','lookT','lookQ','swT'])clearTimeout(this[t]);this.st=null;this.conn=false;Wake.want=false;try{Wake.l&&Wake.l.release()}catch(e){};this.sheet=false},
- dial(){clearTimeout(this.swT);this.dialAt=Date.now();this.swT=setTimeout(()=>this.swap(),14000);const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c)t==='d'?this.onDirect(m):this.onState(m)},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok)this.upAt=Date.now();if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}if(ok)this.look();this.render()})},
+ dial(){clearTimeout(this.swT);this.dialAt=Date.now();this.swT=setTimeout(()=>this.swap(),14000);const c=this.cli=connect(urlB,urlRoom,['s','d'],(t,m)=>{if(this.cli===c){this.rxAt=Date.now();t==='d'?this.onDirect(m):this.onState(m)}},ok=>{if(this.cli!==c)return;this.conn=ok;if(ok)this.upAt=Date.now();if(ok&&this.wantJoin){this.joinAt=Date.now();this.join()}if(ok)this.look();this.render()})},
  // until the room's state arrives, ask the host for it every 2 seconds
  // no room heard on this relay after 14 seconds (unreachable, or the host is on the other one): try the other relay, and keep alternating
  swap(){if(this.left||mode!=='player'||this.st||BROKERS.length<2)return;urlB=(urlB+1)%BROKERS.length;goUrl('?r='+urlRoom+(urlB?'&b='+urlB:'')+(P.has('dev')?'&dev':''));try{this.cli&&this.cli.end(true)}catch(e){}this.conn=false;this.dial()},
@@ -9149,8 +9150,9 @@ const Player={
   // nothing heard from the TV for 5 seconds while in the game: ask it to say where we are (it answers at once)
   if(this.conn&&this.inRoom()&&quiet>5000&&now-(this.nudAt||0)>2900){this.nudAt=now;this.send({t:'look'})}
   // the TV speaks at least every 8 seconds, so 11 silent seconds with two unanswered asks means this phone's line is dead: redial
-  const lim=this.inRoom()?11000:22000;
+  const lim=this.inRoom()?20000:22000;
   if(quiet<lim)return;
+  /*conn24*/if(this.inRoom()&&now-(this.rxAt||0)<6000&&quiet<45000)return;
   if(this.conn?now-(this.upAt||0)<lim:!(mv&&(this.wdN>=1||far)&&now-(this.dialAt||0)>=22000))return;
   this.wdN=(this.wdN||0)+1;
   if(mv&&(this.wdN>=2||far)){this.moved=true;urlB=(urlB+1)%BROKERS.length;goUrl('?r='+urlRoom+(urlB?'&b='+urlB:'')+(P.has('dev')?'&dev':''))}
@@ -12517,7 +12519,7 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
   const HD={el:null,d:null,at:0,last:{},pend:null,say:'',sayT:0,sig:'',
    WHO:{s:'Santa is talking',o:'The opening is playing',r:'The scores are coming in',v:'Everyone is singing',p:'The panto is playing',y:'Waiting for the players',k:'Everyone is counting in silence'},SKIP:{s:'skip Santa',o:'skip the opening',r:'skip to the scores',v:'jump ahead',p:'jump ahead',k:'end the count'},
    BACK:{q:'to question',p:'to last turn',a:'say it again',s:'one verse'},
-   on(m){if(m.d&&typeof m.d==='object'){this.d=m.d;this.at=Date.now()}if(m.r&&this.pend&&m.r.n===this.pend.n){this.pend=null;this.note(m.r.s==='moved'?'The quiz had just moved on. Tap again if you still need to':m.r.s==='busy'?'Not yet: the TV is finishing this moment':'')}this.draw()},
+   on(m){if(m.d&&typeof m.d==='object'){this.d=m.d;this.at=Date.now()}if(m.r&&this.pend&&m.r.n===this.pend.n){this.pend=null;this.note(m.r.s==='moved'?'The quiz had just moved on. Tap again if you still need to':m.r.s==='busy'?'Not yet: the TV is finishing this moment':'')}const kp=this.keep;if(kp){this.keep=null;if(m.d&&Date.now()-kp.at<6000)this.tap(kp.k)}this.draw()},
    note(t){this.say=t;this.sayT=Date.now()+3500},
    mount(){const e=this.el=document.createElement('div');e.id='hdk';e.setAttribute('role','toolbar');e.setAttribute('aria-label','Host controls');
     const B=(k,l,ic)=>`<button data-d="${k}" type="button">${ICON[ic]}<b>${l}</b><small></small></button>`;
@@ -12526,13 +12528,13 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
     document.body.appendChild(e);document.documentElement.classList.add('hdk');this.sig='';this.draw();try{Player.render()}catch(x){}},
    off(){if(!this.el)return;this.el.remove();this.el=null;this.d=null;document.documentElement.classList.remove('hdk')},
    live(){return!!this.d&&Player.conn&&Date.now()-this.at<13000},
-   tap(k){const d=this.d,now=Date.now(),h=Player.hk;if(!h||!this.live()||now-(this.last[k]||0)<500)return;this.last[k]=now;const n=rid(12),a=k==='pause'?d.p==='on'?'p0':d.p==='want'?'px':'p1':k;
+   tap(k){const d=this.d,now=Date.now(),h=Player.hk;if(h&&d&&!this.live()){/*conn24*/this.keep={k,at:now};try{if(Player.conn)Player.send({t:'look'})}catch(e){}this.sig='';this.draw();return}if(!h||!this.live()||now-(this.last[k]||0)<500)return;this.keep=null;this.last[k]=now;const n=rid(12),a=k==='pause'?d.p==='on'?'p0':d.p==='want'?'px':'p1':k;
     this.pend={n,at:now};this.say='';Player.cli.pub('p',{t:'cmd',k:h.k,c:'dk',a,n,s:d.s,w:d.b,id:'D'+n});if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}this.draw()},
-   line(){const d=this.d,now=Date.now();if(!Player.conn)return'No connection. Reconnecting...';if(!this.live())return'Looking for the TV...';if(this.pend&&now-this.pend.at>2500){this.pend=null;this.note('The TV did not answer. Tap again')}
+   line(){const d=this.d,now=Date.now();if(this.keep&&now-this.keep.at<6000)return'Got it. Sending as soon as the TV answers';if(!Player.conn)return'No connection. Reconnecting...';if(!this.live())return'Looking for the TV...';if(this.pend&&now-this.pend.at>2500){this.pend=null;this.note('The TV did not answer. Tap again')}
     if(this.say&&now<this.sayT)return this.say;if(d.p==='on')return d.sv===1?'Saved. Safe to close the laptop':d.w?'Santa is welcoming everyone back':'Paused. Nothing moves until you carry on';if(d.p==='want')return'Pausing when this moment ends';
     if(d.t==='m')return'Click the red button on the Mac';if(d.h)return'Tap Next again to '+(this.SKIP[d.t]||'skip');if(d.x&&d.n)return(this.WHO[d.t]||'The results are running')+'. Next asks twice';if(d.t)return this.WHO[d.t]||'';
     const st=Player.st;return d.u?'Moves on by itself in a moment':st&&st.ph==='question'&&!st.hold?'The clock is running':d.n?'Waiting for you':''},
-   draw(){const e=this.el;if(!e)return;const d=this.d||{},ok=this.live(),L=this.line(),g=JSON.stringify([d.b,d.p,d.n,d.h,ok,L]);if(g!==this.sig){this.sig=g;
+   draw(){const e=this.el;if(!e)return;const d=this.d||{},ok=this.live()||!!this.d&&Date.now()-this.at<30000,L=this.line(),g=JSON.stringify([d.b,d.p,d.n,d.h,ok,L]);if(g!==this.sig){this.sig=g;
      const set=(k,on,b,s,c,ic)=>{const x=e.querySelector(`[data-d=${k}]`);x.disabled=!on;x.className=c||'';const t=x.querySelector('b'),m=x.querySelector('small');if(t.textContent!==b)t.textContent=b;if(m.textContent!==s)m.textContent=s;if(ic&&x.dataset.ic!==ic){x.dataset.ic=ic;x.querySelector('svg').outerHTML=ICON[ic]}};
      set('back',ok&&!!d.b,'Back',this.BACK[d.b]||'');set('pause',ok&&!!d.p,d.p==='on'?'Carry on':d.p==='want'?'Pausing':'Pause',d.p==='want'?'tap to cancel':'',d.p==='on'||d.p==='want'?'on':'',d.p==='on'?'play':'pause');
      set('next',ok&&!!d.n,d.h?'Tap again':'Next',d.h?'to '+(this.SKIP[d.t]||'skip'):d.n||'',d.h?'arm':'');const p=e.querySelector('p');if(p.textContent!==L)p.textContent=L}
