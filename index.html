@@ -7341,14 +7341,17 @@ const Round={d:null,buf:null,ready:null,its:null,
  load(){return this.ready=this.get().then(async d=>{this.use(this.ok(d)?d:null);if(this.has())await this.fresh();return this.has()})},
  // a newer round.pack reaches a laptop that unlocked an older one, with the key in family.pack.key (see Fam.fresh). Never while a
  // real quiz is saved, because it must resume on the round it was played with; go = a new quiz is being started
- async fresh(go){if(this.ck||!this.has()||Host.S||(!go&&SV.load(0)))return;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000),o={cache:'no-store',signal:ac.signal};
-  try{const r=await fetch('family.pack.key',o),k=r.ok&&(await r.json()).round;if(!k)return;if(this.d.pid===k.id){this.ck=1;return}
+ async fresh(go){if(this.ck||!(this.has()||go&&Fam.has())||Host.S||(!go&&SV.load(0)))return;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000),o={cache:'no-store',signal:ac.signal};
+  try{const r=await fetch('family.pack.key',o),k=r.ok&&(await r.json()).round;if(!k)return;if(this.d&&this.d.pid===k.id){this.ck=1;return}
    const key=await Fam.wrapped(k),q=await fetch('round.pack',o);if(!key||!q.ok)return;const u=new Uint8Array(await q.arrayBuffer()),d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(24,36)},key,u.subarray(36))));
-   if(!this.ok(d)||Host.S||ac.signal.aborted)return;d.pid=k.id;await this.put(d);this.use(d);this.ck=1}catch(e){if(ac.signal.aborted)this.ck=1}finally{clearTimeout(t)}},
+   if(!this.ok(d)||Host.S||ac.signal.aborted)return;d.pid=k.id;await this.put(d).catch(()=>{});this.use(d);this.buf=null;this.ck=1}catch(e){if(ac.signal.aborted)this.ck=1}finally{clearTimeout(t)}},
  use(d){this.d=d;this.its=null},
  has(){return this.ok(this.d)&&this.main().length>0},
  // a round.pack is on the server but not unlocked here (photos may already be on)
- locked(){return !!this.buf&&!this.has()},
+ locked(){return (!!this.buf||!!this.miss)&&!this.has()},
+ // before a real quiz opens: wait for an unlock that is still running (25 s at most), then make sure the round is here. false = it is not
+ async need(){if(Fam.job&&!(Fam.has()&&this.has()))await Promise.race([Fam.job,new Promise(z=>setTimeout(z,25000))]);await this.ready;await this.fresh(1);
+  if(this.has())return true;if(!Fam.has())return false;this.miss=1;return false},
  title(){return String((this.d&&this.d.title)||'Our 2026').slice(0,40)},
  from(){const f=parseInt(this.d&&this.d.from,10);return f>0?f:0},
  // the playable items, checked like any pasted quiz (Host.clean); the same objects every time, so a game rebuilds identically
@@ -8805,9 +8808,9 @@ ${Spot.html()}`)}
   if(a==='rav'){const r=this.set.roster[+b.dataset.i];const k=AVS.indexOf(r.av);r.av=AVS[(k+1)%AVS.length];b.textContent=r.av;this.saveSet();return}
   if(a==='rdel'){this.set.roster.splice(+b.dataset.i,1);this.saveSet();this.renderSetup();return}
   if(a==='famOn'){const gate=!!b.closest('.famgate'),pw=((gate?$('#famPw2'):$('#famPw'))||{}).value||'';if(!pw.trim()){toast('Type the family password first');return}Fam.busy=true;Fam.err='';this.renderSetup();
-   (Fam.has()?Promise.resolve(true):(this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf))).then(async ok=>{const had=Round.has(),rk=ok&&!had?await Round.unlock(pw.trim()).catch(()=>null):null;Fam.busy=false;
-    if(ok&&rk!==false){toast(rk?(Fam.list.length?Fam.list.length+' family photos and the '+Round.title()+' round unlocked':'The '+Round.title()+' round is unlocked'):Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
-   .catch(()=>{Fam.busy=false;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
+   Fam.job=(Fam.has()?Promise.resolve(true):(this.famBuf?Promise.resolve(this.famBuf):Fam.fetchPack()).then(buf=>Fam.unlock(pw.trim(),buf))).then(async ok=>{const had=Round.has(),rk=ok&&!had?await Round.unlock(pw.trim()).catch(()=>null):null;Fam.busy=false;Fam.job=null;
+    if(ok&&rk===null&&!Round.has()){Round.miss=1;Fam.err='The family round could not be loaded. Check the internet connection and try again.'}else if(ok&&rk!==false){toast(rk?(Fam.list.length?Fam.list.length+' family photos and the '+Round.title()+' round unlocked':'The '+Round.title()+' round is unlocked'):Fam.list.length+' family photos unlocked');if(gate&&!this.S){this.famGate=false;this.open();return}}else Fam.err='That password did not work. Check it and try again.';if(!this.S)this.renderSetup()})
+   .catch(()=>{Fam.busy=false;Fam.job=null;Fam.err=location.protocol==='file:'?'Choose the family.pack file below first, then press Unlock.':'The photos could not be loaded. Check the internet connection and try again.';if(!this.S)this.renderSetup()});return}
   if(a==='famOff'){Promise.all([Fam.forget(),Round.forget()]).then(()=>{toast('Family photos removed from this computer');if(!this.S)this.renderSetup()});return}
   if(a==='famShow')return this.act('fview',{dataset:{v:this.famShow?'pod':'fam'}});
   if(a==='fview'){const v=b.dataset.v;if(!this.endOk()||(v==='fam'&&!Fam.has()))return;if(v==='cred'&&(this.famShow||!S.cred))this.credT0=Date.now();this.famShow=v==='fam';if(v==='cred')S.cred=1;else if(v==='pod')S.cred=0;this.saveS();this.render();this.pub();return}
@@ -8835,7 +8838,7 @@ ${Spot.html()}`)}
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="iocopy">Copy</button><button class="btn" data-a="ioload">Load pasted quiz</button></div></div></div>`;return}
   if(a==='iocopy'){navigator.clipboard?.writeText($('#ioT').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'));return}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
-  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Fam.cur=0;Fam.last={};Round.ready.then(()=>this.reh?0:Round.fresh(1)).then(()=>{if(!this.S)this.open()});return}
+  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;const gt=!navigator.webdriver||P.has('gate');if(a==='open'&&!this.reh&&(Fam.job||Fam.has()&&!Round.has())&&!this.needy){const l=b&&b.textContent;this.needy=1;if(b){b.disabled=true;b.textContent='Getting the family round...'}Round.need().then(ok=>{this.needy=0;if(b){b.disabled=false;b.textContent=l}if(this.S)return;if(!ok&&Fam.has()&&gt){this.famGate=true;Fam.err='The family round has not loaded on this computer yet. Check the internet connection, then type the password to try again.';this.renderSetup();return}if(!ok&&gt){this.famGate=true;this.renderSetup();return}this.famGate=false;Fam.cur=0;Fam.last={};this.open()});return}if(this.needy&&a==='open')return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Fam.cur=0;Fam.last={};Round.ready.then(()=>this.reh?0:Round.fresh(1)).then(()=>{if(!this.S)this.open()});return}
   if(a==='resume'){const r=this.resumeOffer;Round.ready.then(()=>{if(!this.S&&r)this.open(r)});return}
   // last resort mid-quiz, when the relay itself has gone: move the same game (players, scores, place in the quiz) to the other relay.
   // Never automatic once people have joined: the host decides. Phones that hear nothing for a while look on the other relay themselves.
@@ -12295,7 +12298,7 @@ const SV={
  // this laptop has forgotten the photos and the family round (Safari clears them with everything else): ask for the password first
  gate(s,lost){this.modal(`<h2>One thing first</h2><p>This laptop needs the family password again to bring back ${lost?'the family round':'the photos'}. Your scores are safe.</p><input id="svpw" type="password" autocomplete="off" placeholder="Family password" aria-label="Family password"><p class="svn" id="svpe" role="alert"></p><div class="svbs">${this.btn('unlock','Unlock and resume','gold')}${!lost||s.qi<s.pk.at?this.btn('force',lost?'Resume without it':'Resume without photos'):''}</div>`);const i=$('#svpw');if(i)i.focus()},
  async unlock(b){const pw=(($('#svpw')||{}).value||'').trim(),er=$('#svpe');if(!pw){er.textContent='Type the password first';return}b.disabled=true;er.textContent='Unlocking...';
-  try{const a=Fam.has()||await Fam.unlock(pw,await Fam.fetchPack()),r=a&&!Round.has()?await Round.unlock(pw):true;if(a&&r!==false)return this.resume(0,1);er.textContent='That password did not work. Check it and try again.'}catch(e){er.textContent='Could not reach the internet. Check the connection and try again.'}b.disabled=false},
+  try{const a=Fam.has()||await Fam.unlock(pw,await Fam.fetchPack()),r=a&&!Round.has()?await Round.unlock(pw):true;if(a&&r===null)throw new Error('round');if(a&&r!==false)return this.resume(0,1);er.textContent='That password did not work. Check it and try again.'}catch(e){er.textContent='Could not reach the internet. Check the connection and try again.'}b.disabled=false},
  modal(h){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';$('#app').appendChild(m)}m.innerHTML=h?`<div class="modal svmo"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`:''},
  // a new quiz while one is saved: a clear second step, and the old one is kept twice over
  fresh(a){const s=Host.resumeOffer,w=s.wh||{};this.after=a;this.modal(`<h2>Start a new quiz?</h2><p>Your saved ${s.reh?'practice ':''}quiz is kept under Saved quizzes, with a backup in Downloads.</p><div class="svbs">${this.btn('resume','Go back to the saved quiz','gold','play',` data-r="${s.reh?1:0}"`)}${this.btn('new','Start a new quiz')}</div>`)},
@@ -12371,9 +12374,9 @@ else if(P.get('state')==='fqspot'&&(P.get('code')||P.get('error'))){const code=P
  (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.sec='music';Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
 else if(urlRoom&&P.get('k'))Remote.init();
 else if(urlRoom)Player.init();
-else if(P.has('host')||famKey){Host.init();if(famKey)Promise.all([Fam.load(),Round.ready]).then(async()=>{const nf=!Fam.has(),nr=!Round.has();if(!nf&&!nr)return;Fam.busy=true;
+else if(P.has('host')||famKey){Host.init();if(famKey)Fam.job=Promise.all([Fam.load(),Round.ready]).then(async()=>{const nf=!Fam.has(),nr=!Round.has();if(!nf&&!nr)return;Fam.busy=true;
   // the photos, then the sealed family round (round.pack, if there is one) with the same password
-  const ok=nf?await Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).catch(()=>null):true,rk=ok!==false&&nr?await Round.unlock(famKey).catch(()=>null):null;Fam.busy=false;
+  const ok=nf?await Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).catch(()=>null):true,rk=ok!==false&&nr?await Round.unlock(famKey).catch(()=>null):null;Fam.busy=false;Fam.job=null;
   const parts=[nf&&ok?Fam.list.length+' family photos':'',rk?'the '+Round.title()+' round':''].filter(Boolean).join(' and ');
   if(ok===false||rk===false)toast('That photo link did not work. Type the password in Setup instead.');else if(parts)toast(parts[0].toUpperCase()+parts.slice(1)+' unlocked');
   if(!Host.S&&(nf||rk!=null))Host.renderSetup()})}
