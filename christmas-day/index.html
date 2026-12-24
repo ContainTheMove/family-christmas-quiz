@@ -3982,6 +3982,10 @@ body.tv.idle.hwait .bar:not(:focus-within):not(:hover) [data-a=next],body.tv.idl
 body.tv.idle.hwait .bar:not(:focus-within):not(:hover) [data-a=next]{pointer-events:auto;cursor:pointer!important;transform:translateY(calc(var(--hwb,84px)*-.4));box-shadow:0 0 0 3px #fff,0 4px 18px #000a}
 body.tv.idle.hwait:not(:has(.bar:hover)):not(:has(.bar:focus-within)) #hcst:not(.svbad){opacity:0}
 body.tv.idle.hwait:not(:has(.bar:hover)):not(:has(.bar:focus-within)) #hcst.svbad{bottom:calc(var(--barh,84px) + 1vh)}
+/* a pointer left lying on the bar (it is there after every press) used to hold the whole bar up. Over a film, a game or the song that covers the bottom of the picture,
+   so there it goes after three still seconds like everywhere else; the first move brings it back. Not while the quiz waits for the host, nor with the Settings menu open */
+body.tv.idle:not(.hwait):not(:has(.bar details[open])):is(.ptplay,.twplay,:has(#svid.on),:has(#svid .svfilm),:has(#tmov),:has(>#ckx),:has(>.gmx)) .bar{opacity:0;transform:translateY(40%)}
+body.tv.idle:not(.hwait):not(:has(.bar details[open])):is(.ptplay,.twplay) #hcst:not(.svbad){opacity:0}
 </style>
 </head>
 <body>
