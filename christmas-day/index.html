@@ -3966,7 +3966,14 @@ body.ptplay #hcst{left:auto;right:1.2vw;top:1.6vh;bottom:auto!important}
 <style id="hwait-css">
 /* the panto, the cracker, the games, the team card and Santa's films lay over the whole host bar: #app is a layer of its own (z-index 2), so the bar's own number
    never counted against them. While one of them is up the bar is let out of it. The screens themselves are full size and still cover the rest of #app */
-body.pton #app,body.tv:has(>#ckx) #app,body.tv:has(>.gmx) #app,body.tv:has(#tmov) #app,body.tv:has(#svid .svfilm) #app{z-index:auto}
+body.pton #app,body.tv:has(>#ckx) #app,body.tv:has(>.gmx) #app,body.tv:has(#tmov) #app,body.tv:has(#svid .svfilm) #app,body.tv:has(#svid.on) #app{z-index:auto}
+/* and so did Santa's scroll video (every round introduction, his hello, the list). Same rule: on top when the mouse moves, gone when it is still */
+body.tv:has(#svid.on) .bar{z-index:31}
+body.tv:has(#svid.on) .toast{z-index:32}
+body.tv:not(.idle):has(#svid.on) #hcst{z-index:32}
+/* the quiz fades the whole of #app out for that video, the bar with it: while the mouse is moving, everything in it but the bar stays out */
+body.tv.svpre:not(.idle):not(.svside):not(.iced) #app{opacity:1}
+body.tv.svpre:not(.idle):not(.svside):not(.iced) #app>:not(.bar):not(.toast){opacity:0!important;transition:none!important}
 /* the host's main button stays up while the quiz waits for the host */
 body.tv.idle.hwait .bar:not(:focus-within):not(:hover){opacity:1;pointer-events:none}
 body.tv.idle.hwkeep .bar:not(:focus-within):not(:hover){background:none;box-shadow:none}
@@ -9150,7 +9157,7 @@ const Player={
   // nothing heard from the TV for 5 seconds while in the game: ask it to say where we are (it answers at once)
   if(this.conn&&this.inRoom()&&quiet>5000&&now-(this.nudAt||0)>2900){this.nudAt=now;this.send({t:'look'})}
   // the TV speaks at least every 8 seconds, so 11 silent seconds with two unanswered asks means this phone's line is dead: redial
-  const lim=this.inRoom()?20000:22000;
+  const lim=this.inRoom()?25000:25000;
   if(quiet<lim)return;
   /*conn24*/if(this.inRoom()&&now-(this.rxAt||0)<6000&&quiet<45000)return;
   if(this.conn?now-(this.upAt||0)<lim:!(mv&&(this.wdN>=1||far)&&now-(this.dialAt||0)>=22000))return;
@@ -9965,9 +9972,9 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   // the last question of all: he says so, tells everyone to put their phones down, and takes us to the results himself
   if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},600)};if(!this.tell(['nxt-final-1'],go))go()},600);return}
   if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},300)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},600);return}
-  this.auto=Date.now()+1500;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
+  this.auto=Date.now()+1000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
-  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},1500)},
+  this.autoT=setTimeout(()=>{this.autoStop();const T=H.S;if(T===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk)H.next()},1000)},
  // the question: he reads it, then the answers appear one by one as he reads them, then the phones light up and the clock starts
  question(H){const S=H.S,q=H.curQ(),qi=S.qi,h=this.qid(q.q),live=()=>H.S===S&&S.phase==='question'&&S.qi===qi&&S.hold===2&&!S.brk;
   const n=q.type==='who'?(S.who||[]).length:(q.o||[]).length,fast=this.fast();
@@ -9977,14 +9984,14 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    // the answers come up when his recording really starts, each one as he says it (S.ot); without timings they are spaced evenly as before
    const rip=!fast&&n>1&&(q.type==='who'||!!q.og);const ot=fast||!this.has('o-'+this.qid2(q))?null:this.otimes(q,n),v=Clips.voice();let shown=0;
    const show=()=>{v.removeEventListener('playing',show);if(shown)return;shown=1;if(!live())return;S.rdA=1;S.ot=ot;S.otAt=performance.now();
-    document.documentElement.style.setProperty('--said',(fast?.05:rip?.2:Math.max(.25,(d-.6)/Math.max(1,n))).toFixed(2)+'s');H.render();H.pub()};
+    document.documentElement.style.setProperty('--said',(fast?.05:rip?.1:Math.max(.25,(d-.6)/Math.max(1,n))).toFixed(2)+'s');H.render();H.pub()};
    if(ot){v.addEventListener('playing',show);setTimeout(show,1500)}else show();
    // the phones light up at the moment he starts "on your phones" (they used to wait until he had finished the sentence);
    // the clock is longer by the length of that sentence, so nobody loses thinking time to it
    const tap=Math.random()<.6?(this.pool('tap',8)||this.pool('phones',8)):this.pool('phones',8);
    if(tap&&!fast&&this.has(tap)&&!H.isHold(q))this.onClip=id=>{if(id!==tap)return;this.onClip=null;if(!live())return;S.tapOk=1;
     const x=({"phones-1":1.23,"phones-2":1.72,"phones-3":1.57,"phones-4":1.49,"tap-1":4.21,"tap-2":4.75,"tap-3":4.21,"tap-4":4.05,"phones-5":1.49,"phones-6":1.57,"phones-7":1.72,"phones-8":1.49,"tap-5":1.07,"tap-6":1.88,"tap-7":1.23,"tap-8":1.65})[tap]||2.5;S.hold=1;H.startClock();if(S.qEnd&&!S.hold){S.qEnd+=Math.round(x*1000);S.xtQ=S.qi;const r=$('.ring');if(r)r.style.setProperty('--dz',Math.round(S.qEnd-Date.now()-5000)+'ms');H.pub()}};
-   const sayO=()=>{if(!live())return;const hq=H.isHold(q);if(!this.tell(hq?['o-'+this.qid2(q)]:['o-'+this.qid2(q),tap],()=>{this.onClip=null;if(!hq)S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};if(rip){show();this.qt=setTimeout(sayO,Math.round(n*200+700))}else sayO()};
+   const sayO=()=>{if(!live())return;const hq=H.isHold(q);if(!this.tell(hq?['o-'+this.qid2(q)]:['o-'+this.qid2(q),tap],()=>{this.onClip=null;if(!hq)S.tapOk=1;this.qt=setTimeout(go,300)})){this.onClip=null;show();this.qt=setTimeout(go,fast?200:Math.round(d*1000))}};if(rip){show();this.qt=setTimeout(sayO,Math.round(n*100+100))}else sayO()};
   // what kind of question is coming: the full explanation the first time that kind turns up, a few words after that,
   // or just "next question" when it is the same kind as the one before
   const tk=H.tkey(q),tb=tk.startsWith('pic-')?'pic':tk;S.tys=S.tys||{};let pre=null;
@@ -10011,7 +10018,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    // the emoji round: he reads the pictures out too, in case anyone cannot see them (a gentle word for Grandad when he is playing)
    let emo=[];if(q.e&&q.big&&this.has(this.ekey(q.e))){const keith=H.active().some(([id])=>this.nm(S.players[id])==='keith');S.emN=(S.emN||0)+1;
     const lead=S.emN===1?(keith?'emo-0':'emo-1'):S.emN===3&&keith?'emo-2':S.emN%2?'emo-3':'emo-4';emo=['~0.6',lead,this.ekey(q.e)]}
-   const said=this.tell([...(room?[room,'~2']:[]),pre,pre==='ty-word-0'?'~4.8':pre==='ready-2'||pre==='ready-5'?'~1.2':null,...(pre==='ty-word-0'&&prev===null&&this.pool('rdq',9)?[...(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)),'~0.8']:[]),'q-'+h,...emo],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,900)});
+   const said=this.tell([...(room?[room,'~2']:[]),pre,pre==='ty-word-0'?'~4.8':pre==='ready-2'||pre==='ready-5'?'~1':null,...(pre==='ty-word-0'&&prev===null&&this.pool('rdq',9)?[...(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~2',r+'b']:[r])(this.pool('rdq',9)),'~0.8']:[]),'q-'+h,...emo],()=>{this.onClip=null;if(S.tyc){S.tyc=0;if(live())H.render()}this.qt=setTimeout(answers,!fast&&n>1&&(q.type==='who'||!!q.og)?500:900)});
    if(!said){this.onClip=null;S.tyc=0;if(card)H.render();const ex=!fast&&pre==='ty-word-0'?11500:0;if(ex){FSX.how(H,1);setTimeout(()=>{if(live())FSX.how(H,0)},ex)}this.qt=setTimeout(answers,fast?150:ex+Math.min(9000,Math.max(3000,1500+q.q.length*55)))}};
   for(let k=qi+1;k<H.quiz.length;k++){const x=H.quiz[k];if(H.isQ(x)){const g=this.qid(x.q);Clips.warm(['v-q-'+g,'v-o-'+this.qid2(x)]);break}}
   Clips.warm(['v-r-'+this.qid2(q)]);clearTimeout(this.qt);this.autoStop();ask()},
@@ -10078,11 +10085,11 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    const rdg=this.rdG=(this.rdG||0)+1,rdc='rd-'+this.qid(q.r),rxc='rdx-'+this.qid(q.r),after=(spoke,nj)=>{if(!spoke||!still())return;S.rcd=qi;if(S.rqd===qi)S.rqd=null;
     // (Lewis, 20 Dec) nobody is rushed out of an explanation: he asks whether everyone followed, then a visible 8 second
     // countdown runs before the first question. Hold stops it; Say that again repeats the explanation and the countdown starts afresh.
-    const wait=()=>{S.rqd=qi;H.saveS();this.last=[rdc,rxc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc,rxc];if(this.autoOn())this.countTo(3000,still,()=>H.next())};
+    const wait=()=>{S.rqd=qi;H.saveS();this.last=[rdc,rxc];this.againCb=()=>{if(still())wait2()};wait2()},wait2=()=>{this.last=[rdc,rxc];if(this.autoOn())this.countTo(1000,still,()=>H.next())};
     // the jingle has the title card to itself, then he carries on. After a pause the introduction starts again (a new rdG), so this one gives way.
     // Say it again inside the gap replays the introduction first, and only then does he carry on
-    let ag=0;const ask=()=>{if(!still())return;const hx=this.has(rxc),ex=FSX.is(q)&&!(S.tys&&S.tys.word)&&this.has('ty-word-0'),l=ex?(hx?[rxc]:[]):[...(hx?[rxc,'~0.8']:[]),...(hx||/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~3.5',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b'))];if(!this.tell(l,wait)){wait();return}if(hx){const fl=[rdc,...l];this.last=fl;this.lastD={l:fl,done:wait,key:this.key};this.againCb=null}},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
-    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!nj&&!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,this.JGAP)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:(this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:[...(S.pk&&!H.reh&&qi===S.pk.at&&this.has('fm-1')?['fm-1','~0.6']:[]),'rd-'+this.qid(q.r)],after)||(Snd.on&&!this.fast()&&!this.has(rdc)&&this.has(rxc)?(after(true,1),true):false));
+    let ag=0;const ask=()=>{if(!still())return;const hx=this.has(rxc),ex=FSX.is(q)&&!(S.tys&&S.tys.word)&&this.has('ty-word-0'),l=ex?(hx?[rxc]:[]):[...(hx?[rxc,'~0.8']:[]),...(hx||/^rd-(7tzagz|1ozt7fl|1u9p6i3|sd00t3|1l4516u|4g7046|6iwdn5|pgsbbt|prfeg1|tg1jdn|zb3hi8)$/.test(rdc)?(r=>this.has(r+'a')&&this.has(r+'b')?[r+'a','~2',r+'b']:[r])(this.pool('rdq',9)):(g=>this.has(g)?[g]:[])('rdq-'+(5+(this.rdN=((this.rdN||0)+1)%4))+'b'))];if(!this.tell(l,wait)){wait();return}if(hx){const fl=[rdc,...l];this.last=fl;this.lastD={l:fl,done:wait,key:this.key};this.againCb=null}},go=()=>{if(rdg!==this.rdG||ag||!still())return;if(this.cur){setTimeout(go,300);return}ask()};
+    const rn=H.quiz.slice(0,qi).filter((x,i,a)=>H.isQ(x)&&(!i||a[i-1].r!==x.r)).length;if(!nj&&!Sfx.play(first?'nw-open':rn%2?'nw-title1':'nw-title2'))Snd.jingle();this.last=[rdc];this.againCb=()=>{ag=1;ask()};setTimeout(go,first?this.JGAP:2000)},skipOp=!!(H.reh&&H.skipOp),intro=()=>this.held&&this.held.film?0:(this.tell(first&&!skipOp?[...this.LIST,'welcome','rd-'+this.qid(q.r)]:[...(S.pk&&!H.reh&&qi===S.pk.at&&this.has('fm-1')?['fm-1','~0.6']:[]),'rd-'+this.qid(q.r)],after)||(Snd.on&&!this.fast()&&!this.has(rdc)&&this.has(rxc)?(after(true,1),true):false));
    // the very first time, the opening plays before he is seen; Hold during it keeps the whole list for Carry on
    if(S.rcd===qi){if(!this.held){if(S.rqd!==qi&&Snd.on&&!this.fast())after(true,1);else this.roundUp(H)}return}
    if(skipOp)S.opn=1;if(first&&Snd.on&&!this.fast()&&Clips.vid('hello-1')&&!S.opn){S.opn=1;this.held=null;const l=[...this.LIST,'welcome','rd-'+this.qid(q.r)];this.opHeld=l;this.opQi=qi;this.opDone=after;this.opener(()=>{this.opHeld=null;if(still())intro()})}else intro()}
@@ -12430,20 +12437,30 @@ body.tv .brk .hcqr{font-size:max(15px,2.2vh);margin-top:4vh}
 /* Back, Pause and Next on the host's own answer page (Lewis, 23 Dec: "I need the key host controls on my answer page"). One strip across the top:
    the header and the question stand between it and the answers, and a tap at the bottom edge of an iPhone only brings Safari's own bar back */
 #hdk{position:fixed;left:0;right:0;top:0;z-index:70;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left));background:#0b1b3d;color:#f3ead7;box-shadow:0 2px 0 var(--ink);-webkit-user-select:none;user-select:none}
-#hdk .dr{display:grid;grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);gap:8px;max-width:540px;margin:0 auto}
-#hdk button{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:62px;padding:4px;border:0;border-radius:10px;background:#f3ead7;color:#1d1a16;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#hdk button .hci{width:22px;height:22px}
-#hdk button b{font-size:16px;font-weight:800;line-height:1.1;white-space:nowrap}
-#hdk button small{font-size:12px;font-weight:600;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* host strip: three equal buttons */
+#hdk .dr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:540px;margin:0 auto}
+#hdk button{font:inherit;display:flex;flex-flow:row wrap;align-items:center;align-content:center;justify-content:center;gap:2px 5px;min-width:0;min-height:58px;padding:2px 4px;border:0;border-radius:12px;background:#f3ead7;color:#1d1a16;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#hdk button .hci{width:18px;height:18px;margin:0;flex:none}
+#hdk button b{font-size:17px;font-weight:800;line-height:1.1;white-space:nowrap}
+#hdk button small{flex:0 0 100%;text-align:center;font-size:12px;font-weight:600;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #hdk button small:empty{display:none}
-#hdk #hkb{background:none;color:#f3ead7;box-shadow:inset 0 0 0 1.5px #f3ead766}
-#hdk #hkb b{font-size:12px}
+/* Pause has no second line of its own: these two words keep its label level with Back and Next */
+#hdk [data-d=pause] small:empty{display:block}
+#hdk [data-d=pause] small:empty::after{content:'the quiz'}
+#hdk .ds{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:34px;max-width:540px;margin:0 auto}
+#hdk #hkb{position:relative;flex-wrap:nowrap;gap:4px;min-height:26px;padding:0 9px 0 7px;border-radius:14px;background:none;color:#f3ead7;box-shadow:inset 0 0 0 1px #f3ead74d}
+#hdk #hkb::after{content:'';position:absolute;inset:-4px -10px -14px}
+#hdk #hkb .hci{width:15px;height:15px}
+#hdk #hkb b{font-size:13px;font-weight:700}
 #hdk [data-d=next]{background:#c62b1f;color:#fff8e6}
 #hdk [data-d=next].arm{background:#f6d68a;color:#1d1a16}
 #hdk [data-d=pause].on{background:#f6d68a;color:#1d1a16}
 #hdk button:disabled{opacity:.34;cursor:default}
 #hdk button:not(:disabled):active{transform:scale(.96)}
-#hdk p{margin:5px auto 0;max-width:540px;font-size:14px;font-weight:600;line-height:1.3;min-height:1.3em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdk p{margin:0;font-size:14px;font-weight:600;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (max-width:385px){#hdk .dr{gap:8px}#hdk .dr b{font-size:16px}#hdk .dr .hci{width:16px;height:16px}}
+@media (max-width:350px){#hdk .dr{gap:7px}#hdk button{column-gap:3px;padding:2px}#hdk .dr b{font-size:15px}#hdk .dr .hci{width:15px;height:15px}}
+@media (max-height:600px){#hdk button{min-height:50px}#hdk .ds{height:32px}}
 html.hdk .ph{padding-top:var(--hdk,98px)}
 html.hdk .pull,html.hdk .pullcd,html.hdk .gbtn{top:calc(var(--hdk,98px) + 8px)}
 html.hdk .toast{top:calc(var(--hdk,98px) + 10px)}
@@ -12456,7 +12473,8 @@ html.hdk .hdmin .pgo .pdo{min-height:0;margin:0;font-size:24px}
 html.hdk .hdmin .pgo .qh.pq{font-size:22px}
 html.hdk .ph.hdmin .pbtns:not(.tf):not(.two) button,html.hdk .ph.hdmin .names.wq button{min-height:50px}
 html.hdk .ph.hdmin .names.wq{gap:5px}
-@media (orientation:landscape) and (max-height:520px){#hdk button{min-height:46px;flex-direction:row;gap:7px}#hdk button small{display:none}#hdk #hkb b{display:none}#hdk p{margin-top:3px}}
+@media (max-height:600px){html.hdk .ph.hdmin .pbtns{gap:6px}html.hdk #app .ph.hdmin .pbtns:not(.tf):not(.compact):not(.two) button{min-height:60px}}
+@media (orientation:landscape) and (max-height:520px){#hdk .dr button{min-height:44px}#hdk .dr button small,#hdk [data-d=pause] small:empty{display:none}#hdk .ds{height:32px}}
 #hko{position:fixed;inset:0;z-index:80;background:var(--paper);display:none;flex-direction:column}#hko.on{display:flex}
 #hko .hkt{flex:none;padding:8px;border-bottom:2px solid var(--ink)}
 #hkx{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;font:800 17px/1.1 var(--body);min-height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink)}
@@ -12519,18 +12537,18 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
   const HD={el:null,d:null,at:0,last:{},pend:null,say:'',sayT:0,sig:'',
    WHO:{s:'Santa is talking',o:'The opening is playing',r:'The scores are coming in',v:'Everyone is singing',p:'The panto is playing',y:'Waiting for the players',k:'Everyone is counting in silence'},SKIP:{s:'skip Santa',o:'skip the opening',r:'skip to the scores',v:'jump ahead',p:'jump ahead',k:'end the count'},
    BACK:{q:'to question',p:'to last turn',a:'say it again',s:'one verse'},
-   on(m){if(m.d&&typeof m.d==='object'){this.d=m.d;this.at=Date.now()}if(m.r&&this.pend&&m.r.n===this.pend.n){this.pend=null;this.note(m.r.s==='moved'?'The quiz had just moved on. Tap again if you still need to':m.r.s==='busy'?'Not yet: the TV is finishing this moment':'')}const kp=this.keep;if(kp){this.keep=null;if(m.d&&Date.now()-kp.at<6000)this.tap(kp.k)}this.draw()},
+   on(m){if(m.d&&typeof m.d==='object'){this.d=m.d;this.at=Date.now()}if(m.r&&this.pend&&m.r.n===this.pend.n){this.pend=null;this.note(m.r.s==='moved'?'The quiz had just moved on. Tap again if you still need to':m.r.s==='busy'?'Not yet: the TV is finishing this moment':'')}const kp=this.keep;if(kp){this.keep=null;if(m.d&&Date.now()-kp.at<10000)this.tap(kp.k,kp)}this.draw()},
    note(t){this.say=t;this.sayT=Date.now()+3500},
    mount(){const e=this.el=document.createElement('div');e.id='hdk';e.setAttribute('role','toolbar');e.setAttribute('aria-label','Host controls');
     const B=(k,l,ic)=>`<button data-d="${k}" type="button">${ICON[ic]}<b>${l}</b><small></small></button>`;
-    e.innerHTML=`<div class="dr"><button id="hkb" type="button" aria-label="All host controls">${ICON.cog}<b>More</b></button>${B('back','Back','undo')}${B('pause','Pause','pause')}${B('next','Next','play')}</div><p role="status"></p>`;
+    e.innerHTML=`<div class="dr">${B('back','Back','undo')}${B('pause','Pause','pause')}${B('next','Next','play')}</div><div class="ds"><p role="status"></p><button id="hkb" type="button" aria-label="More host controls">${ICON.cog}<b>More</b></button></div>`;
     e.querySelector('#hkb').addEventListener('click',()=>open(true));e.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>this.tap(b.dataset.d)));
     document.body.appendChild(e);document.documentElement.classList.add('hdk');this.sig='';this.draw();try{Player.render()}catch(x){}},
    off(){if(!this.el)return;this.el.remove();this.el=null;this.d=null;document.documentElement.classList.remove('hdk')},
    live(){return!!this.d&&Player.conn&&Date.now()-this.at<13000},
-   tap(k){const d=this.d,now=Date.now(),h=Player.hk;if(h&&d&&!this.live()){/*conn24*/this.keep={k,at:now};try{if(Player.conn)Player.send({t:'look'})}catch(e){}this.sig='';this.draw();return}if(!h||!this.live()||now-(this.last[k]||0)<500)return;this.keep=null;this.last[k]=now;const n=rid(12),a=k==='pause'?d.p==='on'?'p0':d.p==='want'?'px':'p1':k;
-    this.pend={n,at:now};this.say='';Player.cli.pub('p',{t:'cmd',k:h.k,c:'dk',a,n,s:d.s,w:d.b,id:'D'+n});if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}this.draw()},
-   line(){const d=this.d,now=Date.now();if(this.keep&&now-this.keep.at<6000)return'Got it. Sending as soon as the TV answers';if(!Player.conn)return'No connection. Reconnecting...';if(!this.live())return'Looking for the TV...';if(this.pend&&now-this.pend.at>2500){this.pend=null;this.note('The TV did not answer. Tap again')}
+   tap(k,kp){const d=this.d,now=Date.now(),h=Player.hk;if(h&&d&&!kp&&!this.live()){/*conn24*/this.keep={k,at:now,s:d.s,w:d.b,a:k==='pause'?d.p==='on'?'p0':d.p==='want'?'px':'p1':k};try{if(Player.conn)Player.send({t:'look'})}catch(e){}this.sig='';this.draw();return}if(!h||!this.live()||!kp&&now-(this.last[k]||0)<500)return;this.keep=null;this.last[k]=now;const n=rid(12),a=kp?kp.a:k==='pause'?d.p==='on'?'p0':d.p==='want'?'px':'p1':k;
+    this.pend={n,at:now};this.say='';const dk={t:'cmd',k:h.k,c:'dk',a,n,s:kp?kp.s:d.s,w:kp?kp.w:d.b,id:'D'+n},go=()=>{try{Player.cli.pub('p',{...dk})}catch(e){}};go();/*said again until the TV confirms: it ignores repeats*/for(const ms of[1200,2600,4200])setTimeout(()=>{if(this.pend&&this.pend.n===n)go()},ms);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}this.draw()},
+   line(){const d=this.d,now=Date.now();if(this.keep&&now-this.keep.at<10000)return'Got it. Sending as soon as the TV answers';if(!Player.conn)return'No connection. Reconnecting...';if(!this.live())return'Looking for the TV...';if(this.pend&&now-this.pend.at>6000){this.pend=null;this.note('The TV did not answer. Tap again')}
     if(this.say&&now<this.sayT)return this.say;if(d.p==='on')return d.sv===1?'Saved. Safe to close the laptop':d.w?'Santa is welcoming everyone back':'Paused. Nothing moves until you carry on';if(d.p==='want')return'Pausing when this moment ends';
     if(d.t==='m')return'Click the red button on the Mac';if(d.h)return'Tap Next again to '+(this.SKIP[d.t]||'skip');if(d.x&&d.n)return(this.WHO[d.t]||'The results are running')+'. Next asks twice';if(d.t)return this.WHO[d.t]||'';
     const st=Player.st;return d.u?'Moves on by itself in a moment':st&&st.ph==='question'&&!st.hold?'The clock is running':d.n?'Waiting for you':''},
