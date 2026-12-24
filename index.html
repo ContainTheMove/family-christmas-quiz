@@ -7782,12 +7782,16 @@ const Host={
   /*pace24:facts+music*/
   // music questions (a "play clip N" cue): a flat 20 seconds, and extra thinking time does not stretch it (Lewis, 23 Dec: 45 s was far too long)
   const tn24=/\bclip\s*\d/i.test(q0.cue||'');if(tn24)q={...q,t:20};
+  // emoji questions: a flat 30 seconds, not stretched either (Lewis, 24 Dec)
+  const em24=!tn24&&!!(q0.e&&q0.big);if(em24)q={...q,t:30};
   // "Did you know?" on about one question in three, never two in a row: the others lose the card and Santa's fact line (Lewis, 23 Dec)
   if(q.f&&!this.factOn(q0))q={...q,f:'',ft:''};
   // extra thinking time (on by default): every clock runs half as long again, for the slower tappers in the room
-  if(this.set.slow&&!tn24)q={...q,t:Math.min(120,Math.round(q.t*1.5/5)*5)};
+  if(this.set.slow&&!tn24&&!em24)q={...q,t:Math.min(120,Math.round(q.t*1.5/5)*5)};
   // speed round: three quarters of the time, never under 12 seconds
   if(this.mod(q)==='speed')q={...q,t:Math.max(12,Math.round(q.t*.75))};
+  // clock caps (Lewis, 24 Dec): family round and Extra time 40 s, Two truths 45 s, Family says and any picture question 40 s, everything else 30 s
+  {const pk=S.pk,fam24=!!pk&&(S.qi>=pk.at&&S.qi<pk.at+pk.n||!!pk.x&&S.qi>=this.quiz.length-Round.bonus().length),cap24=q.type==='word'||q0.img?40:fam24?(/truths/i.test(q0.r||'')?45:40):30;if(typeof q.t==='number'&&q.t>cap24)q={...q,t:cap24}}
   return q},
  // "Waiting for the music": the clock only starts when the host says so. Automatic for a clip cue ("Host: play clip 1"); hold 1 or 0 overrides.
  tkey(q){if(!q)return'mc';if(q.img&&q.type!=='who'){const k=RV.kind(q,this.S.qi,this.quiz);return'pic-'+(k||'none')}if(q.type==='who')return'who';if(q.e&&q.big)return'emoji';if(q.clue)return'clue';if(/\bclip\b/i.test(q.cue||'')||/tune/i.test(q.r||''))return'tune';return q.type==='tf'?'tf':q.type==='num'?'num':q.type==='word'?'word':'mc'},
@@ -13212,7 +13216,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    else{fill('rgba(1,2,8,.86)');SHOW.snow(g,w,[],.55)}}
   if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const X2=this.sec(),kz=Math.max(SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I+X2,.8):0,X2?pulse(t,T.KE-.6,T.I+X2,.8):0);g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14)*(X2?1-sm(T.KE-.6,T.KE+.1,t)*(1-sm(T.KE+X2,T.KE+X2+.6,t)):1),sweep:((v-.5)%4.5)/1.2});g.restore();
    tx(`Christmas Number One  \u00b7  ${u>2.65?fmt(p1.score):this.num(u,.9,2.6,p1.score)} points`,lerp(960,470,cs),lerp(230,234,cs),lerp(42,31,cs),{f:'Ar',w:700,a:sm(.8,1.2,u)*(1-kz),live:u<=2.65});
-   if(X2&&t>T.KE+.3&&t<T.KE+X2+.4){const v=t-T.KE-.4,a=1-sm(X2-.6,X2-.1,v+.4),z=lerp(1.5,1,eo(v/.25));g.save();g.translate(960,190);g.scale(z,z);tx(p2.n,0,0,SHOW.fit(p2.n,206,1100),{gold:1,a:a*cl(.25+v*8)*(v>0?1:0),sweep:(v-.4)/1});g.restore();tx(`${D.pl[2]===2?'Joint second':'Second'} place  \u00b7  ${v>1.55?fmt(p2.score):this.num(v,.4,1.5,p2.score)} points`,960,262,46,{f:'Ar',w:700,a:a*sm(.3,.7,v),live:v<=1.55})}
+   if(X2&&t>T.KE+.3&&t<T.KE+X2+.4){const v=t-T.KE-.4,a=1-sm(X2-.6,X2-.1,v+.4),z=lerp(1.5,1,eo(v/.25));const q=g.createRadialGradient(0,0,20,0,0,100);q.addColorStop(0,'rgba(5,10,32,.85)');q.addColorStop(.6,'rgba(5,10,32,.7)');q.addColorStop(1,'rgba(5,10,32,0)');g.save();g.globalAlpha=a*sm(.2,.6,v);g.translate(960,178);g.scale(5,.72);g.fillStyle=q;g.fillRect(-100,-100,200,200);g.restore();g.save();g.translate(960,124);g.scale(z,z);tx(p2.n,0,0,SHOW.fit(p2.n,136,1100),{gold:1,a:a*cl(.25+v*8)*(v>0?1:0),sweep:(v-.4)/1});g.restore();tx(`${D.pl[2]===2?'Joint second':'Second'} place  \u00b7  ${v>1.55?fmt(p2.score):this.num(v,.4,1.5,p2.score)} points`,960,196,48,{f:'Ar',w:700,a:a*sm(.3,.7,v),live:v<=1.55})}
    // Santa's goodbye is not the end: a line that keeps everybody in their seats
    if(cs>.02&&!Host.S.recDone&&!Host.S.rec){if(!TD){/* the first version's garland hangs just here */const q=g.createRadialGradient(0,0,20,0,0,100);q.addColorStop(0,'rgba(5,10,32,.95)');q.addColorStop(.6,'rgba(5,10,32,.85)');q.addColorStop(1,'rgba(5,10,32,0)');g.save();g.globalAlpha=cs;g.translate(470,318);g.scale(5.4,1.15);g.fillStyle=q;g.fillRect(-100,-100,200,200);g.restore()}['Stay in your seats! Still to come:',TD&&PHO.ok(Host)?'the family photo and your letters':'a letter from Santa for each of you'].forEach((s,i)=>tx(s,470,300+i*58,SHOW.fit(s,48,860,{f:'Ar',w:800}),{f:'Ar',w:800,c:'#ffe6ad',a:cs}))}
    if(u<1.2){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9*Math.exp(-u*5);fill('#fff1d0');g.restore()}SHOW.foil(g,t,T.N+.05,[[240,185,70],[255,225,140],[200,40,30],[245,240,225]],230);SHOW.foil(g,t,T.N+4.4,[[240,185,70],[255,225,140],[30,130,70]],120)}
