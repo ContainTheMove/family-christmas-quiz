@@ -3963,6 +3963,19 @@ body.ptplay #hcst{left:auto;right:1.2vw;top:1.6vh;bottom:auto!important}
 #pbx.qr .pbq{grid-template-rows:1fr;opacity:1;transform:none;margin-top:calc(3.4*var(--u))}
 #pbx .svcol{transition:padding .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svcol{padding-top:calc(2*var(--u));padding-bottom:max(142px,calc(14*var(--u)))}#pbx.qr .svgo{margin-top:calc(3.4*var(--u))}#pbx .svt{transition:font-size .7s cubic-bezier(.2,.9,.3,1)}#pbx.qr .svt{font-size:calc(14.5*var(--u))}
 </style>
+<style id="hwait-css">
+/* the panto, the cracker, the games, the team card and Santa's films lay over the whole host bar: #app is a layer of its own (z-index 2), so the bar's own number
+   never counted against them. While one of them is up the bar is let out of it. The screens themselves are full size and still cover the rest of #app */
+body.pton #app,body.tv:has(>#ckx) #app,body.tv:has(>.gmx) #app,body.tv:has(#tmov) #app,body.tv:has(#svid .svfilm) #app{z-index:auto}
+/* the host's main button stays up while the quiz waits for the host */
+body.tv.idle.hwait .bar:not(:focus-within):not(:hover){opacity:1;pointer-events:none}
+body.tv.idle.hwkeep .bar:not(:focus-within):not(:hover){background:none;box-shadow:none}
+body.tv.idle.hwkeep .bar:not(:focus-within):not(:hover) *{visibility:hidden}
+body.tv.idle.hwait .bar:not(:focus-within):not(:hover) [data-a=next],body.tv.idle.hwait .bar:not(:focus-within):not(:hover) [data-a=next] *{visibility:visible}
+body.tv.idle.hwait .bar:not(:focus-within):not(:hover) [data-a=next]{pointer-events:auto;cursor:pointer!important;transform:translateY(calc(var(--hwb,84px)*-.4));box-shadow:0 0 0 3px #fff,0 4px 18px #000a}
+body.tv.idle.hwait:not(:has(.bar:hover)):not(:has(.bar:focus-within)) #hcst:not(.svbad){opacity:0}
+body.tv.idle.hwait:not(:has(.bar:hover)):not(:has(.bar:focus-within)) #hcst.svbad{bottom:calc(var(--barh,84px) + 1vh)}
+</style>
 </head>
 <body>
 <div id="app"><div class="center"><div><h1 style="font-size:48px">The Smiths' Christmas Quiz 2026</h1><p class="muted">Loading...</p></div></div></div>
@@ -12544,6 +12557,13 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
  const act0=Host.act;Host.act=function(a,b,e){if(a==='hcmore'){this.more();return}if(a==='hclog'){try{const t=Santa.logText();const done=()=>toast('Santa log copied. Paste it into the chat.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>Santa.logCopy());else Santa.logCopy()}catch(x){}return}return act0.apply(this,arguments)};
  // the status line, and the buttons' on and off states, follow the game a few times a second
  const label=()=>{const b=document.querySelector('.bar [data-a=next]');return b?(b.dataset.l||b.firstChild&&b.firstChild.textContent||b.textContent||'').trim():''};
+ // >>> host wait
+ // is the quiz standing still until the host presses? It has to have stood for a second, so nothing flickers between two of Santa's lines
+ // (Phones back out has its own Carry on in the middle of the screen, and so has the ordinary pause card)
+ let hwT=0,hwO=0;const HW=t=>{const S=Host.S,B=document.body,c=B.classList,w=!!S&&!Host.brkWant&&(S.brk?S.phase==='panto'||S.phase==='sing':/^(Waiting for you|Waiting room|Twelve Days is next|The song stopped)|click the red button on this screen$/.test(t))&&!!document.querySelector('.bar [data-a=next]:not([disabled])'),n=Date.now();
+  if(!w)hwT=0;else if(!hwT)hwT=n;const on=w&&n-hwT>=1000;if(on){hwO=n;const h=(document.querySelector('.bar')||{}).offsetHeight;if(h&&B.hwh!==h){B.hwh=h;B.style.setProperty('--hwb',h+'px')}}
+  c.toggle('hwait',on);c.toggle('hwkeep',on||n-hwO<700)};
+ // <<< host wait
  const status=()=>{const S=Host.S,H=Host;if(S.phase==='panto'){const w=PANTO.status();if(w)return w}if(PB.here()){const w=PB.status();if(w)return w}if(S.phase==='sing'){const w=SING.status();if(w)return w}if(S.brk)return'Paused \u00b7 press Carry on when the room is ready';if(H.brkWant)return'Pausing as soon as this moment ends \u00b7 press Pause again to cancel';
   const lb=label(),then=lb?' \u00b7 then: '+lb:'',held=H.gHeld&&Date.now()-H.gHeld<5000;
   if(S.phase==='question'&&!S.hold){const act=H.active(),got=act.filter(([id])=>S.ans[id]).length;return'Clock running \u00b7 '+Math.max(0,Math.ceil((S.qEnd-Date.now())/1000))+' s left \u00b7 '+got+' of '+act.length+' answered'}
@@ -12566,7 +12586,7 @@ body.tv:not(.idle) #hcst,body.tv:has(.bar:hover) #hcst,body.tv:has(.bar:focus-wi
  setInterval(()=>{try{let el=document.getElementById('hcst');if(!isHost()){if(el)el.textContent='';return}
    if(!el){el=document.createElement('div');el.id='hcst';el.setAttribute('aria-live','off');document.body.appendChild(el)}
    if(Host.brkWant){const Z=Host.S;if(Z.brk||Z.phase==='lobby')Host.brkWant=0;else if(Host.brkOk()){Host.brkWant=0;Host.brkSet(1)}}
-    const t=status();if(el.textContent!==t)el.textContent=t;
+    const t=status();if(el.textContent!==t)el.textContent=t;HW(t);
     const bh=(document.querySelector('.bar')||{}).offsetHeight;if(bh&&el.bh!==bh){el.bh=bh;el.style.setProperty('--barh',bh+'px')}
    const b=document.querySelector('.bar [data-a=next]'),S=Host.S;if(b){const talk=!S.brk&&(!!Santa.cur||(S.phase==='question'&&S.hold===2)),h=Host.gHeld&&Date.now()-Host.gHeld<5000,v=talk?(h?'Santa is talking: press again to skip him':'Santa is talking: he finishes first'):BRD.race(Host)?(h?'The scores are coming in: press again to skip':'The scores are coming in'):'';if(v){if(b.dataset.hc!==v)b.dataset.hc=v}else if(b.dataset.hc)delete b.dataset.hc}
    const hc=document.querySelector('.bar .hc');if(hc){const k=JSON.stringify(state());if(hc.dataset.k!==k){hc.dataset.k=k;hc.innerHTML=row()}}}catch(e){}},350);
