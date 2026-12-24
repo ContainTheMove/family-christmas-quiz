@@ -8376,7 +8376,7 @@ ${Spot.html()}`)}
   if(S.phase==='tiebreak'&&S.tb)st.tb=this.gmPub(S.tb);
   if(S.phase==='reveal'&&q&&q.type==='word')st.cloud=(S.cloud||[]).map(x=>[x.w,x.c]);
   // the answer: the right index (multiple choice, true/false, who's this), the family's top picks, the number and where it sits, or the right words
-  if(S.phase==='reveal'&&q){st.ans=q.type==='word'?(Array.isArray(q.a)?q.a:(S.wtop||[]).map(i=>q.o[i])):q.type==='num'?q.a:q.type==='who'?(S.whoAns>=0?[S.whoAns]:S.whoWin):q.a;if(q.type==='word'&&Array.isArray(q.a))st.wk=1;if(q.type==='num')st.ai=q.ai}
+  if(S.phase==='reveal'&&q){st.ans=q.type==='word'?(Array.isArray(q.a)?q.a:(S.wtop||[]).map(i=>q.o[i])):q.type==='num'?q.a:q.type==='who'?(S.whoAns>=0?[S.whoAns].concat((Array.isArray(S.whoAlt)?S.whoAlt:[])):S.whoWin):q.a;if(q.type==='word'&&Array.isArray(q.a))st.wk=1;if(q.type==='num')st.ai=q.ai}
   if(['question','reveal','bets','board'].includes(S.phase)&&S.goldHit&&S.gold===S.qi)st.gold=1;
   if(S.ko&&S.ko.length)st.ko=S.ko;
   // teams: the standings of every team with players (averages), and whether the TV has announced the team prize yet
@@ -8940,7 +8940,7 @@ ${Spot.html()}`)}
    const opts=q.type==='who'?S.who.map(w=>w.n):q.type==='word'&&rv?null:q.o,isNum=q.type==='num',near=i=>isNum&&Math.abs(i-q.ai)===1;
    const cnt=opts?opts.map(()=>0):null,pk=opts?opts.map(()=>[]):null;if(cnt)for(const[id,x]of Object.entries(S.ans)){cnt[x.a]=(cnt[x.a]||0)+1;if(pk[x.a]&&S.players[id])pk[x.a].push(S.players[id])}
    const tot=Object.keys(S.ans).length||1;
-   const isRight=i=>q.type==='who'?(S.whoAns>=0?i===S.whoAns:(S.whoWin||[]).includes(i)):isNum?i===q.ai:q.type==='word'?false:i===q.a;
+   const isRight=i=>q.type==='who'?(S.whoAns>=0?i===S.whoAns||(Array.isArray(S.whoAlt)?S.whoAlt:[]).includes(i):(S.whoWin||[]).includes(i)):isNum?i===q.ai:q.type==='word'?false:i===q.a;
    const lie=isLie(q),stampT=q.type==='who'&&S.whoAns<0?'Top pick':lie?'The lie':'Correct';
    const drum=rv&&Date.now()<(this.drumUntil||0);
    if(rv&&opts&&!isNum&&q.type!=='word'){const rr=opts.map((_,i)=>i).filter(isRight);this.lp={drum,right:rr.length===1?rr[0]:-1,n:opts.length}}
@@ -8967,7 +8967,8 @@ ${Spot.html()}`)}
      mid=cl.some(x=>x.c)?`<div class="cloud">${arr.map(([x,i])=>`<button class="cw ${x.top||x.ok?'top':''} ${x.ok?'yes':''} ${x.c?'':'z'}" data-a="ww" data-k="${esc(x.k)}" style="--f:${(.6+1.7*(x.c/mx)).toFixed(2)};--d:${((n-1-i)*.1+.2).toFixed(2)}s">${esc(x.w)}${x.c?`<sup>${x.c}</sup>`:''}</button>`).join('')}</div><div class="wwho" id="wwho">${Array.isArray(q.a)?`Right answer${q.a.length>1?'s':''}: ${esc(andList(q.a))}`:(S.wtop||[]).length?`Top pick: ${esc(andList(S.wtop.map(i=>q.o[i])))}`:'No two picked the same'}</div>`:'<p class="noans">No answers this time</p>'}
    }
    const wa=S.who&&S.whoAns>=0?S.who[S.whoAns]:null;
-   const whoTxt=rv&&q.type==='who'?(wa?`<div class="its"><span class="sav">${face(wa.n,wa.m,'',this.tc(this.whoP(wa)))}</span><span>It's ${esc(wa.n)}!</span></div>`:`<div class="fact">${S.whoWin&&S.whoWin.length?'The family has spoken: '+esc(andList(S.whoWin.map(i=>S.who[i].n))):'Nobody voted'}</div>`):'';
+   const was=wa?[wa].concat((Array.isArray(S.whoAlt)?S.whoAlt:[]).map(i=>S.who[i]).filter(Boolean)):[];
+   const whoTxt=rv&&q.type==='who'?(wa?`<div class="its">${was.map(w=>`<span class="sav">${face(w.n,w.m,'',this.tc(this.whoP(w)))}</span>`).join('')}<span>It's ${esc(andList(was.map(w=>w.n)))}!</span></div>`:`<div class="fact">${S.whoWin&&S.whoWin.length?'The family has spoken: '+esc(andList(S.whoWin.map(i=>S.who[i].n))):'Nobody voted'}</div>`):'';
    // widescreen: the question on the left; the clock and answered count (or, on the reveal, the fun fact) in a ruled column on the right; answers across the full width
    const gb='';
    const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
@@ -9445,7 +9446,7 @@ const Player={
      if(q.type==='word'){const w=res&&res.w,top=Array.isArray(st.ans)?st.ans:[];if(st.wk){msg=w?(ok?'You picked '+esc(w):'We wanted '+esc(andList(top))):'No answer';cls=ok?'ok':'bad'}
       else if(st.fs){const tn=esc(andList(top)),each=res&&res.m>0;msg=!w?(top.length?'The top answer was '+tn:'No answer'):ok?(top.length>1?`${esc(w)} tied for the top answer`:`${esc(w)} was the top answer`)+(res.m>0?`. ${+res.m} other${res.m>1?'s':''} said it too`:''):`You said ${esc(w)}. `+(each?`${+res.m} other${res.m>1?'s':''} did too, so that is 100 points for ${res.m>1?'each of them':'the match'}`:'Nobody else did, so no points')+(top.length?`. The top answer was ${tn}`:'');cls=ok||pts?'ok':'neu'}
       else{msg=!w?(top.length?'The family picked '+esc(andList(top)):'No answer'):ok?`The family's top pick${top.length>1?'s were':' was'} ${esc(andList(top))}`:top.length?`The family picked ${esc(andList(top))}.${res.m>0?` You matched ${+res.m} other${res.m>1?'s':''}`:''}`:`You matched ${+res.m} other${res.m>1?'s':''}`;cls=ok||pts?'ok':'neu'}}
-     else if(q.type==='who'&&q.k){const w=q.o[(st.ans||[])[0]]||'';msg=ok?'It was '+esc(w)+'!':yp+'It was '+esc(w);cls=ok?'ok':'bad'}
+     else if(q.type==='who'&&q.k){const w=andList((st.ans||[]).map(i=>q.o[i]).filter(Boolean));msg=ok?'It was '+esc(w)+'!':yp+'It was '+esc(w);cls=ok?'ok':'bad'}
      else if(q.type==='who'){const w=(st.ans||[]).map(i=>q.o[i]).filter(Boolean);const me1=w.includes(String(mp&&mp.n||'')),yv=pk!=null?'You voted for '+esc(String(q.o[pk]))+'. ':'';msg=!w.length?(played?'No two people agreed, so nobody scores':'No votes'):(ok?'':yv)+(me1&&w.length<2?(ok?'You voted for yourself, and so did the family':'No points this time, but you won the vote'):w.length>1?'It was a tie: '+esc(andList(w)):'The family picked '+esc(w[0]));cls=ok?'ok':'neu'}
      else if(q.type==='num'){msg=(ok?'':yp)+'The answer was '+esc(fmtA(st.ans,q.q));cls=ok?'ok':pts?'neu':'bad'}
      else if(isLie(q)){msg=(ok?'':yp)+'The lie was: '+esc(q.o[st.ans]||'');cls=ok?'ok':'bad'}
@@ -10195,7 +10196,7 @@ const SR={
   if(n<3){this.book(L,c,null);return out}
   const frac=r/n,pool=(b,k)=>this.take(L,has,this.nums(b,k));
   // the room
-  if(c.num){const g=pl.filter(x=>x.got||x.ok).length/n;out.push(pool(g>=.7?'most':g>=.4?'some':'few',4))}
+  if(c.num){const g=pl.filter(x=>x.got||x.ok).length/n,e=pl.filter(x=>x.ok).length/n,w=e>=.7?'most':g<.4?'few':e>=.4?'some':'';if(w)out.push(pool(w,4))}
   else if(r===n)out.push(Math.random()<.3&&this.avail(L,has,this.nums('hd',4,5))?this.take(L,has,this.nums('hd',4,5)):pool('all',4));
   else if(r===0)out.push(Math.random()<.5&&this.avail(L,has,this.nums('hd',4))?this.take(L,has,this.nums('hd',4)):pool('none',3));
   else if(r===1||r===n-1);
@@ -10808,7 +10809,7 @@ x.font=f;
   ok.sort((a,b)=>((S.ans[a]||{}).ms||9e9)-((S.ans[b]||{}).ms||9e9));
   const n=act.length,answered=act.filter(id=>S.ans[id]).length;
   const out=S.goldHit?'gold':n>=2&&ok.length===n?'all':!ok.length&&answered?'none':ok.length===1&&n>=3?'only':null;
-  S.rvxo={qi,st,r:right,ok,n,out,at:H.drumUntil||Date.now(),dr:S.dr||DRUM};this.fired={}},
+  S.rvxo={qi,st,r:right,rs:[right].concat(q.type==='who'?(Array.isArray(S.whoAlt)?S.whoAlt:[]):[]),ok,n,out,at:H.drumUntil||Date.now(),dr:S.dr||DRUM};this.fired={}},
  // ---- the layer above the page
  layer(){let l=document.getElementById('rvxl');if(!l){l=document.createElement('div');l.id='rvxl';l.setAttribute('aria-hidden','true');document.body.appendChild(l)}return l},
  el(l,cls,html){let e=l.querySelector(':scope>.'+cls.split(' ')[0]);if(!e){e=document.createElement('div');e.className=cls;if(html)e.innerHTML=html;l.appendChild(e)}return e},
@@ -10955,8 +10956,8 @@ x.font=f;
   if(t>=L){const lp=lin(t,L,L+520),k=t-L;
    if(!rm){
     if(st!=='fl'||t>=L+100)hero.style.transform=lp<1?`translateY(${-10*eo(lp)}px) scale(${1+.035*this.back(lp)})`:'';
-    const ok=hero.querySelector('.ok');if(ok){if(this.LIFT.gold&&!ok.classList.contains('rvxg')){const g=this.gold(ok.textContent.trim()+'!');ok.classList.add('rvxg');ok.style.setProperty('--g',`url(${g.u})`);ok.style.setProperty('--ga',g.a)}ok.style.setProperty('--gs',lin(t,L+300,L+1500));const p=lin(t,L+110,L+360);ok.style.opacity=p>0?1:0;ok.style.transform=p<1?`var(--st) scale(${2.3-1.3*eo(p)})`:''}
-    tiles.forEach((e,i)=>{if(i!==o.r&&!(st==='fl'&&t<L+600))e.style.opacity=lp<1?1-.45*eo(lp):''});
+    for(const hi of (o.rs||[o.r])){const ok=tiles[hi]&&tiles[hi].querySelector('.ok');if(ok){if(this.LIFT.gold&&!ok.classList.contains('rvxg')){const g=this.gold(ok.textContent.trim()+'!');ok.classList.add('rvxg');ok.style.setProperty('--g',`url(${g.u})`);ok.style.setProperty('--ga',g.a)}ok.style.setProperty('--gs',lin(t,L+300,L+1500));const p=lin(t,L+110,L+360);ok.style.opacity=p>0?1:0;ok.style.transform=p<1?`var(--st) scale(${2.3-1.3*eo(p)})`:''}}
+    tiles.forEach((e,i)=>{if(!(o.rs||[o.r]).includes(i)&&!(st==='fl'&&t<L+600))e.style.opacity=lp<1?1-.45*eo(lp):''});
     if(o.out!=='none')this.burst(x,o,hr.cx,hr.cy,k);
     const sl=lay.querySelector('.rvxsl');if(sl&&k>400)sl.style.opacity=0;if(k>5000){const c=lay.querySelector('canvas');if(c)c.remove()}}
    // ---------------- 4. WHO GOT IT: the faces leave the answer for the panel, quickest first ----------------
@@ -13022,7 +13023,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   else if(seg==='third'){if(S.fpub!=null||!first){this.t=T.F;this.hold('fin3-'+p[2].k,T.Fn,next(this.d3?5600:3500))}else this.t=T.Fn+2}
   else if(seg==='duo'){this.t=T.G;this.hb=0;Santa.tell(['fin-two'],next(2500))}
   else if(seg==='win'){if(S.fpub!=null){this.wm=0;/* sudden death has already shown who won: a beat of darkness, then the crown */this.t=S.tbDone&&S.tbN>1?T.N-1:T.H;const w=p[0];if(p.length<2)this.hb=0;this.hold('fin1-'+w.k,T.N,null,[...(Santa.has('nkwin-'+w.k)?[Santa.v('nkwin-'+w.k)]:[])]);this.cl=0}
-   else{this.wm=1;/* closed in the middle of the scrap and opened again: the scrap is played from its start */const sc=first&&!S.scr&&!S.recDone&&!S.rec&&POD.on(this.d);this.t=sc?T.K-1.5:T.KE+5.7;this.cl=sc?0:1;if(!sc&&!S.recDone&&!S.rec&&first)Santa.tell(this.close())}}
+   else{this.wm=1;/* closed in the middle of the scrap and opened again: the scrap is played from its start */const sc=first&&!S.scr&&!S.recDone&&!S.rec&&POD.on(this.d);this.t=sc?T.K-1.5:T.KE+Math.max(5.7,this.sec()+.8);this.cl=sc?0:1;if(!sc&&!S.recDone&&!S.rec&&first)Santa.tell(this.close())}}
   else{const c=(Keep.list||[])[S.rec.k]||{};this.card=c;if(this.f0!==Keep.list){this.f0=Keep.list;this.rs=null}if(!this.rs)this.rs=this.series(H);this.wm=1;if(was&&!/^rec/.test(was)||first){this.ru=0;this.cx=-1}
    if(c.f==='group')PHO.t0=0;if(!(c.f==='open'||c.f==='race'||c.f==='letter'||c.f==='group')){this.cp=this.ci;this.ci=c;this.cx=(this.cx||0)+1}this.pics(c)}
   H.music()},
@@ -13037,7 +13038,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  inT(){return !!this.tm3&&this.t>=this.T.B&&this.t<this.T.E&&/^(open|team)$/.test(this.seg)},
  tl(){if(!this.T0)this.T0={...this.T};const T=Object.assign(this.T,this.T0,this.d3?P3.TM:{});if(this.tm3){for(const k of['E','F','Fn','G','H','Hh','N','CR','K','KE','I'])if(T[k]!=null&&(k!=='CR'||this.d3))T[k]+=TMS.SH;T.C=TMS.C;T.D=TMS.D}this.CUE=null;this.init()},
  // second place has a moment too, once the crown is back where it belongs: how long it lasts (nothing if nobody is second)
- sec(){const D=this.d;return D&&D.p.length>1&&D.pl[1]===2?4.9:0},
+ sec(){const D=this.d;return D&&D.p.length>1&&D.pl[1]===2?8.4:0},
  close(){return Santa.has('close-1')?['close-1','close-2','close-nick','close-nice','close-nice2','close-3']:['fin-thanks']},
  // Santa's line with a name in it: he stops before the name until the moment comes
  hold(id,at,done,more=[]){const g=this.GAP[id],spoke=Santa.tell([id,...more.filter(Boolean)],done||undefined);this.gate={id,at,g:spoke&&Santa.has(id)?g:null,sp:spoke,st:0,t0:performance.now(),done}},
@@ -13087,7 +13088,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
   if(s==='hush')return this.told&&!Santa.cur?T.F-.5:this.t<T.B?T.B-.6:T.F-.5;
   if(s==='third')return wait?(G.st===0?T.Fn-.6:T.Fn-.01):T.G-.7;
   if(s==='duo')return T.H-.35;
-  if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;/* the scrap waits for Santa to finish with the winner */if(this.t<T.K)return Santa.seq||Santa.cur?T.K-.05:T.KE;return T.KE+7.9}
+  if(s==='win'){if(wait)return G.st===0?T.Hh:T.N-.01;/* the scrap waits for Santa to finish with the winner */if(this.t<T.K)return Santa.seq||Santa.cur?T.K-.05:T.KE;return T.KE+Math.max(7.9,this.sec()+3)}
   return 1e9},
  waitT(){if(!this.tm3&&this.d&&this.d.tm&&P3.st>=0)this.tryT();const n=performance.now();if(this.t<this.T.B-.55){this.w9=n+8000;return true}if(this.tm3?TMS.S&&TMS.S.done:!(this.d.tm&&P3.st>=0&&TMS.lp&&this.d.p.every(p=>P3.WHO.includes(p.k))))return false;if(n<this.w9)return true;if(this.tm3){this.tm3=0;TMS.end();this.tl()}return false},
  step(H,dt){const S=H.S,T=this.T,M=SHOW.M;this.w=SHOW.w;if(this.d3)P3.think(5);if(this.tm3&&P3.st!==1&&this.t<T.E&&/^(open|team)$/.test(this.seg))this.dropT();if(this.tm3)TMS.think(this.t<this.T.B-.55?6:28);if(S.brk)return;/* after a refresh while paused it stays paused, and Carry on starts this beat from its beginning */const seg=this.segOf(H);if(seg!==this.seg){/* a quiz stopped during the recap and opened again: the cards are dealt again and this one starts afresh */if(!this.seg&&/^rec/.test(seg))Keep.run(H);this.enter(H,seg)}if(dt>.6)dt=.6;this.su+=dt;const t0=this.t;
@@ -13208,9 +13209,9 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
     [[D.duo[0],xa,d.a,-1],[D.duo[1],xb,d.b,1]].forEach(([p,x,l,W])=>{if(!p)return;const S=lerp(400,440,sh)*(1+.035*l),y=838+(1-eo((t-T.G-.2)/.8))*300;g.save();g.globalAlpha=on;if(fg(p))POD.one(g,p,x,y,S*1.42,{fig:1,pose:t>T.Hh?'shock':'stand',v:t>T.Hh?t-T.Hh:9,l:cl(l*1.15),r:.012*Math.sin(w*2+W),f:-W});else med(p,x,y,S,cl(l*1.15),.012*Math.sin(w*2+W),1);tx(p.n,x,y+92,88,{a:.35+.65*cl(l)});g.restore()});
     if(two&&t<T.H+.3)tx('Only two left',960,190,120,{a:pulse(t,T.G+.2,T.H+.3,.4)});if(t>=T.H+.3||!two)tx('Christmas Number One is...',960,190,112,{a:sm(T.H+.3,T.H+.8,t)});if(two&&t<T.H)tx('or',960,700,92,{it:1,w:600,c:'#f3c45c',a:on*(1-sm(T.H-.4,T.H,t))});SHOW.snow(g,w,[],.6)}
    else{fill('rgba(1,2,8,.86)');SHOW.snow(g,w,[],.55)}}
-  if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const X2=this.sec(),kz=Math.max(SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I+X2,.8):0,X2?pulse(t,T.KE-.6,T.I+X2,.8):0);g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14),sweep:((v-.5)%4.5)/1.2});g.restore();
+  if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const X2=this.sec(),kz=Math.max(SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I+X2,.8):0,X2?pulse(t,T.KE-.6,T.I+X2,.8):0);g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14)*(X2?1-sm(T.KE-.6,T.KE+.1,t)*(1-sm(T.KE+X2,T.KE+X2+.6,t)):1),sweep:((v-.5)%4.5)/1.2});g.restore();
    tx(`Christmas Number One  \u00b7  ${u>2.65?fmt(p1.score):this.num(u,.9,2.6,p1.score)} points`,lerp(960,470,cs),lerp(230,234,cs),lerp(42,31,cs),{f:'Ar',w:700,a:sm(.8,1.2,u)*(1-kz),live:u<=2.65});
-   if(X2&&t>T.KE+.3&&t<T.KE+X2+.4){const v=t-T.KE-.4,a=1-sm(X2-.6,X2-.1,v+.4),z=lerp(1.5,1,eo(v/.25));g.save();g.translate(1000,190);g.scale(z,z);tx(p2.n,0,0,SHOW.fit(p2.n,206,900),{gold:1,a:a*cl(.25+v*8)*(v>0?1:0),sweep:(v-.4)/1});g.restore();tx(`${D.pl[2]===2?'Joint second':'Second'} place  \u00b7  ${v>1.55?fmt(p2.score):this.num(v,.4,1.5,p2.score)} points`,1000,262,46,{f:'Ar',w:700,a:a*sm(.3,.7,v),live:v<=1.55})}
+   if(X2&&t>T.KE+.3&&t<T.KE+X2+.4){const v=t-T.KE-.4,a=1-sm(X2-.6,X2-.1,v+.4),z=lerp(1.5,1,eo(v/.25));g.save();g.translate(960,190);g.scale(z,z);tx(p2.n,0,0,SHOW.fit(p2.n,206,1100),{gold:1,a:a*cl(.25+v*8)*(v>0?1:0),sweep:(v-.4)/1});g.restore();tx(`${D.pl[2]===2?'Joint second':'Second'} place  \u00b7  ${v>1.55?fmt(p2.score):this.num(v,.4,1.5,p2.score)} points`,960,262,46,{f:'Ar',w:700,a:a*sm(.3,.7,v),live:v<=1.55})}
    // Santa's goodbye is not the end: a line that keeps everybody in their seats
    if(cs>.02&&!Host.S.recDone&&!Host.S.rec){if(!TD){/* the first version's garland hangs just here */const q=g.createRadialGradient(0,0,20,0,0,100);q.addColorStop(0,'rgba(5,10,32,.95)');q.addColorStop(.6,'rgba(5,10,32,.85)');q.addColorStop(1,'rgba(5,10,32,0)');g.save();g.globalAlpha=cs;g.translate(470,318);g.scale(5.4,1.15);g.fillStyle=q;g.fillRect(-100,-100,200,200);g.restore()}['Stay in your seats! Still to come:',TD&&PHO.ok(Host)?'the family photo and your letters':'a letter from Santa for each of you'].forEach((s,i)=>tx(s,470,300+i*58,SHOW.fit(s,48,860,{f:'Ar',w:800}),{f:'Ar',w:800,c:'#ffe6ad',a:cs}))}
    if(u<1.2){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9*Math.exp(-u*5);fill('#fff1d0');g.restore()}SHOW.foil(g,t,T.N+.05,[[240,185,70],[255,225,140],[200,40,30],[245,240,225]],230);SHOW.foil(g,t,T.N+4.4,[[240,185,70],[255,225,140],[30,130,70]],120)}
