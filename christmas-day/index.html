@@ -8881,7 +8881,7 @@ ${Spot.html()}`)}
    const ansT=!rv?null:(q.type==='mc'||q.type==='tf')&&q.o&&q.o[q.a]!=null?q.o[q.a]:null;
    // when Santa reads the fact himself the TV shows no fact text and no second copy of the answer: just a small "Did you know?" sign
    // while he tells it. With no voice (sound off, clip missing) the answer and the fact are written out as before.
-   const fq=q.f&&!(/^(it[\u2019']?s|it was)\s+\S+[!.]?$/i.test(String(q.f).trim())||(q.type==='who'&&/^\S+$/.test(String(q.f).trim())))?q.f:'';const factH=!rv?'':S.dyv?`<div class="fact said">${fq?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${q.ft?`<strong class="dykt">${esc(q.ft)}</strong>`:''}${esc(fq)}</p></div>`:''}`:''}</div>`
+   const fq=q.f&&!Santa.trivF(q)?q.f:'';const factH=!rv?'':S.dyv?`<div class="fact said">${fq?`<div class="dykb ${S.dyk!==0?'':'wait'}"><span aria-hidden="true">📖</span>Did you know?</div>${S.dyk!==0&&!drum?`<div class="rvxdyk"><b>Did you know?</b><p>${q.ft?`<strong class="dykt">${esc(q.ft)}</strong>`:''}${esc(fq)}</p></div>`:''}`:''}</div>`
     :(q.f||ansT)?`<div class="fact">${ansT?`<span class="fl">The answer</span><b class="fan">${esc(ansT)}</b>`:``}${q.f&&S.dyk!==0?`<div class="dyk"><span class="dykh">Did you know?</span><p class="fwhy">${q.ft?`<strong class="dykt">${esc(q.ft)}</strong>`:''}${esc(q.f)}</p></div>`:''}</div>`:'';
    const side=rd?'':rv?(photo?gb:`${gb}${whoTxt}${drum?'':RVX.got(this,q,photo)}${factH}`):`${ring(S.hold?q.t*1000:S.qEnd-Date.now(),q.t)}<div class="got" id="got">${S.hold===1&&!photo?'Listen...':''}</div>${rk&&!S.hold?'<div class="wrth" id="wrth"></div>':''}`;
    const wide=photo?`${mid}${rv?factH+whoTxt:''}`:mid;
@@ -9810,7 +9810,7 @@ Object.assign(Player,{
 //  crk-intro, j-<h> a cracker joke with its punchline (h = qid(joke)), hat-<name>
 //  hilo-intro, hilo-go, hilo-end
 //  fin-open, fin3-<name>, fin-two, fin2-<name>, fin1-<name>, fin-thanks, hi-<name> lobby greeting
-Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','list-graham2','~5','list-jamie0','list-jamie','list-jamie2','~5','list-keith0','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie4','list-natalie6','list-natalie2','list-natalie5','~5','list-carol','list-carol2','list-carol3','list-carol4','list-carol5','list-carol7','list-carol6','~5','list-kerry','list-kerry2','list-kerry3','~5','list-kirstie','list-kirstie2','list-kirstie3','~5','list-tsering','list-tsering2','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
+Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list-graham','list-graham3','list-graham2','~5','list-jamie0','list-jamie','list-jamie2','~5','list-keith0','list-keith','list-keith2','list-keith3','~5','list-lewis','~5','list-nice','list-natalie1','list-natalie3','cctv','list-natalie4','list-natalie6','list-natalie2','list-natalie5','~5','list-carol','list-carol2','list-carol3','list-carol4','list-carol5','list-carol7','list-carol6','~5','list-kerry','list-kerry4','list-kerry5','list-kerry2','list-kerry3','~5','list-kirstie','list-kirstie3','list-kirstie4','list-kirstie5','~5','list-tsering','list-tsering3','list-tsering2','~5','list-end','~2'],last:null,used:{},auto:0,autoT:0,nudT:0,key:'',
  // one of a numbered pool, never the same one twice running
  pool(base,n){const have=[];for(let i=1;i<=n;i++)if(this.has(base+'-'+i))have.push(base+'-'+i);if(!have.length)return null;
   const prev=this.used[base],c=have.length>1?have.filter(x=>x!==prev):have,id=c[Math.random()*c.length|0];this.used[base]=id;return id},
@@ -9913,7 +9913,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   // the suspense line runs under the drumroll (which was set to its length), and he says the answer at the very moment it lands on the screen
   const h2=this.qid2(q),split=this.has('a-'+h2);
   const fact=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk){this.rvHeld=fact;return}return after()}if(S.dyk===0){S.dyk=1;H.render()}
-   if(!(q.f&&this.has('f-'+h2)))return after();
+   if(!(q.f&&this.has('f-'+h2))||this.trivF(q))return after();
    if(!this.tell([this.pool('dyk',12),'f-'+h2,Math.random()<.34?this.pool('aft',6):null],after))after()};
   const answer=()=>{if(!live()){if(H.S===S&&S.phase==='reveal'&&S.qi===qi&&S.brk)this.rvHeld=answer;return}
    if(!split){if(S.dyk===0){S.dyk=1;H.render()}if(!this.tell(['r-'+h2],after))none();return}
@@ -9943,7 +9943,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
    // with the reactive engine loaded (santareact.js) he has already said the all-in line as the last answer arrived, and it picks the time's-up line itself
    if(typeof SR!=='undefined')this.endId=null}if(!q||!Snd.on||!this.susId||!(this.has('r-'+this.qid2(q))||this.has('a-'+this.qid2(q))))return;
   // the did-you-know card waits for him when it has its own clip
-  if(q.f&&this.has('a-'+this.qid2(q))&&this.has('f-'+this.qid2(q)))S.dyk=0;
+  if(q.f&&!this.trivF(q)&&this.has('a-'+this.qid2(q))&&this.has('f-'+this.qid2(q)))S.dyk=0;
   // he will say the answer (and the fact) himself, so the TV need not write them out
   S.dyv=1;
   const a=Clips.get('v-'+this.susId),d=a&&isFinite(a.duration)&&a.duration>.4?a.duration:0,e=this.endId&&!this.fast()?Clips.get('v-'+this.endId):null,de=e&&isFinite(e.duration)&&e.duration>.4?e.duration:0;if(!de)this.endId=null;
@@ -10021,6 +10021,11 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  Host.startClock=function(){const S=this.S,was=S&&S.hold;const r=sc0();if(S&&S.phase==='question'&&was&&!S.hold){Santa.clock(this);if(!S.tapOk&&!Santa.fast()){S.tapOk=1;const id=Santa.pool('phones',8)||Santa.pool('tap',8);if(id)Santa.tell([id])}}return r};
  Host.reveal=function(){const S=this.S,was=S&&S.phase;if(S&&was==='question'){try{Santa.preReveal(this)}catch(e){DRUM=1900}S.dr=DRUM}const r=rv0();if(S&&was==='question'&&S.phase==='reveal')Santa.reveal(this);return r}}
 // higher or lower: the suspense before each card is in gm.js
+// a did-you-know that only says the answer again ("Zanzibar!", "It's Kerry!", "Nanny!", "25 books!") is not a fact: no card, no lead-in, no fact clip (reviewer 5g)
+Santa.trivF=function(q){if(!q||!q.f)return false;const f=String(q.f).trim();if(/^(it[\u2019']?s|it was)\s+\S+[!.]?$/i.test(f)||(q.type==='who'&&/^\S+$/.test(f)))return true;
+ const w=t=>String(t==null?'':t).toLowerCase().replace(/[\u2019']s\b/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean),AL={carol:['nanny'],keith:['grandad'],kirstie:['mum']};
+ const ans=q.type==='who'?(q.an||''):(q.type==='mc'||q.type==='tf')&&Array.isArray(q.o)?q.o[q.a]:q.type==='num'?q.a:'',aw=w(ans);if(!aw.length)return false;
+ const A=new Set([...aw,...aw.flatMap(x=>AL[x]||[]),...w(q.q),'it','its','was','the','a','an','yes','that']),fw=w(f.replace(/(\d),(?=\d{3})/g,'$1'));return fw.length>0&&fw.length<=5&&fw.some(x=>aw.includes(x)||(AL[aw[0]]||[]).includes(x))&&fw.every(x=>A.has(x))};
 // while the answers come in (Lewis, 21 Dec: "are you sure, X?"): one line a question at most, on about two questions in three.
 // He picks from whoever has tapped, least-chosen first, and NEVER looks at whether the answer is right, or it would be a hint.
 // He waits until he is free, stays quiet during a tune, and leaves the last seconds alone. Works with any number of phones.
@@ -10035,7 +10040,7 @@ Santa.tapped=function(H,id,chg){const S=H.S,qi=S.qi,q=H.curQ(),k=this.nm(S.playe
   if(!id&&!W.on){W.c=null;return}
   if(W.rm==null)W.rm=n>=4&&Math.random()<.25;
   if(!id&&(this.ease||W.rm))id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));
-  if(!id&&!this.ease){const N=S.sureN||(S.sureN={}),c=Object.keys(W.t).map(k=>({k,l:free([1,2,3,4,5].map(i=>'sure-'+k+'-'+i)),n:N[k]||0})).filter(x=>x.l.length),lo=Math.min(...c.map(x=>x.n)),x=pk(c.filter(x=>x.n===lo)),mn=Math.min(...H.active().map(([,p])=>N[this.nm(p)]||0));
+  if(!id&&!this.ease){const N=S.sureN||(S.sureN={}),c=Object.keys(W.t).map(k=>({k,l:free([1,2,3,4,5].map(i=>'sure-'+k+'-'+i)).filter(i=>H.reh||i!=='sure-lewis-1'),n:N[k]||0})).filter(x=>x.l.length),lo=Math.min(...c.map(x=>x.n)),x=pk(c.filter(x=>x.n===lo)),mn=Math.min(...H.active().map(([,p])=>N[this.nm(p)]||0));
    // the quickest finger should not get every line: give somebody he has spoken to less a few seconds to tap
    if(n>2&&lo>mn&&Date.now()-W.at<6000)return;if(!x&&n>2)id=pk(free([1,2,3,4,5,6,7,8,9].map(i=>'ww-'+i)));if(x){N[x.k]=lo+1;id=x.l.find(i=>i==='sure-lewis-4'||i==='sure-natalie-5')||pk(x.l)}}
   end();if(!id)return;U[id]=1;const l=this.last;this.tell([id]);this.last=l};
@@ -10046,7 +10051,7 @@ Santa.floor=function(H){const S=H.S;if(this.fast())return null;const U=S.flU||(S
  const rs=new Set();for(let k=S.qi+1;k<H.quiz.length;k++)if(H.isQ(H.quiz[k]))rs.add(H.quiz[k].r);
  const nU=Object.keys(U).length,sp=rs.size<=2?null:!nU&&here.includes('natalie')&&ok('gw-fl')?'gw-fl':nU>=2&&here.includes('lewis')&&ok('fl-cake')?'fl-cake':null;if(sp){S.flP=1;U[sp]=1;return sp}
  const P=['carol','kirstie','kerry','natalie','tsering'].filter(n=>here.includes(n)).map(n=>'fl-'+n).filter(ok),G=['fl-1','fl-2','fl-8','fl-9','fl-10','fl-11'].filter(ok);
- let l=rs.size<=2&&ok('fl-12')?['fl-12']:S.flP?(G.length?G:P):(P.length?P:G);if(!l.length)return null;const id=l[Math.random()*l.length|0];S.flP=P.includes(id)?1:0;U[id]=1;return id};
+ let l=rs.size<=2&&H.reh&&ok('fl-12')?['fl-12']:S.flP?(G.length?G:P):(P.length?P:G);if(!l.length)return null;const id=l[Math.random()*l.length|0];S.flP=P.includes(id)?1:0;U[id]=1;return id};
 // lobby: a hello by name as each person joins (one at a time, never over himself)
 // (Lewis, 21 Dec: sometimes he said hello, sometimes not.) A greeting used to be dropped if he was speaking when the person joined, and
 // was only ever said once per page load. Now greetings queue up and he says each one when he is free, once per person per room.
