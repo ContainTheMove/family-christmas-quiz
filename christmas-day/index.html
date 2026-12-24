@@ -7321,7 +7321,13 @@ const Round={d:null,buf:null,ready:null,its:null,
  async get(){try{const d=await Fam.db();return await new Promise(res=>{const t=d.transaction('kv').objectStore('kv').get('round');t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)})}catch(e){return null}},
  async put(v){const d=await Fam.db();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite'),s=tx.objectStore('kv');if(v==null)s.delete('round');else s.put(v,'round');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
  ok(d){return !!d&&typeof d==='object'&&Array.isArray(d.main)},
- load(){return this.ready=this.get().then(d=>{this.use(this.ok(d)?d:null);return this.has()})},
+ load(){return this.ready=this.get().then(async d=>{this.use(this.ok(d)?d:null);if(this.has())await this.fresh();return this.has()})},
+ // a newer round.pack reaches a laptop that unlocked an older one, with the key in family.pack.key (see Fam.fresh). Never while a
+ // real quiz is saved, because it must resume on the round it was played with; go = a new quiz is being started
+ async fresh(go){if(this.ck||!this.has()||Host.S||(!go&&SV.load(0)))return;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000),o={cache:'no-store',signal:ac.signal};
+  try{const r=await fetch('../family.pack.key',o),k=r.ok&&(await r.json()).round;if(!k)return;if(this.d.pid===k.id){this.ck=1;return}
+   const key=await Fam.wrapped(k),q=await fetch('../round.pack',o);if(!key||!q.ok)return;const u=new Uint8Array(await q.arrayBuffer()),d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(24,36)},key,u.subarray(36))));
+   if(!this.ok(d)||Host.S||ac.signal.aborted)return;d.pid=k.id;await this.put(d);this.use(d);this.ck=1}catch(e){if(ac.signal.aborted)this.ck=1}finally{clearTimeout(t)}},
  use(d){this.d=d;this.its=null},
  has(){return this.ok(this.d)&&this.main().length>0},
  // a round.pack is on the server but not unlocked here (photos may already be on)
@@ -7340,7 +7346,7 @@ const Round={d:null,buf:null,ready:null,its:null,
   const it=new DataView(buf).getUint32(4),salt=u.subarray(8,24),iv=u.subarray(24,36);
   const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
-  try{const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,u.subarray(36))));return this.ok(d)?d:false}catch(e){return false}},
+  try{const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,u.subarray(36))));if(!this.ok(d))return false;d.pid=[...salt].map(x=>x.toString(16).padStart(2,'0')).join('');return d}catch(e){return false}},
  // true: unlocked and stored; false: wrong password or a damaged file; null: no round.pack on the server (silent)
  async unlock(pass){const b=this.buf||await this.fetchPack();if(!b)return null;const d=await this.decrypt(pass,b);if(!d)return false;
   await this.put(d).catch(()=>{});this.use(d);this.buf=null;return true},
@@ -8800,7 +8806,7 @@ ${Spot.html()}`)}
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="iocopy">Copy</button><button class="btn" data-a="ioload">Load pasted quiz</button></div></div></div>`;return}
   if(a==='iocopy'){navigator.clipboard?.writeText($('#ioT').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'));return}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
-  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Fam.cur=0;Fam.last={};Round.ready.then(()=>{if(!this.S)this.open()});return}
+  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Fam.cur=0;Fam.last={};Round.ready.then(()=>this.reh?0:Round.fresh(1)).then(()=>{if(!this.S)this.open()});return}
   if(a==='resume'){const r=this.resumeOffer;Round.ready.then(()=>{if(!this.S&&r)this.open(r)});return}
   // last resort mid-quiz, when the relay itself has gone: move the same game (players, scores, place in the quiz) to the other relay.
   // Never automatic once people have joined: the host decides. Phones that hear nothing for a while look on the other relay themselves.
