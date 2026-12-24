@@ -7273,21 +7273,34 @@ const Fam={list:[],order:[],cur:0,last:{},err:'',busy:false,
  async get(){try{const d=await this.db();return await new Promise(res=>{const t=d.transaction('kv').objectStore('kv').get('pack');t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)})}catch(e){return null}},
  async put(v){const d=await this.db();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite'),s=tx.objectStore('kv');if(v==null)s.delete('pack');else s.put(v,'pack');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})},
  use(p){this.list.forEach(x=>URL.revokeObjectURL(x.u));const ph=(p&&Array.isArray(p.photos)?p.photos:[]).filter(x=>x&&x.b&&x.w>0&&x.h>0&&x.b.byteLength!==295051); // 21 Dec: one photo withdrawn (Lewis); this also drops it from a copy this laptop already unlocked
-  this.list=ph.map(x=>({u:URL.createObjectURL(new Blob([x.b],{type:'image/jpeg'})),a:x.w/x.h}));
+  this.list=ph.map(x=>({u:URL.createObjectURL(new Blob([x.b],{type:'image/jpeg'})),a:x.w/x.h,o:x.o||0}));
   // a shuffled order, so each round card and the lobby walk through different photos
-  const o=this.list.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}this.order=o;this.cur=0},
- async load(){this.use(await this.get());return this.list.length},
+  const o=this.list.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+  // the pack can set the order (o): Lewis's first six, then the whole family mixed. A pack without it stays shuffled
+  this.order=this.list.every(x=>x.o)?o.sort((a,b)=>this.list[a].o-this.list[b].o):o;this.cur=0},
+ async load(){this.use(await this.get());if(this.has()&&!this.fr)this.fr=this.fresh();return this.list.length},
+ // a newer pack on the site reaches a laptop that unlocked an older one: family.pack.key holds the new pack's key, locked with
+ // the older photos themselves. Anything going wrong (offline, no key file) leaves the photos already here as they are
+ async wrapped(k){const p=await this.get();if(!p)return null;const hx=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),old=p.photos.filter(x=>!x.x&&x.b.byteLength!==295051);
+  const kek=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',await new Blob(old.map(x=>x.b)).arrayBuffer()),'AES-GCM',false,['decrypt']);
+  return crypto.subtle.importKey('raw',await crypto.subtle.decrypt({name:'AES-GCM',iv:hx(k.iv)},kek,hx(k.k)),'AES-GCM',false,['decrypt'])},
+ async fresh(){try{const p=await this.get(),r=await fetch('family.pack.key',{cache:'no-store'});if(!p||!r.ok)return false;const k=(await r.json()).fam;if(!k||p.id===k.id)return false;const key=await this.wrapped(k);
+  if(!await this.open(key,await this.fetchPack()))return false;
+  document.querySelectorAll('.famstack.lfam').forEach(el=>{this.last[el.dataset.id]=Date.now();el.innerHTML=this.pol(-2)+this.pol(-1)+this.pol(0,true)});
+  if(!Host.S&&$('.famset')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))Host.renderSetup();return true}catch(e){return false}},
  has(){return this.list.length>0},
  at(k){const n=this.order.length;return n?this.list[this.order[((k%n)+n)%n]]:null},
  // unlock the pack bytes with the password; false if the password is wrong or the file isn't a photo pack
  async unlock(pass,buf){const u=new Uint8Array(buf);if(u.length<40||String.fromCharCode(...u.subarray(0,4))!=='FQF1')throw new Error('pack');
-  const it=new DataView(buf).getUint32(4),salt=u.subarray(8,24),iv=u.subarray(24,36);
+  const it=new DataView(buf).getUint32(4),salt=u.subarray(8,24);
   const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
-  let pt;try{pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,u.subarray(36)))}catch(e){return false}
+  return this.open(key,buf)},
+ async open(key,buf){const u=new Uint8Array(buf),id=[...u.subarray(8,24)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  let pt;try{pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(24,36)},key,u.subarray(36)))}catch(e){return false}
   const hl=new DataView(pt.buffer).getUint32(0),h=JSON.parse(new TextDecoder().decode(pt.subarray(4,4+hl)));let o=4+hl;
-  const photos=(h.p||[]).map(x=>{const b=pt.slice(o,o+x.n).buffer;o+=x.n;return{b,w:x.w,h:x.h}});
-  await this.put({photos,at:Date.now()}).catch(()=>{});this.use({photos});return true},
+  const photos=(h.p||[]).map(x=>{const b=pt.slice(o,o+x.n).buffer;o+=x.n;return{b,w:x.w,h:x.h,x:x.x,o:x.o}});
+  await this.put({photos,at:Date.now(),id}).catch(()=>{});this.use({photos});return true},
  async fetchPack(){const r=await fetch('family.pack',{cache:'no-store'});if(!r.ok)throw new Error('fetch');return r.arrayBuffer()},
  async forget(){await this.put(null).catch(()=>{});this.use(null)},
  // one photo in a white print border; --a is its shape, --r a slight tilt
@@ -8787,7 +8800,7 @@ ${Spot.html()}`)}
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="iocopy">Copy</button><button class="btn" data-a="ioload">Load pasted quiz</button></div></div></div>`;return}
   if(a==='iocopy'){navigator.clipboard?.writeText($('#ioT').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'));return}
   if(a==='ioload'){try{const d=this.clean(JSON.parse($('#ioT').value));if(!d||!d.length)throw 0;this.quiz=d;this.saveQuiz();this.renderSetup();toast('Quiz loaded')}catch(e){toast('That text is not a valid quiz')}return}
-  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Round.ready.then(()=>{if(!this.S)this.open()});return}
+  if(a==='open'||a==='openNoFam'){if(!this.quiz.some(x=>this.isQ(x))){toast('Add a question first (photo questions need a photo)');return}if(this.discard())return;if(a==='open'&&(!Fam.has()||Round.locked())&&!this.reh&&(!navigator.webdriver||P.has('gate'))){this.famGate=true;Fam.err='';this.renderSetup();const i=$('#famPw2');if(i)i.focus();return}this.famGate=false;Fam.cur=0;Fam.last={};Round.ready.then(()=>{if(!this.S)this.open()});return}
   if(a==='resume'){const r=this.resumeOffer;Round.ready.then(()=>{if(!this.S&&r)this.open(r)});return}
   // last resort mid-quiz, when the relay itself has gone: move the same game (players, scores, place in the quiz) to the other relay.
   // Never automatic once people have joined: the host decides. Phones that hear nothing for a while look on the other relay themselves.
