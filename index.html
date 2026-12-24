@@ -9979,7 +9979,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
   if(prev!==null&&!fast&&S.rmN%2===1){S.rmU=S.rmU||{};const here=H.active().map(([id])=>this.nm(S.players[id])).filter(n=>n&&!S.rmU[n]&&this.has('chk-'+n)),r=Math.random();
    if(here.length&&r<.4){const n=here[Math.random()*here.length|0];S.rmU[n]=1;room='chk-'+n}
    else if(r<.6&&(S.howN||0)<3){S.howN=(S.howN||0)+1;room=this.pool('how',4)}
-   else{room=this.pool('room',14);if(room==='room-10'&&H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6)room=this.has('room-5')?'room-5':null}}
+   else{room=this.pool('room',14);if(room==='room-10'&&(H.quiz.slice(S.qi+1).filter(x=>H.isQ(x)&&H.playable(x)).length<=6||(()=>{for(let k=S.qi-1;k>=0;k--){const x=H.quiz[k];if(x&&H.isQ(x))return x.type==='word'||(x.type==='who'&&!Number.isInteger(x.ans))}return false})()))room=this.has('room-5')?'room-5':null}}
   // (Lewis, 20 Dec) every so often a ho ho ho, and now and then he is caught chanting Arsenal or humming North London Forever
   // to himself. Rare, each surprise once, never on the same question as the room talk.
   else if(prev!==null&&!fast&&S.rmN%6===4){const sp=['ars-1','nlf-1','ars-2','nlf-2','ars-3'].filter(k=>this.has(k)),k=sp[S.spN||0];if(k){S.spN=(S.spN||0)+1;room=k}}
@@ -10244,7 +10244,7 @@ const SR={
   const a=rows[0],b=rows[1],gap=b?a.score-b.score:null,was=L.lead,k=a.k,rank={};rows.forEach((x,i)=>rank[x.k]=1+rows.filter(y=>y.score>x.score).length);
   if(gap===0)out.push(this.take(L,has,this.nums('tie',2)));
   else if(was&&was!==k)out.push(this.take(L,has,['newlead-'+k,'newlead-'+k+'-2','newlead2-'+k,'newlead3-'+k]));
-  else if(was===k&&L.run>=1&&this.avail(L,has,['sk-'+k,'sk2-'+k]))out.push(this.take(L,has,['sk-'+k,'sk2-'+k]));
+  else if(was===k&&L.run>=1&&gap>1000&&this.avail(L,has,['sk-'+k,'sk2-'+k]))out.push(this.take(L,has,['sk-'+k,'sk2-'+k]));
   else out.push(this.take(L,has,['lead-'+k,'lead-'+k+'-2']));
   L.run=was===k?L.run+1:0;L.lead=gap===0?was:k;
   // the story behind the leader: a climber, someone back in the top three, or how tight it is
@@ -10261,7 +10261,7 @@ const SR={
   if(story)out.push(story);L.rank=rank;return out.filter(Boolean)},
  MG:['carol','kirstie','kerry','natalie','tsering'],
  // the joke is set up once, then used once each for a clean sweep of the top three and for the top two
- mgmt(L,c){const W=this.MG,f=c.rows;if(f.length<6||!W.every(k=>f.some(x=>x.k===k)))return null;
+ mgmt(L,c){const W=this.MG,f=c.rows;if(f.length<6||!W.every(k=>f.some(x=>x.k===k)))return null;{const av=l=>l.reduce((a,x)=>a+x.score,0)/Math.max(1,l.length);if(av(f.filter(x=>W.includes(x.k)))<=av(f.filter(x=>!W.includes(x.k))))return null}
   if(!L.mgS)return c.has('mg-set')?(L.mgS=1,'mg-set'):null;
   const w=n=>f.slice(0,n).every(x=>W.includes(x.k)&&x.score>0),go=id=>!L.used[id]&&c.has(id)?(L.used[id]=1,id):null;
   return w(3)&&go('mg-top3')||w(2)&&go('mg-lead')||null},
@@ -11236,7 +11236,7 @@ const GMS=(id,o)=>Object.assign(Object.create(CKX),{raf:0,c:null,e:null,ps:[],ch
   let sx=0,sy=0;const sq=(t-this.sh)/260;if(!FX.rm&&this.sh&&sq<1){const a=10*(1-Math.max(0,sq))**2;sx=(Math.random()-.5)*2*a;sy=(Math.random()-.5)*2*a}
   this.d.bd.style.transform=`translate(${(ox+sx*K).toFixed(1)}px,${(oy+sy*K).toFixed(1)}px) scale(${K.toFixed(5)})`;this.bgp(this.d.b,W,Hh,t,glow,FX.rm?0:ray);this.fx(this.d.f,W,Hh,dt,K,ox,oy);return dt},
  words(t,tt,su,y){const D=this.d;if(D.tt._t!==tt)this.ta=t;if(D.su._t!==su)this.sa=t;this.tx(D.tt,tt);this.tx(D.su,su);const a=this.eo(this.lin(t,this.ta,this.ta+280));
-  this.tf(D.tt,0,y+(1-a)*20,Math.min(1,1780/Math.max(1,this.wid(D.tt))),0,tt?a:0);this.tf(D.su,0,y+126,Math.min(1,1800/Math.max(1,this.wid(D.su))),0,su?this.lin(t,this.sa,this.sa+280):0)},
+  this.tf(D.tt,0,y+(1-a)*20,Math.min(1,1640/Math.max(1,this.wid(D.tt))),0,tt?a:0);this.tf(D.su,0,y+126,Math.min(1,1800/Math.max(1,this.wid(D.su))),0,su?this.lin(t,this.sa,this.sa+280):0)},
  names(ids,S,max){const n=ids.map(id=>(S.players[id]||{}).name).filter(Boolean);return n.length>(max||4)?n.length+' of you':andList(n)}
 },o);
 
