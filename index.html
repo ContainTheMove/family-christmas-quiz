@@ -8114,7 +8114,7 @@ ${Spot.html()}`)}
   const id=await Sec.pid(m.sk);if(this.S)this.onMsg({...m,id,sk:''})},
  onMsg(m){
   if(!m||typeof m!=='object'||typeof m.id!=='string'||!/^[A-Za-z0-9]{4,40}$/.test(m.id))return;
-  const S=this.S,p=S.players[m.id];
+  const S=this.S,p=S.players[m.id];if(p&&this.goneP(p))return;
   // a phone that has heard nothing yet asks for the room (some brokers drop or delay retained messages)
   if(m.t==='look'){if(Date.now()-(this.lookAt||0)>800){this.lookAt=Date.now();this.pub()}return}
   if(m.t==='cmd'){
@@ -8317,7 +8317,7 @@ ${Spot.html()}`)}
   if(Array.isArray(q.o))q.o.forEach(add);if(out.length>=2)return out;out.length=0;seen.clear();
   const acc=Array.isArray(q.a)?q.a:[];acc.forEach(add);(WORDSETS.find(x=>x.rx.test(q.q||''))||{w:WORDS_ANY}).w.forEach(add);
   return out},
- active(){const now=Date.now();return Object.entries(this.S.players).filter(([,p])=>now-p.seen<30000)},
+ active(){const now=Date.now();return Object.entries(this.S.players).filter(([,p])=>now-p.seen<30000&&!this.goneP(p))},
  // the question clock stands still while the TV is offline or asleep (no answer can reach it then), and carries on from where it was
  clk(){const S=this.S,now=Date.now(),dt=now-(this.tkAt||now);this.tkAt=now;
   if(!S||S.phase!=='question'||S.hold||!S.qEnd||!(dt>0)||(this.conn&&dt<=2000&&!S.brk))return;
@@ -8433,8 +8433,11 @@ ${Spot.html()}`)}
  // a player's face with their team ring
  pf(p){return face(p.name,p.m,'',this.tc(p))},
  // standings of the teams that have players (an empty team is hidden): average now (s) and at the last scoreboard (ps), shared places on equal averages
- teamScores(){const S=this.S;if(!S.teams)return null;const pl=Object.entries(S.players);
-  const t=S.teams.map((n,i)=>{const m=pl.filter(([,p])=>p.team===i),avg=f=>m.length?Math.round(m.reduce((a,x)=>a+f(x),0)/m.length):0;
+ goneP(p){const S=this.S;return !!(S&&S.aw&&S.aw.b&&p)&&/^(kerry|graham)$/i.test(String(p.name||'').trim().split(/\s+/)[0])},
+ awB(pl){const S=this.S;if(S.aw&&S.aw.b)return S.aw.b;if(this.reh||Date.now()<Date.UTC(2026,11,26)||Date.now()>Date.UTC(2026,11,29)||S.phase==='lobby'||S.phase==='setup')return null;S.aw={at:Date.now(),b:Object.fromEntries(pl.map(([id,p])=>[id,+p.score||0]))};return S.aw.b},
+ teamScores(){const S=this.S;if(!S.teams)return null;const pl=Object.entries(S.players),A=this.awB(pl);
+  const t=S.teams.map((n,i)=>{const m=pl.filter(([,p])=>p.team===i),gone=A?m.filter(([id,p])=>this.goneP(p)&&typeof A[id]==='number'):[],here=m.filter(x=>!gone.includes(x)),
+   ex=f=>gone.length&&here.length?gone.length*here.reduce((a,x)=>a+Math.max(0,f(x)-(typeof A[x[0]]==='number'?A[x[0]]:f(x))),0)/here.length:0,avg=f=>m.length?Math.round((m.reduce((a,x)=>a+f(x),0)+ex(f))/m.length):0;
    return{n,i,c:m.length,ids:m.map(([id])=>id),s:avg(([,p])=>p.score),ps:avg(([id])=>S.ps&&typeof S.ps[id]==='number'?S.ps[id]:0)}}).filter(x=>x.c).sort((a,b)=>b.s-a.s||a.i-b.i);
   t.forEach(x=>{x.pl=1+t.filter(y=>y.s>x.s).length});return t},
  // team standings only mean something with players in two teams or more
@@ -12234,6 +12237,7 @@ setInterval(()=>{try{TBR.run()}catch(e){}},200);
 // the phones keep the result to themselves until the TV has named the winner
 {const g0=Host.gmPub;Host.gmPub=function(G){const S=this.S;if(S&&S.phase==='tiebreak'&&G===S.tb&&G.step===2&&Date.now()-(G.end||0)<TBX.at(S,G).z*1000)return g0.call(this,{...G,step:1});return g0.apply(this,arguments)}}
 // <<< tie-break look
+try{const K=localStorage.getItem('fq-keep-26dec'),C=localStorage.getItem('fq-host');if(C&&!K)localStorage.setItem('fq-keep-26dec',C);else if(K&&/[?&]restore-kept\b/.test(location.search)){if(C)localStorage.setItem('fq-keep-26dec-was',C);localStorage.setItem('fq-host',K);history.replaceState(null,'',location.pathname+location.search.replace(/([?&])restore-kept\b&?/,'$1').replace(/[?&]$/,'')+location.hash)}}catch(e){}
 const SV={
  KEY:'fq-host',PKEY:'fq-host-p',OLD:'fq-old',MAX:8,AWAY:10*60e3,
  key(reh){return reh?this.PKEY:this.KEY},
