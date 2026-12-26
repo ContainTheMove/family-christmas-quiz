@@ -9980,7 +9980,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk)return;
   const ok=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   // the last question of all: he says so, tells everyone to put their phones down, and takes us to the results himself
-  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},600)};if(!this.tell(['nxt-final-1'],go))go()},600);return}
+  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},600)};let gf=[];try{gf=GONE.fin()}catch(e){}if(!this.tell(['nxt-final-1',...gf],go))go()},600);return}
   if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},300)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},600);return}
   this.auto=Date.now()+1000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
@@ -10711,6 +10711,7 @@ if(typeof Santa!=='undefined'){
  setInterval(()=>TEAMS.tick(),400);
  // the scoreboard: his usual lines, then the team moment
  if(Santa.board){const b0=Santa.board.bind(Santa);Santa.board=function(H){const l=b0(H);let x=[];try{x=TEAMS.board(H)}catch(e){}if(this.dbg&&x.length)this.dbg('teams',x);let r=[null,null];try{r=this.report(H,[...l,...x].filter(Boolean),x.length)}catch(e){}return[...l,r[0],...x,r[1]]}}
+ {const b1=Santa.board.bind(Santa);Santa.board=function(H){const l=b1(H);try{const g=GONE.board(H);if(g)return[...l,g]}catch(e){}return l}}
  // the round report (Lewis, 21 Dec): what really happened in the round just finished. Returns [report, Lewis line], either may be null.
  // Rare things first (a perfect round, then nothing right), otherwise whoever he has spoken about least. Never about anyone already
  // named on this board, anyone away, or whoever is bottom of a table of three or more. Ease off keeps only the kind ones.
@@ -12237,6 +12238,15 @@ setInterval(()=>{try{TBR.run()}catch(e){}},200);
 // the phones keep the result to themselves until the TV has named the winner
 {const g0=Host.gmPub;Host.gmPub=function(G){const S=this.S;if(S&&S.phase==='tiebreak'&&G===S.tb&&G.step===2&&Date.now()-(G.end||0)<TBX.at(S,G).z*1000)return g0.call(this,{...G,step:1});return g0.apply(this,arguments)}}
 // <<< tie-break look
+const GONE={
+ on(){try{const S=Host.S;return !!(S&&S.aw&&S.aw.b)&&Object.values(S.players).some(p=>Host.goneP(p))}catch(e){return false}},
+ here(n){return Object.values(Host.S.players).some(p=>Host.goneP(p)&&new RegExp('^'+n,'i').test(String(p.name||'').trim()))},
+ due(k){try{const S=Host.S;return this.on()&&!(S.gn&&S.gn[k])&&Santa.has('gone-'+k)&&(k==='start'||k==='final'||this.here(k))}catch(e){return false}},
+ mark(k){const S=Host.S;(S.gn||(S.gn={}))[k]=1;Host.saveS()},
+ board(H){if(!this.on())return null;const g=H.S.gn||(H.S.gn={});g.b=(g.b||0)+1;const k=g.b===1?'kerry':g.b===3?'graham':null;if(k&&this.due(k)){g[k]=1;return'gone-'+k}return null},
+ fin(){if(this.due('final')){this.mark('final');return['gone-final']}return[]}};
+// after Welcome back's Carry on nothing restarts his line on "Phones back out": start it here, once the screen is free
+setInterval(()=>{try{if(PB.here()&&!Host.S.brk&&!Host.S.sv&&!Santa.cur&&GONE.due('start')&&Date.now()-(GONE.sAt||0)>15000){GONE.sAt=Date.now();PB.say(900)}}catch(e){}},1000);
 try{const K=localStorage.getItem('fq-keep-26dec'),C=localStorage.getItem('fq-host');if(C&&!K)localStorage.setItem('fq-keep-26dec',C);else if(K&&/[?&]restore-kept\b/.test(location.search)){if(C)localStorage.setItem('fq-keep-26dec-was',C);localStorage.setItem('fq-host',K);history.replaceState(null,'',location.pathname+location.search.replace(/([?&])restore-kept\b&?/,'$1').replace(/[?&]$/,'')+location.hash)}}catch(e){}
 const SV={
  KEY:'fq-host',PKEY:'fq-host-p',OLD:'fq-old',MAX:8,AWAY:10*60e3,
@@ -14368,7 +14378,7 @@ const PB={QR:10000,el:null,sig:'',lit:{},
  enter(H,k){const S=H.S;Santa.stop();Santa.last=Santa.lastD=Santa.againCb=null;S.pb={k,at:Date.now(),T:0};S.phase='pbk';S.undo=null;S.brk=0;this.lit={};this.sk=0;this.en=this.lt=Date.now();H.saveS();H.render();H.pub();
   this.say(900)},
  // his line, once; cut off by Pause or by Save and stop it starts again on Carry on, and Say it again always finds it
- say(ms){const pb=Host.S.pb,id='pbk-'+pb.k;clearTimeout(this.sT);if(!Santa.has(id))return;Santa.last=[id];if(!pb.sd)this.sT=setTimeout(()=>{if(this.here()&&Host.S.pb===pb&&!Host.S.brk&&!Santa.cur&&!pb.sd)Santa.tell([id],()=>{if(!pb.sd){pb.sd=1;Host.saveS()}})},ms)},
+ say(ms){const pb=Host.S.pb,id='pbk-'+pb.k;clearTimeout(this.sT);if(!Santa.has(id))return;Santa.last=[id];if(!pb.sd||GONE.due('start'))this.sT=setTimeout(()=>{if(this.here()&&Host.S.pb===pb&&!Host.S.brk&&!Santa.cur&&(!pb.sd||GONE.due('start'))){const gs=GONE.due('start');Santa.tell([pb.sd?null:id,gs?'gone-start':null].filter(Boolean),()=>{if(!pb.sd)pb.sd=1;if(gs)(Host.S.gn||(Host.S.gn={})).start=1;Host.saveS()})}},ms)},
  on(p){return Date.now()-p.seen<30000&&p.seen>=Host.S.pb.at},
  away(){return Object.values(Host.S.players).filter(p=>!this.on(p))},
  // on with the quiz: the next round
