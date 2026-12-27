@@ -12448,7 +12448,7 @@ const GST={on:!!GKEY,d:null,err:'',job:null,going:0,
  // Extra time: only the two who are here, level, with no teams. Their letters stay the ones from the family final
  duel(S){for(const[id,p]of Object.entries(S.players)){if(p.gh){delete S.players[id];continue}p.score=0;p.streak=0;p.last=null;p.team=null;p.tb=0}
   Object.assign(S,{gx:1,gh:null,teams:null,tots:{},log:{},prev:{},ps:{},leader:null,lp:[],recDone:1,rpt:null,sl:null,tlead:null})},
- note(){const S=Host.S,on=mode==='host'&&S&&S.phase==='final'&&!S.brk&&!S.rec&&!S.cred&&!Host.famShow&&(S.gh||S.gx);let e=document.getElementById('gstn');if(!on){if(e)e.remove();return}
+ note(){const S=Host.S,on=mode==='host'&&S&&S.phase==='final'&&!S.brk&&!S.rec&&!S.cred&&!Host.famShow&&(S.gh||S.gx);document.body.classList.toggle('gsx',!!(mode==='host'&&S&&S.gx));let e=document.getElementById('gstn');if(!on){if(e)e.remove();return}
   if(!e){e=document.createElement('div');e.id='gstn';document.body.appendChild(e)}const t=S.gx?'Extra time: Kerry v Graham':'If you had both stayed. Natalie\u2019s win still stands';if(e.textContent!==t)e.textContent=t}
 };
 document.addEventListener('click',e=>{const b=GKEY&&e.target.closest&&e.target.closest('[data-sv^=g]');if(b&&!b.disabled&&b.dataset.sv!=='go')GST.act(b.dataset.sv)});
@@ -13214,7 +13214,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    // somebody on their own has nobody to fight
    if(seg==='win'&&this.t>=T.K-.06&&this.t<T.KE&&!POD.on(this.d))this.t=T.KE;
    // the crown is back where it belongs: his closing words
-   if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE+this.sec()&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if(!S.recDone&&!S.rec)Santa.tell(this.close())}
+   if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE+this.sec()&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if((!S.recDone||S.gx)&&!S.rec)Santa.tell(this.close())}
    if(seg==='win'&&(this.t<T.I||!this.cl||Santa.seq))Keep.quiet=0;/* a gap between two of his closing lines is not the end of them */
    this.cues(t0,this.t)}
   else{const c=this.card,r0=this.ru;/* the family photo is got ready while the other cards are up */if((Keep.list||[]).some(x=>x.f==='group')){if(!PHO.S||PHO.key!==(PHO.ok(H)||[]).join()){if(PHO.can(H))PHO.plan(PHO.ok(H))}PHO.think(c.f==='group'?28:5);if(c.f==='group'&&this.su>9&&!(PHO.S&&PHO.S.done)&&S.rec){Keep.next(H,S.rec);return}}if(c.f==='open')this.ru=Math.min(1.55,this.ru+dt);if(c.f==='race')this.ru=Math.max(this.ru,1.56)+dt;if(c.f==='open'||c.f==='race')this.rcues(r0,this.ru);else if(c.f==='group')PHO.cues(this.su-dt,this.su);else this.ccues(this.su-dt,this.su,c);
@@ -14463,10 +14463,10 @@ const PB={QR:10000,el:null,sig:'',lit:{},
 // >>> Kerry and Graham's game (GST): only on their own link
 if(GKEY){const H=Host,n0=H.next,g0=H.go,f0=H.final,x0=H.xtime,a0=H.afterX,l0=Keep.letters,c=document.createElement('style');
  c.textContent=`.gst .svcol .gsp{font-size:clamp(17px,1.5vw,27px);line-height:1.4;margin:0 0 .8em;max-width:27em}.gst .svcol.home .svt{font-size:clamp(34px,4.2vw,76px);line-height:1.05;margin:.2em 0 .35em}.gst #gsc{max-width:11em;margin:0 0 1em}
- .gst [data-a=again]{display:none!important}
+ .gst [data-a=again],.gsx [data-a=krec][data-v=go]{display:none!important}
  .gst .svbu+b,.gst .svrd b{white-space:nowrap}.gst .svrd{flex-wrap:wrap;max-width:36vw}
  @media(max-width:759px){.gst .svtree{display:none}.gst .svcol.home{left:0;right:0;width:auto;max-width:none;padding:0 26px;box-sizing:border-box}.gst .svcol.home .svt{font-size:44px}.gst .svrd{max-width:none}.gst .svgo{flex-direction:column;align-items:flex-start;gap:18px}}
- #gstn{position:fixed;left:50%;top:1.6vh;transform:translateX(-50%);z-index:60;padding:.35em 1.1em;border-radius:99px;background:#0b1b3ddd;color:#ffe9b0;font:700 clamp(15px,2.5vh,30px)/1.25 var(--body);white-space:nowrap;pointer-events:none}`;document.head.appendChild(c);
+ #gstn{position:fixed;right:1.6vw;bottom:calc(9.5vh + 12px);z-index:60;padding:.35em 1.1em;border-radius:99px;background:#0b1b3ddd;color:#ffe9b0;font:700 clamp(15px,2.5vh,30px)/1.25 var(--body);white-space:nowrap;pointer-events:none}`;document.head.appendChild(c);
  H.next=function(){if(this.S&&this.S.phase==='reveal')GST.sync(this.S);return n0.apply(this,arguments)};
  H.go=function(){GST.sync(this.S);return g0.apply(this,arguments)};
  H.final=function(){GST.sync(this.S);return f0.apply(this,arguments)};
