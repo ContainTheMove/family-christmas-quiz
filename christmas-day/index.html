@@ -6341,7 +6341,9 @@ const CRK_CD=3300,CRK_WIN=9000,CRK_DEC=2700,CRK_PTS=300;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(n));for(const x of r)s+=a[x%a.length];return s};
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// ?finish (Kerry and Graham's own link, see GST) keeps everything under names of its own, so it can never touch another quiz saved in the same browser
+const GKEY=new URLSearchParams(location.search).has('finish')?'g:':'';
+const ls={get(k,d){try{const v=localStorage.getItem(GKEY+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(GKEY+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(GKEY+k)}catch(e){}}};
 const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 const fmt=n=>Number(n).toLocaleString('en-GB');
 // numbers in answers: no thousands comma for years ("1843", not "1,843")
@@ -6367,8 +6369,8 @@ let mode=null;
 
 // a quiz this laptop was hosting in the last 12 hours (so a refresh or a closed tab can carry on)
 const savedGame=()=>SV.load(ls.get('fq-reh',0)); // no time limit (Lewis, 22 Dec)
-const goUrl=q=>{try{history.replaceState(null,'',location.pathname+q)}catch(e){}};
-function landing(plain){if(SV.land(plain))return;
+const goUrl=q=>{if(GKEY)q+=(q?'&':'?')+'finish';try{history.replaceState(null,'',location.pathname+q)}catch(e){}};
+function landing(plain){if(GKEY){GST.land();return}if(SV.land(plain))return;
   mode='land';document.body.classList.remove('tv');goUrl(P.has('dev')?'?dev':'');const sg=savedGame();
   // a laptop (mouse or trackpad, wide screen) leads with hosting; a phone leads with joining
   const desk=matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWidth>=760;
@@ -8114,7 +8116,9 @@ ${Spot.html()}`)}
   const id=await Sec.pid(m.sk);if(this.S)this.onMsg({...m,id,sk:''})},
  onMsg(m){
   if(!m||typeof m!=='object'||typeof m.id!=='string'||!/^[A-Za-z0-9]{4,40}$/.test(m.id))return;
-  const S=this.S,p=S.players[m.id];if(p&&this.goneP(p))return;
+  const S=this.S,p=S.players[m.id];
+  // somebody who missed part of a saved game and is playing again counts for themselves from here on (a finished result never changes)
+  if(p&&m.t!=='look'&&!['final','tiebreak'].includes(S.phase)&&this.goneP(p))p.bk=1;
   // a phone that has heard nothing yet asks for the room (some brokers drop or delay retained messages)
   if(m.t==='look'){if(Date.now()-(this.lookAt||0)>800){this.lookAt=Date.now();this.pub()}return}
   if(m.t==='cmd'){
@@ -8192,6 +8196,7 @@ ${Spot.html()}`)}
   if(m.r!=null){ri=parseInt(m.r,10);if(!(ri>=0&&ri<S.ros.length))return;name=S.ros[ri].n}
   else{name=cleanName(m.n);if(!name)return;const k=S.ros.findIndex(x=>nameKey(x.n)===nameKey(name));if(k>=0){ri=k;name=S.ros[k].n}}
   if(!force&&this.denied(m.id,name))return;
+  if(ri!=null&&S.ghr&&S.ghr.includes(ri))return; // a place that is played from the saved scores
   // team: the phone's pick (tm). Taken in the lobby, or later while this player has no confirmed team; after that only the host moves people
   const tw=m.tm!=null&&String(m.tm)===String(parseInt(m.tm,10))?parseInt(m.tm,10):-1;
   let me=p,fresh=false;
@@ -8391,7 +8396,7 @@ ${Spot.html()}`)}
  pubNow(){
   const S=this.S;if(!this.cli||!S)return;
   const st={v:2,hid:S.hid,seq:++S.seq,nl:this.nl||'',so:Snd.on?1:0,...(Santa.ease?{eo:1}:{}),mu:this.set.music?1:0,...(this.mpaused?{mp:1}:{}),...(Spot.on?{sk:1}:{}),ph:S.phase,qi:S.qi,...(S.phase==='question'&&S.allAt&&!S.hold?{ai:1}:{}),...(S.phase==='reveal'&&S.endW==='all'?{ew:1}:{}),N:this.quiz.length,teams:S.teams,pl:Object.entries(S.players).map(([id,p])=>({id,n:p.name,av:p.av,m:p.m,tm:this.okT(p.team)?p.team:null,s:p.score,...(p.tfix?{tf:1}:{}),...(p.help?{h:1}:{}),...(p.hat?{hat:1}:{})}))};
-  const now=Date.now();st.ros=S.ros.map((r,i)=>{const e=Object.entries(S.players).find(([,p])=>p.ri===i),h=e&&e[1];return{n:r.n,av:h?h.av:r.av,m:h&&okM(h.m)?h.m:r.m,c:h&&now-h.seen<30000?1:0,...(h&&h.own&&h.own!==e[0]?{o:h.own}:{})}});
+  const now=Date.now();st.ros=S.ros.map((r,i)=>{const e=Object.entries(S.players).find(([,p])=>p.ri===i),h=e&&e[1];return{n:r.n,av:h?h.av:r.av,m:h&&okM(h.m)?h.m:r.m,c:h&&now-h.seen<30000?1:0,...(S.ghr&&S.ghr.includes(i)?{x:1}:{}),...(h&&h.own&&h.own!==e[0]?{o:h.own}:{})}});
   const asks=(S.asks||[]).filter(a=>now-a.at<120000);if(asks.length)st.ask=asks.map(a=>({id:a.id,n:a.n}));
   const den=Object.entries(S.den||{}).filter(([,d])=>now-d.at<60000).map(([id])=>id);if(den.length)st.den=den;
   const q=S.qi>=0?this.curQ():null;
@@ -8433,8 +8438,10 @@ ${Spot.html()}`)}
  // a player's face with their team ring
  pf(p){return face(p.name,p.m,'',this.tc(p))},
  // standings of the teams that have players (an empty team is hidden): average now (s) and at the last scoreboard (ps), shared places on equal averages
- goneP(p){const S=this.S;return !!(S&&S.aw&&S.aw.b&&p)&&/^(kerry|graham)$/i.test(String(p.name||'').trim().split(/\s+/)[0])},
- awB(pl){const S=this.S;if(S.aw&&S.aw.b)return S.aw.b;if(this.reh||Date.now()<Date.UTC(2026,11,26)||Date.now()>Date.UTC(2026,11,29)||S.phase==='lobby'||S.phase==='setup')return null;S.aw={at:Date.now(),b:Object.fromEntries(pl.map(([id,p])=>[id,+p.score||0]))};return S.aw.b},
+ // 26 Dec only: Kerry and Graham were away for the second half of that one game, and S.aw holds the scores from when they left. It is kept so
+ // that the saved result still reads as it did on the day. No other game ever gets an S.aw, so nobody is treated as away in one
+ goneP(p){const S=this.S;return !!(S&&S.aw&&S.aw.b&&p&&!p.bk)&&/^(kerry|graham)$/i.test(String(p.name||'').trim().split(/\s+/)[0])},
+ awB(){const S=this.S;return S.aw&&S.aw.b?S.aw.b:null},
  teamScores(){const S=this.S;if(!S.teams)return null;const pl=Object.entries(S.players),A=this.awB(pl);
   const t=S.teams.map((n,i)=>{const m=pl.filter(([,p])=>p.team===i),gone=A?m.filter(([id,p])=>this.goneP(p)&&typeof A[id]==='number'):[],here=m.filter(x=>!gone.includes(x)),
    ex=f=>gone.length&&here.length?gone.length*here.reduce((a,x)=>a+Math.max(0,f(x)-(typeof A[x[0]]==='number'?A[x[0]]:f(x))),0)/here.length:0,avg=f=>m.length?Math.round((m.reduce((a,x)=>a+f(x),0)+ex(f))/m.length):0;
@@ -9044,13 +9051,13 @@ ${Spot.html()}`)}
    else if(done&&n){const dr=nw(0),hd=p=>Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},false);
     const blk=i=>{const p=P(fr[i]),d=i===0?(dr?2:.6):i===1?.3:0;return`<div class="pst p${i+1}" style="--d:${d}s">${i===0?`<div class="rays" aria-hidden="true">${RAYS}</div>`:''}<div class="pm">${Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},i===0)}</div><div class="blk"><b>${this.place(i)}</b><span>${esc(p.name)}</span><i>${fmt(p.score)}</i></div></div>`};
     const rest=fr.slice(3,11).map((id,j)=>({p:P(id),i:j+3})),cm=x=>`<div class="cm" style="--k:${x.i}">${hd(x.p)}<span>${esc(x.p.name)}</span></div>`;
-    body=`<div class="fin ${dr?'drum':''}"><div class="fhd"><p class="kicker">Christmas Number One</p><h1 class="win" data-t="${esc(w.name)}">${esc(w.name)}</h1><p class="fsub">${fmt(w.score)} points</p></div>
+    body=`<div class="fin ${dr?'drum':''}"><div class="fhd"><p class="kicker">${GXW('Christmas Number One','Extra time winner')}</p><h1 class="win" data-t="${esc(w.name)}">${esc(w.name)}</h1><p class="fsub">${fmt(w.score)} points</p></div>
      <div class="pod"><div class="crowd">${rest.filter((_,j)=>j%2===0).reverse().map(cm).join('')}</div>${[1,0,2].filter(i=>i<n).map(blk).join('')}<div class="crowd">${rest.filter((_,j)=>j%2).map(cm).join('')}</div></div>
      <div class="ffoot">${tw?`<b class="fteam"><i class="tsw" style="background:${TCOL[tw.w[0].i]}"></i>${esc(tw.txt)}.</b>`:''}${n>3?'Thank you, everyone. Merry Christmas.':''}</div></div>`;
     nextL=this.fnextLabel()}
    else{const i=n-k,mcx=p=>Scenes.mc({n:p.name,m:p.m,hat:p.hat,tc:this.tc(p)},false);
-    if(k===0)body=`<div class="fin2 open"><p class="rc2k">The final results</p><h1>Who is the Christmas Number One?</h1><p class="f2sub">Third, second, then first</p></div>`;
-    else if(i===1&&n>=2){const duo=[fr[0],fr[1]].slice().sort();body=`<div class="fin2 duo"><p class="rc2k">Only two left</p><h1>One of them is the Christmas Number One</h1><div class="f2duo">${duo.map(id=>{const p=P(id);return`<div class="f2p"><div class="pm">${mcx(p)}</div><b>${esc(p.name)}</b></div>`}).join('<span class="f2or">or</span>')}</div></div>`}
+    if(k===0)body=`<div class="fin2 open"><p class="rc2k">The final results</p><h1>${GXW('Who is the Christmas Number One?','Who wins Extra time?')}</h1><p class="f2sub">${GXW('Third, second, then first','')}</p></div>`;
+    else if(i===1&&n>=2){const duo=[fr[0],fr[1]].slice().sort();body=`<div class="fin2 duo"><p class="rc2k">${GXW('Only two left','Extra time')}</p><h1>${GXW('One of them is the Christmas Number One','Who has won it?')}</h1><div class="f2duo">${duo.map(id=>{const p=P(id);return`<div class="f2p"><div class="pm">${mcx(p)}</div><b>${esc(p.name)}</b></div>`}).join('<span class="f2or">or</span>')}</div></div>`}
     else{const p=P(fr[i]);body=`<div class="fin2 one"><p class="rc2k">In ${pl(i)} place</p><div class="f2one"><div class="pm">${mcx(p)}</div><h1>${esc(p.name)}</h1></div></div>`}
    nextL=this.fnextLabel()}
   }else if(S.phase==='wager'){
@@ -9423,7 +9430,7 @@ const Player={
   else if((!this.inRoom()&&(!this.wantJoin||this.editing)||this.editing)&&(st.ros||[]).length&&!this.other){
    const mine=this.inRoom()?this.me.r:null;
    b=`<div class="joinh"><div class="kicker">The Smiths' Christmas Quiz 2026</div><h1>Who are you?</h1></div>
-   <div class="names">${st.ros.map((r,i)=>{const t=r.c&&i!==mine&&r.o!==this.id;return`<button data-a="me" data-v="${i}" class="${t?'taken':''} ${i===mine?'on':''}" ${t?'aria-disabled="true"':`aria-pressed="${i===mine}"`}><span class="nav">${face(r.n,r.m)}</span><span class="nt"><b>${esc(r.n)}</b>${t?'<small>on another phone</small>':''}</span></button>`}).join('')}</div>
+   <div class="names">${st.ros.map((r,i)=>{if(r.x)return'';const t=r.c&&i!==mine&&r.o!==this.id;return`<button data-a="me" data-v="${i}" class="${t?'taken':''} ${i===mine?'on':''}" ${t?'aria-disabled="true"':`aria-pressed="${i===mine}"`}><span class="nav">${face(r.n,r.m)}</span><span class="nt"><b>${esc(r.n)}</b>${t?'<small>on another phone</small>':''}</span></button>`}).join('')}</div>
    <button class="btn ghost big" data-a="other">Someone else</button>${this.editing&&this.inRoom()?'<button class="btn ghost" data-a="cancel">Back</button>':''}`;
   }
   else if(!this.inRoom()&&(!this.wantJoin||this.editing)||this.editing){
@@ -9498,7 +9505,7 @@ const Player={
     const fr=st.fr||[],mine=fr.find(x=>x[0]===this.id);
     if(!mine){b=`<div class="center"><div><div class="bav">${face(mp?mp.n:me.n,mp?mp.m:null)}</div><div class="kicker">The final countdown</div><h1 style="margin-top:8px">Waiting for your place...</h1><p class="muted">${fr.length>=(+st.fn||0)&&fr.length?'The scores were counted before you joined. Watch the TV!':fr.length?`${fr.length} of ${+st.fn||0} revealed on the TV. Fingers crossed.`:'Eyes on the TV. Places are revealed from the bottom up.'}</p>${this.teamFinal(mp)}</div></div>`}
     else{const pl=mine[1],jn=mine[2]?'joint ':'';if(pl===1)fx='win';
-    b=pl<=3?`<div class="center"><div>${mp&&okM(mp.m)?`<div class="fmc">${mcs(mp.m)}${pl===1?Scenes.CROWN:''}</div>`:''}<div class="medal m${pl}"><span>${pl}<small>${ord(pl).slice(-2)}</small></span></div><h1>You came ${jn}${ord(pl)}</h1><p class="muted">${pl===1?'Christmas Number One.':'Merry Christmas.'}</p></div></div>`
+    b=pl<=3?`<div class="center"><div>${mp&&okM(mp.m)?`<div class="fmc">${mcs(mp.m)}${pl===1?Scenes.CROWN:''}</div>`:''}<div class="medal m${pl}"><span>${pl}<small>${ord(pl).slice(-2)}</small></span></div><h1>You came ${jn}${ord(pl)}</h1><p class="muted">${pl===1?(st.gx?'You won Extra time.':'Christmas Number One.'):'Merry Christmas.'}</p></div></div>`
      :`<div class="center"><div>${mp&&okM(mp.m)?`<div class="fmc">${mcs(mp.m)}</div>`:''}<h1>Thank you for playing${mp&&mp.n?', '+esc(mp.n):''}</h1><p class="muted">Merry Christmas.</p></div></div>`}
    }else if(st.ph==='wager'){
     // stakes are a share of the leader's score, shown as points
@@ -9980,7 +9987,7 @@ Object.assign(Santa,{LIST:['~3','hello-1','hello-2','hello-3','list-open2','list
  autoGo(H,qi){this.autoStop();const S=H.S;if(!this.autoOn()||!S||S.phase!=='reveal'||S.qi!==qi||S.brk)return;
   const ok=()=>H.S===S&&S.phase==='reveal'&&S.qi===qi&&!S.brk;
   // the last question of all: he says so, tells everyone to put their phones down, and takes us to the results himself
-  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},600)};let gf=[];try{gf=GONE.fin()}catch(e){}if(!this.tell(['nxt-final-1',...gf],go))go()},600);return}
+  if(!H.moreQ()){if(!this.has('nxt-final-1'))return;this.autoT=setTimeout(()=>{if(!ok())return;const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},600)};if(!this.tell(['nxt-final-1'],go))go()},600);return}
   if(H.boardDue()){const go=()=>{this.autoT=setTimeout(()=>{if(ok())H.next()},300)};this.autoT=setTimeout(()=>{if(!ok())return;const mid=(()=>{let k=S.qi+1;while(k<H.quiz.length&&!H.playable(H.quiz[k]))k++;const nx=H.quiz[k],q=H.quiz[S.qi];return !!(nx&&q&&H.isQ(nx)&&nx.r===q.r)})();const nb=mid?(this.has('tob-5')?'tob-5':this.pool('board',3)):!S.nbU&&this.has('nxt-board-1')?(S.nbU=1,'nxt-board-1'):Math.random()<.4&&this.has('nxt-board-2')?'nxt-board-2':this.pool('tob',5);if(!this.tell([nb],go))go()},600);return}
   this.auto=Date.now()+1000;const lab=()=>{const b=document.querySelector('.bar [data-a=next]');if(!b)return;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=b.dataset.l+' in '+Math.max(1,Math.ceil((this.auto-Date.now())/1000))};
   lab();this.autoI=setInterval(lab,250);
@@ -10600,7 +10607,7 @@ const TEAMS={
  has:id=>typeof Santa!=='undefined'&&Santa.has&&Santa.has(id),
  side(name){const k=typeof Santa!=='undefined'&&Santa.nid?Santa.nid(String(name||'').split(/\s+/)[0]):String(name||'').toLowerCase();const L=Santa.LISTED||{};return k in L?(L[k]?1:0):null},
  // ----- the reveal: teams go live as Santa says "Every point you score counts twice" (or at the first question, without him)
- announce(H){const S=H&&H.S;if(!S||S.teams)return;S.teams=this.N.slice();
+ announce(H){const S=H&&H.S;if(!S||S.teams||S.gx)return;S.teams=this.N.slice();
   for(const p of Object.values(S.players)){const t=this.side(p.name);if(t!=null){p.team=t;p.tfix=1}}
   (S.ros||[]).forEach(r=>{const t=this.side(r.n);if(t!=null)r.tm=t});
   H.autoTeams();S.tann=Date.now();S.tlead=null;S.tmx=null;H.render();H.pub()},
@@ -10711,7 +10718,6 @@ if(typeof Santa!=='undefined'){
  setInterval(()=>TEAMS.tick(),400);
  // the scoreboard: his usual lines, then the team moment
  if(Santa.board){const b0=Santa.board.bind(Santa);Santa.board=function(H){const l=b0(H);let x=[];try{x=TEAMS.board(H)}catch(e){}if(this.dbg&&x.length)this.dbg('teams',x);let r=[null,null];try{r=this.report(H,[...l,...x].filter(Boolean),x.length)}catch(e){}return[...l,r[0],...x,r[1]]}}
- {const b1=Santa.board.bind(Santa);Santa.board=function(H){const l=b1(H);try{const g=GONE.board(H);if(g)return[...l,g]}catch(e){}return l}}
  // the round report (Lewis, 21 Dec): what really happened in the round just finished. Returns [report, Lewis line], either may be null.
  // Rare things first (a perfect round, then nothing right), otherwise whoever he has spoken about least. Never about anyone already
  // named on this board, anyone away, or whoever is bottom of a table of three or more. Ease off keeps only the kind ones.
@@ -12238,15 +12244,6 @@ setInterval(()=>{try{TBR.run()}catch(e){}},200);
 // the phones keep the result to themselves until the TV has named the winner
 {const g0=Host.gmPub;Host.gmPub=function(G){const S=this.S;if(S&&S.phase==='tiebreak'&&G===S.tb&&G.step===2&&Date.now()-(G.end||0)<TBX.at(S,G).z*1000)return g0.call(this,{...G,step:1});return g0.apply(this,arguments)}}
 // <<< tie-break look
-const GONE={
- on(){try{const S=Host.S;return !!(S&&S.aw&&S.aw.b)&&Object.values(S.players).some(p=>Host.goneP(p))}catch(e){return false}},
- here(n){return Object.values(Host.S.players).some(p=>Host.goneP(p)&&new RegExp('^'+n,'i').test(String(p.name||'').trim()))},
- due(k){try{const S=Host.S;return this.on()&&!(S.gn&&S.gn[k])&&Santa.has('gone-'+k)&&(k==='start'||k==='final'||this.here(k))}catch(e){return false}},
- mark(k){const S=Host.S;(S.gn||(S.gn={}))[k]=1;Host.saveS()},
- board(H){if(!this.on())return null;const g=H.S.gn||(H.S.gn={});g.b=(g.b||0)+1;const k=g.b===1?'kerry':g.b===3?'graham':null;if(k&&this.due(k)){g[k]=1;return'gone-'+k}return null},
- fin(){if(this.due('final')){this.mark('final');return['gone-final']}return[]}};
-// after Welcome back's Carry on nothing restarts his line on "Phones back out": start it here, once the screen is free
-setInterval(()=>{try{if(PB.here()&&!Host.S.brk&&!Host.S.sv&&!Santa.cur&&GONE.due('start')&&Date.now()-(GONE.sAt||0)>15000){GONE.sAt=Date.now();PB.say(900)}}catch(e){}},1000);
 try{const K=localStorage.getItem('fq-keep-26dec'),C=localStorage.getItem('fq-host');if(C&&!K)localStorage.setItem('fq-keep-26dec',C);else if(K&&/[?&]restore-kept\b/.test(location.search)){if(C)localStorage.setItem('fq-keep-26dec-was',C);localStorage.setItem('fq-host',K);history.replaceState(null,'',location.pathname+location.search.replace(/([?&])restore-kept\b&?/,'$1').replace(/[?&]$/,'')+location.hash)}}catch(e){}
 const SV={
  KEY:'fq-host',PKEY:'fq-host-p',OLD:'fq-old',MAX:8,AWAY:10*60e3,
@@ -12301,7 +12298,7 @@ const SV={
   const app=$('#app');if(!app)return;const sig=[S.sv,S.svAt,H.svOk,Object.values(S.players).map(p=>p.name+p.m+(S.sv===2?'':p.score)).join(),(S.wh||{}).a].join('|');
   if(!this.el||this.sig!==sig){const first=!this.el||this.el.dataset.k!==String(S.sv);if(this.el)this.el.remove();const e=this.el=document.createElement('div');e.id='svx';e.dataset.k=S.sv;e.className='svx'+(first?' in':'');e.innerHTML=this.html(S);this.sig=sig;if(first&&S.sv===2)this.seen={};if(first)setTimeout(()=>e.classList.remove('in'),2600);for(const x of e.querySelectorAll('.svp'))if(this.seen[x.querySelector('b').textContent])x.classList.add('on')}
   if(this.el.parentNode!==app)app.appendChild(this.el);document.body.classList.add('svon');
-  if(S.sv===2){const now=Date.now(),l=Object.values(S.players),on=p=>now-p.seen<30000&&p.seen>=(H.svR||0),away=l.filter(p=>!on(p)).map(p=>p.name);
+  if(S.sv===2){const now=Date.now(),l=Object.values(S.players),on=p=>p.gh||now-p.seen<30000&&p.seen>=(H.svR||0),away=l.filter(p=>!on(p)).map(p=>p.name);
    for(const x of this.el.querySelectorAll('.svp')){const n=x.querySelector('b').textContent,p=l.find(q=>q.name===n),y=!!p&&on(p);if(y&&!this.seen[n]){this.seen[n]=1;x.classList.add('on','pop')}else if(!y&&this.seen[n]){delete this.seen[n];x.classList.remove('on','pop')}}
    const t=!l.length?'':away.length?`${l.length-away.length} of ${l.length} back`:'',w=this.el.querySelector('#svwho');if(w&&w.textContent!==t)w.textContent=t;
    const f=(1*(l.length?1-away.length/l.length:0)).toFixed(2),g=this.el.querySelector('.svtree');if(g.style.getPropertyValue('--lit')!==f)g.style.setProperty('--lit',f);this.el.classList.toggle('all',!!l.length&&!away.length)}},
@@ -12411,6 +12408,50 @@ const os0=Player.onState,pr0=Player.render;Player.onState=function(){const r=os0
  const pi0=Player.init;Player.init=function(){const r=pi0.apply(this,arguments);this.me.sc0=this.me.room===urlRoom?+this.me.sc||0:0;if(!this.st)this.render();return r};
  setInterval(()=>{try{SV.tick()}catch(e){}},300);
  addEventListener('pagehide',()=>{try{SV.beat()}catch(e){}})}
+// ---------- Kerry and Graham finish the quiz (Lewis, 27 Dec) ----------
+// ?finish#<code>: they left after the panto, the other seven played on. This opens the game where they left it, in a room of its own.
+// finish.pack holds the game as it was then, the points the seven really scored on each question after that, and the keys of the two sealed
+// packs. It is encrypted with the code in the link, which never leaves the browser. The seven (p.gh) are never waited for: after each
+// question their totals move to what they really were (S.gh.q). Extra time was never played, so there it is Kerry v Graham from nought.
+const GST={on:!!GKEY,d:null,err:'',job:null,going:0,
+ hx:h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),
+ norm:c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''),
+ code:'',
+ async open(){const r=await fetch('../finish.pack',{cache:'no-store'});if(!r.ok)throw new Error('net');const buf=await r.arrayBuffer(),u=new Uint8Array(buf);
+  if(String.fromCharCode(...u.subarray(0,4))!=='FQG1')throw new Error('net');
+  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(this.code),'PBKDF2',false,['deriveKey']),
+   key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u.subarray(8,24),iterations:new DataView(buf).getUint32(4),hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+  let t;try{t=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(24,36)},key,u.subarray(36))}catch(e){throw new Error('code')}
+  return JSON.parse(new TextDecoder().decode(t))},
+ // the photos and the family round, once per browser
+ async packs(d){await Fam.load();await(Round.ready||Round.load());const k=h=>crypto.subtle.importKey('raw',this.hx(h),'AES-GCM',false,['decrypt']);
+  if(!Round.has()){const b=await Round.fetchPack();if(!b)throw new Error('net');const u=new Uint8Array(b),x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(24,36)},await k(d.rk),u.subarray(36))));x.pid=[...u.subarray(8,24)].map(v=>v.toString(16).padStart(2,'0')).join('');await Round.put(x).catch(()=>{});Round.use(x)}
+  if(!Fam.has())await Fam.open(await k(d.fk),await Fam.fetchPack())},
+ // a fresh copy of the game, with its own room, so nothing from the family's own room can find its way in
+ fresh(d){const S=JSON.parse(JSON.stringify(d.S)),now=Date.now();Object.assign(S,{room:rid(6),key:rid(8),hid:rid(8),seq:0,ts:now,sv:0,svb:0,brk:0,b:0,asks:[],gh:{q:d.q,a:{}},ghr:[],pb:{k:'panto',at:now,T:PB.QR}});S.srQ0=S.hid;
+  for(const p of Object.values(S.players)){p.seen=0;if(d.who.includes(p.name))continue;p.gh=1;S.ghr.push(p.ri)}
+  S.flU=Object.assign({},S.flU,{'fl-8':1,'fl-12':1});return S}, // two of Santa's speeches are about the whole family in one room
+ start(){if(this.job)return this.job;return this.job=(async()=>{this.d=await this.open();this.show();await this.packs(this.d);ls.set('fq-gc',this.code)})().then(()=>{this.ok=1;this.err=''},e=>{this.err=e.message==='code'?'code':'net';this.job=null}).then(()=>{if(this.going&&this.ok)this.go();else{this.going=0;this.show()}})},
+ land(){mode='land';document.body.classList.remove('tv','svph');document.body.classList.add('svhome','gst');const h=this.norm(location.hash.slice(1));if(h)this.code=h;else this.code=this.code||ls.get('fq-gc','');
+  this.big=SV.desk()||innerWidth>=760;this.url=location.origin+location.pathname+'?finish#'+this.code;goUrl('');this.show();if(this.code&&this.big&&!this.ok)this.start()},
+ show(){if(mode!=='land')return;const s=SV.load(0),S=s||(this.d&&this.d.S),b=!s,e=this.err;let t;
+  if(!this.code||e==='code')t=`<h1 class="svt">Type the code</h1><p class="gsp">${e==='code'?'That code did not work. ':''}It is the last part of the link Lewis sent you.</p><input id="gsc" class="codein" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code"><div class="svgo">${SV.main('gcode','Open the quiz','play')}</div>`;
+  else if(!this.big)t=`<h1 class="svt">Open this on a laptop</h1><p class="gsp">The quiz goes on the big screen. Your phones are for answering, and join once it is up.</p><div class="svgo">${SV.main('gshare','Send the link','file')}<button class="svlk" data-sv="gany">Use this screen instead</button></div>`;
+  else t=`<h1 class="svt">Kerry and Graham,<br>it\u2019s your turn</h1><p class="gsp">${s?'Your game is saved where you stopped.':'Pick up where you left off on Christmas Day, just after the panto.'}</p>${b?'<p class="gsp">Everyone else\u2019s points come in as they really scored them on Boxing Day. Natalie\u2019s win still stands, so this is to see where you would have finished.</p>':SV.bulbs(s.wh)}${e?'<p class="gsp">Could not reach the internet. Check the connection and try again.</p>':''}<div class="svgo">${SV.main('ggo',this.going?'Getting it ready':e?'Try again':'Carry on the quiz','play','',this.going?' disabled':'')}</div>`;
+  $('#app').innerHTML=`<div class="svx">${SV.night()}${S?SV.tree(S,.65):'<div class="svtree"></div>'}<div class="svcol home"><img class="svlogo" src="../art/title.webp" alt="The Smiths' Christmas Quiz 2026">${t}</div></div><div id="modal"></div>`},
+ go(){if(!this.ok){this.going=1;this.show();this.start();return}this.going=0;if(!SV.load(0))ls.set(SV.KEY,this.fresh(this.d));SV.resume(0,1).then(()=>{if(PB.here()&&!Host.S.brk)PB.say(1200)})},
+ act(k){if(k==='ggo')this.go();else if(k==='gany'){this.big=1;this.show();this.start()}else if(k==='gcode'){this.code=this.norm(($('#gsc')||{}).value);this.err='';if(!this.code)return;this.job=null;this.show();this.start()}
+  else if(k==='gshare'){const c=()=>navigator.clipboard.writeText(this.url).then(()=>toast('Link copied'),()=>toast('Copy the link from the message Lewis sent you'));if(navigator.share)navigator.share({url:this.url}).catch(()=>{});else if(navigator.clipboard)c()}},
+ // the question that has just finished: everybody else moves on to the total they really had after it
+ sync(S){const g=S&&S.gh,r=g&&g.q[S.qi];if(!r)return;const T=S.tots||(S.tots={}),t=T[S.qi]||(T[S.qi]=Object.fromEntries(Object.entries(S.players).map(([id,p])=>[id,p.score||0]))),L=S.log&&S.log[S.qi],first=!g.a[S.qi];g.a[S.qi]=1;
+  for(const[id,[sc,ok,ms,pts,sk]]of Object.entries(r)){const p=S.players[id];if(!p||!p.gh)continue;p.score=t[id]=sc;p.streak=sk;p.last={qi:S.qi,pts,ok:!!ok};if(first&&ok)p.tb=(p.tb||0)+ms;if(L&&L.p)L.p[id]=[ok,ms,pts,sk,0]}},
+ // Extra time: only the two who are here, level, with no teams. Their letters stay the ones from the family final
+ duel(S){for(const[id,p]of Object.entries(S.players)){if(p.gh){delete S.players[id];continue}p.score=0;p.streak=0;p.last=null;p.team=null;p.tb=0}
+  Object.assign(S,{gx:1,gh:null,teams:null,tots:{},log:{},prev:{},ps:{},leader:null,lp:[],recDone:1,rpt:null,sl:null,tlead:null})},
+ note(){const S=Host.S,on=mode==='host'&&S&&S.phase==='final'&&!S.brk&&!S.rec&&!S.cred&&!Host.famShow&&(S.gh||S.gx);document.body.classList.toggle('gsx',!!(mode==='host'&&S&&S.gx));let e=document.getElementById('gstn');if(!on){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.id='gstn';document.body.appendChild(e)}const t=S.gx?'Extra time: Kerry v Graham':'If you had both stayed. Natalie\u2019s win still stands';if(e.textContent!==t)e.textContent=t}
+};
+document.addEventListener('click',e=>{const b=GKEY&&e.target.closest&&e.target.closest('[data-sv^=g]');if(b&&!b.disabled&&b.dataset.sv!=='go')GST.act(b.dataset.sv)});
 // <<< save
 // ---------- boot ----------
 // a one-click photo link for the host's own laptop: ...?host#fam=<password>. The part after # never leaves the browser
@@ -12423,6 +12464,7 @@ else if(P.get('state')==='fqspot'&&(P.get('code')||P.get('error'))){const code=P
  (code?Spot.finish(code):Promise.resolve(false)).then(ok=>{Host.sec='music';Host.init();toast(ok?'Spotify connected. Now choose where it plays.':'Spotify sign-in did not finish. Check the Client ID and redirect URI, then try again.')})}
 else if(urlRoom&&P.get('k'))Remote.init();
 else if(urlRoom)Player.init();
+else if(GKEY)GST.land();
 else if(P.has('host')||famKey){Host.init();if(famKey)Fam.job=Promise.all([Fam.load(),Round.ready]).then(async()=>{const nf=!Fam.has(),nr=!Round.has();if(!nf&&!nr)return;Fam.busy=true;
   // the photos, then the sealed family round (round.pack, if there is one) with the same password
   const ok=nf?await Fam.fetchPack().then(b=>Fam.unlock(famKey,b)).catch(()=>null):true,rk=ok!==false&&nr?await Round.unlock(famKey).catch(()=>null):null;Fam.busy=false;Fam.job=null;
@@ -13062,6 +13104,8 @@ const PHO={S:null,key:'',F:9.4,LEN:29,
 // end of the stretch and waits there until the quiz moves on, so Santa can take as long as he likes. FIN.w keeps running for snow and lights.
 // Names: Santa's clip is paused in the gap before the name. The TV, the phones and his voice then give it together (S.fpub holds it back until then).
 // With calm motion, or if the pictures have not loaded, the older screens are used and every step still works.
+// words for the end of Extra time on Kerry and Graham's own link (S.gx, see GST): Christmas Number One was settled in the main final
+const GXW=(a,b)=>GKEY&&Host.S&&Host.S.gx?b:a;
 const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  T:{A:0,B:4.6,C:11.7,D:16.6,E:26.3,F:31.6,Fn:34.35,G:38.9,H:46.6,Hh:50.2,N:53.2,K:63.6,KE:77.2,I:78},
  // where each name starts inside Santa's clip, and where the pause before it starts (measured from the recordings)
@@ -13170,7 +13214,7 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
    // somebody on their own has nobody to fight
    if(seg==='win'&&this.t>=T.K-.06&&this.t<T.KE&&!POD.on(this.d))this.t=T.KE;
    // the crown is back where it belongs: his closing words
-   if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE+this.sec()&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if(!S.recDone&&!S.rec)Santa.tell(this.close())}
+   if(seg==='win'&&!this.cl&&S.fpub==null&&this.t>=T.KE+this.sec()&&!Santa.seq){this.cl=1;S.scr=1;H.saveS();if((!S.recDone||S.gx)&&!S.rec)Santa.tell(this.close())}
    if(seg==='win'&&(this.t<T.I||!this.cl||Santa.seq))Keep.quiet=0;/* a gap between two of his closing lines is not the end of them */
    this.cues(t0,this.t)}
   else{const c=this.card,r0=this.ru;/* the family photo is got ready while the other cards are up */if((Keep.list||[]).some(x=>x.f==='group')){if(!PHO.S||PHO.key!==(PHO.ok(H)||[]).join()){if(PHO.can(H))PHO.plan(PHO.ok(H))}PHO.think(c.f==='group'?28:5);if(c.f==='group'&&this.su>9&&!(PHO.S&&PHO.S.done)&&S.rec){Keep.next(H,S.rec);return}}if(c.f==='open')this.ru=Math.min(1.55,this.ru+dt);if(c.f==='race')this.ru=Math.max(this.ru,1.56)+dt;if(c.f==='open'||c.f==='race')this.rcues(r0,this.ru);else if(c.f==='group')PHO.cues(this.su-dt,this.su);else this.ccues(this.su-dt,this.su,c);
@@ -13267,16 +13311,16 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
      // beside Santa the scores sit under the names; with the stage to themselves they stand either side of the winners
      if(S>.02)for(const[j,sg]of[[f,-1],[1-f,1]])tx(`${Q.nm[j]} ${v(j)}`,462+sg*206,570,SHOW.fit(`${Q.nm[j]} ${fmt(Q.s[j])}`,50,392),{c:cj(j),a:k*S,live});if(S>.02)tx('average points a player',462,612,26,{f:'Ar',w:600,a:k*.9*S});
      if(S<.98){const e=Math.min(600,Math.max(500,ls.length*sp/2+150));for(const[j,sg]of[[f,-1],[1-f,1]]){const x=960+sg*e;tx(Q.nm[j],x,416,46,{c:cj(j),a:k*(1-S)});tx(v(j),x,486,70,{c:cj(j),a:k*(1-S),live});tx('average a player',x,522,24,{f:'Ar',w:600,a:k*.9*(1-S)})}}}}}
-  if(t>T.E+.9&&t<T.F-.02){const a=sm(T.E+1.4,T.E+2.2,t)*(1-sm(T.F-.4,T.F-.05,t)),S=c.s;if(S>.5)['Who is the','Christmas','Number One?'].forEach((s,i)=>tx(s,466,190+i*92,88,{a:a*sm(.5,1,S)}));else tx('Who is the Christmas Number One?',960,250,SHOW.fit('Who is the Christmas Number One?',104,1560),{a:a*(1-S*2)})}
+  if(t>T.E+.9&&t<T.F-.02){const a=sm(T.E+1.4,T.E+2.2,t)*(1-sm(T.F-.4,T.F-.05,t)),S=c.s;if(S>.5)GXW(['Who is the','Christmas','Number One?'],['Who wins','Extra time?']).forEach((s,i)=>tx(s,466,190+i*92,88,{a:a*sm(.5,1,S)}));else tx(GXW('Who is the Christmas Number One?','Who wins Extra time?'),960,250,SHOW.fit(GXW('Who is the Christmas Number One?','Who wins Extra time?'),104,1560),{a:a*(1-S*2)})}
   if(p3){const ord1=D.pl[2]===3?'In third place...':'In '+ord(D.pl[2])+' place...';if(t>T.F-.2&&t<T.Fn-.004)tx(ord1,960,240,96,{it:1,w:600,a:sm(T.F,T.F+.5,t)});
    if(t>=T.Fn-.004&&t<T.G){const u=t-T.Fn,a=1-sm(T.G-.4,T.G,t),s=lerp(1.5,1,eo(u/.25));g.save();g.translate(640,270);g.scale(s,s);tx(p3.n,0,0,SHOW.fit(p3.n,230,900),{gold:1,a:a*cl(.25+u*8),sweep:(u-.4)/1});g.restore();tx(`${D.pl[2]===3?'Third':ord(D.pl[2])} place  \u00b7  ${u>1.75?fmt(p3.score):this.num(t,T.Fn+.6,T.Fn+1.7,p3.score)} points`,640,346,44,{f:'Ar',w:700,a:a*sm(T.Fn+.5,T.Fn+.9,t),live:u<=1.75})}}
   if(t>=T.G&&t<T.N){const d=this.duo(t),on=sm(T.G+.2,T.G+.9,t),dark=t>T.N-.55,sh=sm(T.H,T.Hh+2,t),two=D.duo.length>1,xa=two?lerp(560,680,sh):960,xb=lerp(1360,1240,sh);
    if(!dark){g.save();g.globalAlpha=.55*on;fill('#02040c');g.restore();SHOW.beam(g,360,SHOW.B.y0-60,xa,860,620,d.a*.95,w);if(two)SHOW.beam(g,1560,SHOW.B.y0-60,xb,860,620,d.b*.95,w);
     [[D.duo[0],xa,d.a,-1],[D.duo[1],xb,d.b,1]].forEach(([p,x,l,W])=>{if(!p)return;const S=lerp(400,440,sh)*(1+.035*l),y=838+(1-eo((t-T.G-.2)/.8))*300;g.save();g.globalAlpha=on;if(fg(p))POD.one(g,p,x,y,S*1.42,{fig:1,pose:t>T.Hh?'shock':'stand',v:t>T.Hh?t-T.Hh:9,l:cl(l*1.15),r:.012*Math.sin(w*2+W),f:-W});else med(p,x,y,S,cl(l*1.15),.012*Math.sin(w*2+W),1);tx(p.n,x,y+92,88,{a:.35+.65*cl(l)});g.restore()});
-    if(two&&t<T.H+.3)tx('Only two left',960,190,120,{a:pulse(t,T.G+.2,T.H+.3,.4)});if(t>=T.H+.3||!two)tx('Christmas Number One is...',960,190,112,{a:sm(T.H+.3,T.H+.8,t)});if(two&&t<T.H)tx('or',960,700,92,{it:1,w:600,c:'#f3c45c',a:on*(1-sm(T.H-.4,T.H,t))});SHOW.snow(g,w,[],.6)}
+    if(two&&t<T.H+.3)tx(GXW('Only two left','Kerry or Graham?'),960,190,120,{a:pulse(t,T.G+.2,T.H+.3,.4)});if(t>=T.H+.3||!two)tx(GXW('Christmas Number One is...','And the winner is...'),960,190,112,{a:sm(T.H+.3,T.H+.8,t)});if(two&&t<T.H)tx('or',960,700,92,{it:1,w:600,c:'#f3c45c',a:on*(1-sm(T.H-.4,T.H,t))});SHOW.snow(g,w,[],.6)}
    else{fill('rgba(1,2,8,.86)');SHOW.snow(g,w,[],.55)}}
   if(t>=T.N){const u=t-T.N,cs=c.s,s=(u<.18?lerp(2.6,.97,eo(u/.18)):lerp(.97,1,sm(.18,.5,u)))*lerp(1,.62,cs),v=u>12?w:u;const X2=this.sec(),kz=Math.max(SC||TD?pulse(t,TD?T.N+3.1:T.K-.4,T.I+X2,.8):0,X2?pulse(t,T.KE-.6,T.I+X2,.8):0);g.save();g.translate(lerp(lerp(960,470,cs),300,kz),lerp(172,140,kz));g.scale(s*lerp(1,.62,kz),s*lerp(1,.62,kz));tx(p1.n,0,0,SHOW.fit(p1.n,206,1300),{gold:1,a:cl(u*14)*(X2?1-sm(T.KE-.6,T.KE+.1,t)*(1-sm(T.KE+X2,T.KE+X2+.6,t)):1),sweep:((v-.5)%4.5)/1.2});g.restore();
-   tx(`Christmas Number One  \u00b7  ${u>2.65?fmt(p1.score):this.num(u,.9,2.6,p1.score)} points`,lerp(960,470,cs),lerp(230,234,cs),lerp(42,31,cs),{f:'Ar',w:700,a:sm(.8,1.2,u)*(1-kz),live:u<=2.65});
+   tx(`${GXW('Christmas Number One','Extra time winner')}  \u00b7  ${u>2.65?fmt(p1.score):this.num(u,.9,2.6,p1.score)} points`,lerp(960,470,cs),lerp(230,234,cs),lerp(42,31,cs),{f:'Ar',w:700,a:sm(.8,1.2,u)*(1-kz),live:u<=2.65});
    if(X2&&t>T.KE+.3&&t<T.KE+X2+.4){const v=t-T.KE-.4,a=1-sm(X2-.6,X2-.1,v+.4),z=lerp(1.5,1,eo(v/.25));const q=g.createRadialGradient(0,0,20,0,0,100);q.addColorStop(0,'rgba(5,10,32,.85)');q.addColorStop(.6,'rgba(5,10,32,.7)');q.addColorStop(1,'rgba(5,10,32,0)');g.save();g.globalAlpha=a*sm(.2,.6,v);g.translate(960,178);g.scale(5,.72);g.fillStyle=q;g.fillRect(-100,-100,200,200);g.restore();g.save();g.translate(960,124);g.scale(z,z);tx(p2.n,0,0,SHOW.fit(p2.n,136,1100),{gold:1,a:a*cl(.25+v*8)*(v>0?1:0),sweep:(v-.4)/1});g.restore();tx(`${D.pl[2]===2?'Joint second':'Second'} place  \u00b7  ${v>1.55?fmt(p2.score):this.num(v,.4,1.5,p2.score)} points`,960,196,48,{f:'Ar',w:700,a:a*sm(.3,.7,v),live:v<=1.55})}
    // Santa's goodbye is not the end: a line that keeps everybody in their seats
    if(cs>.02&&!Host.S.recDone&&!Host.S.rec){if(!TD){/* the first version's garland hangs just here */const q=g.createRadialGradient(0,0,20,0,0,100);q.addColorStop(0,'rgba(5,10,32,.95)');q.addColorStop(.6,'rgba(5,10,32,.85)');q.addColorStop(1,'rgba(5,10,32,0)');g.save();g.globalAlpha=cs;g.translate(470,318);g.scale(5.4,1.15);g.fillStyle=q;g.fillRect(-100,-100,200,200);g.restore()}['Stay in your seats! Still to come:',TD&&PHO.ok(Host)?'the family photo and your letters':'a letter from Santa for each of you'].forEach((s,i)=>tx(s,470,300+i*58,SHOW.fit(s,48,860,{f:'Ar',w:800}),{f:'Ar',w:800,c:'#ffe6ad',a:cs}))}
@@ -13456,18 +13500,18 @@ const FIN={t:0,w:0,seg:'',su:0,s:0,hb:0,wm:0,gate:null,ser:0,
  {const u=SHOW.M;FIN.init();FIN.PT={"rim":[[517.7,971.3],[501.9,984.3],[489.8,998.0],[482.1,1012.2],[479.1,1027.0],[481.3,1042.2],[489.1,1057.7],[503.1,1073.5],[523.6,1089.4],[550.9,1105.2],[585.4,1120.8],[627.1,1135.9],[676.2,1150.3],[732.5,1163.8],[795.7,1176.2],[865.4,1187.2],[940.8,1196.5],[1021.1,1204.0],[1105.2,1209.5],[1191.9,1212.9],[1280.0,1214.0],[1368.1,1212.9],[1454.8,1209.5],[1538.9,1204.0],[1619.2,1196.5],[1694.6,1187.2],[1764.3,1176.2],[1827.5,1163.8],[1883.8,1150.3],[1932.9,1135.9],[1974.6,1120.8],[2009.1,1105.2],[2036.4,1089.4],[2056.9,1073.5],[2070.9,1057.7],[2078.7,1042.2],[2080.9,1027.0],[2077.9,1012.2],[2070.2,998.0],[2058.1,984.3],[2042.3,971.3]],"p2":[913.7,761.7],"plate2":[898.0,929.5],"p1":[1280.0,701.5],"plate1":[1280.0,937.0],"p3":[1646.3,808.2],"plate3":[1662.0,929.5],"nau":[[438.0,917.4],[438.0,868.7],[438.0,820.0],[438.0,771.3],[438.0,722.6],[438.0,673.8],[438.0,625.1],[438.0,576.4],[438.0,527.7],[438.0,479.0],[438.0,430.3],[438.0,381.6],[438.0,332.9],[438.0,284.1]],"nic":[[2122.0,917.4],[2122.0,868.7],[2122.0,820.0],[2122.0,771.3],[2122.0,722.6],[2122.0,673.8],[2122.0,625.1],[2122.0,576.4],[2122.0,527.7],[2122.0,479.0],[2122.0,430.3],[2122.0,381.6],[2122.0,332.9],[2122.0,284.1]],"fest":[[524.2,158.3],[582.4,178.3],[640.5,192.6],[698.6,201.2],[756.8,204.0],[814.9,201.2],[873.0,192.6],[931.2,178.3],[989.3,158.3],[1047.5,158.3],[1105.6,178.3],[1163.7,192.6],[1221.9,201.2],[1280.0,204.0],[1338.1,201.2],[1396.3,192.6],[1454.4,178.3],[1512.5,158.3],[1570.7,158.3],[1628.8,178.3],[1687.0,192.6],[1745.1,201.2],[1803.2,204.0],[1861.4,201.2],[1919.5,192.6],[1977.6,178.3],[2035.8,158.3]]};SHOW.img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ROBIN.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" '))).then(i=>{FIN.robin=i;FIN.ec=null}).catch(()=>{})}}
 // ----- the phones: the same moment as the TV, told from where that person stands -----
 if(typeof Player!=='undefined'){const r0=Player.render.bind(Player),CL=['finp','fn-nau','fn-nic','fn-gold','fn-win','fn-dark'];
- Player.fxHtml=function(st){const f=st.fx,pl=id=>(st.pl||[]).find(p=>p.id===id)||{n:'?'},nm=id=>esc(String(pl(id).n||'?').trim().split(/\s+/)[0]),me=pl(this.id),ord1={1:'Christmas Number One',2:'Second place',3:'Third place'},mine=(st.fr||[]).find(x=>x[0]===this.id),
+ Player.fxHtml=function(st){const f=st.fx,pl=id=>(st.pl||[]).find(p=>p.id===id)||{n:'?'},nm=id=>esc(String(pl(id).n||'?').trim().split(/\s+/)[0]),me=pl(this.id),ord1={1:st.gx?'Extra time winner':'Christmas Number One',2:'Second place',3:'Third place'},mine=(st.fr||[]).find(x=>x[0]===this.id),
    md=(id,o={})=>{const p=pl(id);return`<div class="mdl ${o.c||''}">${okM(p.m)?mcs(p.m):`<span class="mdi">${esc(String(p.n||'?')[0])}</span>`}${o.crown?'<img class="crn" src="../art/fin/crown.webp" alt="">':''}</div>`},wrap=(h,c='')=>[h,c],tm=st.teams&&this.okT(me.tm)?me.tm:null,tn=i=>esc(st.teams[i]),I=md(this.id),place=mine&&mine[1]<=3?`<p class="plc">${mine[2]?'Joint ':''}${mine[2]?ord(mine[1])+' place':ord1[mine[1]]}</p>`:'';
   switch(f.b){
    case'open':return wrap(`${I}<h1>The final results</h1><p>Eyes on the TV</p>`);
    case'race':return wrap(`${I}<h1>${tm==null?'Which team?':tn(tm)}</h1><p>Neck and neck...</p>`,tm===0?'fn-nau':tm===1?'fn-nic':'');
    case'team':{const w=f.w||[],dr=w.length>1,won=tm!=null&&w.includes(tm);return wrap(`${I}<h1>${dr?'Dead level!':won?'Your team won!':tm==null?tn(w[0])+' wins!':'So close!'}</h1><p>${dr?'Honours shared':won?`Take a bow, ${tn(tm)}`:tm==null?'What a contest':`${/ team$/i.test(st.teams[tm])?'The ':''}${tn(tm)} put up quite a fight`}</p>`,tm===0?'fn-nau':tm===1?'fn-nic':'')}
-   case'hush':return wrap(`${I}<h1>Who is number one?</h1><p>Third place is coming up</p>`);
+   case'hush':return wrap(st.gx?`${I}<h1>Who wins Extra time?</h1><p>Eyes on the TV</p>`:`${I}<h1>Who is number one?</h1><p>Third place is coming up</p>`);
    case'third':return wrap(`${I}<h1>Who is number one?</h1><p>In third place...</p>`);
    case'thirdn':return f.w[0]===this.id?wrap(`${I}${place}<h1>That's you, ${nm(this.id)}!</h1><p>Take a bow</p>`,'fn-gold'):wrap(`${md(f.w[0])}<p class="plc">Third place</p><h1>${nm(f.w[0])}</h1><p>Two to go</p>`);
    case'duo':case'last':{const o=f.w.filter(x=>x!==this.id);if(f.w.length<2)return wrap(`${I}<h1>Here it comes</h1>`);return f.w.includes(this.id)?wrap(`<div class="bt">${I}</div><h1>It could be you...</h1><p>It is you or ${nm(o[0])}</p>`):wrap(`<div class="two"><div class="bt">${md(f.w[0],{c:'sm'})}<b>${nm(f.w[0])}</b></div><div class="bt b">${md(f.w[1],{c:'sm'})}<b>${nm(f.w[1])}</b></div></div><h1>${f.b==='duo'?'Two left':'And it is...'}</h1><p>Shout for your favourite!</p>`)}
    case'dark':return wrap('','fn-dark');
-   case'win':return f.w[0]===this.id?wrap(`<div style="height:8vh"></div>${md(this.id,{crown:1})}<h1>You are the Christmas Number One!</h1>${me.s!=null?`<p>${fmt(me.s)} points</p>`:''}`,'fn-win'):wrap(`<div style="height:4vh"></div>${md(f.w[0],{c:'sm',crown:1})}<h1>${nm(f.w[0])} wins!</h1><div class="thx">${place||''}<p>${mine&&mine[1]<=3?`What a finish, ${nm(this.id)}.`:`Brilliant night, ${nm(this.id)}.`}<br>Thank you for playing.</p></div>`,'fn-gold late')}
+   case'win':return f.w[0]===this.id?wrap(`<div style="height:8vh"></div>${md(this.id,{crown:1})}<h1>${st.gx?'You won Extra time!':'You are the Christmas Number One!'}</h1>${me.s!=null?`<p>${fmt(me.s)} points</p>`:''}`,'fn-win'):wrap(`<div style="height:4vh"></div>${md(f.w[0],{c:'sm',crown:1})}<h1>${nm(f.w[0])} wins!</h1><div class="thx">${place||''}<p>${mine&&mine[1]<=3?`What a finish, ${nm(this.id)}.`:`Brilliant night, ${nm(this.id)}.`}<br>Thank you for playing.</p></div>`,'fn-gold late')}
   return null};
  Player.render=function(){const r=r0.apply(this,arguments),B=document.body.classList,st=this.st,set=l=>{for(const c of CL)B.toggle(c,l.includes(c))};
   if(this.holding)return r;if(!(st&&st.ph==='final'&&st.fx&&st.fv!=='cred'&&st.fv!=='fam'&&!(st.lt&&st.lt[this.id])&&this.inRoom()&&!this.editing&&!this.other)){set([]);this.fxs='';return r}
@@ -14378,8 +14422,8 @@ const PB={QR:10000,el:null,sig:'',lit:{},
  enter(H,k){const S=H.S;Santa.stop();Santa.last=Santa.lastD=Santa.againCb=null;S.pb={k,at:Date.now(),T:0};S.phase='pbk';S.undo=null;S.brk=0;this.lit={};this.sk=0;this.en=this.lt=Date.now();H.saveS();H.render();H.pub();
   this.say(900)},
  // his line, once; cut off by Pause or by Save and stop it starts again on Carry on, and Say it again always finds it
- say(ms){const pb=Host.S.pb,id='pbk-'+pb.k;clearTimeout(this.sT);if(!Santa.has(id))return;Santa.last=[id];if(!pb.sd||GONE.due('start'))this.sT=setTimeout(()=>{if(this.here()&&Host.S.pb===pb&&!Host.S.brk&&!Santa.cur&&(!pb.sd||GONE.due('start'))){const gs=GONE.due('start');Santa.tell([pb.sd?null:id,gs?'gone-start':null].filter(Boolean),()=>{if(!pb.sd)pb.sd=1;if(gs)(Host.S.gn||(Host.S.gn={})).start=1;Host.saveS()})}},ms)},
- on(p){return Date.now()-p.seen<30000&&p.seen>=Host.S.pb.at},
+ say(ms){const pb=Host.S.pb,id='pbk-'+pb.k;clearTimeout(this.sT);if(!Santa.has(id))return;Santa.last=[id];if(!pb.sd)this.sT=setTimeout(()=>{if(this.here()&&Host.S.pb===pb&&!Host.S.brk&&!Santa.cur&&!pb.sd)Santa.tell([id],()=>{if(!pb.sd){pb.sd=1;Host.saveS()}})},ms)},
+ on(p){return !!p.gh||Date.now()-p.seen<30000&&p.seen>=Host.S.pb.at},
  away(){return Object.values(Host.S.players).filter(p=>!this.on(p))},
  // on with the quiz: the next round
  done(){const H=Host,S=H.S;if(!this.here())return;clearTimeout(this.sT);Santa.stop();S.pb=null;S.brk=0;this.sync();
@@ -14416,7 +14460,29 @@ const PB={QR:10000,el:null,sig:'',lit:{},
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sv=pbgo]'))Host.next()});
  setInterval(()=>{try{PB.tick()}catch(e){}},300)}
 // <<< phones back
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={PB,PANTO,P3,TMS,PHO,POD,PB,P3,POD,PB,FILM,SING,TW,CD,RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
+// >>> Kerry and Graham's game (GST): only on their own link
+if(GKEY){const H=Host,n0=H.next,g0=H.go,f0=H.final,x0=H.xtime,a0=H.afterX,l0=Keep.letters,c=document.createElement('style');
+ c.textContent=`.gst .svcol .gsp{font-size:clamp(17px,1.5vw,27px);line-height:1.4;margin:0 0 .8em;max-width:27em}.gst .svcol.home .svt{font-size:clamp(34px,4.2vw,76px);line-height:1.05;margin:.2em 0 .35em}.gst #gsc{max-width:11em;margin:0 0 1em}
+ .gst [data-a=again],.gsx [data-a=krec][data-v=go]{display:none!important}
+ .gst .svbu+b,.gst .svrd b{white-space:nowrap}.gst .svrd{flex-wrap:wrap;max-width:36vw}
+ @media(max-width:759px){.gst .svtree{display:none}.gst .svcol.home{left:0;right:0;width:auto;max-width:none;padding:0 26px;box-sizing:border-box}.gst .svcol.home .svt{font-size:44px}.gst .svrd{max-width:none}.gst .svgo{flex-direction:column;align-items:flex-start;gap:18px}}
+ #gstn{position:fixed;right:1.6vw;bottom:calc(9.5vh + 12px);z-index:60;padding:.35em 1.1em;border-radius:99px;background:#0b1b3ddd;color:#ffe9b0;font:700 clamp(15px,2.5vh,30px)/1.25 var(--body);white-space:nowrap;pointer-events:none}`;document.head.appendChild(c);
+ H.next=function(){if(this.S&&this.S.phase==='reveal')GST.sync(this.S);return n0.apply(this,arguments)};
+ H.go=function(){GST.sync(this.S);return g0.apply(this,arguments)};
+ H.final=function(){GST.sync(this.S);return f0.apply(this,arguments)};
+ H.xtime=function(){const S=this.S;if(S&&S.gh&&this.xtOk())GST.duel(S);return x0.apply(this,arguments)};
+ H.afterX=function(){const r=a0.apply(this,arguments);try{GST.note()}catch(e){}return r};
+ // whoever tops this table is told so, and that the crown from the day is still Natalie's
+ Keep.letters=function(H){const S=H.S;if(S.gx&&S.gl)return S.gl;const L=l0.apply(this,arguments);if(S.gh){for(const x of Object.values(L))if(x.pl===1&&!/^natalie$/i.test(x.n))x.op='Ho, ho, ho! Top of the table once every point is counted! Natalie keeps the crown from the day, but my elves saw exactly what you did.';S.gl=L}return L};
+ // Extra time: Santa's lines for the final without third place, or a second Christmas Number One. The four ex clips are cut from his own recordings
+ {const t0=Santa.tell,p0=H.pubX,h0=FIN.hold,gx=()=>H.S&&H.S.gx&&H.S.phase==='final',m=id=>id==='fin-open'?'ex-open':id==='fin-two'?'ex-two':id==='close-1'?'fin-thanks':/^close-/.test(id)?null:id.replace(/^fin1-/,'ex1-');
+  Santa.tell=function(l,d){return t0.call(this,gx()?[].concat(l).filter(Boolean).map(m).filter(Boolean):l,d)};
+  for(const n of['kerry','graham'])FIN.GAP['ex1-'+n]=FIN.GAP['fin1-'+n];
+  FIN.hold=function(id,...a){return h0.call(this,gx()?id.replace(/^fin1-/,'ex1-'):id,...a)};
+  H.pubX=function(st){const r=p0.apply(this,arguments);if(this.S&&this.S.gx)st.gx=1;return r}}
+ setInterval(()=>{try{GST.note()}catch(e){}},500)}
+// <<< Kerry and Graham's game
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&P.has('dev'))window.__qb={GST,Keep,PB,PANTO,P3,TMS,PHO,POD,PB,P3,POD,PB,FILM,SING,TW,CD,RCARD,JOIN,SV,BRD,SHOW,FIN,Keep,Bed,RV,RVX,Santa,Clips,Sfx,Host,Fam,Round,Player,Remote,Mus,Snd,FX,Scenes,MASCOTS,Sec,MQTT,connect,NS,HYPE,JOKES,SAMPLE};
 
 }
 </script>
